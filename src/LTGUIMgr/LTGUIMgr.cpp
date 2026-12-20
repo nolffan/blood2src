@@ -1,0 +1,21 @@
+// LTGUIMgr.cpp: implementation of the CLTGUIMgr class.
+//
+// Reconstructed for blood2src from the retail CShell.dll and the release's
+// prebuilt LTGUIMgr.lib, with nolfsrc's later version as a guide.
+//////////////////////////////////////////////////////////////////////
+
+#include "LTGUIMgr.h"
+
+//////////////////////////////////////////////////////////////////////
+// Construction/Destruction
+//////////////////////////////////////////////////////////////////////
+
+CLTGUIMgr::CLTGUIMgr()
+{
+
+}
+
+CLTGUIMgr::~CLTGUIMgr()
+{
+
+}

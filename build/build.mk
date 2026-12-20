@@ -73,9 +73,9 @@ BLOOD2SRC_RCFLAGS ?=
 #   OUR_LIBS            the libraries of Misc built from our source
 #                       (src/LTGUIMgr/, ...) instead of the release's
 #                       prebuilt copies: with Blood II's projects
-OUR_LIBS :=
+OUR_LIBS := LTGUIMgr BareList
 WORKSPACES := \
-    build/Blood2.dsw:Release:ClientShellDLL,ObjectDLL,ClientRes,CoolServ$(foreach l,$(OUR_LIBS),$(comma)$(l)) \
+    build/Blood2.dsw:Release:ClientShellDLL,ObjectDLL,ClientRes,CoolServ$(subst $(space),,$(foreach l,$(OUR_LIBS),$(comma)$(l))) \
     build/Blood2Nm.dsw:Release_AddOn:ClientShellDLL_NM,ObjectDLL_NM,ClientRes_NM,CoolServ_NM
 
 # ---------------------------------------------------------------------------
@@ -217,12 +217,16 @@ $(PREBUILT): src/Blood2/Misc/%.lib: $(PREBUILT_DIR)/%.lib
 .PHONY: prebuilt
 prebuilt: $(PREBUILT)
 
-# The game's client links LTGUIMgr.lib only through LTGUIMgr.h's #pragma
-# comment(lib): named on its link too (ext/tools/dsp2mk.py, XLIBS_), so
-# that the scoreboard reads it. Retail's layout is the same either way: the
-# library's members are the first that the link pulls in from a library.
-XLIBS_ClientShellDLL    := src/Blood2/Misc/LTGUIMgr.lib
-XLIBS_ClientShellDLL_NM := src/Blood2/Misc/LTGUIMgr.lib
+# The game's client links LTGUIMgr.lib and BareList.lib, and the server
+# objects BareList.lib, only through their headers' #pragma comment(lib):
+# named on the links too (ext/tools/dsp2mk.py, XLIBS_), so that the
+# scoreboard reads them. Retail's layout is the same either way: the
+# libraries' members are the first that the link pulls in from a library,
+# LTGUIMgr's before BareList's.
+XLIBS_ClientShellDLL    := src/Blood2/Misc/LTGUIMgr.lib src/Blood2/Misc/BareList.lib
+XLIBS_ClientShellDLL_NM := src/Blood2/Misc/LTGUIMgr.lib src/Blood2/Misc/BareList.lib
+XLIBS_ObjectDLL         := src/Blood2/Misc/BareList.lib
+XLIBS_ObjectDLL_NM      := src/Blood2/Misc/BareList.lib
 
 # ---------------------------------------------------------------------------
 # The projects (ext/tools/dsp2mk.py)

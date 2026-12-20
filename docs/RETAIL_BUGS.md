@@ -44,4 +44,17 @@ Fixed in the modern build: <file>, MODERN.md <id>. (Or: not fixed, because ...)
 
 ## The bugs
 
-(none listed yet)
+### A fade item control ignores its "own surfaces" flag
+
+Both game DLL sets: CShell.dll 0x100949e0, NMCShell.dll 0x10098880
+(`CLTGUIFadeItemCtrl::Create`, src/LTGUIMgr/LTGUIFadeItemCtrl.cpp; from
+LTGUIMgr.lib, which the release ships as a binary only). `Create` does
+not copy its `bOwnSurfaces` parameter into `m_bOwnSurfaces`, and the
+constructor does not set `m_bOwnSurfaces`. `Destroy` (CShell.dll
+0x10094ae0) reads this value to decide if it frees the surfaces. Thus the
+value is what was in the memory before. The menus (`CMenuBase` and
+`CMenuCharacter`) always give `TRUE`, so when the value is zero, the
+control does not free its surfaces and they leak. `Create` must set
+`m_bOwnSurfaces=bOwnSurfaces;`.
+
+Not fixed yet.

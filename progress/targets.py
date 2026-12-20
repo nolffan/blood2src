@@ -54,6 +54,9 @@ import os
 REFERENCE = "out/reference"     # build/reference.sh writes it
 OUT = "out/progress"            # each run's functions.csv and summary.json
 DATA = "progress"               # the recorded baseline and the evidence
+# The drives the build's tools see (build/env.sh, MKDEPS_DRIVES): a link
+# response file names build.mk's XLIBS_ libraries on S:.
+DRIVES = {"s": "src", "t": "ext/toolchains"}
 
 # Every hex address cited in these source trees marks the address
 # `attempted` in a target with `cites`.
@@ -74,7 +77,7 @@ DRIVER_OBJS = set()
 # left out of our side, so that what they put in our images neither matches
 # nor counts as ours. A library comes off this list when we build it.
 # OUR_LIBS: the ones we build (build/build.mk's OUR_LIBS), scored as ours.
-OUR_LIBS = []
+OUR_LIBS = ["LTGUIMgr", "BareList"]
 PREBUILT_LIBS = sorted(f for f in os.listdir(os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "reference/Misc"))
     if f.endswith(".lib") and f[:-4] not in OUR_LIBS)
