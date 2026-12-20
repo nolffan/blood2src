@@ -17,8 +17,11 @@
 // translation unit (progress/COMPILERS.md, ext/tools/guides/
 // 23_declaration_count.md). The shipped object came from a translation
 // unit with more of them than the source release has. These unused
-// declarations stand in for them; they make no code or data.
+// declarations stand in for them; they make no code or data. The base
+// object needs none of them (or a multiple of eight).
+#ifdef _ADD_ON
 extern int blood2src_pad1;
+#endif
 
 BEGIN_CLASS(GabriellaREV)
 	ADD_STRINGPROP(AIState, "PASSIVE")     \
