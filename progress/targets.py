@@ -140,17 +140,18 @@ TARGETS = [
          shipped=REFERENCE + "/BLOOD2SV.EXE", stem="BLOOD2SV",
          built="src/Blood2/Blood2Serv/Release/Blood2Sv.exe", optional=True,
          third_party=PREBUILT_LIBS,
-         # provisional: MFC (nafxcw.lib) from occmgr.obj (0x409402),
-         # libcmt.lib from onexit.obj (0x40ec60), MFC again from 0x420ce9
-         app=[(0x00401000, 0x00409402)]),
+         # pinned from our map: MFC (nafxcw.lib) from apphelpx.obj's
+         # AfxGetMainWnd (0x4092c0), libcmt.lib from onexit.obj (0x40ec60),
+         # MFC again from 0x420ce9
+         app=[(0x00401000, 0x004092c0)]),
     dict(label="B2NMSRV.EXE", what="the dedicated server (The Nightmare Levels)",
          kind="image",
          shipped=REFERENCE + "/B2NMSRV.EXE", stem="B2NMSRV",
          built="src/Blood2/Blood2Serv/ReleaseAddOn/B2NmSrv.exe", optional=True,
          third_party=PREBUILT_LIBS,
-         # provisional: MFC (nafxcw.lib) from occmgr.obj (0x4094b2),
-         # libcmt.lib from onexit.obj (0x40ed10)
-         app=[(0x00401000, 0x004094b2)]),
+         # pinned from our map: MFC (nafxcw.lib) from apphelpx.obj's
+         # AfxGetMainWnd (0x409370), libcmt.lib from onexit.obj (0x40ed10)
+         app=[(0x00401000, 0x00409370)]),
     dict(label="AUTORUN.EXE", what="the disc's autorun menu", kind="image",
          shipped=REFERENCE + "/AUTORUN.EXE", stem="AUTORUN",
          built="src/built/Release/AUTORUN/AUTORUN.EXE", optional=True,

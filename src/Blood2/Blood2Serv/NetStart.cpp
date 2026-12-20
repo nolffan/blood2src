@@ -3209,9 +3209,12 @@ BOOL NetStart_FillSoccerOptions(HWND hDlg)
 
 	s_pNetGame->m_bFriendlyFire   = s_bFriendlyFire;
 	s_pNetGame->m_bNegTeamFrags   = s_bNegTeamFrags;
-	s_pNetGame->m_bOnlyGoalScores = s_bOnlyFlagScores;
+	// RETAIL: 0x4087e0 (BLOOD2SV.EXE) reads s_bOnlyGoalScores and
+	// s_nGoalValue here; the source release reads s_bOnlyFlagScores and
+	// s_nFlagValue.
+	s_pNetGame->m_bOnlyGoalScores = s_bOnlyGoalScores;
 	s_pNetGame->m_bUseTeamSize    = s_bUseTeamSize;
-	s_pNetGame->m_nGoalValue      = s_nFlagValue;
+	s_pNetGame->m_nGoalValue      = s_nGoalValue;
 	s_pNetGame->m_nSocBallSkin    = s_nSocBallSkin;
 
 

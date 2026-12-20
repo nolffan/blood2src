@@ -73,8 +73,8 @@ code, by size, those functions make up.
 | `IMA.DLL` | the music driver (Interactive Music Architecture) | 0 / 88 | 0 / 6,751 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 88 | 0 |
 | `LAUNCH.DLL` | the launcher's command-line DLL | 0 / 41 | 0 / 6,388 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 41 | 0 |
 | `BLOOD2.EXE` | the launcher (The Nightmare Levels') | 0 / 202 | 0 / 31,051 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 202 | 0 |
-| `BLOOD2SV.EXE` | the dedicated server | 189 / 233 | 31,317 / 31,954 bytes | `███████████████████░` 98.0% | 15 | 0 |
-| `B2NMSRV.EXE` | the dedicated server (The Nightmare Levels) | 188 / 232 | 31,526 / 32,163 bytes | `███████████████████░` 98.0% | 15 | 0 |
+| `BLOOD2SV.EXE` | the dedicated server | 190 / 216 | 31,587 / 31,889 bytes | `███████████████████░` 99.0% | 0 | 0 |
+| `B2NMSRV.EXE` | the dedicated server (The Nightmare Levels) | 189 / 215 | 31,796 / 32,098 bytes | `███████████████████░` 99.0% | 0 | 0 |
 | `AUTORUN.EXE` | the disc's autorun menu | 0 / 25 | 0 / 2,604 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 25 | 0 |
 | `CShell.dll` | the game: client | 1,280 / 1,471 | 593,444 / 609,347 bytes | `███████████████████░` 97.3% | 177 | 0 |
 | `Object.lto` | the game: server objects | 2,538 / 3,172 | 613,228 / 656,286 bytes | `██████████████████░░` 93.4% | 6 | 0 |
@@ -85,7 +85,7 @@ code, by size, those functions make up.
 | `SRes.dll` | the game's server resources (a copy of CRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMCRes.dll` | The Nightmare Levels' client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMSRes.dll` | The Nightmare Levels' server resources (a copy of NMCRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **8,089 / 14,703** | **2,512,359 / 3,716,392 bytes** | `█████████████░░░░░░░` **67.6%** | **5,231** | **0** |
+| **All** | | **8,091 / 14,669** | **2,512,899 / 3,716,262 bytes** | `█████████████░░░░░░░` **67.6%** | **5,201** | **0** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `progress/identical.txt`, and

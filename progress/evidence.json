@@ -2,16 +2,16 @@
  "build": {
   "B2NMSRV.EXE": {
    "cmd": "c0e630e2d8e25f07762d0fa2bab13a9287a7c5a669b303af7e714ec99fe66aca",
-   "image": "fa9e7a85f5f616486198413ae3d0abbbeb56b64e62a69928701e0551abaa2459",
+   "image": "c85b52b962c9d52fbfe81b68fc0ea04d86d1f68c51446ac4cca0716d4cb4c4b2",
    "link_command": "cd src/Blood2/Blood2Serv && { printf '%s\\n' 'winmm.lib' '/nologo' '/subsystem:windows' '/machine:I386' '/libpath:..\\misc' '/out:ReleaseAddOn/B2NmSrv.exe' '/map:s:\\Blood2\\Blood2Serv\\ReleaseAddOn\\B2NmSrv.map' 'ReleaseAddOn\\CoolServ.obj' 'ReleaseAddOn\\GameServDlg.obj' 'ReleaseAddOn\\MyGameSpyMgr.obj' 'ReleaseAddOn\\NetStart.obj' 'ReleaseAddOn\\RezFind.obj' 'ReleaseAddOn\\ServerUtils.obj' 'ReleaseAddOn\\Sparam.obj' 'ReleaseAddOn\\StdAfx.obj' 'ReleaseAddOn\\Utils.obj' 'ReleaseAddOn\\CoolServ.res' > /repo/out/release-tree/src/Blood2/Blood2Serv/ReleaseAddOn/B2NmSrv.exe.rsp; } && WINEPREFIX=/repo/out/release-tree/.wine/drives WINEPATH='t:\\msvc-5.00-7303\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-5.00-7303\\INCLUDE;t:\\msvc-5.00-7303\\MFC\\INCLUDE;s:\\blood2src' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-5.00-7303\\LIB;t:\\msvc-5.00-7303\\MFC\\LIB' wine /repo/out/release-tree/ext/toolchains/msvc-5.00-7303/BIN/link.exe '@s:\\Blood2\\Blood2Serv\\ReleaseAddOn\\B2NmSrv.exe.rsp'",
-   "map": "79b040bdc41113f6c6960b1a201e9b291cc58a913bca7e50f712f9a81475564e",
+   "map": "e991132f35cbc0bf501c0ee6dde9cacb51436cce8e6e552a27b2b0aba484713c",
    "rsp": "0597eafaef51ecd94b3eae349ad6f4247483a3a0a134bb3748c33267bcdfc41a"
   },
   "BLOOD2SV.EXE": {
    "cmd": "e77daf38bea73a1039120674c1ff1dcffa7bc710eb39e7f8cb9713b3674fffa3",
-   "image": "c3c260d6d354ef07834a80b117aea90026657f739676e8a4af5886aa325b8565",
+   "image": "65f7c38cd5b955c4009f8a4bc810204a8802c885bf83a34c3916a44f3241217d",
    "link_command": "cd src/Blood2/Blood2Serv && { printf '%s\\n' 'winmm.lib' '/nologo' '/subsystem:windows' '/machine:I386' '/libpath:..\\misc' '/out:Release/Blood2Sv.exe' '/map:s:\\Blood2\\Blood2Serv\\Release\\Blood2Sv.map' 'Release\\CoolServ.obj' 'Release\\GameServDlg.obj' 'Release\\MyGameSpyMgr.obj' 'Release\\NetStart.obj' 'Release\\RezFind.obj' 'Release\\ServerUtils.obj' 'Release\\Sparam.obj' 'Release\\StdAfx.obj' 'Release\\Utils.obj' 'Release\\CoolServ.res' > /repo/out/release-tree/src/Blood2/Blood2Serv/Release/Blood2Sv.exe.rsp; } && WINEPREFIX=/repo/out/release-tree/.wine/drives WINEPATH='t:\\msvc-5.00-7303\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-5.00-7303\\INCLUDE;t:\\msvc-5.00-7303\\MFC\\INCLUDE;s:\\blood2src' LIB='t:\\dxsdk-6.0\\lib;t:\\msvc-5.00-7303\\LIB;t:\\msvc-5.00-7303\\MFC\\LIB' wine /repo/out/release-tree/ext/toolchains/msvc-5.00-7303/BIN/link.exe '@s:\\Blood2\\Blood2Serv\\Release\\Blood2Sv.exe.rsp'",
-   "map": "52a9f99eb8faa4ea75dda1dfdba02e0a2ef3a424ffc07104cecd9fe02f66c206",
+   "map": "952a5fc38c2a8cfb3d3cdb0ddcf89fb2a6d65f78482641619a73676d71ca3b3c",
    "rsp": "0533f3f3a2dd43e823523b584766529098a41431c4cdbef59c424e00f8d75af5"
   },
   "CRes.dll": {
@@ -66,7 +66,7 @@
  "config": {
   "progress/COMPILERS.md": "b51bb3801bbabe7d39b0628f4390266a6a8ea1fe11c1ad3e1d9923289d4adf89",
   "progress/reference.sha256": "da04d58bde96d78985f0e03074557d001cd65e15d12fb65d1de610558944e186",
-  "progress/targets.py": "9768edd1a7d42b8ac636de63b6f19eeaba9da053e9b251edd240bb5a6374e031"
+  "progress/targets.py": "5bec5078a63e954b6884b21c6cd94242fc08b0cbeeb679ee90696a46fdf1fc66"
  },
  "reference": {
   "out/reference/AUTORUN.EXE": "4e7e34c3f894643d569fe25e26f4afef8c8a9a630197e5ea68ca5f0de1e56877",
@@ -91,8 +91,8 @@
   "out/reference/SRes.dll": "acbd1df00c38a3e1af070048cc09d4fe150c0c1c69b613734167e358797333e0"
  },
  "result": {
-  "out/progress/functions.csv": "40c624bbf1218e45c22bbf3137b24627c122c067cf0f12950e8257338d0d05fb",
-  "out/progress/summary.json": "da801dd581e41c8e29e42193b7bc7b3ced8a2166db991d339d2ab5d0b6699efd"
+  "out/progress/functions.csv": "c74a7ef12c59aaa7173accf05a28e14e0258973579804003c69385d5ba436964",
+  "out/progress/summary.json": "2435a7167fd114cd61000bded20d52a043844fd8f225807ca860a5fb3168c4a5"
  },
  "source": {
   "revision": null
