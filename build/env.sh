@@ -84,9 +84,23 @@ blood2src_release_tree() {
 # Compile and link through build/build.mk, in this tree (run it after
 # blood2src_release_tree): every listed target, BLOOD2SRC_JOBS at a time
 # (default: one per CPU), each job's output kept together.
+#
+# The build's Wine prefix gets one wineserver for the whole build, started
+# before make and stopped after it. Without it, each tool run of the
+# /YX chains (one compile at a time) starts Wine and its services again,
+# which is slow. Also, when two programs start Wine at the same time,
+# both can wait for the new wineserver without end (seen with a lib.exe
+# and a cl.exe at the start of a build).
 blood2src_make() {
+    local pfx="$REPO/.wine/drives" warm="" rc=0
+    if [ -f "$pfx/.ready" ]; then
+        WINEPREFIX="$pfx" wineserver -p && \
+            WINEPREFIX="$pfx" WINEDEBUG=-all timeout 120 wine cmd /c rem >/dev/null 2>&1 && warm=1
+    fi
     make -C "$REPO" -f build/build.mk --no-print-directory -Otarget \
-        -j"${BLOOD2SRC_JOBS:-$(nproc)}" "$@"
+        -j"${BLOOD2SRC_JOBS:-$(nproc)}" "$@" || rc=$?
+    [ -n "$warm" ] && WINEPREFIX="$pfx" wineserver -k
+    return $rc
 }
 
 # ---------------------------------------------------------------------------
