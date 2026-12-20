@@ -129,6 +129,71 @@ functions need different counts, and declarations that are put after a
 function can change that function. Thus one block of declarations
 cannot make all of this file's functions identical.
 
+### Ties: the line layout
+
+The order of the inline functions that VC5 writes at the end of an
+object (the COMDAT sections) changes with the size of the line-number
+data of the translation unit. This is a different tie from the
+declaration count above. Tests on `SFXMgr.cpp` (`CShell.dll`, 2026-12-20):
+
+* Each source line that has a statement adds a record. A line with
+  only a comment, or a blank line, adds no record. Many statements on
+  one line add one record.
+* A record for a line number of 128 or more is larger. Blank lines
+  thus change the order only if they move lines with statements from
+  below 128 to 128 or more. After the first 128 lines, blank lines have
+  no effect. `#line 200` at the top has the same effect as blank lines
+  that move all lines past 127. Line numbers of 65536 or more change
+  much more of the object.
+* The order does not change at each step. It changes only at some
+  totals. In `SFXMgr.cpp`, 7 blank lines before line 121 changed the
+  order, 14 changed it again, and blank lines before `Init` changed it
+  when the first statement of `Init` came to line 128.
+* Empty statements (`;`, one on each line) add records and make no
+  code. Thus they move the total in small steps. 96 of them at the
+  start of `CreateSFX` give retail's order of `??_GCMarkSFX`,
+  `??0CBaseLineSystemFX`, `??0CPickupObjectFX` and `??0CFlashlightFX`
+  (72 to about 150 give it). The add-on build has more statements (the
+  `_ADD_ON` cases), and already had retail's order.
+* The declaration count, the order of the includes, the precompiled
+  header and `/Zm` did not change this order.
+
+The line layout did not change the code of a function in these tests:
+`CLTGUIFadeColorCtrl::GetCurrentColor` (blank lines, empty statements,
+`#line`) and `Fanatic::AI_STATE_Escape_RunAway`, `CWeapon::
+UpdateMuzzleFlash`, `CPlayerObj::HandleMovement` (blank lines, empty
+statements) stayed the same. Use the line layout for the order of
+inline functions in an object, and the declaration count for ties in
+the code of a function.
+
+### Ties: where to put the declarations
+
+Declarations in three places have different effects. Search all three:
+
+* Before the function, and at the end of the file. A function gets its
+  ties from the count before it and from the count in all the file. A
+  grid of the two counts (0 to 15 each) found a pair that makes
+  `AI_STATE_Escape_RunAway` retail's in `Fanatic.cpp` (5 and 11) and in
+  `CivilianAI.cpp` (9 and 3), in both builds. A count at one place only
+  did not find one.
+* Before the includes. These also change the numbers of the symbols of
+  the headers. `CWeapon::UpdateMuzzleFlash` (operand order) did not
+  change with any count after the includes (256 pairs), but 44 to 48
+  before the includes make it retail's. `CPlayerObj::HandleMovement`
+  needs 130 to 240 there (0 to 120 do not change it). Thus also try
+  large counts before the includes.
+* Unused local variables in the function have the same effect as
+  declarations at that place.
+
+Score each candidate at the function's retail address, and compile it
+like the build: with the `.pch` that the chain has at that file (not a
+new one). A compile without the chain's `.pch` can give other ties.
+
+`CLTGUIFadeColorCtrl::GetCurrentColor` (`CShell.dll` 0x10094dc0, 15
+bytes) did not become retail's: declarations, blank lines, empty
+statements, `#line`, six forms of its source and some compiler options
+gave only two different results, and neither is retail's.
+
 ## The linker: link 5.10.7287 (not held)
 
 The row `Linker510` build 7287 (x1) is not the linker's own row. It is
