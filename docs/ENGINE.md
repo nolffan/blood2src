@@ -438,7 +438,14 @@ The findings:
 * The names of static functions change the code of `icl-3.0` `/Qip`:
   with some names, a static function gets a stack entry, not the
   register entry. The staging files use names that give the retail
-  code. These names are not the original names.
+  code. These names are not the original names. The cause (shogosrc,
+  2026-12-20): with `/Qip`, `icl` does not expand a function, and does
+  not give it the register entry, when its name contains one of these
+  words, in any case: init, abort, denied, err, exit, fail, fatal,
+  fault, halt, interrupt, invalid, quit, rare, stop, timeout, trace,
+  trap, warn. For example, `d3d_InitClipVertsLM` contains "init".
+  `mcpcom -mIPOPT_trace=8` shows the decisions. Thus a retail function
+  with the register entry does not have one of these words in its name.
 * D3D-N2 (0x10009000, 656 bytes; the rows 0x10009160 and 0x100091e9 are
   parts of it) is Shogo's inline `d3d_LightGouraudPoly`
   (`drawgouraud.cpp`) as a function. 0x100378d0 is the same code for the
