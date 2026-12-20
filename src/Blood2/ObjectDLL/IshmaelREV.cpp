@@ -442,6 +442,22 @@ void IshmaelREV::ComputeState(int nStimType)
 // DESCRIPTION	: 
 // RETURN TYPE	: void 
 // ----------------------------------------------------------------------- //
+// RETAIL: Visual C++ 5.0 breaks ties (the order of equal operands, the
+// stack slots of equal temporaries) by the count of declarations in the
+// translation unit (progress/COMPILERS.md, ext/tools/guides/
+// 23_declaration_count.md). A function gets its ties from the count
+// before it and from the count in all the file. The shipped add-on
+// object came from a translation unit with more declarations than the
+// source release has. These unused declarations (11 here and 11 at the
+// end of the file) make IshmaelREV::AI_STATE_AttackClose and AI_STATE_AttackFar
+// retail's in the add-on build. They make no code or data. The base
+// build is retail's without them.
+#ifdef _ADD_ON
+extern int blood2src_pad1, blood2src_pad2, blood2src_pad3, blood2src_pad4,
+    blood2src_pad5, blood2src_pad6, blood2src_pad7, blood2src_pad8,
+    blood2src_pad9, blood2src_pad10, blood2src_pad11;
+#endif
+
 
 void IshmaelREV::AI_STATE_AttackClose()
 {
@@ -620,3 +636,10 @@ void IshmaelREV::AI_STATE_Teleport()
 
 	return;
 }
+
+// RETAIL: more unused declarations (see IshmaelREV::AI_STATE_AttackClose).
+#ifdef _ADD_ON
+extern int blood2src_pad12, blood2src_pad13, blood2src_pad14, blood2src_pad15,
+    blood2src_pad16, blood2src_pad17, blood2src_pad18, blood2src_pad19,
+    blood2src_pad20, blood2src_pad21, blood2src_pad22;
+#endif
