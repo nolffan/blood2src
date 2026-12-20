@@ -454,10 +454,17 @@ void Fanatic::AI_STATE_AttackFar()
 	return;
 }
 
+// RETAIL: more unused declarations (see the top of the file). A function
+// gets its ties from the count of declarations before it and from the
+// count in all the file. These 5 and the 11 at the end of the file make
+// AI_STATE_Escape_RunAway retail's in both builds (its stack slots).
+extern int blood2src_pad8, blood2src_pad9, blood2src_pad10, blood2src_pad11,
+    blood2src_pad12;
+
 // ----------------------------------------------------------------------- //
 // ROUTINE		: Fanatic::AI_STATE_Escape
-// DESCRIPTION	: 
-// RETURN TYPE	: void 
+// DESCRIPTION	:
+// RETURN TYPE	: void
 // ----------------------------------------------------------------------- //
 
 void Fanatic::AI_STATE_Escape_RunAway()
@@ -843,4 +850,9 @@ void Fanatic::CacheFiles()
 
 	CacheSoundFile("footstep");
 }
+
+// RETAIL: more unused declarations (see AI_STATE_Escape_RunAway).
+extern int blood2src_pad13, blood2src_pad14, blood2src_pad15, blood2src_pad16,
+    blood2src_pad17, blood2src_pad18, blood2src_pad19, blood2src_pad20,
+    blood2src_pad21, blood2src_pad22, blood2src_pad23;
 
