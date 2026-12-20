@@ -135,8 +135,8 @@ Interactive Music Architecture runtime.
 |---|---|---|---|
 | 1 | `scaffold`: submodules (`ext/tools`, `ext/toolchains`), the build image, `make retail`/`reference`/`progress`, `targets.py`, the source release archived in `../blood2` | -- | done (below) |
 | 2 | `import`: the source release into `src/`, as it is, with its EULA, and `docs/LICENSE_NOTES.md` | 1 | done (below) |
-| 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` for Visual C++ 5.0 under Wine, `build/all.sh` assembling a game directory, `build/variant.sh` (debug, modern) | 2 | |
-| 4 | `game`: `CShell.dll`, `Object.lto`, `CRes.dll` (Release), the AddOn set (`NMCShell.dll`, ...), `SRes.dll` (a copy of `CRes.dll`), and the two dedicated servers; the prebuilt `Misc` libraries rebuilt (or reconstructed: `StdLith.lib`, `LTGUIMgr.lib`, `GameSpyMgr.lib`, `BareList.lib`) | 3 | |
+| 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` for Visual C++ 5.0 under Wine, `build/all.sh` assembling a game directory, `build/variant.sh` (debug, modern) | 2 | done (below); the game directory is package 7's |
+| 4 | `game`: `CShell.dll`, `Object.lto`, `CRes.dll` (Release), the AddOn set (`NMCShell.dll`, ...), `SRes.dll` (a copy of `CRes.dll`), and the two dedicated servers; the prebuilt `Misc` libraries rebuilt (or reconstructed: `StdLith.lib`, `LTGUIMgr.lib`, `GameSpyMgr.lib`, `BareList.lib`) | 3 | started (below) |
 | 5 | `engine`: `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`, `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`, `DE_MSG.DLL`, from the retail disassembly, the SDK headers and the tools; with `../shogosrc` | 3 | |
 | 6 | `launcher`: `BLOOD2.EXE`, `LAUNCH.DLL`, `AUTORUN.EXE` (needs VC5's MFC) | 3 | |
 | 7 | `boot`: the built binaries in the game under Wine, to the menu, a level of each game, saving and loading, multiplayer with the dedicated server (`make test`) | 4-6 | |
@@ -176,8 +176,53 @@ text file in LF line endings. `ClientRes/credits.txt` and
 
 The include paths of the projects are `..\AppHeaders`, `..\Shared` and
 `..\Misc`: the six folders must stay beside each other. The ClientShell's
-lobby code needs `dplobby.h` (DirectX 6 SDK; not in `ext/toolchains/`: see
-open questions).
+lobby code needs `dplobby.h` (the DirectX 6 SDK, `ext/toolchains/dxsdk-6.0`).
+
+### 3. build
+
+Done. `build/build.mk` (avp2src's, for Visual C++ 5.0) builds the four
+project files of the release through `ext/tools/dsp2mk.py`. The release
+has no workspace: `build/Blood2.dsw` builds their "Release" configuration
+(Blood II, into `src/Blood2/`), `build/Blood2Nm.dsw` their "Release AddOn"
+configuration (The Nightmare Levels, `_ADDON`, into `src/Blood2Nm/`; its
+projects have the suffix `_NM`). `dsp2mk.py` now applies a source file's
+own `ADD RSC` (`ClientRes.rc`: `/d "_REG"`). `build/env.sh` and
+`build/compile.sh` build in `out/release-tree/`, without the
+`BLOOD2SRC_MODERN` and `BLOOD2SRC_DEBUG` blocks; `build/variant.sh` builds
+`make debug`, `make modern` and `make modern-debug` in `out/build-*/`;
+`build/all.sh` (`make`) compiles. A game directory is package 7's.
+
+- `msvc-5.00-7303` (VC5 SP3) with its MFC, the DirectX 6.0 SDK, and the
+  `rc` of `msvc-6.00-9782` (`progress/COMPILERS.md`).
+- `SRes.dll` is a copy of `CRes.dll`, as in retail.
+- The four prebuilt libraries are copied from `progress/reference/Misc/`
+  into `src/Blood2/Misc/`, and are left out of our side of the score
+  (`targets.py`: `PREBUILT_LIBS`, `third_party`).
+
+### 4. game
+
+Started. With the release as it is, and the flags of its project files
+(Release: `CShell.dll` `/G5 /Ot /Oi /Oy /Ob1`, `Object.lto` `/G5 /O2`):
+`CShell.dll` 93.1 %, `Object.lto` 93.4 %, `NMCShell.dll` 93.2 %,
+`NMObject.lto` 93.3 %, `BLOOD2SV.EXE` and `B2NMSRV.EXE` 98.0 %
+byte-identical, and every resource of the four resource DLLs (8,389
+functions and 372 resources recorded). VC6 and Shogo's hybrid compiler
+give much less (`progress/COMPILERS.md`).
+
+To do:
+
+- The functions that are not identical: the source of 2.1 is not exactly
+  the source of the retail DLLs (`RETAIL:` changes), or a function is
+  different only in its layout.
+- The unwritten functions of the game DLLs (178 in each `CShell.dll`):
+  mostly the code of the prebuilt libraries, which is left out of our
+  side. Rebuild `StdLith.lib` (VC6 in the release, so not the retail
+  code), `LTGUIMgr.lib`, `GameSpyMgr.lib` and `BareList.lib` from the
+  retail code, in VC5.
+- One function of ours is unplaced in each `CShell.dll`:
+  `CMoArray<MenuDisplayResolution_t>::Insert` (`MenuDisplay.cpp`, 547
+  bytes). Find why the retail DLL has no such function (it was recorded
+  with `ACCEPT_LOSSES`).
 
 ### 5. engine
 
@@ -198,17 +243,11 @@ default, settings beside the executable, and multiplayer through OpenSpy.
 
 ## Open questions
 
-* **The compiler revision.** The linker is 5.10.7287; `ext/toolchains/`
-  has 5.10.7303 (VC5 SP3). Find the service pack of 7287 and, if the code
-  of SP3's compiler does not match, add that compiler
-  (`progress/COMPILERS.md`).
-* **VC5's MFC.** Needed for `BLOOD2.EXE`, the two dedicated servers and
-  `AUTORUN.EXE`. Not in `ext/toolchains/`.
+* **The linker revision.** Retail was linked with link 5.10.7287 (the
+  row of the exports object; `progress/COMPILERS.md`); we link with
+  5.10.7303. Not held, not found.
 * **The renderers' `.data1` and `CONST` sections**: Intel C/C++, hand
   assembly, or MASM? (`progress/COMPILERS.md`).
-* **The DirectX 6 SDK** (`dplobby.h`, `ddraw.h`, `d3d.h`, `dinput.h` of
-  DirectX 6) for the game and the engine. `ext/toolchains/` has DirectX
-  8.1 and 9.0 only.
 * **The unidentified runs** between the runtime runs of `SERVER.DLL`
   (0x1003d3b0..0x100406e0) and `SOFTSND.DLL` (0x1000ea0c..0x10010c40).
 * **The CD check.** The launcher asks for *The Nightmare Levels'* disc

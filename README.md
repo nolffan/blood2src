@@ -46,7 +46,10 @@ make help                       # everything else
 
 Started. The retail game installs from its discs, and the scoreboard
 scores every retail binary against our build. Monolith's source release is
-in `src/` (`docs/LICENSE_NOTES.md` tells what is whose). `docs/PLAN.md` is the plan,
+in `src/` (`docs/LICENSE_NOTES.md` tells what is whose), and `make` builds
+both games' DLLs and both dedicated servers from it with Visual C++ 5.0
+under Wine: about 93 % of the game code and 98 % of the servers are
+already byte-identical to retail. `docs/PLAN.md` is the plan,
 package by package.
 
 ## Progress
@@ -70,19 +73,19 @@ code, by size, those functions make up.
 | `IMA.DLL` | the music driver (Interactive Music Architecture) | 0 / 88 | 0 / 6,751 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 88 | 0 |
 | `LAUNCH.DLL` | the launcher's command-line DLL | 0 / 41 | 0 / 6,388 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 41 | 0 |
 | `BLOOD2.EXE` | the launcher (The Nightmare Levels') | 0 / 202 | 0 / 31,051 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 202 | 0 |
-| `BLOOD2SV.EXE` | the dedicated server | 0 / 259 | 0 / 32,211 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 259 | 0 |
-| `B2NMSRV.EXE` | the dedicated server (The Nightmare Levels) | 0 / 255 | 0 / 32,420 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 255 | 0 |
+| `BLOOD2SV.EXE` | the dedicated server | 189 / 233 | 31,317 / 31,954 bytes | `███████████████████░` 98.0% | 15 | 0 |
+| `B2NMSRV.EXE` | the dedicated server (The Nightmare Levels) | 188 / 232 | 31,526 / 32,163 bytes | `███████████████████░` 98.0% | 15 | 0 |
 | `AUTORUN.EXE` | the disc's autorun menu | 0 / 25 | 0 / 2,604 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 25 | 0 |
-| `CShell.dll` | the game: client | 0 / 1,683 | 0 / 609,346 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 1,683 | 0 |
-| `Object.lto` | the game: server objects | 0 / 3,280 | 0 / 656,285 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 3,280 | 0 |
-| `NMCShell.dll` | The Nightmare Levels: client | 0 / 1,697 | 0 / 625,373 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 1,697 | 0 |
-| `NMObject.lto` | The Nightmare Levels: server objects | 0 / 3,390 | 0 / 678,772 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 3,390 | 0 |
+| `CShell.dll` | the game: client | 1,244 / 1,472 | 567,110 / 609,347 bytes | `██████████████████░░` 93.0% | 178 | 1 |
+| `Object.lto` | the game: server objects | 2,538 / 3,172 | 613,228 / 656,286 bytes | `██████████████████░░` 93.4% | 6 | 0 |
+| `NMCShell.dll` | The Nightmare Levels: client | 1,243 / 1,471 | 583,137 / 625,374 bytes | `██████████████████░░` 93.2% | 178 | 1 |
+| `NMObject.lto` | The Nightmare Levels: server objects | 2,615 / 3,289 | 633,373 / 678,773 bytes | `██████████████████░░` 93.3% | 5 | 0 |
 | `DE_MSG.DLL` | the engine's messages, not in the total | 0 / 8 resources | 0 / 3,322 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 8 | -- |
-| `CRes.dll` | the game's client resources, not in the total | 0 / 93 resources | 0 / 106,095 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 93 | -- |
-| `SRes.dll` | the game's server resources (a copy of CRes.dll), not in the total | 0 / 93 resources | 0 / 106,095 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 93 | -- |
-| `NMCRes.dll` | The Nightmare Levels' client resources, not in the total | 0 / 93 resources | 0 / 106,095 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 93 | -- |
-| `NMSRes.dll` | The Nightmare Levels' server resources (a copy of NMCRes.dll), not in the total | 0 / 93 resources | 0 / 106,095 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 93 | -- |
-| **All** | | **0 / 15,400** | **0 / 3,716,902 bytes** | `░░░░░░░░░░░░░░░░░░░░` **0.0%** | **15,400** | **0** |
+| `CRes.dll` | the game's client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
+| `SRes.dll` | the game's server resources (a copy of CRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
+| `NMCRes.dll` | The Nightmare Levels' client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
+| `NMSRes.dll` | The Nightmare Levels' server resources (a copy of NMCRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
+| **All** | | **8,017 / 14,705** | **2,459,691 / 3,716,392 bytes** | `█████████████░░░░░░░` **66.1%** | **5,233** | **2** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `progress/identical.txt`, and

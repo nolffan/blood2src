@@ -1,0 +1,279 @@
+# build/build.mk -- every compile and link of the game, as one Makefile.
+#
+# Monolith's Visual C++ 5.0 project files (src/Blood2/*/*.dsp, the source
+# release's own) as Developer Studio would build them: ext/tools/dsp2mk.py
+# reads a workspace and its project files and writes the rules
+# (.build/*.mk) -- every compile with the flags its project's configuration
+# gives it, one source per compile, every library and link. `make -j` then
+# runs the compiles of every binary at once, and a rebuild redoes only what
+# changed: an object is rebuilt when its source, a header it includes
+# (ext/tools/mkdeps.py finds them), or its command line changes (the line
+# is kept in <object>.cmd), a binary when any of its inputs does.
+#
+# The release has no workspace, only its four projects. build/Blood2.dsw
+# and build/Blood2Nm.dsw are ours: the same four project files, built in
+# their "Release" configuration for Blood II and in their "Release AddOn"
+# configuration (_ADDON) for The Nightmare Levels. A project of the second
+# workspace has the name of the first's with _NM (ClientShellDLL_NM, ...):
+# its objects go to ReleaseAddOn\ and its binaries to src/Blood2Nm/ (the
+# game DLLs) or Blood2Serv\ReleaseAddOn\ (the dedicated server), as the
+# project files say.
+#
+# It is run from the root of the tree being built, never from a checkout:
+# build/compile.sh runs it in out/release-tree/ (src/ without its variant
+# blocks, build/env.sh) and build/variant.sh in out/build-<variant>/, as
+#
+#   make -f build/build.mk -j<N> [target...]
+#
+# Targets: all (the default: the projects in WORKSPACES, below); a project
+# by its workspace name; any single output.
+#
+# The compilers see the tree's src/ as drive S: and ext/toolchains/ as T:,
+# so they see the same paths wherever the tree is.
+#
+# From the environment (build/variant.sh sets them; empty for the legacy
+# build, whose command lines are then exactly the project files' ones):
+#   BLOOD2SRC_CFLAGS   appended to every compile (/D BLOOD2SRC_MODERN, /Z7 ...)
+#   BLOOD2SRC_LDFLAGS  put first on every link
+#   BLOOD2SRC_RCFLAGS  put first on every resource compile
+
+ROOT := $(CURDIR)
+SHELL := /bin/bash
+.SUFFIXES:
+.DELETE_ON_ERROR:
+MAKEFLAGS += --no-builtin-rules --no-builtin-variables
+.DEFAULT_GOAL := all
+
+ifeq ($(wildcard $(ROOT)/src/Blood2/ClientShellDLL/ClientShellDLL.dsp),)
+$(error run build/build.mk from the root of a tree, as build/compile.sh does)
+endif
+
+empty :=
+space := $(empty) $(empty)
+comma := ,
+tab := $(empty)	$(empty)
+define nl
+
+
+endef
+# one shell word per make word, quoted: Windows paths keep their backslashes
+q = $(foreach w,$(1),'$(subst ','\'',$(w))')
+
+BLOOD2SRC_CFLAGS  ?=
+BLOOD2SRC_LDFLAGS ?=
+BLOOD2SRC_RCFLAGS ?=
+
+# The workspaces: <dsw>:<configuration, _ for a space>:<projects>.
+#   build/Blood2.dsw    Blood II: CShell.dll, Object.lto, CRes.dll
+#   build/Blood2Nm.dsw  The Nightmare Levels: the same projects, "Release
+#                       AddOn", into src/Blood2Nm/
+#   CoolServ, CoolServ_NM  the dedicated servers, BLOOD2SV.EXE and
+#                       B2NMSRV.EXE (MFC, static), into the Release and
+#                       ReleaseAddOn directories of Blood2Serv
+WORKSPACES := \
+    build/Blood2.dsw:Release:ClientShellDLL,ObjectDLL,ClientRes,CoolServ \
+    build/Blood2Nm.dsw:Release_AddOn:ClientShellDLL_NM,ObjectDLL_NM,ClientRes_NM,CoolServ_NM
+
+# ---------------------------------------------------------------------------
+# Wine and the toolchains
+export WINEDEBUG := -all
+export WINEDLLOVERRIDES := mscoree,mshtml=
+WINE := wine
+PFX := $(ROOT)/.wine/drives
+
+# The evidence (progress/COMPILERS.md): every binary is Visual C++ 5.0,
+# linked by link 5.10 (build 7287 where the linker writes a Rich row), with
+# VC5's libcmt.lib and cvtres 5.00.1668. ext/toolchains/ has VC5 with
+# Visual Studio 97 SP3 (msvc-5.00-7303: c2 11.00.7303, link 5.10.7303,
+# cvtres 5.00.1668): its compiler, linker, librarian, headers and
+# libraries. It has no resource compiler; rc writes no Rich row, and VC6
+# SP6's (msvc-6.00-9782, as our other projects') is used. The DirectX SDK
+# comes first on the paths: DirectX 6.0, as the release's readme says
+# (dplobby.h), and as the retail images' import rows show (the 8034 rows:
+# DirectX 6.0's ddraw.lib, dsound.lib, dplayx.lib are lib 5.12.8034).
+TC      := $(ROOT)/ext/toolchains
+V5      := $(TC)/msvc-5.00-7303
+DXSDK   := $(TC)/dxsdk-6.0
+CL      := $(V5)/BIN/cl.exe
+LINK    := $(V5)/BIN/link.exe
+LIBEXE  := $(V5)/BIN/lib.exe
+RC      := $(TC)/msvc-6.00-9782/Common/MSDev98/Bin/RC.EXE
+
+# Windows paths: src/ is S:, ext/toolchains/ T:, the rest Z:
+wz = z:$(subst /,\,$(1))
+ws = $(if $(filter $(ROOT)/src $(ROOT)/src/%,$(1)),s:$(subst /,\,$(patsubst $(ROOT)/src%,%,$(1))),$(if $(filter $(TC) $(TC)/%,$(1)),t:$(subst /,\,$(patsubst $(TC)%,%,$(1))),$(call wz,$(1))))
+
+# The environment of a tool run. src/blood2src/ (the project's own headers)
+# is on every compiler's include path, last.
+ENV_GAME := WINEPREFIX=$(PFX) WINEPATH='$(call ws,$(V5))\BIN' \
+    INCLUDE='$(call ws,$(DXSDK))\include;$(call ws,$(V5))\INCLUDE;$(call ws,$(V5))\MFC\INCLUDE;$(call ws,$(ROOT)/src/blood2src)' \
+    LIB='$(call ws,$(DXSDK))\lib;$(call ws,$(V5))\LIB;$(call ws,$(V5))\MFC\LIB'
+
+# The prefix: made the first time, then only checked; every tool run waits
+# for it (an order-only prerequisite, so it causes no rebuild).
+$(PFX)/.ready:
+	@echo "   WINE prefix $(@D)"
+	@mkdir -p $(@D) && export WINEPREFIX=$(@D) && { $(WINE) wineboot -i >/dev/null 2>&1; \
+	  for v in TEMP TMP; do $(WINE) reg add 'HKCU\Environment' /v $$v /t REG_SZ /d 'C:\windows\temp' /f >/dev/null 2>&1; done; \
+	  wineserver -w; } && test -f $(@D)/system.reg && touch $@
+.PHONY: wine-drives FORCE
+wine-drives: $(PFX)/.ready
+	@ln -sfn $(ROOT)/src $(PFX)/dosdevices/s:
+	@ln -sfn $(TC) $(PFX)/dosdevices/t:
+
+# ---------------------------------------------------------------------------
+# The machinery
+#
+# Every output's command is a variable, cmd_<output>, that the rule runs and
+# keeps in <output>.cmd. An output whose command differs from the kept one
+# is rebuilt (FORCE): a changed flag, a file added to a link.
+cmd_changed = $(call str_ne,$(strip $(cmd_$(1))),$(strip $(file <$(1).cmd)),FORCE)
+str_ne = $(if $(subst x$(1),,x$(2))$(subst x$(2),,x$(1)),$(3))
+
+OBJECTS :=
+DEPSPEC :=
+TOOLS :=
+
+# $(call compile,<object>,<working dir>,<source as spelled>,<env>,<exe>,<flags>,<prefix>)
+# One compile: `<exe> <flags> <source> $(BLOOD2SRC_CFLAGS)` in <working dir>
+# (the variant flags last: /Oy- must follow the /O2 that implies /Oy).
+define compile
+OBJECTS += $(1)
+cmd_$(1) := cd $(2) && $(4) $(WINE) $(5) $(call q,$(6) $(3) $(BLOOD2SRC_CFLAGS))
+DEPSPEC += $(subst $(space),|,$(1)$(tab)$(2)$(tab)$(3)$(tab)$(strip $(6)))
+$(1): $$(call cmd_changed,$(1)) | $(7)
+endef
+
+# $(call tool,<output>,<prerequisites>,<command>): any other build step
+define tool
+cmd_$(1) := $(3)
+$(1): $$(call cmd_changed,$(1)) $(2)
+TOOLS += $(1)
+endef
+
+# $(call rcfile,<res>,<project dir>,<rc as spelled>,<rc in the tree>,<flags>)
+# What the script can include ext/tools/mkdeps.py finds, as it finds a
+# compile's headers.
+define rcfile
+DEPSPEC += $(subst $(space),|,$(1)$(tab)$(2)$(tab)$(3)$(tab)$(strip $(BLOOD2SRC_RCFLAGS) $(5)))
+$(call tool,$(1),$(4) | wine-drives,\
+    cd $(2) && $(ENV_GAME) $(WINE) $(RC) $(BLOOD2SRC_RCFLAGS) $(call q,$(5) $(3)))
+endef
+
+# $(call library,<lib>,<project dir>,<flags>,<objects>,<objects as the project dir sees them>,<env>,<lib.exe>)
+define library
+$(call tool,$(1),$(4) | wine-drives,\
+    cd $(2) && { printf '%s\n' $(call q,$(3) $(subst /,\,$(5))) > $(1:%=$(ROOT)/%).rsp; } && \
+    $(6) $(WINE) $(7) '@$(call ws,$(ROOT)/$(1)).rsp')
+endef
+
+# $(call binary,<dll or exe>,<project dir>,<flags>,<prerequisites>,<inputs as the project dir sees them>,
+#   <the libraries' precompiled-header objects, as the project dir sees them>,<env>,<link.exe>)
+# Through a response file, as Developer Studio links; with a map beside it.
+# Every link waits for the prebuilt libraries (below), which the projects
+# name only through /libpath and the headers' #pragma comment(lib).
+Z7 := $(findstring /Z7,$(BLOOD2SRC_CFLAGS))
+define binary
+$(call tool,$(1),$(4) | wine-drives prebuilt,\
+    cd $(2) && { printf '%s\n' $(call q,$(BLOOD2SRC_LDFLAGS) $(3) /map:$(call ws,$(ROOT)/$(basename $(1))).map $(subst /,\,$(5) $(if $(Z7),$(6)))) > $(1:%=$(ROOT)/%).rsp; } && \
+    $(7) $(WINE) $(8) '@$(call ws,$(ROOT)/$(1)).rsp')
+endef
+
+# $(call custom,<outputs>,<input>,<project dir>,<commands>): a source's
+# custom build step, its commands run by cmd.exe (the release has none)
+define custom
+$(1) &: $(2) | wine-drives
+	@echo "   GEN  $(1)"
+	@cd $(3) && $(ENV_GAME) $(WINE) cmd /c $(call q,$(4)) >/dev/null
+endef
+
+# ---------------------------------------------------------------------------
+# The prebuilt libraries
+#
+# The release ships StdLith, LTGUIMgr, GameSpyMgr and BareList as binaries
+# only, in Misc\ beside their headers (progress/reference/Misc/, as it
+# came). Until each is built here (docs/PLAN.md, package 4), the links take
+# them from there, into src/Blood2/Misc/, where the projects' /libpath
+# finds them.
+PREBUILT_DIR := progress/reference/Misc
+PREBUILT := $(patsubst $(PREBUILT_DIR)/%,src/Blood2/Misc/%,$(wildcard $(PREBUILT_DIR)/*.lib))
+src/Blood2/Misc/%.lib: $(PREBUILT_DIR)/%.lib
+	@cp $< $@
+.PHONY: prebuilt
+prebuilt: $(PREBUILT)
+
+# ---------------------------------------------------------------------------
+# The projects (ext/tools/dsp2mk.py)
+
+DEPDIR := $(ROOT)/.build
+$(shell mkdir -p $(DEPDIR))
+PROJECTS :=
+WANTED :=
+DSP2MK := python3 ext/tools/dsp2mk.py --drive s=src
+# $(call workspace,<dsw>,<configuration>,<projects, comma-separated>)
+define workspace
+DSP_OK := $$(shell $(DSP2MK) $(1) "$(2)" $(DEPDIR)/$(basename $(notdir $(1))).mk $(subst $(comma), ,$(3)) 2>$(DEPDIR)/dsp2mk-$(basename $(notdir $(1))).log && echo ok)
+ifneq ($$(DSP_OK),ok)
+$$(error ext/tools/dsp2mk.py failed on $(1): $$(file <$(DEPDIR)/dsp2mk-$(basename $(notdir $(1))).log))
+endif
+include $(DEPDIR)/$(basename $(notdir $(1))).mk
+WANTED += $(subst $(comma), ,$(3))
+endef
+$(foreach w,$(WORKSPACES),$(eval $(call workspace,$(word 1,$(subst :, ,$(w))),$(subst _, ,$(word 2,$(subst :, ,$(w)))),$(word 3,$(subst :, ,$(w))))))
+
+.PHONY: all game
+all game: $(WANTED)
+
+# ---------------------------------------------------------------------------
+# The rules all compiles and tools share
+
+dups := $(strip $(foreach o,$(sort $(OBJECTS)),$(if $(word 2,$(filter $(o),$(OBJECTS))),$(o))))
+ifneq ($(dups),)
+$(error two sources compile to one object: $(dups))
+endif
+
+# Under Wine, a compile that uses a precompiled header now and then dies
+# with C1001 (an internal compiler error) or C1060 ("out of heap space")
+# while other compiles run; the same compile run again succeeds, and gives
+# the same object. Those two are retried, up to three tries in all (said so
+# in the log); any other error fails the build at once.
+$(OBJECTS):
+	@echo "   CC   $@"
+	@mkdir -p $(@D) && rm -f $@
+	@for try in 1 2 3; do \
+	  out=$$( { $(cmd_$@); } 2>&1 ); rc=$$?; \
+	  if [ $$rc = 0 ] || [ $$try = 3 ] || ! grep -qE 'error C10(01|60)' <<< "$$out"; then printf '%s\n' "$$out"; break; fi; \
+	  echo "   CC   $@: $$(grep -oE 'error C10(01|60)' <<< "$$out" | head -1), compiling it again"; rm -f $@; \
+	done; exit $$rc
+	@test -f $@ || { echo "error: $@ was not built" >&2; exit 1; }
+	@printf '%s\n' '$(subst ','\'',$(cmd_$@))' > $@.cmd
+
+$(TOOLS):
+	@echo "   GEN  $@"
+	@mkdir -p $(@D) && rm -f $@
+	@$(cmd_$@)
+	@test -f $@ || { echo "error: $@ was not built" >&2; exit 1; }
+	@printf '%s\n' '$(subst ','\'',$(cmd_$@))' > $@.cmd
+
+FORCE:
+
+# Header dependencies (ext/tools/mkdeps.py), brought up to date on every run
+$(file >$(DEPDIR)/deps.spec,$(subst |, ,$(subst $(space),$(nl),$(DEPSPEC))))
+DEPS_OK := $(shell python3 ext/tools/mkdeps.py $(DEPDIR)/deps.spec $(DEPDIR)/deps.mk && echo ok)
+ifneq ($(DEPS_OK),ok)
+$(error ext/tools/mkdeps.py failed)
+endif
+include $(DEPDIR)/deps.mk
+
+# ---------------------------------------------------------------------------
+# SRes.dll: the release has no project for it ("The SRES for Blood 2 is
+# basically a dummy file", its readme). Each game's retail SRes.dll is a
+# byte-identical copy of its CRes.dll.
+src/Blood2/SRes.dll: src/Blood2/CRes.dll
+	@echo "   GEN  $@" && cp $< $@
+src/Blood2Nm/SRes.dll: src/Blood2Nm/CRes.dll
+	@echo "   GEN  $@" && cp $< $@
+.PHONY: ServerRes ServerRes_NM
+ServerRes: src/Blood2/SRes.dll
+ServerRes_NM: src/Blood2Nm/SRes.dll
+all game: ServerRes ServerRes_NM

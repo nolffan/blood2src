@@ -49,6 +49,8 @@ from our .map (which names the library of every function) once there is
 one, as nolf2src did.
 """
 
+import os
+
 REFERENCE = "out/reference"     # build/reference.sh writes it
 OUT = "out/progress"            # each run's functions.csv and summary.json
 DATA = "progress"               # the recorded baseline and the evidence
@@ -65,6 +67,14 @@ SHIPPED_AS = {}
 SHIPPED_ENV = None
 
 DRIVER_OBJS = set()
+
+# The release's prebuilt libraries (Misc/: StdLith, LTGUIMgr, GameSpyMgr,
+# BareList), which our links take from progress/reference/ until each is
+# built here (build/build.mk, "The prebuilt libraries"): Monolith's code,
+# left out of our side, so that what they put in our images neither matches
+# nor counts as ours. A library comes off this list when we build it.
+PREBUILT_LIBS = sorted(f for f in os.listdir(os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "reference/Misc")))
 
 TARGETS = [
     # ---- the engine (LithTech 1.0; no source exists) ----------------------
@@ -128,14 +138,16 @@ TARGETS = [
          app=[(0x00401000, 0x00408db1)]),
     dict(label="BLOOD2SV.EXE", what="the dedicated server", kind="image",
          shipped=REFERENCE + "/BLOOD2SV.EXE", stem="BLOOD2SV",
-         built="src/built/Release/BLOOD2SV/BLOOD2SV.EXE", optional=True,
+         built="src/Blood2/Blood2Serv/Release/Blood2Sv.exe", optional=True,
+         third_party=PREBUILT_LIBS,
          # provisional: MFC (nafxcw.lib) from occmgr.obj (0x409402),
          # libcmt.lib from onexit.obj (0x40ec60), MFC again from 0x420ce9
          app=[(0x00401000, 0x00409402)]),
     dict(label="B2NMSRV.EXE", what="the dedicated server (The Nightmare Levels)",
          kind="image",
          shipped=REFERENCE + "/B2NMSRV.EXE", stem="B2NMSRV",
-         built="src/built/ReleaseAddOn/B2NMSRV/B2NMSRV.EXE", optional=True,
+         built="src/Blood2/Blood2Serv/ReleaseAddOn/B2NmSrv.exe", optional=True,
+         third_party=PREBUILT_LIBS,
          # provisional: MFC (nafxcw.lib) from occmgr.obj (0x4094b2),
          # libcmt.lib from onexit.obj (0x40ed10)
          app=[(0x00401000, 0x004094b2)]),
@@ -148,38 +160,42 @@ TARGETS = [
     # ---- Blood II 2.1's game DLLs (BLOOD2P2.REZ) --------------------------
     dict(label="CShell.dll", what="the game: client", kind="image",
          shipped=REFERENCE + "/CShell.dll", stem="CShell",
-         built="src/built/Release/CShell/CShell.dll", optional=True,
+         built="src/Blood2/CShell.dll", optional=True,
+         third_party=PREBUILT_LIBS,
          # provisional: libcmt.lib from mbscat.obj (0x100967b0)
          app=[(0x10001000, 0x100967b0)]),
     dict(label="Object.lto", what="the game: server objects", kind="image",
          shipped=REFERENCE + "/Object.lto", stem="Object",
-         built="src/built/Release/Object/Object.lto", optional=True,
+         built="src/Blood2/Object.lto", optional=True,
+         third_party=PREBUILT_LIBS,
          # provisional: libcmt.lib from mbscat.obj (0x100a6b20)
          app=[(0x10001000, 0x100a6b20)]),
     dict(label="CRes.dll", what="the game's client resources", kind="resources",
          shipped=REFERENCE + "/CRes.dll", stem="CRes",
-         built="src/built/Release/CRes/CRes.dll", optional=True),
+         built="src/Blood2/CRes.dll", optional=True),
     dict(label="SRes.dll", what="the game's server resources (a copy of CRes.dll)",
          kind="resources",
          shipped=REFERENCE + "/SRes.dll", stem="SRes",
-         built="src/built/Release/SRes/SRes.dll", optional=True),
+         built="src/Blood2/SRes.dll", optional=True),
     # ---- The Nightmare Levels' game DLLs (BLOOD2NM.REZ) -------------------
     dict(label="NMCShell.dll", what="The Nightmare Levels: client", kind="image",
          shipped=REFERENCE + "/NMCShell.dll", stem="NMCShell",
-         built="src/built/ReleaseAddOn/CShell/CShell.dll", optional=True,
+         built="src/Blood2Nm/CShell.dll", optional=True,
+         third_party=PREBUILT_LIBS,
          # provisional: libcmt.lib from mbscat.obj (0x1009a620)
          app=[(0x10001000, 0x1009a620)]),
     dict(label="NMObject.lto", what="The Nightmare Levels: server objects", kind="image",
          shipped=REFERENCE + "/NMObject.lto", stem="NMObject",
-         built="src/built/ReleaseAddOn/Object/Object.lto", optional=True,
+         built="src/Blood2Nm/Object.lto", optional=True,
+         third_party=PREBUILT_LIBS,
          # provisional: libcmt.lib from mbscat.obj (0x100ac620)
          app=[(0x10001000, 0x100ac620)]),
     dict(label="NMCRes.dll", what="The Nightmare Levels' client resources",
          kind="resources",
          shipped=REFERENCE + "/NMCRes.dll", stem="NMCRes",
-         built="src/built/ReleaseAddOn/CRes/CRes.dll", optional=True),
+         built="src/Blood2Nm/CRes.dll", optional=True),
     dict(label="NMSRes.dll", what="The Nightmare Levels' server resources (a copy of NMCRes.dll)",
          kind="resources",
          shipped=REFERENCE + "/NMSRes.dll", stem="NMSRes",
-         built="src/built/ReleaseAddOn/SRes/SRes.dll", optional=True),
+         built="src/Blood2Nm/SRes.dll", optional=True),
 ]

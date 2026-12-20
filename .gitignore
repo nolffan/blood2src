@@ -8,3 +8,21 @@ __pycache__/
 *.log
 # agents' worktrees (ext/tools/agentwt.sh)
 /.worktrees/
+# What the build writes into src/ (build/build.mk, as the project files say):
+# the objects, the game DLLs and what the link writes beside them, the
+# dedicated servers, and the prebuilt libraries copied into Misc/
+/src/Blood2/*/Release/
+/src/Blood2/*/ReleaseAddOn/
+/src/Blood2/*/Debug/
+/src/Blood2/*/DebugAddOn/
+/src/Blood2/*.dll
+/src/Blood2/*.lto
+/src/Blood2/*.lib
+/src/Blood2/*.exp
+/src/Blood2/*.map
+/src/Blood2/*.cmd
+/src/Blood2/*.rsp
+/src/Blood2/Misc/*.lib
+/src/Blood2Nm/
+.build/
+.wine/

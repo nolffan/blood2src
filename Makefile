@@ -1,5 +1,8 @@
 # Blood II: The Chosen and The Nightmare Levels, built from source.
 #
+#   make          build the game DLLs, their resources and the dedicated
+#                 servers of both games (build/all.sh)
+#   make progress how much of the build is byte-identical to the retail game
 #   make retail   install the retail game from your two disc images (once),
 #                 and check it
 #   make help     everything else
@@ -22,17 +25,27 @@ BLOOD2SRC_ISOS ?=
 ISO_MOUNT := $(if $(BLOOD2SRC_ISOS),-v $(abspath $(BLOOD2SRC_ISOS)):/isos:ro -e BLOOD2SRC_ISOS=/isos)
 
 DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
-	-u $(shell id -u):$(shell id -g) -e HOME=/tmp/home \
+	-u $(shell id -u):$(shell id -g) -e HOME=/tmp/home $(if $(JOBS),-e BLOOD2SRC_JOBS=$(JOBS)) \
 	$(if $(BLOOD2SRC_IMAGE_CHECK),-e BLOOD2SRC_IMAGE_CHECK=$(BLOOD2SRC_IMAGE_CHECK)) \
 	$(if $(BLOOD2SRC_SKIP_RETAIL_CHECK),-e BLOOD2SRC_SKIP_RETAIL_CHECK=$(BLOOD2SRC_SKIP_RETAIL_CHECK)) \
 	-v $(CURDIR):/repo -w /repo $(ISO_MOUNT) $(IMAGE)
 
-.PHONY: all image retail retail-list reference progress progress-update progress-ci \
+# Parallel compile jobs inside the build (build/build.mk); empty: one per CPU
+JOBS ?=
+
+.PHONY: all game debug modern modern-debug check-toolchain image retail retail-list reference progress progress-update progress-ci \
 	check-tools shell clean distclean help
 
-all: retail
+all: game
 
 help:
+	@echo "make            build both games' CShell.dll, Object.lto, CRes.dll and SRes.dll"
+	@echo "                (src/Blood2/, src/Blood2Nm/) and both dedicated servers"
+	@echo "                (src/Blood2/Blood2Serv/Release*/), the legacy build"
+	@echo "make debug      the same with symbols and BLOOD2SRC_DEBUG, in out/build-debug/"
+	@echo "make modern     the same with BLOOD2SRC_MODERN, in out/build-modern/"
+	@echo "make modern-debug  both, in out/build-modern-debug/"
+	@echo "                (none of these is ever scored)"
 	@echo "make retail     install the retail game, Blood II with The Nightmare Levels over it,"
 	@echo "                from your two disc images in isos/ into out/retail/blood2-nm-eu/"
 	@echo "                (once), and check it against build/retail-files.txt"
@@ -49,9 +62,24 @@ help:
 	@echo "make clean      remove out/ (and with it the installed retail game)"
 	@echo "make distclean  clean, and remove the docker image too"
 	@echo
-	@echo "Variables: BLOOD2SRC_ISOS=<dir> (your disc images, if not in isos/)"
+	@echo "Variables: JOBS=<n> (parallel compiles; default one per CPU)"
+	@echo "           BLOOD2SRC_ISOS=<dir> (your disc images, if not in isos/)"
 	@echo "           BLOOD2SRC_IMAGE_CHECK=0 (accept images not in isos/SHA256SUMS)"
 	@echo "           IMAGE_BUILD=0 (use the docker image as it is, as CI does)"
+
+# The compilers the build uses (progress/COMPILERS.md): Visual C++ 5.0 SP3
+# with its MFC, the DirectX 6.0 SDK, and VC6 SP6's resource compiler.
+TOOLCHAIN_FILES = ext/toolchains/msvc-5.00-7303/BIN/cl.exe ext/toolchains/msvc-5.00-7303/MFC/LIB/nafxcw.lib \
+	ext/toolchains/dxsdk-6.0/include/dplobby.h ext/toolchains/msvc-6.00-9782/Common/MSDev98/Bin/RC.EXE
+
+game: check-tools check-toolchain image
+	$(DOCKER_RUN) bash build/all.sh
+
+debug modern modern-debug: check-tools check-toolchain image
+	$(DOCKER_RUN) bash build/variant.sh $@
+
+check-toolchain:
+	@for f in $(TOOLCHAIN_FILES); do [ -f $$f ] || { echo "error: $$f is missing -- git submodule update --init, then build the trees (ext/toolchains/README.md)" >&2; exit 1; }; done
 
 # IMAGE_BUILD=0: use $(IMAGE) as it is.
 IMAGE_BUILD ?= 1
@@ -97,7 +125,9 @@ shell: image
 	  -v $(CURDIR):/repo -w /repo $(ISO_MOUNT) $(IMAGE) bash
 
 clean:
-	rm -rf out/
+	rm -rf out/ .build/ .wine/ src/Blood2Nm/ src/Blood2/*/Release/ src/Blood2/*/ReleaseAddOn/
+	rm -f src/Blood2/*.dll src/Blood2/*.lto src/Blood2/*.lib src/Blood2/*.exp src/Blood2/*.map \
+	  src/Blood2/*.cmd src/Blood2/*.rsp src/Blood2/Misc/*.lib
 
 distclean: clean
 	-docker rmi $(IMAGE)

@@ -75,6 +75,25 @@ registry (`WorkingDirectory` and `Nightmares` under
 
 The install has 272 files, 627 MB.
 
+## `make`
+
+`make` builds the game from `src/` (`build/all.sh`, `build/build.mk`):
+both games' `CShell.dll`, `Object.lto`, `CRes.dll` and `SRes.dll`, into
+`src/Blood2/` (Blood II) and `src/Blood2Nm/` (The Nightmare Levels), and
+both dedicated servers, into `src/Blood2/Blood2Serv/Release/` and
+`ReleaseAddOn/`. It does not need the retail game.
+
+The compilers run under Wine in the container. They are Visual C++ 5.0
+with Visual Studio 97 SP3 and its MFC (`msvc-5.00-7303`), the DirectX 6.0
+SDK (`dxsdk-6.0`) and the resource compiler of `msvc-6.00-9782`
+(`progress/COMPILERS.md`). `make check-toolchain` tells you if one is
+missing.
+
+The build compiles a copy of `src/` in `out/release-tree/`, without the
+`BLOOD2SRC_MODERN` and `BLOOD2SRC_DEBUG` blocks, and copies the outputs
+back. `make debug`, `make modern` and `make modern-debug` build in
+`out/build-<variant>/` and never change `src/`.
+
 ## The scoreboard
 
 `make reference` copies the scored binaries into `out/reference/`

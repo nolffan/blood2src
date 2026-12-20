@@ -23,14 +23,14 @@ without `@comp.id`" (tool 0, build 0).
 | `IMA.DLL` | 1998-10-08 | 189 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Provisional |
 | `LAUNCH.DLL` | 1998-09-13 | 210 | 5.10.7287; 5.10 | `msvc-5.00-7303`, Debug | Provisional |
 | `DE_MSG.DLL` | 1999-01-06 | 92 | none; 5.10 | `msvc-5.00-7303` | Provisional |
-| `BLOOD2.EXE` | 1999-02-25 | 676 | none; 5.10 | `msvc-5.00-7303` + VC5's MFC (**not held**) | Needed |
-| `BLOOD2SV.EXE` | 1999-02-20 | 889 | none; 5.10 | `msvc-5.00-7303` + VC5's MFC (**not held**) | Needed |
-| `B2NMSRV.EXE` | 1999-02-20 | 889 | none; 5.10 | `msvc-5.00-7303` + VC5's MFC (**not held**) | Needed |
-| `AUTORUN.EXE` | 1998-10-07 | 583 | none; 5.10 | `msvc-5.00-7303` + VC5's MFC (**not held**) | Needed |
-| `CShell.dll`, `NMCShell.dll` | 1999-02-27 | 456 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Provisional |
-| `Object.lto` | 1999-02-26 | 369 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Provisional |
-| `NMObject.lto` | 1999-02-26 | 370 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Provisional |
-| `CRes.dll`, `SRes.dll`, `NMCRes.dll`, `NMSRes.dll` | 1999-02-24 | 0 | none; 5.10 | `msvc-5.00-7303` (`rc`, `cvtres`, `link`) | Provisional |
+| `BLOOD2.EXE` | 1999-02-25 | 676 | none; 5.10 | `msvc-5.00-7303` with its MFC | Provisional |
+| `BLOOD2SV.EXE` | 1999-02-20 | 889 | none; 5.10 | `msvc-5.00-7303` with its MFC | Proven |
+| `B2NMSRV.EXE` | 1999-02-20 | 889 | none; 5.10 | `msvc-5.00-7303` with its MFC | Proven |
+| `AUTORUN.EXE` | 1998-10-07 | 583 | none; 5.10 | `msvc-5.00-7303` with its MFC | Provisional |
+| `CShell.dll`, `NMCShell.dll` | 1999-02-27 | 456 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Proven |
+| `Object.lto` | 1999-02-26 | 369 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Proven |
+| `NMObject.lto` | 1999-02-26 | 370 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Proven |
+| `CRes.dll`, `SRes.dll`, `NMCRes.dll`, `NMSRes.dll` | 1999-02-24 | 0 | none; 5.10 | `msvc-5.00-7303` (`cvtres`, `link`), `rc` of `msvc-6.00-9782` | Proven |
 
 Every image also has a row of `cvtres` 5.00.1668 (the resources), except
 `LAUNCH.DLL`, `IMA.DLL` and `SOFTSND.DLL`, which have no resources.
@@ -62,35 +62,46 @@ Architecture runtime (`IMUSIC25.DLL`, `MSYNTH25.DLL`, `AM18.DLL`,
   (`# Microsoft Developer Studio Generated Build File, Format Version 5.00`, in
   `../blood2`).
 
-## The linker revision: 5.10.7287 (a gap)
+## The compiler revision: Visual C++ 5.0 SP3 (proven for the game)
 
-Where the linker writes a row for itself, it is `linker` 5.10 build
-**7287**. `ext/toolchains/` has only `msvc-5.00-7303`: Visual C++ 5.0 with
-Visual Studio 97 Service Pack 3 (c2.exe 11.00.7303, link 5.10.7303).
-Build 7287 is older than SP3: probably the linker of Service Pack 1 or 2.
-The compiler of the same service pack can generate code that is different
-from SP3's. Thus:
+The game DLLs and the dedicated servers were built from the source
+release with three compilers, with the release's own flags and no change
+to the source (2026-12-20):
 
-* Start with `msvc-5.00-7303`. If its code does not match, the compiler of
-  build 7287's service pack is necessary. It is not held: find it (a
-  Visual Studio 97 SP1 or SP2 patch, or a Visual C++ 5.0 release with that
-  linker), and add it to `ext/toolchains/`. *Shogo* (`../shogosrc`), on
-  the same engine generation, has the same question.
-* The linker build changes only the Rich header row and possibly the
-  layout. A link with link 5.10.7303 can differ from the retail image in
-  the row (7303 for 7287) and nothing else. That is to be checked.
+| Compiler | `CShell.dll` | `Object.lto` | `BLOOD2SV.EXE` | All scored code |
+|---|--:|--:|--:|--:|
+| `msvc-5.00-7303` (VC5 SP3) | 93.1 % | 93.4 % | 98.0 % | 66.2 % |
+| `msvc-6.00-8168-c1xx7307` (VC6 RTM with VC5 SP3's C++ front end, `/D_MSC_VER=1100`: Shogo 2.2's compiler) | 60.8 % | 33.0 % | 17.4 % | 32.2 % |
+| `msvc-6.00-8168` (VC6 RTM) | 58.3 % | 15.9 % | 17.4 % | 25.2 % |
 
-Some images have no row for the linker (`CLIENT.EXE`, `DE_MSG.DLL`, the
-MFC images, the resource DLLs). Their PE header still gives linker 5.10.
-Why the row is not there is not known. Possibly these images were linked
-by a different revision of the 5.10 linker.
+Thus Blood II 2.1 is Visual C++ 5.0 throughout, front end and back end.
+No object of a Blood II image has a `@comp.id`, and a VC5 compiler writes
+none; Shogo 2.2's objects have the row "C" 8168 of the hybrid compiler.
+`msvc-5.00-7303` is the build's compiler. If a function is different only
+because of the compiler revision, it is a question for a VC5 compiler
+older than SP3 (none is held).
+
+## The linker: link 5.10.7287 (not held)
+
+The row `Linker510` build 7287 (x1) is not the linker's own row. It is
+the row of the exports object (`.exp`) that the linker makes for a DLL
+with exports: a DLL with one export, linked with link 5.10.7303, has the
+row `Linker510` build 7303 x1 (the scaffolding session tested this). Thus
+an image without that row (`CLIENT.EXE`, `DE_MSG.DLL`, the MFC images,
+the resource DLLs) has no exports, and is not evidence of a different
+linker. Possibly every image was linked with link 5.10.7287. That linker
+is not in `ext/toolchains/`, and no copy of it was found
+(`ext/toolchains/README.md`, "Wanted: link 5.10.7287"). The build links
+with link 5.10.7303. The code that it places is the same: the linker does
+not change the code of a function.
 
 ## The import libraries
 
-* `linker` 5.12.8034 (x3 to x5): the import libraries of the Platform SDK
-  of Visual C++ 6.0 (`kernel32.lib`, `user32.lib`, ...). A Visual C++ 5.0
-  link that uses these libraries is a Visual C++ 5.0 installation with a
-  newer Platform SDK.
+* `linker` 5.12.8034 (x3 to x5): the import libraries of the DirectX 6.0
+  SDK (`ddraw.lib`, `dsound.lib`, `dplayx.lib`, `d3dim.lib` are lib 5.12
+  build 8034; `ext/toolchains/dxsdk-6.0`). The release's readme also asks
+  for the DirectX 6 SDK (`dplobby.h`). The build puts `dxsdk-6.0` first on
+  the include and library paths.
 * `CLIENT.EXE` has three rows of `link/lib` 6.00.8168 (import descriptors)
   and sixty `Import0` rows. They are the import library of `MSS32.DLL`
   (`mss32.lib`), which RAD made with Visual C++ 6.0: `MSS32.DLL` itself is
@@ -118,8 +129,16 @@ and AvP2 ship.
 
 `BLOOD2.EXE`, `BLOOD2SV.EXE`, `B2NMSRV.EXE` and `AUTORUN.EXE` link MFC 4.2
 statically (`nafxcw.lib`: their imports of `WINSPOOL.DRV`, `comdlg32.dll`,
-`oledlg.dll`, ...). `msvc-5.00-7303` has no MFC. VC6 RTM's `nafxcw.lib`
-(`msvc-6.00-8168`) finds 154 to 360 unique MFC functions in them, but VC5's
-MFC is a different build of MFC 4.2. Add Visual C++ 5.0's MFC (`MFC\LIB`,
-`MFC\INCLUDE`, `MFC\SRC` of the same service pack) to `ext/toolchains/`
-before these four are built.
+`oledlg.dll`, ...). `msvc-5.00-7303/MFC` is MFC 4.2 with the libraries of
+Visual Studio 97 SP3. Of the MFC builds that were tried, SP3's
+`nafxcw.lib` places the most functions in Shogo's and Blood II's
+launchers and servers. The two dedicated servers, built with it, are 98 %
+byte-identical.
+
+## The resource compiler
+
+`msvc-5.00-7303` has no `rc.exe`. rc writes no Rich row, and the build
+uses VC6 SP6's (`msvc-6.00-9782`), as our other projects do. With it, each
+of the four resource DLLs is byte-identical to retail but for the PE
+time stamp. `cvtres` is VC5's 5.00.1668, which every image's Rich header
+gives.

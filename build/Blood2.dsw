@@ -1,0 +1,64 @@
+Microsoft Developer Studio Workspace File, Format Version 5.00
+# Written for blood2src (build/build.mk): the source release has no workspace.
+
+###############################################################################
+
+Project: "ClientShellDLL"=..\src\Blood2\ClientShellDLL\ClientShellDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ObjectDLL"=..\src\Blood2\ObjectDLL\ObjectDLL.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "ClientRes"=..\src\Blood2\ClientRes\ClientRes.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "CoolServ"=..\src\Blood2\Blood2Serv\CoolServ.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################
