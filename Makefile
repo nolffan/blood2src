@@ -1,7 +1,10 @@
 # Blood II: The Chosen and The Nightmare Levels, built from source.
 #
-#   make          build the game DLLs, their resources and the dedicated
-#                 servers of both games (build/all.sh)
+#   make          the game in out/blood2-legacy-release/ (build/all.sh): the
+#                 retail game's data, our game DLLs of both games (in
+#                 BLOOD2L.REZ and BLOOD2NM2.REZ) and our dedicated servers
+#   make test     run that game directory under Xvfb: both games and both
+#                 servers (build/playtest.sh, build/servertest.sh)
 #   make progress how much of the build is byte-identical to the retail game
 #   make retail   install the retail game from your two disc images (once),
 #                 and check it
@@ -33,18 +36,24 @@ DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 # Parallel compile jobs inside the build (build/build.mk); empty: one per CPU
 JOBS ?=
 
-.PHONY: all game debug modern modern-debug check-toolchain image retail retail-list reference progress progress-update progress-ci \
+.PHONY: all game compile test debug modern modern-debug check-toolchain image retail retail-list reference progress progress-update progress-ci \
 	check-tools shell clean distclean help
 
 all: game
 
 help:
-	@echo "make            build both games' CShell.dll, Object.lto, CRes.dll and SRes.dll"
-	@echo "                (src/Blood2/, src/Blood2Nm/) and both dedicated servers"
-	@echo "                (src/Blood2/Blood2Serv/Release*/), the legacy build"
-	@echo "make debug      the same with symbols and BLOOD2SRC_DEBUG, in out/build-debug/"
-	@echo "make modern     the same with BLOOD2SRC_MODERN, in out/build-modern/"
-	@echo "make modern-debug  both, in out/build-modern-debug/"
+	@echo "make            the game in out/blood2-legacy-release/ (build/all.sh): the retail"
+	@echo "                game's data, both games' CShell.dll, Object.lto, CRes.dll and"
+	@echo "                SRes.dll (in BLOOD2L.REZ and BLOOD2NM2.REZ) and both dedicated"
+	@echo "                servers; the engine and launcher are the retail ones (INTERIM)"
+	@echo "make compile    only compile and link (src/Blood2/, src/Blood2Nm/,"
+	@echo "                src/Blood2/Blood2Serv/Release*/); TARGETS=<projects> some of them"
+	@echo "make test       run the game directory under Xvfb: the first level of each"
+	@echo "                game (build/playtest.sh) and each dedicated server hosting"
+	@echo "                a level (build/servertest.sh); GAME=<dir> another directory"
+	@echo "make debug     the same game with symbols and BLOOD2SRC_DEBUG, in out/blood2-debug/"
+	@echo "make modern     the same with BLOOD2SRC_MODERN, in out/blood2-modern/"
+	@echo "make modern-debug  both, in out/blood2-modern-debug/"
 	@echo "                (none of these is ever scored)"
 	@echo "make retail     install the retail game, Blood II with The Nightmare Levels over it,"
 	@echo "                from your two disc images in isos/ into out/retail/blood2-nm-eu/"
@@ -72,11 +81,21 @@ help:
 TOOLCHAIN_FILES = ext/toolchains/msvc-5.00-7303/BIN/cl.exe ext/toolchains/msvc-5.00-7303/MFC/LIB/nafxcw.lib \
 	ext/toolchains/dxsdk-6.0/include/dplobby.h ext/toolchains/msvc-6.00-9782/Common/MSDev98/Bin/RC.EXE
 
-game: check-tools check-toolchain image
+game: check-tools check-toolchain retail
 	$(DOCKER_RUN) bash build/all.sh
 
-debug modern modern-debug: check-tools check-toolchain image
-	$(DOCKER_RUN) bash build/variant.sh $@
+compile: check-tools check-toolchain image
+	$(DOCKER_RUN) bash build/compile.sh $(TARGETS)
+
+debug modern modern-debug: check-tools check-toolchain retail
+	$(DOCKER_RUN) bash -c 'BLOOD2SRC_VARIANT=$@ bash build/all.sh'
+
+# The runtime tests of the game directory `make` made: the first level of
+# each game (build/playtest.sh), then each dedicated server hosting a level
+# (build/servertest.sh). GAME=<dir> tests another (e.g. out/blood2-modern).
+GAME ?= out/blood2-legacy-release
+test: image
+	$(DOCKER_RUN) bash build/test.sh $(GAME)
 
 check-toolchain:
 	@for f in $(TOOLCHAIN_FILES); do [ -f $$f ] || { echo "error: $$f is missing -- git submodule update --init, then build the trees (ext/toolchains/README.md)" >&2; exit 1; }; done

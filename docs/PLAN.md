@@ -139,7 +139,7 @@ Interactive Music Architecture runtime.
 | 4 | `game`: `CShell.dll`, `Object.lto`, `CRes.dll` (Release), the AddOn set (`NMCShell.dll`, ...), `SRes.dll` (a copy of `CRes.dll`), and the two dedicated servers; the prebuilt `Misc` libraries rebuilt (or reconstructed: `StdLith.lib`, `LTGUIMgr.lib`, `GameSpyMgr.lib`, `BareList.lib`) | 3 | started (below) |
 | 5 | `engine`: `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`, `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`, `DE_MSG.DLL`, from the retail disassembly, the SDK headers and the tools; with `../shogosrc` | 3 | `shogosrc` writes the shared engine; we add the Blood II differences after package 4 (below) |
 | 6 | `launcher`: `BLOOD2.EXE`, `LAUNCH.DLL`, `AUTORUN.EXE` (needs VC5's MFC) | 3 | |
-| 7 | `boot`: the built binaries in the game under Wine, to the menu, a level of each game, saving and loading, multiplayer with the dedicated server (`make test`) | 4-6 | |
+| 7 | `boot`: the built binaries in the game under Wine, to the menu, a level of each game, saving and loading, multiplayer with the dedicated server (`make test`) | 4-6 | started: our game DLLs and servers run (below) |
 | 8 | `match`: byte-matching, module by module, ratcheted by `make progress` | 4-6 | |
 | 9 | `modern`: the modern build (`BLOOD2SRC_MODERN`, `docs/MODERN.md`) | 7 | |
 | 10 | `release`: archives, install scripts from the player's own discs, and the GitHub Actions workflow | 7, 9 | |
@@ -189,8 +189,14 @@ projects have the suffix `_NM`). `dsp2mk.py` now applies a source file's
 own `ADD RSC` (`ClientRes.rc`: `/d "_REG"`). `build/env.sh` and
 `build/compile.sh` build in `out/release-tree/`, without the
 `BLOOD2SRC_MODERN` and `BLOOD2SRC_DEBUG` blocks; `build/variant.sh` builds
-`make debug`, `make modern` and `make modern-debug` in `out/build-*/`;
-`build/all.sh` (`make`) compiles. A game directory is package 7's.
+`make debug`, `make modern` and `make modern-debug` in `out/build-*/`.
+`build/all.sh` (`make`) compiles, then assembles the game directory
+`out/blood2-legacy-release/` (package 7): the retail data with every
+game binary in the archives zeroed, the middleware, our game DLLs in
+`BLOOD2L.REZ` (Blood II) and `BLOOD2NM2.REZ` (The Nightmare Levels), the
+last archive of each game's rez stack, and our dedicated servers. The
+engine and the launcher are the retail ones until packages 5 and 6
+(`INTERIM` in its `MANIFEST.txt`). `make compile` only compiles.
 
 - `msvc-5.00-7303` (VC5 SP3) with its MFC, the DirectX 6.0 SDK, and the
   `rc` of `msvc-6.00-9782` (`progress/COMPILERS.md`).
@@ -256,6 +262,48 @@ add the Blood II differences, most of them in `CLIENT.EXE` and
 `D3D.REN`, and the functions of `SERVER.DLL` that only Blood II has. We
 do not edit `shogosrc`: we send what we find in Blood II's binaries to
 `shogosrc`.
+
+### 7. boot
+
+Started. `make test` (`build/test.sh`) runs the game directory that
+`make` assembles, in the build container under Xvfb and Wine. It does
+four runs, one at a time:
+
+- `build/playtest.sh`: Blood II on its first level (`+runworld
+  01_SubwayA`). The game stops on the chapter screen.
+- `build/playtest.sh` with `PLAYTEST_GAME=nm`: The Nightmare Levels on
+  their first level (`+runworld Worlds_AO\Caleb1_CC_C`). The game plays
+  the opening cutscene.
+- `build/servertest.sh`: `BLOOD2SV.EXE -GO -CONFIG servertest.cfg` hosts
+  `Worlds\Multi\BB_Area15` on UDP port 27888.
+- `build/servertest.sh` with `SERVERTEST_GAME=nm`: the same with
+  `B2NMSRV.EXE`.
+
+All four pass with our game DLLs and our servers. The engine and the
+launcher are the retail ones (`INTERIM`). Each run writes its log and
+screenshots in `out/play/<name>/`.
+
+`build/playtest-newgame.txt` is an input script for `playtest.sh`
+(`PLAYTEST_SCRIPT=build/playtest-newgame.txt`, world `-`). It starts a
+new game from the main menu and walks forward in the first level. It
+passes for the two games (in The Nightmare Levels, the opening cutscene
+is still playing at its end).
+
+Notes:
+
+- `+runworld` takes a world as the game shell names it: `01_SubwayA`,
+  not `Worlds\01_SubwayA` (with that, the game stays on the main menu,
+  with the retail DLLs too).
+- The server shows its setup wizard, also with `-GO`, unless its
+  configuration file gives a service name (`ServiceName`) and at least
+  one level (`NumLevels`, `Level0`, ...): `NetStart_GoNoDialogs`.
+- `build/env.sh` starts one wineserver for the whole build. Without it,
+  a build can stop at its start: two Wine programs that start at the
+  same time (`lib.exe` and `cl.exe`) both wait for the wineserver
+  without end.
+
+To do: saving and loading, a client that joins the dedicated server,
+and the same tests with our engine and launcher (packages 5 and 6).
 
 ### 9. modern
 

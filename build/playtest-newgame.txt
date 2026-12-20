@@ -1,0 +1,20 @@
+# A new game from the main menu (build/playtest.sh with world "-"):
+# Single Player, New Game, the first difficulty, then the first level.
+window
+wait 15
+shot 01-menu
+key Return
+wait 3
+shot 02-single
+key Return
+wait 3
+shot 03-newgame
+key Return
+wait 5
+shot 04-difficulty
+key Return
+wait 40
+shot 05-level
+hold Up 2
+wait 3
+shot 06-moved
