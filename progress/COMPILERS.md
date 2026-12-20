@@ -186,9 +186,8 @@ Declarations in three places have different effects. Search all three:
   needs 130 to 240 there (0 to 120 do not change it). Thus also try
   large counts before the includes. 48 before the includes made
   `TheHandAI.cpp`, `AncientOneTentacle.cpp`, `DeathShroud.cpp` and
-  `GabriellaAI.cpp` retail's in both builds, and `OpheliaREV.cpp` in the
-  add-on build. Possibly the retail files included one more header
-  first. Start a search with 48. Other files needed other counts there:
+  `GabriellaAI.cpp` retail's in both builds. Possibly the retail files
+  included one more header first. Start a search with 48. Other files needed other counts there:
   `ObjectUtilities.cpp` 4, 20 or 36 (the result repeats every 16),
   `GameProjectiles.cpp` 180 to 200.
 * If no count fixes both builds, put the declarations in `#ifdef
@@ -200,6 +199,21 @@ Declarations in three places have different effects. Search all three:
 Score each candidate at the function's retail address, and compile it
 like the build: with the `.pch` that the chain has at that file (not a
 new one). A compile without the chain's `.pch` can give other ties.
+
+Then score the full link with `make progress` before you record the
+count. A change to the first file of a chain (`AI_Mgr.cpp`) changes the
+`.pch` of all the files after it, and a function that becomes the same
+as a function in another file is folded into it at link time
+(`/OPT:ICF`). Two counts that were correct at their retail addresses
+were not correct in the link, and we removed them:
+
+* `GabriellaREV.cpp`, 7 before the includes (base build only). With the
+  AI_Mgr declarations, `AI_STATE_AttackClose`, `AI_STATE_AttackFar` and
+  `AI_STATE_Escape_RunAway` were no longer retail's, and the linker
+  folded `AI_STATE_AttackFar` into `GabriellaAI.cpp`'s.
+* `OpheliaREV.cpp`, 48 before the includes (add-on build only). The
+  linker folded `AI_STATE_Escape_RunAway` into another copy, and the
+  constructor was no longer retail's.
 
 `CLTGUIFadeColorCtrl::GetCurrentColor` (`CShell.dll` 0x10094dc0, 15
 bytes) did not become retail's: declarations, blank lines, empty

@@ -8,21 +8,6 @@
 //
 // ----------------------------------------------------------------------- //
 
-// RETAIL: Visual C++ 5.0 breaks ties (the order of equal operands, the
-// stack slots of equal temporaries) by the count of declarations in the
-// translation unit (progress/COMPILERS.md, ext/tools/guides/
-// 23_declaration_count.md). Declarations before the includes also change
-// the numbers of the symbols of the headers. The shipped base object came
-// from a translation unit with more of them than the source release has.
-// These unused declarations stand in for them; they make no code or data.
-// Only 7 (of 0 to 250) make AI_STATE_AttackClose, AI_STATE_AttackFar and
-// AI_STATE_Escape_RunAway retail's in the base build. No count fixes the
-// add-on build, so it does not get them.
-#ifndef _ADD_ON
-extern int blood2src_pre1, blood2src_pre2, blood2src_pre3, blood2src_pre4,
-    blood2src_pre5, blood2src_pre6, blood2src_pre7;
-#endif
-
 #include <stdio.h>
 #include "GabriellaREV.h"
 #include "cpp_server_de.h"
