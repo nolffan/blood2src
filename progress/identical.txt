@@ -3471,6 +3471,7 @@ NMObject.lto	sub_10002560
 NMObject.lto	sub_10002830
 NMObject.lto	sub_10002840
 NMObject.lto	sub_10002860
+NMObject.lto	sub_100028a0
 NMObject.lto	sub_100034d0
 NMObject.lto	sub_100034f0
 NMObject.lto	sub_10003530
@@ -3513,6 +3514,7 @@ NMObject.lto	sub_100072f0
 NMObject.lto	sub_10007390
 NMObject.lto	sub_10007470
 NMObject.lto	sub_10007ef0
+NMObject.lto	sub_10008150
 NMObject.lto	sub_100087d0
 NMObject.lto	sub_10008960
 NMObject.lto	sub_10008e10
@@ -3558,12 +3560,17 @@ NMObject.lto	sub_1000c3a0
 NMObject.lto	sub_1000c430
 NMObject.lto	sub_1000c860
 NMObject.lto	sub_1000cc40
+NMObject.lto	sub_1000d040
+NMObject.lto	sub_1000d450
+NMObject.lto	sub_1000d7d0
 NMObject.lto	sub_1000dc10
 NMObject.lto	sub_1000dcb0
 NMObject.lto	sub_1000dd30
 NMObject.lto	sub_1000dd50
+NMObject.lto	sub_1000e100
 NMObject.lto	sub_1000e4b0
 NMObject.lto	sub_1000e4d0
+NMObject.lto	sub_1000e500
 NMObject.lto	sub_1000e7a0
 NMObject.lto	sub_1000ea40
 NMObject.lto	sub_1000f100
@@ -6224,6 +6231,7 @@ Object.lto	sub_100038c0
 Object.lto	sub_10003910
 Object.lto	sub_10003a00
 Object.lto	sub_10003ea0
+Object.lto	sub_10003f00
 Object.lto	sub_100041a0
 Object.lto	sub_100041d0
 Object.lto	sub_100041f0
@@ -6242,6 +6250,7 @@ Object.lto	sub_10004e30
 Object.lto	sub_10004ee0
 Object.lto	sub_10005570
 Object.lto	sub_100057f0
+Object.lto	sub_10005f20
 Object.lto	sub_10006110
 Object.lto	sub_10006120
 Object.lto	sub_10006130
@@ -6257,6 +6266,7 @@ Object.lto	sub_10007250
 Object.lto	sub_10007300
 Object.lto	sub_100073e0
 Object.lto	sub_10007e40
+Object.lto	sub_100080a0
 Object.lto	sub_10008720
 Object.lto	sub_100088b0
 Object.lto	sub_10008d60
@@ -6302,7 +6312,6 @@ Object.lto	sub_1000c2f0
 Object.lto	sub_1000c380
 Object.lto	sub_1000c7b0
 Object.lto	sub_1000cb90
-Object.lto	sub_1000d3a0
 Object.lto	sub_1000d720
 Object.lto	sub_1000db60
 Object.lto	sub_1000dc00
@@ -6311,6 +6320,7 @@ Object.lto	sub_1000dca0
 Object.lto	sub_1000e050
 Object.lto	sub_1000e400
 Object.lto	sub_1000e420
+Object.lto	sub_1000e450
 Object.lto	sub_1000e6f0
 Object.lto	sub_1000e990
 Object.lto	sub_1000f050
@@ -6532,6 +6542,7 @@ Object.lto	sub_1001b8a0
 Object.lto	sub_1001b8e0
 Object.lto	sub_1001b960
 Object.lto	sub_1001bb30
+Object.lto	sub_1001be90
 Object.lto	sub_1001c5b0
 Object.lto	sub_1001ca90
 Object.lto	sub_1001cd20
@@ -6553,6 +6564,7 @@ Object.lto	sub_1001de40
 Object.lto	sub_1001e150
 Object.lto	sub_1001e160
 Object.lto	sub_1001e310
+Object.lto	sub_1001e360
 Object.lto	sub_1001e380
 Object.lto	sub_1001e3a0
 Object.lto	sub_1001e4d0
@@ -6560,6 +6572,9 @@ Object.lto	sub_1001e550
 Object.lto	sub_1001e5c0
 Object.lto	sub_1001e6f0
 Object.lto	sub_1001e850
+Object.lto	sub_1001e9b0
+Object.lto	sub_1001ed00
+Object.lto	sub_1001f010
 Object.lto	sub_1001f320
 Object.lto	sub_1001f390
 Object.lto	sub_1001f3a0
