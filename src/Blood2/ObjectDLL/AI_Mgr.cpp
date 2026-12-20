@@ -46,6 +46,17 @@
 // declarations stand in for them; they make no code or data.
 extern int blood2src_pad1, blood2src_pad2;
 
+// RETAIL: Each function uses two counts: the count of declarations before
+// it, and the count of all declarations in the file. Thus declarations
+// after a function (for example at the end of this file) also change the
+// function. A search against both images found these counts: 4 after the
+// includes (the 2 above and the 2 below), and 14 at the end of the file.
+// The same counts are correct for the base build and for the Nightmare
+// Levels build (_ADD_ON). With 8 more declarations here in the base build
+// only, HandleTrigger is identical, but AI_STATE_FindAmmo and
+// AI_STATE_FindHealth are not.
+extern int blood2src_pad3, blood2src_pad4;
+
 #undef PlaySound
 
 DLink AI_Mgr::m_CabalHead;
@@ -7025,3 +7036,10 @@ void AI_Mgr::SetCacheDirectory(char* sDir)
 {
 	strcpy(g_sCacheDir, sDir);
 }
+
+// RETAIL: Unused declarations that make the count of all declarations in
+// the file agree with retail (see the comment after the includes).
+extern int blood2src_end1, blood2src_end2, blood2src_end3, blood2src_end4,
+	blood2src_end5, blood2src_end6, blood2src_end7, blood2src_end8,
+	blood2src_end9, blood2src_end10, blood2src_end11, blood2src_end12,
+	blood2src_end13, blood2src_end14;
