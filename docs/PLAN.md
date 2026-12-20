@@ -137,7 +137,7 @@ Interactive Music Architecture runtime.
 | 2 | `import`: the source release into `src/`, as it is, with its EULA, and `docs/LICENSE_NOTES.md` | 1 | done (below) |
 | 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` for Visual C++ 5.0 under Wine, `build/all.sh` assembling a game directory, `build/variant.sh` (debug, modern) | 2 | done (below); the game directory is package 7's |
 | 4 | `game`: `CShell.dll`, `Object.lto`, `CRes.dll` (Release), the AddOn set (`NMCShell.dll`, ...), `SRes.dll` (a copy of `CRes.dll`), and the two dedicated servers; the prebuilt `Misc` libraries rebuilt (or reconstructed: `StdLith.lib`, `LTGUIMgr.lib`, `GameSpyMgr.lib`, `BareList.lib`) | 3 | started (below) |
-| 5 | `engine`: `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`, `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`, `DE_MSG.DLL`, from the retail disassembly, the SDK headers and the tools; with `../shogosrc` | 3 | |
+| 5 | `engine`: `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`, `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`, `DE_MSG.DLL`, from the retail disassembly, the SDK headers and the tools; with `../shogosrc` | 3 | `shogosrc` writes the shared engine; we add the Blood II differences after package 4 (below) |
 | 6 | `launcher`: `BLOOD2.EXE`, `LAUNCH.DLL`, `AUTORUN.EXE` (needs VC5's MFC) | 3 | |
 | 7 | `boot`: the built binaries in the game under Wine, to the menu, a level of each game, saving and loading, multiplayer with the dedicated server (`make test`) | 4-6 | |
 | 8 | `match`: byte-matching, module by module, ratcheted by `make progress` | 4-6 | |
@@ -231,6 +231,27 @@ function, with `AppHeaders` (the interface the game DLLs see), the
 `LITHTECH.HLP` of the tools release, and Shogo's engine (`../shogosrc`),
 which is the same generation. 2.0's and 1.0's engines are further
 witnesses.
+
+Much of the engine is the same code in both games. We compared the
+retail functions of 16 bytes or more, with the relocated addresses and
+the call targets masked:
+
+| Binary | Functions the same as Shogo's | Bytes the same |
+|---|---|---|
+| `SOFT.REN` | 517 of 517 | 100% |
+| `SOFTSND.DLL` | 400 of 419 | 91% |
+| `SERVER.DLL` | 1,218 of 1,746 | 49% |
+| `D3D.REN` | 254 of 522 | 14% |
+| `CLIENT.EXE` | 610 of 2,451 | 7% |
+
+These figures are a minimum: a changed structure offset makes a function
+different. Thus there is one engine source for the two games, not two.
+`shogosrc` writes it now, in `../shogosrc/src/engine/` (one directory
+for each binary), and keeps Shogo-only code out of it where it can. It
+can move later to a shared repository. `blood2src` starts after its game
+DLLs match: it uses that source (it does not copy it) and adds the
+Blood II differences, most of them in `CLIENT.EXE` and `D3D.REN`, and
+the functions of `SERVER.DLL` that only Blood II has.
 
 ### 9. modern
 
