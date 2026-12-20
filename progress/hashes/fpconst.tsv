@@ -2,6 +2,7 @@
 ## the retail images, for the check without them (`fpconst.py --targets --ci`;
 ## written by `--targets --hashes`). No retail bytes: SHA-256 hashes.
 ## <target> <module> <function> <offset> <width> <SHA-256 of the shipped constant>
+BLOOD2.EXE	dlgsound.obj	?Get3DSoundCommands@@YA?AVCString@@XZ	284	4	0d66bd808e9247acb560fe33efaa62ad6f11ee6f85cc4f61bd17673263de04ee
 BLOOD2SV.EXE	GameServDlg.obj	?Term@CGameServDlg@@QAEXXZ	170	4	07883481b5c147464597d44401db095d88c2a6b049fbbcd7b278de98a5ceeb71
 BLOOD2SV.EXE	GameServDlg.obj	?StartServer@CGameServDlg@@QAEHXZ	218	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 BLOOD2SV.EXE	GameServDlg.obj	?StartServer@CGameServDlg@@QAEHXZ	316	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c

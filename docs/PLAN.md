@@ -268,6 +268,14 @@ add the Blood II differences, most of them in `CLIENT.EXE` and
 do not edit `shogosrc`: we send what we find in Blood II's binaries to
 `shogosrc`.
 
+When to import: `shogosrc` tags a settled point of `src/engine/` and
+tells us (2026-12-20: its agents still change the files much). Its
+shared files must match both Shogo's `Client.exe` (`/O2`) and
+`server.dll` (`/O1`), both with the hybrid compiler. If a VC5 form of a
+shared function makes a Blood II function identical but changes a Shogo
+function, the change stays in our own build flags (an `#ifdef` that our
+projects define), not in the shared source.
+
 ### 6. launcher
 
 Started. `BLOOD2.EXE` is our project `src/Blood2/Launcher/Launcher.dsp`
