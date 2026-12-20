@@ -166,11 +166,21 @@ and lib loads Microsoft's `msvcrt.dll` from beside `link.exe`
 ## The renderers
 
 `D3D.REN` and `SOFT.REN` have sections `.data1` and `CONST`, which a
-Visual C++ compiler does not make. NOLF's renderer (nolfsrc) was proved to
-be Intel C/C++ 4.0, which writes no `@comp.id` either. `ext/toolchains/`
-has `icl-2.4` and `icl-4.0`. Which compiler (or which hand-written
-assembly) made these sections is to be found. `CLIENT.EXE` has no such
-sections.
+Visual C++ compiler does not make. They come from Intel C/C++, which
+writes no `@comp.id` either (shogosrc's survey of the LithTech 1.0
+engine, 2026-12):
+
+* `D3D.REN`: Intel C/C++ 2.4 (`icl-2.4`), `/O1`: six test functions are
+  identical. Its StdLith `struct_bank.obj` has the VC6 8168 back end
+  (the one cl 8168 row of the Rich header).
+* `SOFT.REN`: Intel C/C++, a build between 2.4 and 4.0 that we do not
+  hold. Its `struct_bank.obj` is VC5. Shogo's `soft.ren` is a relink of
+  Blood II's: all sections are byte-identical, but `.rdata` has 3
+  different time-stamp bytes.
+* `SOFTSND.DLL`, `IMA.DLL`: Visual C++ 5.0 SP3. Shogo's `ima.dll` is the
+  same file as Blood II's `IMA.DLL`.
+
+`CLIENT.EXE` has no such sections.
 
 ## `LAUNCH.DLL`
 
