@@ -463,8 +463,8 @@ extern int blood2src_pad8, blood2src_pad9, blood2src_pad10, blood2src_pad11,
 
 // ----------------------------------------------------------------------- //
 // ROUTINE		: Fanatic::AI_STATE_Escape
-// DESCRIPTION	:
-// RETURN TYPE	: void
+// DESCRIPTION	: 
+// RETURN TYPE	: void 
 // ----------------------------------------------------------------------- //
 
 void Fanatic::AI_STATE_Escape_RunAway()
