@@ -138,7 +138,7 @@ Interactive Music Architecture runtime.
 | 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` for Visual C++ 5.0 under Wine, `build/all.sh` assembling a game directory, `build/variant.sh` (debug, modern) | 2 | done (below); the game directory is package 7's |
 | 4 | `game`: `CShell.dll`, `Object.lto`, `CRes.dll` (Release), the AddOn set (`NMCShell.dll`, ...), `SRes.dll` (a copy of `CRes.dll`), and the two dedicated servers; the prebuilt `Misc` libraries rebuilt (or reconstructed: `StdLith.lib`, `LTGUIMgr.lib`, `GameSpyMgr.lib`, `BareList.lib`) | 3 | started (below) |
 | 5 | `engine`: `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`, `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`, `DE_MSG.DLL`, from the retail disassembly, the SDK headers and the tools; with `../shogosrc` | 3 | `shogosrc` writes the shared engine; we add the Blood II differences after package 4 (below) |
-| 6 | `launcher`: `BLOOD2.EXE`, `LAUNCH.DLL`, `AUTORUN.EXE` (needs VC5's MFC) | 3 | |
+| 6 | `launcher`: `BLOOD2.EXE`, `LAUNCH.DLL`, `AUTORUN.EXE` (needs VC5's MFC) | 3 | started: `BLOOD2.EXE` (below) |
 | 7 | `boot`: the built binaries in the game under Wine, to the menu, a level of each game, saving and loading, multiplayer with the dedicated server (`make test`) | 4-6 | started: our game DLLs and servers run (below) |
 | 8 | `match`: byte-matching, module by module, ratcheted by `make progress` | 4-6 | |
 | 9 | `modern`: the modern build (`BLOOD2SRC_MODERN`, `docs/MODERN.md`) | 7 | |
@@ -263,6 +263,20 @@ add the Blood II differences, most of them in `CLIENT.EXE` and
 do not edit `shogosrc`: we send what we find in Blood II's binaries to
 `shogosrc`.
 
+### 6. launcher
+
+Started. `BLOOD2.EXE` is our project `src/Blood2/Launcher/Launcher.dsp`
+(made from shogosrc's launcher; NOLF's launcher is the witness for the
+code that Shogo's does not have). `build/build.mk` builds it with
+Monolith's libraries `src/lithshared/RegMgr` and `src/lithshared/DibMgr`
+(copies of shogosrc's). Its resources are `Blood2.rc`; the art (`res/`)
+comes from the retail `BLOOD2.EXE` at build time (`ext/tools/rsrc2rc.py`)
+and is not in git. All the code is VC5 SP3 (`progress/COMPILERS.md`).
+184 of 213 scored functions are byte-identical, 99.0 % of the bytes
+(2026-12-20); the one "near" function is `CDib::InitBmp` (one `lea`).
+It runs under Wine and shows its dialog. `LAUNCH.DLL` and `AUTORUN.EXE`
+are still to do.
+
 ### 7. boot
 
 Started. `make test` (`build/test.sh`) runs the game directory that
@@ -319,11 +333,10 @@ default, settings beside the executable, and multiplayer through OpenSpy.
 * **The linker revision.** Retail was linked with link 5.10.7287 (the
   row of the exports object; `progress/COMPILERS.md`); we link with
   5.10.7303. Not held, not found.
-* **The launcher's library code.** In Shogo's `Shogo.exe`, Monolith's
-  `CRegMgr32` code is Visual C++ 4.x `/O2` (toolchains 26b63b9 has
-  `msvc-4.00-5270`, `msvc-4.10-6038` and `msvc-4.20-6166`). Package 6 is
-  to find out if the registry and launcher library code of `BLOOD2.EXE`
-  is the same.
+* **The launcher's library code.** Answered (package 6): `BLOOD2.EXE`
+  has no Visual C++ 4.x code. It does not link Shogo's `CRegMgr32` (VC
+  4.x) or its music manager; its `CRegMgr`, `CDibMgr`, `CDib` and
+  `CDibPal` are VC5 SP3, as Shogo's (`progress/COMPILERS.md`).
 * **The unidentified runs** between the runtime runs of `SERVER.DLL`
   (0x1003d3b0..0x100406e0) and `SOFTSND.DLL` (0x1000ea0c..0x10010c40).
 * **The CD check.** The launcher asks for *The Nightmare Levels'* disc

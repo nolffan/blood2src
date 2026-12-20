@@ -23,7 +23,7 @@ without `@comp.id`" (tool 0, build 0).
 | `IMA.DLL` | 1998-10-08 | 189 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Provisional |
 | `LAUNCH.DLL` | 1998-09-13 | 210 | 5.10.7287; 5.10 | `msvc-5.00-7303`, Debug | Provisional |
 | `DE_MSG.DLL` | 1999-01-06 | 92 | none; 5.10 | `msvc-5.00-7303` | Provisional |
-| `BLOOD2.EXE` | 1999-02-25 | 676 | none; 5.10 | `msvc-5.00-7303` with its MFC | Provisional |
+| `BLOOD2.EXE` | 1999-02-25 | 676 | none; 5.10 | `msvc-5.00-7303` with its MFC (also Monolith's libraries) | Proven |
 | `BLOOD2SV.EXE` | 1999-02-20 | 889 | none; 5.10 | `msvc-5.00-7303` with its MFC | Proven |
 | `B2NMSRV.EXE` | 1999-02-20 | 889 | none; 5.10 | `msvc-5.00-7303` with its MFC | Proven |
 | `AUTORUN.EXE` | 1998-10-07 | 583 | none; 5.10 | `msvc-5.00-7303` with its MFC | Provisional |
@@ -334,6 +334,34 @@ stays the build's library. The cause is one of these:
   different order.
 
 shogosrc found the same difference in `ShogoSrv.exe`.
+
+### The launcher, `BLOOD2.EXE`: no Visual C++ 4.x code
+
+Our project is `src/Blood2/Launcher/Launcher.dsp` (VC5 SP3, `/O2 /GX
+/MT`, SP3's `nafxcw.lib`). It is made from shogosrc's launcher project.
+184 of 213 scored functions are byte-identical, 99.0 % of the bytes
+(2026-12-20).
+
+Shogo's launcher (`Shogo.exe`, 1998) links one library that Visual
+C++ 4.2 compiled: `CRegMgr32` (shogosrc, `src/lithshared/RegMgr32`).
+`BLOOD2.EXE` does not have that library, and it has no music manager.
+We compared each function of `BLOOD2.EXE` (0x401000 .. 0x41c000) with
+each function of `Shogo.exe`, with the addresses masked:
+
+* 755 of 839 functions are the same as functions of `Shogo.exe`.
+* `CRegMgr` (0x416860 .. 0x416bd0, 8 functions) is the same as Shogo's.
+  shogosrc proved that Shogo's `CRegMgr` is VC5 SP3 `/O2 /GX`.
+* `CDibMgr`, `CDib`, `CDibPal` (0x416bd0 .. 0x418260) are the same as
+  Shogo's, which are VC5 SP3 too.
+* No function is the same as a function of Shogo's `CRegMgr32` or of
+  its music manager.
+
+Thus all of Monolith's code in `BLOOD2.EXE` is VC5 SP3, and the build
+does not need a Visual C++ 4.x toolchain. Our `src/lithshared/RegMgr`
+and `src/lithshared/DibMgr` (copies of shogosrc's) give all their
+linked functions byte-identical, except one instruction of
+`CDib::InitBmp` (0x4171a0, also "near" in shogosrc: the order of the
+two registers in one `lea`).
 
 ## The resource compiler
 

@@ -73,3 +73,48 @@ The string must be `+DisableFog`. Shogo's
 function is byte-identical).
 
 Not fixed yet: it waits for package 6 (`LAUNCH.DLL`).
+
+### The launcher starts the game when the user cancels the detail dialog
+
+The Nightmare Levels: BLOOD2.EXE 0x4054c0 (`LaunchGame`,
+src/Blood2/Launcher/launcher.cpp; byte-identical). On the first start, or
+when "Restore factory default settings" is on, `LaunchGame` shows the
+DETAIL dialog (`DoDetailDialog`, 0x4064b0), but it does not examine the
+result. If the user cancels the dialog, the game starts all the same,
+with no detail level. `LaunchGame` must return `FALSE` when the dialog
+gives 0 (as NOLF's launcher does). Shogo's launcher has the same bug.
+
+Not fixed yet: the modern launcher is package 9's.
+
+### Long custom rez lists overflow the launcher's stack
+
+The Nightmare Levels: BLOOD2.EXE 0x401d30 (`SaveRezFiles`) and 0x401e40
+(`LoadRezFiles`), src/Blood2/Launcher/dlgcustom.cpp; byte-identical.
+`SaveRezFiles` joins the names of the selected rez files into a buffer
+of 2048 bytes on the stack, with no length test. `LoadRezFiles` copies
+each name of the registry value "Rez Files" into a buffer of 128 bytes,
+with no length test. Many files, or a long name, write past the
+buffers. The two functions must stop at the end of their buffers.
+
+Not fixed yet: the modern launcher is package 9's.
+
+### A long value in autoexec.cfg overflows the launcher's stack
+
+The Nightmare Levels: BLOOD2.EXE 0x403030
+(`CDisplayModes::ReadDisplayConfig`, src/Blood2/Launcher/dlgdisplay.cpp;
+byte-identical). A line can have 511 characters, but the buffers for the
+values have 128 or 64 bytes, and `strcpy` does not examine the length.
+If a value is empty, the code reads one character before the buffer.
+The function must limit each copy to its buffer.
+
+Not fixed yet: the modern launcher is package 9's.
+
+### The launcher does not close a process snapshot
+
+The Nightmare Levels: BLOOD2.EXE 0x408990 (`ExistProcess`,
+src/Blood2/Launcher/Utils.cpp; byte-identical). When it finds the
+process, the function returns before it closes the ToolHelp snapshot
+handle. The handle stays open until the launcher stops. The function
+must call `CloseHandle` before it returns.
+
+Not fixed yet: the modern launcher is package 9's.
