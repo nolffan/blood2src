@@ -373,6 +373,14 @@ void CivilianAI::ComputeState(int nStimType)
 	return;
 }
 
+// RETAIL: more unused declarations (see the top of the file). A function
+// gets its ties from the count of declarations before it and from the
+// count in all the file. These 9 and the 3 at the end of the file make
+// AI_STATE_Escape_RunAway retail's in both builds (its stack slots).
+extern int blood2src_pad4, blood2src_pad5, blood2src_pad6, blood2src_pad7,
+    blood2src_pad8, blood2src_pad9, blood2src_pad10, blood2src_pad11,
+    blood2src_pad12;
+
 // ----------------------------------------------------------------------- //
 // ROUTINE		: CivilianAI::AI_STATE_Escape_RunAway
 // DESCRIPTION	: 
@@ -783,5 +791,8 @@ void CivilianAI::CacheFiles()
 		CacheSoundFileRange("spot", 1, 3);
 	}
 }
+
+// RETAIL: more unused declarations (see AI_STATE_Escape_RunAway).
+extern int blood2src_pad13, blood2src_pad14, blood2src_pad15;
 
 
