@@ -379,7 +379,7 @@ are provisional.
 | Block | Range | Functions, bytes | Evidence |
 |---|---|---|---|
 | D3D-N1 | 0x10001000..0x100050e0 | 11, 16,608 | Before `drawmodel_tri`. Two large drawers (0x10001000, 0x100026d0) and six helpers (0x100040a0..0x10004e30) that 0x10006993 in `drawmodel_tri` calls. Model triangle drawing. |
-| D3D-N2 | 0x10009000..0x10009430 | 4, 1,072 | After `texstage`. |
+| D3D-N2 | 0x10009000..0x10009430 | 4, 1,072 | After `texstage`. 0x10009000 is `d3d_LightGouraudPoly` (see below). |
 | D3D-N3 | 0x1000c650..0x1000e2b0 | 7, 7,263 | Between `intersect_line` and `lmworld`. D3D-N4 calls 0x1000c6c0. World polygon helpers. |
 | D3D-N4 | 0x10037760..0x1003da30 | 9, 25,296 | After `lmpaging`. `drawlightmaps` (0x1003da30) calls the three large drawers 0x10037b60, 0x1003b0a0 and 0x1003c3f0. 0x1003b010 has callers in nine files. World polygon drawing (the lightmap passes). |
 | D3D-N5 | 0x100408c8..0x10041070 | 2, 1,960 | After `worldtree`. |
@@ -430,6 +430,47 @@ The findings:
   (5,312), and D3D-N4: 0x10037b60 (7,588), 0x10039904 (5,900),
   0x1003b0a0 (4,944), 0x1003c3f0 (5,696). D3D-N4 is in the link place
   of Shogo's `lmsurfaces.cpp`, `lmworld.cpp` and `lmclip.cpp`.
+* Many small "new" functions are Shogo inline functions that `icl-3.0`
+  did not expand. They are now out-of-line copies with one caller. A
+  static function that only its own file calls has only the register
+  entry (eax, edx, ecx, then the stack). Thus the caller is in the same
+  file.
+* The names of static functions change the code of `icl-3.0` `/Qip`:
+  with some names, a static function gets a stack entry, not the
+  register entry. The staging files use names that give the retail
+  code. These names are not the original names.
+* D3D-N2 (0x10009000, 656 bytes; the rows 0x10009160 and 0x100091e9 are
+  parts of it) is Shogo's inline `d3d_LightGouraudPoly`
+  (`drawgouraud.cpp`) as a function. 0x100378d0 is the same code for the
+  lightmapped vertices (`d3d_LightLMPoly`). Both call `sqrt`
+  (0x100411b0) and do not use `fsqrt`.
+
+#### The staging files (engine-d3d-new)
+
+The Blood II-only functions are in `src/engine-blood2/d3d/`. The types
+that shogosrc keeps in its `.cpp` files are in the `b2_*.h` headers of
+this directory. Each file includes shogosrc's d3d headers by name (put
+`../shogosrc/src/engine/d3d` on the include path).
+
+| File | Range | Written | Identical (bytes) | Evidence |
+|---|---|---|---|---|
+| `lmsurfaces.cpp` | 0x1000c650..0x1000e2b0 | 6 of 7 | 6 (1,167) | `d3d_XFormClipView` (0x1000c840) is identical to shogosrc's `lmsurfaces.cpp`. The other five are Shogo's `lmsurfaces.cpp` inline functions. Only 0x1000cae0 calls them. |
+| `drawlightmaps_new.cpp` | 0x10037760..0x1003da30 | 4 of 8 | 3 (512) | `d3d_DrawMultiPassPolies` (0x1003da30, `drawlightmaps.cpp`) is the only caller of the large drawers. 0x100378d0 is Shogo's `drawlightmaps.cpp` inline `d3d_LightLMPoly`. Merge with the changed `drawlightmaps.cpp` at the import. |
+
+`progress/engine-blood2/d3d-new.csv` has one row for each function
+(address, size, file, symbol, status). `build/score_d3d_new.py <objdir>`
+scores the rows with `ext/tools/fndiff.py` at the retail address. To
+compile, use `icl-3.0` with `/O1 /Qip /D B2_D3D_STAGING
+-mIPOPT_inline_max_stats=4`. `B2_D3D_STAGING` adds a stand-in caller
+for the static functions whose real callers are not written. The last
+flag stops `icl` from expanding the static functions into the stand-in.
+
+Not written: 0x1000cae0 (6,096, probably the changed
+`d3d_QueueLightmapPoly`), 0x1000e680 (5,312), 0x10037b60 (7,588,
+probably the changed `d3d_DrawLMPoly`), 0x10039904 (5,900, no direct
+caller), 0x1003b0a0 (4,944), 0x1003c3f0 (5,696; it calls
+`d3d_LightLMPoly`), 0x10009000 (656, `d3d_LightGouraudPoly`; the same
+near as `d3d_LightLMPoly`).
 
 ### `CLIENT.EXE`: no new code
 
@@ -583,8 +624,8 @@ These packages do not need shogosrc's code. Write them in
 
 | Package | Files | Bytes | Note |
 |---|---|--:|---|
-| engine-d3d-new | D3D-N1 to D3D-N5, and the c runs of `D3D.REN` | 86,219 | `icl-2.4` `/O1`. The largest part of new code. |
 | engine-client-new | The c functions of `CLIENT.EXE` (the table above) | 0 | Done (2026-12-20). No new code: all c rows are Shogo functions. The package gave four fragments for shogosrc's files (`src/engine-blood2/`). |
+| engine-d3d-new | D3D-N1 to D3D-N5, and the c runs of `D3D.REN` | 86,219 (about 51 KB truly new) | `icl-3.0` `/O1` `/Qip`. The largest part of new code. Started: 2 staging files, 9 functions identical (see "The staging files"). |
 | engine-softsnd | `softsnd.cpp` changes | 5,400 | Small; shogosrc has the file. |
 
 ### After the import
