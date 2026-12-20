@@ -26,3 +26,4 @@ __pycache__/
 /src/Blood2Nm/
 .build/
 .wine/
+/src/*/Release/

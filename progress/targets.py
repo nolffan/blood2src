@@ -73,8 +73,11 @@ DRIVER_OBJS = set()
 # built here (build/build.mk, "The prebuilt libraries"): Monolith's code,
 # left out of our side, so that what they put in our images neither matches
 # nor counts as ours. A library comes off this list when we build it.
+# OUR_LIBS: the ones we build (build/build.mk's OUR_LIBS), scored as ours.
+OUR_LIBS = []
 PREBUILT_LIBS = sorted(f for f in os.listdir(os.path.join(
-    os.path.dirname(os.path.abspath(__file__)), "reference/Misc")))
+    os.path.dirname(os.path.abspath(__file__)), "reference/Misc"))
+    if f.endswith(".lib") and f[:-4] not in OUR_LIBS)
 
 TARGETS = [
     # ---- the engine (LithTech 1.0; no source exists) ----------------------

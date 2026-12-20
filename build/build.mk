@@ -70,8 +70,12 @@ BLOOD2SRC_RCFLAGS ?=
 #   CoolServ, CoolServ_NM  the dedicated servers, BLOOD2SV.EXE and
 #                       B2NMSRV.EXE (MFC, static), into the Release and
 #                       ReleaseAddOn directories of Blood2Serv
+#   OUR_LIBS            the libraries of Misc built from our source
+#                       (src/LTGUIMgr/, ...) instead of the release's
+#                       prebuilt copies: with Blood II's projects
+OUR_LIBS :=
 WORKSPACES := \
-    build/Blood2.dsw:Release:ClientShellDLL,ObjectDLL,ClientRes,CoolServ \
+    build/Blood2.dsw:Release:ClientShellDLL,ObjectDLL,ClientRes,CoolServ$(foreach l,$(OUR_LIBS),$(comma)$(l)) \
     build/Blood2Nm.dsw:Release_AddOn:ClientShellDLL_NM,ObjectDLL_NM,ClientRes_NM,CoolServ_NM
 
 # ---------------------------------------------------------------------------
@@ -196,11 +200,19 @@ endef
 # them from there, into src/Blood2/Misc/, where the projects' /libpath
 # finds them.
 PREBUILT_DIR := progress/reference/Misc
-PREBUILT := $(patsubst $(PREBUILT_DIR)/%,src/Blood2/Misc/%,$(wildcard $(PREBUILT_DIR)/*.lib))
-src/Blood2/Misc/%.lib: $(PREBUILT_DIR)/%.lib
+PREBUILT := $(filter-out $(OUR_LIBS:%=src/Blood2/Misc/%.lib),\
+    $(patsubst $(PREBUILT_DIR)/%,src/Blood2/Misc/%,$(wildcard $(PREBUILT_DIR)/*.lib)))
+$(PREBUILT): src/Blood2/Misc/%.lib: $(PREBUILT_DIR)/%.lib
 	@cp $< $@
 .PHONY: prebuilt
 prebuilt: $(PREBUILT)
+
+# The game's client links LTGUIMgr.lib only through LTGUIMgr.h's #pragma
+# comment(lib): named on its link too (ext/tools/dsp2mk.py, XLIBS_), so
+# that the scoreboard reads it. Retail's layout is the same either way: the
+# library's members are the first that the link pulls in from a library.
+XLIBS_ClientShellDLL    := src/Blood2/Misc/LTGUIMgr.lib
+XLIBS_ClientShellDLL_NM := src/Blood2/Misc/LTGUIMgr.lib
 
 # ---------------------------------------------------------------------------
 # The projects (ext/tools/dsp2mk.py)
