@@ -8,6 +8,21 @@
 //
 // ----------------------------------------------------------------------- //
 
+// RETAIL: Visual C++ 5.0 breaks ties (the order of equal operands, the
+// stack slots of equal temporaries) by the count of declarations in the
+// translation unit (progress/COMPILERS.md, ext/tools/guides/
+// 23_declaration_count.md). Declarations before the includes also change
+// the numbers of the symbols of the headers. The shipped object came from
+// a translation unit with more of them than the source release has. These
+// unused declarations stand in for them; they make no code or data. 4, 20
+// and 36 make TiltVectorToPlane retail's in the add-on build. The base
+// build stays retail's.
+extern int blood2src_pre1, blood2src_pre2, blood2src_pre3, blood2src_pre4,
+    blood2src_pre5, blood2src_pre6, blood2src_pre7, blood2src_pre8,
+    blood2src_pre9, blood2src_pre10, blood2src_pre11, blood2src_pre12,
+    blood2src_pre13, blood2src_pre14, blood2src_pre15, blood2src_pre16,
+    blood2src_pre17, blood2src_pre18, blood2src_pre19, blood2src_pre20;
+
 #include <stdlib.h>
 #include <stdio.h>
 #include "ObjectUtilities.h"
