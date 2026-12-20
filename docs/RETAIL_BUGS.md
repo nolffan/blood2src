@@ -58,3 +58,18 @@ control does not free its surfaces and they leak. `Create` must set
 `m_bOwnSurfaces=bOwnSurfaces;`.
 
 Not fixed yet.
+
+### "Disable Fog" in the launcher settings does not get to the engine
+
+Both games: LAUNCH.DLL, the string at 0x10020e18 (`.data`), which
+`GetLithTechCommandLine` (launch.cpp) uses when the "Disable Fog" setting
+is on. The string is `+DisableFox` and the engine reads `DisableFog`
+(CShell.dll and NMCShell.dll), so the engine does not get the setting.
+`CLIENT.EXE` loads `launch.dll` for its command line only when it does
+not get one. `BLOOD2.EXE` writes its own command line with the correct
+`+DisableFog 1`, so a start through `BLOOD2.EXE` does not show the bug.
+The string must be `+DisableFog`. Shogo's
+`Launch.dll` has the same bug (shogosrc, `docs/RETAIL_BUGS.md`, where its
+function is byte-identical).
+
+Not fixed yet: it waits for package 6 (`LAUNCH.DLL`).
