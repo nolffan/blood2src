@@ -8,11 +8,31 @@
 //
 // ----------------------------------------------------------------------- //
 
+// RETAIL: Visual C++ 5.0 breaks ties (the order of equal operands, the
+// stack slots of equal temporaries) by the count of declarations in the
+// translation unit (progress/COMPILERS.md, ext/tools/guides/
+// 23_declaration_count.md). These declarations come before the includes:
+// with them, the precompiled header that this file writes (/YX) holds
+// almost nothing, and the files after it in the project compile as
+// retail's did. They make no code or data.
+extern int blood2src_pre1, blood2src_pre2, blood2src_pre3, blood2src_pre4,
+    blood2src_pre5;
+
 #include <stdio.h>
 #include "Behemoth.h"
 #include "cpp_server_de.h"
 #ifdef _ADD_ON
 #include "BloodServerShell.h"
+
+// RETAIL: Visual C++ 5.0 breaks ties (the order of equal operands, the
+// stack slots of equal temporaries) by the count of declarations in the
+// translation unit (progress/COMPILERS.md, ext/tools/guides/
+// 23_declaration_count.md). The shipped object came from a translation
+// unit with more of them than the source release has. These unused
+// declarations stand in for them; they make no code or data.
+extern int blood2src_pad1, blood2src_pad2, blood2src_pad3, blood2src_pad4,
+    blood2src_pad5, blood2src_pad6, blood2src_pad7, blood2src_pad8,
+    blood2src_pad9, blood2src_pad10;
 #endif
 
 

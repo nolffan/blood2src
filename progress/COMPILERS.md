@@ -77,9 +77,57 @@ to the source (2026-12-20):
 Thus Blood II 2.1 is Visual C++ 5.0 throughout, front end and back end.
 No object of a Blood II image has a `@comp.id`, and a VC5 compiler writes
 none; Shogo 2.2's objects have the row "C" 8168 of the hybrid compiler.
-`msvc-5.00-7303` is the build's compiler. If a function is different only
-because of the compiler revision, it is a question for a VC5 compiler
-older than SP3 (none is held).
+`msvc-5.00-7303` is the build's compiler.
+
+The older VC5 compilers do not make more functions identical. VS97 SP2
+(`msvc-5.00-7153`) compiles `Object.lto`'s sources to the same code as
+SP3. RTM (`msvc-5.00-7022`), and RTM's front end with SP3's back end,
+make a few functions identical and many more different; SP3 is better in
+every object. VS97 SP1 has no compiler (2026-12-20).
+
+### Ties: the count of declarations
+
+Some functions in `Object.lto` (most of them AI states that use
+`VEC_DIST(m_MoveObj.GetPos(), ...)`) were different only in order: which
+of two equal operands loads first, and which stack slots six vector
+temporaries get. No change to the source of these functions changed the
+order. VC5 breaks these ties by the count of declarations in the
+translation unit: unused `extern int` declarations after the includes
+(and for some files before them) make the functions identical. File
+name, path length, environment size, a precompiled header and the count
+of temporaries do not change the order. VC6 (8168, 8447) does not show
+this. See `ext/tools/guides/23_declaration_count.md`.
+
+Thus the shipped objects came from translation units with more
+declarations than the source release has: a different header, or a
+different version of the file. We cannot know which declarations they
+were. The build puts unused declarations (`blood2src_pad<n>`, and
+`blood2src_pre<n>` before the includes) in each of these files, with a
+`RETAIL:` comment. The counts were found by a search over 0 to 31
+declarations, scored against both `Object.lto` and `NMObject.lto`,
+because one count must make both builds of a file retail's. The
+LTGUIMgr.lib sources that we wrote (`src/LTGUIMgr/`) use the same method
+in two files.
+
+An example of the effect on the layout: retail's `Script.obj` and
+`AI_Mgr.obj` have different copies of `CDynArray<T>::Grow` (the operands
+of `m_nArraySize + m_nGrowBy` load in the other order). Without the
+declarations, our two copies were the same, the linker folded them
+(`/OPT:ICF`), and each function after `AI_Mgr.obj` was 0x90 bytes from
+its retail address.
+
+The precompiled header (`/YX`) state also changes the code. The
+project's files compile in one chain that shares one `.pch`. A `.pch`
+that a previous build left gives other code than a clean chain, so each
+chain starts from no `.pch` (`PCH_RESET_<obj>` in `build/build.mk`). The
+declarations before the includes of `behemoth.cpp` make the `.pch` that
+it writes hold almost nothing. All the files after it in the chain then
+compile as they do without a `.pch`, which is how retail's compiled.
+
+The count does not act only at one point. In `AI_Mgr.cpp`, different
+functions need different counts, and declarations that are put after a
+function can change that function. Thus one block of declarations
+cannot make all of this file's functions identical.
 
 ## The linker: link 5.10.7287 (not held)
 
@@ -94,6 +142,13 @@ is not in `ext/toolchains/`, and no copy of it was found
 (`ext/toolchains/README.md`, "Wanted: link 5.10.7287"). The build links
 with link 5.10.7303. The code that it places is the same: the linker does
 not change the code of a function.
+
+The linker sorts the functions that it folds (`/OPT:ICF`) with the C
+runtime's `qsort`, and keeps the first of each group of identical
+functions. Wine's `msvcrt.dll` sorts equal elements in a different order,
+so under Wine the linker kept copies that retail did not keep. Every link
+and lib loads Microsoft's `msvcrt.dll` from beside `link.exe`
+(`WINEDLLOVERRIDES=msvcrt=n`, `build/build.mk`).
 
 ## The import libraries
 

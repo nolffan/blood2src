@@ -38,6 +38,14 @@
 #include "windows.h"
 #include <mbstring.h>
 
+// RETAIL: Visual C++ 5.0 breaks ties (the order of equal operands, the
+// stack slots of equal temporaries) by the count of declarations in the
+// translation unit (progress/COMPILERS.md, ext/tools/guides/
+// 23_declaration_count.md). The shipped object came from a translation
+// unit with more of them than the source release has. These unused
+// declarations stand in for them; they make no code or data.
+extern int blood2src_pad1, blood2src_pad2;
+
 #undef PlaySound
 
 DLink AI_Mgr::m_CabalHead;

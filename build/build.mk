@@ -151,9 +151,12 @@ TOOLS :=
 # $(call compile,<object>,<working dir>,<source as spelled>,<env>,<exe>,<flags>,<prefix>)
 # One compile: `<exe> <flags> <source> $(BLOOD2SRC_CFLAGS)` in <working dir>
 # (the variant flags last: /Oy- must follow the /O2 that implies /Oy).
+# The first compile of a project's /YX chain deletes the precompiled header
+# first (PCH_RESET_<object>, from ext/tools/dsp2mk.py): the chain starts
+# from none, as a Rebuild All does.
 define compile
 OBJECTS += $(1)
-cmd_$(1) := cd $(2) && $(4) $(WINE) $(5) $(call q,$(6) $(3) $(BLOOD2SRC_CFLAGS))
+cmd_$(1) := cd $(2) && $(if $(PCH_RESET_$(1)),rm -f '$(PCH_RESET_$(1))' && )$(4) $(WINE) $(5) $(call q,$(6) $(3) $(BLOOD2SRC_CFLAGS))
 DEPSPEC += $(subst $(space),|,$(1)$(tab)$(2)$(tab)$(3)$(tab)$(strip $(6)))
 $(1): $$(call cmd_changed,$(1)) | $(7)
 endef

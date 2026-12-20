@@ -14,6 +14,19 @@
 
 #include <windows.h>
 
+// RETAIL: Visual C++ 5.0 breaks ties (the order of equal operands, the
+// stack slots of equal temporaries) by the count of declarations in the
+// translation unit (progress/COMPILERS.md, ext/tools/guides/
+// 23_declaration_count.md). The shipped object came from a translation
+// unit with more of them than the source release has. These unused
+// declarations stand in for them; they make no code or data.
+extern int blood2src_pad1, blood2src_pad2, blood2src_pad3, blood2src_pad4,
+    blood2src_pad5, blood2src_pad6, blood2src_pad7, blood2src_pad8,
+    blood2src_pad9, blood2src_pad10, blood2src_pad11, blood2src_pad12,
+    blood2src_pad13, blood2src_pad14, blood2src_pad15, blood2src_pad16,
+    blood2src_pad17, blood2src_pad18, blood2src_pad19, blood2src_pad20,
+    blood2src_pad21;
+
 BEGIN_CLASS(SoulDrudge)
     ADD_REALPROP(RandomHitPoints, 50.0f) \
 	ADD_STRINGPROP(AIState, "IDLE")     \
