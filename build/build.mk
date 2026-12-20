@@ -103,6 +103,16 @@ LINK    := $(V5)/BIN/link.exe
 LIBEXE  := $(V5)/BIN/lib.exe
 RC      := $(TC)/msvc-6.00-9782/Common/MSDev98/Bin/RC.EXE
 
+# The linker with Microsoft's C runtime. When the linker folds identical
+# functions into one copy (/OPT:ICF), it sorts them with the C runtime's
+# qsort and keeps the copy that qsort puts first among the equal ones.
+# Wine's msvcrt.dll sorts equal elements into a different order, so under
+# Wine the kept copies, and the address of each function after them, are
+# not retail's (found for shogosrc). The toolchain has Microsoft's
+# msvcrt.dll beside link.exe; every link and lib loads it in place of
+# Wine's.
+LINK_ENV := WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n'
+
 # Windows paths: src/ is S:, ext/toolchains/ T:, the rest Z:
 wz = z:$(subst /,\,$(1))
 ws = $(if $(filter $(ROOT)/src $(ROOT)/src/%,$(1)),s:$(subst /,\,$(patsubst $(ROOT)/src%,%,$(1))),$(if $(filter $(TC) $(TC)/%,$(1)),t:$(subst /,\,$(patsubst $(TC)%,%,$(1))),$(call wz,$(1))))
@@ -168,7 +178,7 @@ endef
 define library
 $(call tool,$(1),$(4) | wine-drives,\
     cd $(2) && { printf '%s\n' $(call q,$(3) $(subst /,\,$(5))) > $(1:%=$(ROOT)/%).rsp; } && \
-    $(6) $(WINE) $(7) '@$(call ws,$(ROOT)/$(1)).rsp')
+    $(6) $(LINK_ENV) $(WINE) $(7) '@$(call ws,$(ROOT)/$(1)).rsp')
 endef
 
 # $(call binary,<dll or exe>,<project dir>,<flags>,<prerequisites>,<inputs as the project dir sees them>,
@@ -180,7 +190,7 @@ Z7 := $(findstring /Z7,$(BLOOD2SRC_CFLAGS))
 define binary
 $(call tool,$(1),$(4) | wine-drives prebuilt,\
     cd $(2) && { printf '%s\n' $(call q,$(BLOOD2SRC_LDFLAGS) $(3) /map:$(call ws,$(ROOT)/$(basename $(1))).map $(subst /,\,$(5) $(if $(Z7),$(6)))) > $(1:%=$(ROOT)/%).rsp; } && \
-    $(7) $(WINE) $(8) '@$(call ws,$(ROOT)/$(1)).rsp')
+    $(7) $(LINK_ENV) $(WINE) $(8) '@$(call ws,$(ROOT)/$(1)).rsp')
 endef
 
 # $(call custom,<outputs>,<input>,<project dir>,<commands>): a source's

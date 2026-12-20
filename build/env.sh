@@ -143,6 +143,7 @@ run_cl() {
     [ $linked = 1 ] || args+=($BLOOD2SRC_CFLAGS)
     ( blood2src_tools_env && wine "$TC/${CL_TREE:-msvc-5.00-7303}/BIN/cl.exe" "${args[@]}" )
 }
-run_link() { ( blood2src_tools_env && wine "$VC5/BIN/link.exe" $BLOOD2SRC_LDFLAGS "$@" ); }
-run_lib()  { ( blood2src_tools_env && wine "$VC5/BIN/lib.exe" "$@" ); }
+# link and lib with Microsoft's msvcrt.dll (build/build.mk tells why)
+run_link() { ( blood2src_tools_env && WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' wine "$VC5/BIN/link.exe" $BLOOD2SRC_LDFLAGS "$@" ); }
+run_lib()  { ( blood2src_tools_env && WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' wine "$VC5/BIN/lib.exe" "$@" ); }
 run_rc()   { ( blood2src_tools_env && wine "$TC/msvc-6.00-9782/Common/MSDev98/Bin/RC.EXE" $BLOOD2SRC_RCFLAGS "$@" ); }
