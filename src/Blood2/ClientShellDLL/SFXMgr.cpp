@@ -864,6 +864,112 @@ CSpecialFX* CSFXMgr::CreateSFX(DBYTE nId, SFXCREATESTRUCT *psfxCreateStruct, DBO
 {
 	if (!m_pClientDE) return DNULL;
 
+	// RETAIL: these empty statements make no code. Visual C++ 5.0 puts
+	// the inline functions of a translation unit (here ??_GCMarkSFX,
+	// ??0CBaseLineSystemFX, ??0CPickupObjectFX and ??0CFlashlightFX) in an
+	// order that changes with the size of the line-number data: each source
+	// line that has a statement adds to it, and a line number of 128 or more
+	// adds more than a smaller one. The retail translation unit had more such
+	// lines than this file has. Without these statements, the four functions
+	// at the end of SFXMgr.obj are in a different order (progress/COMPILERS.md,
+	// "Ties").
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+
 	CSpecialFX* pSFX = DNULL;
 
 	switch(nId)
