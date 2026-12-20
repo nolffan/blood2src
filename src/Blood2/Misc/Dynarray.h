@@ -351,9 +351,9 @@
 		T		*pNewArray;
 		DWORD	newSize, i;
 
+		// RETAIL: 0x10050560 (CShell.dll, CMoArray<CMenuBase*>): no test of
+		// the index, and the new item is stored once, after both cases.
 		ASSERT( index <= m_nElements );
-		if(index > m_nElements)
-			return FALSE;
 
 		// Create a new array (possibly).
 		newSize = m_nElements + 1;
@@ -372,9 +372,6 @@
 			for( i=index; i < m_nElements; i++ )
 				pNewArray[i+1] = m_pArray[i];
 			
-			// Insert the new item into the array
-			pNewArray[index] = toInsert;
-
 			// Free the old array and set our pointer to the new one
 			if( m_pArray )
 				_DeleteAndDestroyArray();
@@ -388,11 +385,12 @@
 				m_pArray[i] = m_pArray[i-1];
 			
 			m_Cache.SetCacheSize(m_Cache.GetCacheSize() - 1);
-
-			m_pArray[index] = toInsert;
 		}
 
 		++m_nElements;		
+
+		// Insert the new item into the array
+		m_pArray[index] = toInsert;
 
 		return TRUE;
 	}
@@ -576,11 +574,10 @@
 	DYNA_TEMPLATE
 	void CMoArray<T, C>::_DeleteAndDestroyArray()
 	{
-		if(m_pArray)
-		{
-			delete [] m_pArray;
-			m_pArray = NULL;
-		}
+		// RETAIL: 0x10050700 (CShell.dll, CMoArray<CLTGUITextItemCtrl*>) deletes
+		// without testing m_pArray first: the release's StdLith is newer.
+		delete [] m_pArray;
+		m_pArray = NULL;
 
 		m_Cache.SetCacheSize(0);
 	}
