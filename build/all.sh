@@ -29,7 +29,8 @@
 #   3. compile    every binary that has source, by build/build.mk
 #                 (build/compile.sh, or build/variant.sh for a variant): both
 #                 games' CShell.dll, Object.lto, CRes.dll and SRes.dll, both
-#                 dedicated servers, the launcher (BLOOD2.EXE) and DE_MSG.DLL.
+#                 dedicated servers, the launcher (BLOOD2.EXE), DE_MSG.DLL
+#                 and AUTORUN.EXE.
 #   4. assemble   each game's DLLs into the archive that is last in its rez
 #                 stack (ext/tools/rezpack.py). The launcher (BLOOD2.EXE,
 #                 0x4054c0) gives the engine BLOOD2.REZ, SOUND.REZ, the
@@ -40,8 +41,9 @@
 #                 BLOOD2L.REZ nor BLOOD2NM2.REZ. Thus Blood II loads our
 #                 game DLLs from BLOOD2L.REZ, and The Nightmare Levels load
 #                 theirs from BLOOD2NM2.REZ. The dedicated servers go into
-#                 the root, and so do our launcher (BLOOD2.EXE) and
-#                 DE_MSG.DLL (the engine's messages).
+#                 the root, and so do our launcher (BLOOD2.EXE), DE_MSG.DLL
+#                 (the engine's messages) and AUTORUN.EXE (the disc's menu,
+#                 which setup copies too).
 #                 INTERIM: the engine (CLIENT.EXE, SERVER.DLL, the renderers,
 #                 the sound and music drivers, LAUNCH.DLL) has no source yet
 #                 (docs/PLAN.md, package 5). Until it does, the retail files
@@ -108,6 +110,8 @@ cp "$B/Launcher/Release/BLOOD2.EXE" "$OUT/BLOOD2.EXE.part"
 mv "$OUT/BLOOD2.EXE.part" "$OUT/BLOOD2.EXE"
 cp "$TREE/src/DE_Msg/Release/DE_Msg.dll" "$OUT/DE_MSG.DLL.part"
 mv "$OUT/DE_MSG.DLL.part" "$OUT/DE_MSG.DLL"
+cp "$TREE/src/AutoRun/Release/AutoRun.exe" "$OUT/AUTORUN.EXE.part"
+mv "$OUT/AUTORUN.EXE.part" "$OUT/AUTORUN.EXE"
 # the retail engine, until it has source (INTERIM)
 INTERIM=(CLIENT.EXE SERVER.DLL D3D.REN SOFT.REN SOFTSND.DLL IMA.DLL LAUNCH.DLL)
 for f in "${INTERIM[@]}"; do
@@ -129,6 +133,7 @@ man.add("BLOOD2SV.EXE", f"built ({variant}) src/Blood2/Blood2Serv/Release/Blood2
 man.add("B2NMSRV.EXE", f"built ({variant}) src/Blood2/Blood2Serv/ReleaseAddOn/B2NmSrv.exe")
 man.add("BLOOD2.EXE", f"built ({variant}) src/Blood2/Launcher/Release/BLOOD2.EXE")
 man.add("DE_MSG.DLL", f"built ({variant}) src/DE_Msg/Release/DE_Msg.dll")
+man.add("AUTORUN.EXE", f"built ({variant}) src/AutoRun/Release/AutoRun.exe")
 for f in interim:
     man.add(f, f"INTERIM {release}:{f} (no source yet)")
 man.add("autoexec.cfg", f"data {release}:AUTOEXEC.CFG (the game rewrites it)")
