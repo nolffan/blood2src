@@ -8,6 +8,27 @@
 //
 // ----------------------------------------------------------------------- //
 
+// RETAIL: Visual C++ 5.0 breaks ties (the order of equal operands, the
+// stack slots of equal temporaries) by the count of declarations in the
+// translation unit (progress/COMPILERS.md, ext/tools/guides/
+// 23_declaration_count.md). Declarations before the includes also change
+// the numbers of the symbols of the headers. The shipped object came from
+// a translation unit with more of them than the source release has. These
+// unused declarations stand in for them; they make no code or data. 48
+// make all functions of this file retail's in both builds.
+extern int blood2src_pre1, blood2src_pre2, blood2src_pre3, blood2src_pre4,
+    blood2src_pre5, blood2src_pre6, blood2src_pre7, blood2src_pre8,
+    blood2src_pre9, blood2src_pre10, blood2src_pre11, blood2src_pre12,
+    blood2src_pre13, blood2src_pre14, blood2src_pre15, blood2src_pre16,
+    blood2src_pre17, blood2src_pre18, blood2src_pre19, blood2src_pre20,
+    blood2src_pre21, blood2src_pre22, blood2src_pre23, blood2src_pre24,
+    blood2src_pre25, blood2src_pre26, blood2src_pre27, blood2src_pre28,
+    blood2src_pre29, blood2src_pre30, blood2src_pre31, blood2src_pre32,
+    blood2src_pre33, blood2src_pre34, blood2src_pre35, blood2src_pre36,
+    blood2src_pre37, blood2src_pre38, blood2src_pre39, blood2src_pre40,
+    blood2src_pre41, blood2src_pre42, blood2src_pre43, blood2src_pre44,
+    blood2src_pre45, blood2src_pre46, blood2src_pre47, blood2src_pre48;
+
 #include <stdio.h>
 #include "GabriellaAI.h"
 #include "cpp_server_de.h"
