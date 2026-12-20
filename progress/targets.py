@@ -136,12 +136,15 @@ TARGETS = [
     # ---- the launcher, the servers, the autorun menu ----------------------
     dict(label="BLOOD2.EXE", what="the launcher (The Nightmare Levels')", kind="image",
          shipped=REFERENCE + "/BLOOD2.EXE", stem="BLOOD2",
-         built="src/built/Release/BLOOD2/BLOOD2.EXE", optional=True,
-         # provisional: MFC (nafxcw.lib) from 0x408db1, the CArchive
-         # operators of arccore.obj (they can be inline copies in the
-         # launcher's own objects: check), libcmt.lib from trnsctrl.obj
-         # (0x409440), MFC again from 0x41881e
-         app=[(0x00401000, 0x00408db1)]),
+         built="src/Blood2/Launcher/Release/BLOOD2.EXE", optional=True,
+         # our project src/Blood2/Launcher/Launcher.dsp (VC5 SP3, its MFC).
+         # Pinned from our map: the app objects 0x401000 .. 0x408cd0
+         # (Utils.cpp ends there; MFC's inline COMDATs follow), libcmt.lib
+         # from trnsctrl.obj (0x409440), Monolith's libraries (CRegMgr,
+         # CDibMgr, CDib, CDibPal: src/lithshared/, named on the link line
+         # by the workspace's dependencies) 0x416860 .. 0x418260, MFC
+         # again after them
+         app=[(0x00401000, 0x00408cd0), (0x00416860, 0x00418260)]),
     dict(label="BLOOD2SV.EXE", what="the dedicated server", kind="image",
          shipped=REFERENCE + "/BLOOD2SV.EXE", stem="BLOOD2SV",
          built="src/Blood2/Blood2Serv/Release/Blood2Sv.exe", optional=True,

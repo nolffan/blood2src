@@ -27,3 +27,6 @@ __pycache__/
 .build/
 .wine/
 /src/*/Release/
+/src/lithshared/*/Release/
+# the launcher's art, read out of the retail BLOOD2.EXE (build/build.mk)
+/src/Blood2/Launcher/res/

@@ -73,9 +73,13 @@ BLOOD2SRC_RCFLAGS ?=
 #   OUR_LIBS            the libraries of Misc built from our source
 #                       (src/LTGUIMgr/, ...) instead of the release's
 #                       prebuilt copies: with Blood II's projects
+#   Launcher            the launcher, BLOOD2.EXE (MFC, static; our project,
+#                       src/Blood2/Launcher/), with Monolith's libraries
+#                       that it links (LITHSHARED: src/lithshared/)
 OUR_LIBS := LTGUIMgr BareList
+LITHSHARED := RegMgr DibMgr
 WORKSPACES := \
-    build/Blood2.dsw:Release:ClientShellDLL,ObjectDLL,ClientRes,CoolServ$(subst $(space),,$(foreach l,$(OUR_LIBS),$(comma)$(l))) \
+    build/Blood2.dsw:Release:ClientShellDLL,ObjectDLL,ClientRes,CoolServ$(subst $(space),,$(foreach l,$(OUR_LIBS) $(LITHSHARED),$(comma)$(l))),Launcher \
     build/Blood2Nm.dsw:Release_AddOn:ClientShellDLL_NM,ObjectDLL_NM,ClientRes_NM,CoolServ_NM
 
 # ---------------------------------------------------------------------------
@@ -232,6 +236,30 @@ XLIBS_ObjectDLL         := src/Blood2/Misc/BareList.lib
 XLIBS_ObjectDLL_NM      := src/Blood2/Misc/BareList.lib
 
 # ---------------------------------------------------------------------------
+# The launcher (BLOOD2.EXE; our project, src/Blood2/Launcher/Launcher.dsp)
+#
+# VC5 SP3 and its MFC, as the dedicated servers. Monolith's libraries
+# (src/lithshared/: RegMgr, DibMgr) are VC5 SP3 too (progress/COMPILERS.md).
+# The workspace's project dependencies (build/Blood2.dsw) put them on the
+# link line, and their headers name them with #pragma comment(lib): LIB
+# below finds them. The linker puts their objects after the C run time, at
+# the retail addresses. Miles' import libraries go in
+# out/build/launcher/: mss32.lib (LIB /DEF: the import descriptor) and
+# mss32dec.lib (ext/tools/mkimplib.py: the decorated names that BLOOD2.EXE
+# imports, _AIL_startup@0 and so on), named in this order on the link line.
+# The art (res/) is read out of the retail BLOOD2.EXE with
+# ext/tools/rsrc2rc.py at build time; it is not in git.
+LAUNCHER_DIR  := src/Blood2/Launcher
+LAUNCHER_LIB  := out/build/launcher
+LITHSHARED_LIBS := $(foreach l,$(LITHSHARED),src/lithshared/$(l)/Release/$(l).lib)
+ENV_Launcher  := WINEPREFIX=$(PFX) WINEPATH='$(call ws,$(V5))\BIN' \
+    INCLUDE='$(call ws,$(DXSDK))\include;$(call ws,$(V5))\INCLUDE;$(call ws,$(V5))\MFC\INCLUDE' \
+    LIB='$(call ws,$(DXSDK))\lib;$(call ws,$(V5))\LIB;$(call ws,$(V5))\MFC\LIB;$(call ws,$(ROOT)/$(LAUNCHER_LIB))$(subst $(space),,$(foreach l,$(LITHSHARED),;$(call ws,$(ROOT)/src/lithshared/$(l)/Release)))'
+# The retail image: out/reference/ of the checkout (the release tree is
+# out/release-tree/, a variant tree out/build-*/)
+B2_RETAIL := $(firstword $(wildcard $(ROOT)/out/reference/BLOOD2.EXE $(ROOT)/../reference/BLOOD2.EXE))
+
+# ---------------------------------------------------------------------------
 # The projects (ext/tools/dsp2mk.py)
 
 DEPDIR := $(ROOT)/.build
@@ -252,6 +280,20 @@ $(foreach w,$(WORKSPACES),$(eval $(call workspace,$(word 1,$(subst :, ,$(w))),$(
 
 .PHONY: all game
 all game: $(WANTED)
+
+# ---------------------------------------------------------------------------
+# The launcher's inputs that are not in git (above)
+MSS32_DECORATED := $(shell sed -n "s/^ *\(AIL_[A-Za-z0-9_]*@[0-9]*\) *$$/_\1/p" $(LAUNCHER_DIR)/libs/mss32.def)
+$(eval $(call tool,$(LAUNCHER_LIB)/mss32.lib,$(LAUNCHER_DIR)/libs/mss32.def | wine-drives,\
+    cd $(LAUNCHER_DIR) && $(ENV_Launcher) $(LINK_ENV) $(WINE) $(LIBEXE) /nologo /machine:i386 '/def:libs\mss32.def' \
+    '/out:$(call ws,$(ROOT)/$(LAUNCHER_LIB))\mss32.lib' >/dev/null))
+$(eval $(call tool,$(LAUNCHER_LIB)/mss32dec.lib,$(LAUNCHER_DIR)/libs/mss32.def,\
+    python3 ext/tools/mkimplib.py --keep-decoration $(LAUNCHER_LIB)/mss32dec.lib mss32.dll $(MSS32_DECORATED) >/dev/null))
+$(eval $(call tool,$(LAUNCHER_DIR)/res/Blood2.ico,$(B2_RETAIL),\
+    rm -rf $(LAUNCHER_LIB)/rc && python3 ext/tools/rsrc2rc.py $(B2_RETAIL) $(LAUNCHER_LIB)/rc/Blood2.rc >/dev/null && \
+    mkdir -p $(LAUNCHER_DIR)/res && cp $(LAUNCHER_LIB)/rc/res/* $(LAUNCHER_DIR)/res/))
+$(LAUNCHER_DIR)/Release/Blood2.res: $(LAUNCHER_DIR)/res/Blood2.ico
+$(LAUNCHER_DIR)/Release/BLOOD2.EXE: $(LAUNCHER_LIB)/mss32.lib $(LAUNCHER_LIB)/mss32dec.lib $(LITHSHARED_LIBS)
 
 # ---------------------------------------------------------------------------
 # The rules all compiles and tools share

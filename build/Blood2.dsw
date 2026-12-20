@@ -75,6 +75,48 @@ Package=<4>
 
 ###############################################################################
 
+Project: "RegMgr"=..\src\lithshared\RegMgr\RegMgr.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "DibMgr"=..\src\lithshared\DibMgr\DibMgr.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Launcher"=..\src\Blood2\Launcher\Launcher.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name RegMgr
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name DibMgr
+    End Project Dependency
+}}}
+
+###############################################################################
+
 Global:
 
 Package=<5>
