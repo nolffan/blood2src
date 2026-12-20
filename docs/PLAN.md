@@ -271,8 +271,11 @@ default, settings beside the executable, and multiplayer through OpenSpy.
 * **The linker revision.** Retail was linked with link 5.10.7287 (the
   row of the exports object; `progress/COMPILERS.md`); we link with
   5.10.7303. Not held, not found.
-* **The compiler of `SOFT.REN`**: Intel C/C++ between 2.4 and 4.0, not
-  held (`progress/COMPILERS.md`; `D3D.REN` is `icl-2.4`).
+* **The launcher's library code.** In Shogo's `Shogo.exe`, Monolith's
+  `CRegMgr32` code is Visual C++ 4.x `/O2` (toolchains 26b63b9 has
+  `msvc-4.00-5270`, `msvc-4.10-6038` and `msvc-4.20-6166`). Package 6 is
+  to find out if the registry and launcher library code of `BLOOD2.EXE`
+  is the same.
 * **The unidentified runs** between the runtime runs of `SERVER.DLL`
   (0x1003d3b0..0x100406e0) and `SOFTSND.DLL` (0x1000ea0c..0x10010c40).
 * **The CD check.** The launcher asks for *The Nightmare Levels'* disc

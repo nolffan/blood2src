@@ -173,8 +173,10 @@ engine, 2026-12):
 * `D3D.REN`: Intel C/C++ 2.4 (`icl-2.4`), `/O1`: six test functions are
   identical. Its StdLith `struct_bank.obj` has the VC6 8168 back end
   (the one cl 8168 row of the Rich header).
-* `SOFT.REN`: Intel C/C++, a build between 2.4 and 4.0 that we do not
-  hold. Its `struct_bank.obj` is VC5. Shogo's `soft.ren` is a relink of
+* `SOFT.REN`: Intel C/C++ 3.0 build 98309 (`icl-3.0`, toolchains
+  26b63b9), `/O2 /Qvc5` with the VC5 SP3 headers: 4 of 6 test functions
+  are identical, and its `libm` gives `floor`, `ceil` and `modf`. Its
+  `struct_bank.obj` is VC5. Shogo's `soft.ren` is a relink of
   Blood II's: all sections are byte-identical, but `.rdata` has 3
   different time-stamp bytes.
 * `SOFTSND.DLL`, `IMA.DLL`: Visual C++ 5.0 SP3. Shogo's `ima.dll` is the
