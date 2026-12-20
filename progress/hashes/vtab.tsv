@@ -1666,6 +1666,7 @@ W	Object.lto	?AI_STATE_AttackClose@OpheliaAI@@EAEXXZ	738	433cbc89d96cab69556cc01
 W	Object.lto	?AI_STATE_AttackClose@OpheliaREV@@EAEXXZ	729	433cbc89d96cab69556cc010b64708dc6dd3e4909333ef70f5933dcc44d2821e
 W	Object.lto	?AI_STATE_AttackClose@Prophet@@EAEXXZ	679	433cbc89d96cab69556cc010b64708dc6dd3e4909333ef70f5933dcc44d2821e
 W	Object.lto	?AI_STATE_AttackClose@SoulDrudge@@EAEXXZ	425	433cbc89d96cab69556cc010b64708dc6dd3e4909333ef70f5933dcc44d2821e
+W	Object.lto	?AI_STATE_AttackClose@TheHandAI@@EAEXXZ	371	433cbc89d96cab69556cc010b64708dc6dd3e4909333ef70f5933dcc44d2821e
 W	Object.lto	?AI_STATE_AttackClose@Thief@@EAEXXZ	365	433cbc89d96cab69556cc010b64708dc6dd3e4909333ef70f5933dcc44d2821e
 W	Object.lto	?AI_STATE_AttackClose@ZealotAI@@EAEXXZ	456	f954ca8ba53f2cb86a41f1146378384c9ae9b9d14c5b981d47d38737d50d9a8b
 W	Object.lto	?AI_STATE_AttackFar@CultistAI@@EAEXXZ	527	433cbc89d96cab69556cc010b64708dc6dd3e4909333ef70f5933dcc44d2821e
@@ -1689,7 +1690,9 @@ W	Object.lto	?AI_STATE_EnemyAttach@BoneLeech@@EAEXXZ	100+0,182+0,187+0,199+0,371
 W	Object.lto	?AI_STATE_EnemyAttach@TheHandAI@@EAEXXZ	97+0,179+0,184+0,196+0,359+0,452+0,664,693+0,699,838+0,843+0	74b76a3dbf2268455b8d5fc7ac991ef53a6b4902087f2b0d08336729a84ef5ba
 W	Object.lto	?AI_STATE_EnemyAttach@Thief@@EAEXXZ	100+0,182+0,187+0,199+0,371+0,464+0,679,704+0,713+0,754,899+0,904+0	5571eb6984b3ec7058c29b862905616de80485512752db6f8a26dd9dadd6b5b1
 W	Object.lto	?AI_STATE_Escape_Hide@GabriellaAI@@EAEXXZ	28+0,42	680ba8675ac30c7034c2dbb4b36aebc20ace74c4cb3f647c3f7d5b6670a9ed4d
+W	Object.lto	?AI_STATE_Escape_RunAway@CivilianAI@@EAEXXZ	103+0,117,635	82864dd6f473a65531a819cba01fd70b1419b54cdb19b62200269e708909df5d
 W	Object.lto	?AI_STATE_Escape_RunAway@CultistAI@@EAEXXZ	18,128+0,142,240	862f077e1bd03bfdf7b330477f2dfa9b8ace07a63891a093bbe8c5f50bf9da70
+W	Object.lto	?AI_STATE_Escape_RunAway@Fanatic@@EAEXXZ	9,120+0,134,483	862f077e1bd03bfdf7b330477f2dfa9b8ace07a63891a093bbe8c5f50bf9da70
 W	Object.lto	?AI_STATE_Escape_RunAway@OpheliaAI@@EAEXXZ	18,128+0,142,240	862f077e1bd03bfdf7b330477f2dfa9b8ace07a63891a093bbe8c5f50bf9da70
 W	Object.lto	?AI_STATE_Escape_RunAway@OpheliaREV@@EAEXXZ	18,128+0,142,240	862f077e1bd03bfdf7b330477f2dfa9b8ace07a63891a093bbe8c5f50bf9da70
 W	Object.lto	?AI_STATE_Escape_RunAway@Prophet@@EAEXXZ	441,506	580ac7f14e991330e6d42c39aafd5d86aebf8a0745cc03c5d3131a0f486bcaf7
@@ -1842,6 +1845,7 @@ W	Object.lto	?Closing@Door@@MAEXXZ	14+0,205,253	004fdbb4aaff43d6aa1eb51de4f0cab6
 W	Object.lto	?Closing@RotatingDoor@@MAEXXZ	9+0,139,179,223,234,382,394	b129b53a9a4b942efc62c29a3d7e6a9ac73c490d36319b3beb580115db92203b
 W	Object.lto	?ComputeAttachPoint@WreckingBall@@AAEXPAV?$_CVector@M@@@Z	6+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	Object.lto	?ComputeState@AncientOne@@EAEXH@Z	13	5f9ef62daca66bb84d23df963d85d24a6412f32ef028ac00e3c392147fda420d
+W	Object.lto	?ComputeState@AncientOneTentacle@@EAEXH@Z	16	5f9ef62daca66bb84d23df963d85d24a6412f32ef028ac00e3c392147fda420d
 W	Object.lto	?ComputeState@Behemoth@@EAEXH@Z	16	5f9ef62daca66bb84d23df963d85d24a6412f32ef028ac00e3c392147fda420d
 W	Object.lto	?ComputeState@CivilianAI@@EAEXH@Z	14	5f9ef62daca66bb84d23df963d85d24a6412f32ef028ac00e3c392147fda420d
 W	Object.lto	?ComputeState@CultistAI@@EAEXH@Z	16	5f9ef62daca66bb84d23df963d85d24a6412f32ef028ac00e3c392147fda420d
@@ -2114,6 +2118,7 @@ W	Object.lto	?HandleDeath@CPlayerObj@@AAEXXZ	1+0,18+0,33,53+0,209,215+0,221,235+
 W	Object.lto	?HandleDestruction@CDestructable@@UAEXXZ	7+0,47,126	67ab4a0e907b8c6e21f27297c79728dbba8565b9caf8a3531769510b4cac3f84
 W	Object.lto	?HandleDestruction@CDestructableModel@@AAEXXZ	7+0,400+0,416+0,539	42cc573087ffe4139b4557879eb720cfd9fc0dbcff40dac7e06fee046a9c8f10
 W	Object.lto	?HandleKeyQueryResponse@Trigger@@MAEXPAVDObject@@PAVLMessage@@@Z	7+0,30+0,58+0	6fda5b2d545327f697a9d5b817fe8b8715e663aaae29a11e639d302b0360a01d
+W	Object.lto	?HandleMovement@CPlayerObj@@AAEDXZ	9+0,185+0,192+0,311+0,316+0,325+0,340+0,484,1881,2049,2079,2101+0,2787+0	0b272c4d255d40f90bef2ba15ab1e3a9e7d6e7e6696251313460b0b35e88645c
 W	Object.lto	?HandleMusicMessage@CMusic@@QAEDPAD@Z	17+0,42+0,59+0,102,113+0,130+0,153,164+0,181+0,202	35113244df43ba9cf09dd71d02fffbaf2869cfbf8a7d435e4641ef7013ffcb26
 W	Object.lto	?HandlePlayerPositionMessage@CPlayerObj@@AAEXPAVLMessage@@@Z	8+0,242+0	3e1aeedf23dbe6b1827eaa4132069e28b5d7d3b4fbefe0d2bba4a715b43d06e3
 W	Object.lto	?HandleToLink@SmellHint@@SAPAVDLink@@PAVDObject@@@Z	5+0,15+4,25+0,61+0	bfe506b90faf758e0f6eb9cee835a3060e9b9edee903740cce5c0a3214a34ae1
@@ -2852,6 +2857,7 @@ W	Object.lto	?UpdateLightRadius@LightFX@@MAEXXZ	22+0	20761661f05b278ad4d161a08c4
 W	Object.lto	?UpdateLiquidPhysics@VolumeBrush@@MAEXPAUContainerPhysics_t@@D@Z	6+0,56	ae902fac57a9a3914db2a169cffb74bac4275434ee2c5091e348b67c892d2031
 W	Object.lto	?UpdateMoveToObjectCmd@AI_Mgr@@IAEXXZ	175	aad1fbb9e61dace3c6993ad3417f7fad7818e43e90dece95fbce93a1e70c3a2f
 W	Object.lto	?UpdateMultiplayer@CBloodServerShell@@AAEXXZ	11+0,198,243+0,250+0,259+0,280+0,285,299+0,319,325+0	3fffd36857d57d5877cd0f5d79c79245d01a8793f3f3a99e4b140cd2d8c2f349
+W	Object.lto	?UpdateMuzzleFlash@CWeapon@@IAEXXZ	6+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	Object.lto	?UpdateNormalRotation@Rotating@@IAEXXZ	7+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	Object.lto	?UpdateOnLadder@CBaseCharacter@@QAEXPAVVolumeBrush@@PAUContainerPhysics_t@@@Z	7+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	Object.lto	?UpdatePhysics@Conveyor@@MAEXPAUContainerPhysics_t@@@Z	10+0,50+0,63+0,73+0,87+0,139+0,148+0,163+0	5b8f04d890312abad4dca494688b82704f00f049f729632582da3c0c585399f0
@@ -4297,7 +4303,9 @@ W	NMObject.lto	?AI_STATE_AttackClose@TheHandAI@@EAEXXZ	371	433cbc89d96cab69556cc
 W	NMObject.lto	?AI_STATE_AttackClose@Thief@@EAEXXZ	365	433cbc89d96cab69556cc010b64708dc6dd3e4909333ef70f5933dcc44d2821e
 W	NMObject.lto	?AI_STATE_AttackClose@ZealotAI@@EAEXXZ	456	f954ca8ba53f2cb86a41f1146378384c9ae9b9d14c5b981d47d38737d50d9a8b
 W	NMObject.lto	?AI_STATE_AttackFar@CultistAI@@EAEXXZ	527	433cbc89d96cab69556cc010b64708dc6dd3e4909333ef70f5933dcc44d2821e
+W	NMObject.lto	?AI_STATE_AttackFar@DeathShroud@@EAEXXZ	371,464	3059ad8f60726027635b678c4415755c9b04f01f951280bb086d7427af001570
 W	NMObject.lto	?AI_STATE_AttackFar@DrudgeLord@@EAEXXZ	568	433cbc89d96cab69556cc010b64708dc6dd3e4909333ef70f5933dcc44d2821e
+W	NMObject.lto	?AI_STATE_AttackFar@GabriellaAI@@EAEXXZ	655	433cbc89d96cab69556cc010b64708dc6dd3e4909333ef70f5933dcc44d2821e
 W	NMObject.lto	?AI_STATE_AttackFar@GremlinAI@@EAEXXZ	514	433cbc89d96cab69556cc010b64708dc6dd3e4909333ef70f5933dcc44d2821e
 W	NMObject.lto	?AI_STATE_AttackFar@Nightmare@@EAEXXZ	336,408	7fe4c2094c775381547837cb28cc4aedcd87a9f9f085a98294e93c2aaae2e1fd
 W	NMObject.lto	?AI_STATE_AttackFar@OpheliaAI@@EAEXXZ	697	433cbc89d96cab69556cc010b64708dc6dd3e4909333ef70f5933dcc44d2821e
@@ -4316,7 +4324,9 @@ W	NMObject.lto	?AI_STATE_EnemyAttach@BoneLeech@@EAEXXZ	100+0,182+0,187+0,199+0,3
 W	NMObject.lto	?AI_STATE_EnemyAttach@TheHandAI@@EAEXXZ	97+0,179+0,184+0,196+0,359+0,452+0,664,693+0,699,838+0,843+0	74b76a3dbf2268455b8d5fc7ac991ef53a6b4902087f2b0d08336729a84ef5ba
 W	NMObject.lto	?AI_STATE_EnemyAttach@Thief@@EAEXXZ	100+0,182+0,187+0,199+0,371+0,464+0,679,704+0,713+0,754,899+0,904+0	5571eb6984b3ec7058c29b862905616de80485512752db6f8a26dd9dadd6b5b1
 W	NMObject.lto	?AI_STATE_Escape_Hide@OpheliaAI@@EAEXXZ	28+0,42	680ba8675ac30c7034c2dbb4b36aebc20ace74c4cb3f647c3f7d5b6670a9ed4d
+W	NMObject.lto	?AI_STATE_Escape_RunAway@CivilianAI@@EAEXXZ	103+0,117,635	82864dd6f473a65531a819cba01fd70b1419b54cdb19b62200269e708909df5d
 W	NMObject.lto	?AI_STATE_Escape_RunAway@CultistAI@@EAEXXZ	18,128+0,142,240	862f077e1bd03bfdf7b330477f2dfa9b8ace07a63891a093bbe8c5f50bf9da70
+W	NMObject.lto	?AI_STATE_Escape_RunAway@Fanatic@@EAEXXZ	9,120+0,134,483	862f077e1bd03bfdf7b330477f2dfa9b8ace07a63891a093bbe8c5f50bf9da70
 W	NMObject.lto	?AI_STATE_Escape_RunAway@GabriellaAI@@EAEXXZ	18,128+0,142,240	862f077e1bd03bfdf7b330477f2dfa9b8ace07a63891a093bbe8c5f50bf9da70
 W	NMObject.lto	?AI_STATE_Escape_RunAway@OpheliaAI@@EAEXXZ	18,128+0,142,240	862f077e1bd03bfdf7b330477f2dfa9b8ace07a63891a093bbe8c5f50bf9da70
 W	NMObject.lto	?AI_STATE_Escape_RunAway@Prophet@@EAEXXZ	441,506	580ac7f14e991330e6d42c39aafd5d86aebf8a0745cc03c5d3131a0f486bcaf7
@@ -4473,6 +4483,7 @@ W	NMObject.lto	?Closing@Door@@MAEXXZ	14+0,205,253	004fdbb4aaff43d6aa1eb51de4f0ca
 W	NMObject.lto	?Closing@RotatingDoor@@MAEXXZ	9+0,139,179,223,234,382,394	b129b53a9a4b942efc62c29a3d7e6a9ac73c490d36319b3beb580115db92203b
 W	NMObject.lto	?ComputeAttachPoint@WreckingBall@@AAEXPAV?$_CVector@M@@@Z	6+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	NMObject.lto	?ComputeState@AncientOne@@EAEXH@Z	13	5f9ef62daca66bb84d23df963d85d24a6412f32ef028ac00e3c392147fda420d
+W	NMObject.lto	?ComputeState@AncientOneTentacle@@EAEXH@Z	16	5f9ef62daca66bb84d23df963d85d24a6412f32ef028ac00e3c392147fda420d
 W	NMObject.lto	?ComputeState@Behemoth@@EAEXH@Z	16	5f9ef62daca66bb84d23df963d85d24a6412f32ef028ac00e3c392147fda420d
 W	NMObject.lto	?ComputeState@BoneLeech@@EAEXH@Z	16	5f9ef62daca66bb84d23df963d85d24a6412f32ef028ac00e3c392147fda420d
 W	NMObject.lto	?ComputeState@CivilianAI@@EAEXH@Z	14	5f9ef62daca66bb84d23df963d85d24a6412f32ef028ac00e3c392147fda420d
@@ -5452,6 +5463,7 @@ W	NMObject.lto	?Update@COrbAltProjectile@@MAEDPAV?$_CVector@M@@@Z	9+0,84+0,95+0,
 W	NMObject.lto	?Update@COrbProjectile@@MAEDPAV?$_CVector@M@@@Z	7+0,82+0,93+0,99,178,195,438+0,739,771+0	bcfdade406794883d59b01a358df9025feb36e8f6df573fa1028ebed74f7f962
 W	NMObject.lto	?Update@CPlayerObj@@QAEDPAV?$_CVector@M@@@Z	9+0,129+0,168+0,227+4294967292,301,308,327,388+0,411,418,425,432,439,446,453,479,497,504,613+0,947+0,1013,1167,1176,1203,1212,1225,1302,1332+0,1706+0,1722+0,1951	1fca41503ec944256ad049979cee65862b0056b8f70a2082e4a66e61bdec8de8
 W	NMObject.lto	?Update@CProjectile@@MAEDPAV?$_CVector@M@@@Z	7+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
+W	NMObject.lto	?Update@CProximityBomb@@MAEDPAV?$_CVector@M@@@Z	8+0,192+0,288+0,294,310+4,324+0,383+0,555+0,864+0,870	1ab9985e57f9c77d9528be7d913e95b9bfa1967c06f55a225b0feef366e875b1
 W	NMObject.lto	?Update@CRemoteBomb@@MAEDPAV?$_CVector@M@@@Z	9+0,359+0,364+0,373+0,388+0,427	8f6cbb77e1462acdc6eba9dff191645532cfa34a900ee8cdeba0b16fb195e560
 W	NMObject.lto	?Update@CRockProjectile@@MAEDPAV?$_CVector@M@@@Z	7+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	NMObject.lto	?Update@CShellCasing@@IAEDXZ	7+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
@@ -5512,6 +5524,7 @@ W	NMObject.lto	?UpdateLightRadius@LightFX@@MAEXXZ	22+0	20761661f05b278ad4d161a08
 W	NMObject.lto	?UpdateLiquidPhysics@VolumeBrush@@MAEXPAUContainerPhysics_t@@D@Z	6+0,56	ae902fac57a9a3914db2a169cffb74bac4275434ee2c5091e348b67c892d2031
 W	NMObject.lto	?UpdateMoveToObjectCmd@AI_Mgr@@IAEXXZ	175	aad1fbb9e61dace3c6993ad3417f7fad7818e43e90dece95fbce93a1e70c3a2f
 W	NMObject.lto	?UpdateMultiplayer@CBloodServerShell@@AAEXXZ	11+0,198,243+0,250+0,259+0,280+0,285,299+0,319,325+0	3fffd36857d57d5877cd0f5d79c79245d01a8793f3f3a99e4b140cd2d8c2f349
+W	NMObject.lto	?UpdateMuzzleFlash@CWeapon@@IAEXXZ	6+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	NMObject.lto	?UpdateNormalRotation@Rotating@@IAEXXZ	7+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	NMObject.lto	?UpdateOnLadder@CBaseCharacter@@QAEXPAVVolumeBrush@@PAUContainerPhysics_t@@@Z	7+0	20761661f05b278ad4d161a08c48e8a8fe2d1311b8895f8371c23b3bb3175e3c
 W	NMObject.lto	?UpdatePhysics@Conveyor@@MAEXPAUContainerPhysics_t@@@Z	10+0,50+0,63+0,73+0,87+0,139+0,148+0,163+0	5b8f04d890312abad4dca494688b82704f00f049f729632582da3c0c585399f0

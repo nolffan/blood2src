@@ -77,15 +77,15 @@ code, by size, those functions make up.
 | `B2NMSRV.EXE` | the dedicated server (The Nightmare Levels) | 189 / 215 | 31,796 / 32,098 bytes | `███████████████████░` 99.0% | 0 | 0 |
 | `AUTORUN.EXE` | the disc's autorun menu | 0 / 25 | 0 / 2,604 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 25 | 0 |
 | `CShell.dll` | the game: client | 1,445 / 1,460 | 608,897 / 609,252 bytes | `███████████████████░` 99.9% | 0 | 0 |
-| `Object.lto` | the game: server objects | 2,573 / 3,168 | 634,506 / 656,190 bytes | `███████████████████░` 96.6% | 0 | 0 |
+| `Object.lto` | the game: server objects | 2,579 / 3,168 | 640,623 / 656,190 bytes | `███████████████████░` 97.6% | 0 | 0 |
 | `NMCShell.dll` | The Nightmare Levels: client | 1,444 / 1,459 | 624,924 / 625,279 bytes | `███████████████████░` 99.9% | 0 | 0 |
-| `NMObject.lto` | The Nightmare Levels: server objects | 2,657 / 3,285 | 654,939 / 678,677 bytes | `███████████████████░` 96.5% | 0 | 2 |
+| `NMObject.lto` | The Nightmare Levels: server objects | 2,669 / 3,285 | 662,363 / 678,677 bytes | `███████████████████░` 97.5% | 0 | 2 |
 | `DE_MSG.DLL` | the engine's messages, not in the total | 0 / 8 resources | 0 / 3,322 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 8 | -- |
 | `CRes.dll` | the game's client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `SRes.dll` | the game's server resources (a copy of CRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMCRes.dll` | The Nightmare Levels' client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMSRes.dll` | The Nightmare Levels' server resources (a copy of NMCRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **8,498 / 14,639** | **2,586,649 / 3,715,880 bytes** | `█████████████░░░░░░░` **69.6%** | **4,836** | **2** |
+| **All** | | **8,516 / 14,639** | **2,600,190 / 3,715,880 bytes** | `█████████████░░░░░░░` **69.9%** | **4,836** | **2** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `progress/identical.txt`, and
