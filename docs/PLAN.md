@@ -1,0 +1,215 @@
+# The plan
+
+*Blood II: The Chosen* and *The Nightmare Levels* from source, split into
+packages that can each be picked up again after an interruption. The first
+aim is **a game that runs** with every binary built here; the second is
+**byte-identity** with the retail binaries (the legacy build), ratcheted by
+`make progress`. The modern build (`BLOOD2SRC_MODERN`) comes after.
+
+Blood II runs on LithTech 1.0, the engine generation of *Shogo: Mobile
+Armor Division* (1998). It is the oldest engine of our LithTech projects:
+older than NOLF's (LithTech 1.5 and "Talon", 2000), and compiled with
+Visual C++ 5.0, not 6.0. Its game code was released; its engine was not.
+
+## What there is
+
+| Source | What it is | For |
+|---|---|---|
+| The Blood II source release (`../blood2`, local only; from Monolith's FTP: `ftp.lith.com/pub/blood2/B2_Src.zip`, 15 April 1999, 2,462,668 bytes, MD5 `6dd24cb2e6b0f9961bf817ffaa1658ea`, the same file as ModDB's `Blood2_Src.zip`) | Monolith's game code at 2.1 (its `EULA.txt`: "Blood2 Source Code (VERSION 2.1)"): `ClientShellDLL`, `ObjectDLL`, `ClientRes`, the dedicated server (`Blood2Serv`, project `CoolServ`), `Shared`, the engine SDK headers (`AppHeaders`), `Misc` (headers and four prebuilt libraries), and the debug renderer `softdib.ren`. VC5 projects, with the configurations Release, Debug, Release AddOn and Debug AddOn (The Nightmare Levels: `_ADDON`), and Release Demo and Debug Demo (`_DEMO`) | the game DLLs, `CRes.dll`, and both dedicated servers, as Monolith built them |
+| The source release's prebuilt libraries (`Misc/*.lib`) | `StdLith.lib` (cl 12.00.8168: VC6, March 1999), `LTGUIMgr.lib`, `GameSpyMgr.lib`, `BareList.lib` (no `@comp.id`: VC5 or older); headers only, no source | what the game DLLs and the servers link. `StdLith.lib` is newer than the retail DLLs and is VC6's, so it is not the one the retail game linked: rebuild it from the retail code |
+| The Blood II tools release (`ftp.lith.com/pub/blood2/B2_Tls.zip`, 15 April 1999, 4,118,890 bytes, MD5 `fa647879bec7b0440b3ba48a57f8985a`) | DEdit, ModelEdit, Processor, lithrez and the 3ds Max plug-ins of LithTech 1.0, the `LITHTECH.HLP` help file (the engine API), and sample levels (`.ed`) | the engine side the tools share (world, model and texture formats); `../lithtools` |
+| The patches (`ftp.lith.com/pub/blood2/`: `B2P_224b.zip`, 2.0, 12,722,621 bytes, MD5 `06ac09c7aeb61b094893c2fbe36603d6`; `B2P_021.exe`, 2.1, 2,757,001 bytes, MD5 `d298e86856e74af81c773009846df8b1`) | 2.0: a full engine, launcher and `BLOOD2P.REZ`; 2.1: the engine and `BLOOD2P2.REZ` | the history of the engine; 2.0's engine is a second witness for each engine function |
+| *Blood II* (Europe) 1.0 (`rez`'s `blood2-eu`) and the USA and Hungarian releases | the engine and game DLLs of November 1998 | a third witness to the engine |
+| The Blood II demo (`../lithtools/downloads/blood2-demo/B2Demo.zip`; also `ftp.lith.com/pub/blood2/b2demoa.zip`) | the demo's engine and game DLLs | the Demo configurations of the source release say what they were built from |
+| *Shogo* source release (`../shogo`, v2.2) and `../shogosrc` | Shogo's game code, the same SDK generation (`AppHeaders`, `Misc`) | the nearest game code; `shogosrc` reconstructs the same engine generation at the same time: share what is found |
+| LithTech SDK installers (`rez`'s `lithtech-ftp-dump`: `ltsdk242`, `os_ltdev`) | later LithTech SDKs | headers of the engine's later versions |
+
+There is no Blood II engine source, PDB or map anywhere that could be found
+(2026-12). The only CodeView reference is `LAUNCH.DLL`'s
+(`C:\Proj\Blood2\Source\LaunchDLL\Debug\Launch.pdb`).
+
+## The retail game
+
+`out/retail/blood2-nm-eu` (`build/retail.sh`): *Blood II: The Chosen*
+(Europe) as its setup installs it ("Normal Install"), then *The Nightmare
+Levels* (Europe) over it, as `rez`'s `blood2-eu-nightmares`. There is no
+GOTY edition. The European discs are preferred, as always.
+
+*The Nightmare Levels* bring Blood II to its last patch, 2.1. Their
+readme (`NGHTMARE.TXT`, "Blood II: Nightmares Version 1.0.233") says that
+they include "all changes made through February '99" and that patches 1.01
+and 2.0 must not be installed over them. The 2.1 patch (`B2P_021.exe`, 30
+March 1999) says: "If you have Blood 2: Nightmares installed, you do not
+need to install this patch". This was checked: the 2.1 patch's
+`Client.exe`, `Server.dll`, `D3d.ren`, `Soft.ren` and `Blood2sv.exe` are
+byte-identical to the files that *The Nightmare Levels* install, and the
+four game DLLs in the patch's `BLOOD2P2.REZ` are byte-identical to those in
+*The Nightmare Levels'* `BLOOD2P2.REZ` and `BLOOD2.REZ`. Only the data in
+the two `BLOOD2P2.REZ` files is different. No patch is applied, and `rez`
+needs no addition.
+
+*The Nightmare Levels* replace Blood II's `BLOOD2.EXE` (in Europe, a
+SafeDisc wrapper; `BLOOD2.ICD` stays, unused), `CLIENT.EXE`, `BLOOD2.REZ`
+and more, and add `BLOOD2P.REZ` (2.0's game DLLs and data), `BLOOD2P2.REZ`
+(2.1's), `BLOOD2NM.REZ` (the new game) and `B2NMSRV.EXE`.
+
+### Which game DLLs each game loads
+
+The launcher (`BLOOD2.EXE`, the function at 0x4054c0) gives the engine
+this command line:
+
+```
+CLIENT.EXE -windowtitle "<title>" -rez <dir>\BLOOD2.REZ [-rez <dir>\SOUND.REZ]
+  -rez custom -rez <dir>\BLOOD2P.REZ -rez <dir>\BLOOD2P2.REZ -rez <dir>\BLOOD2L.REZ
+  [-rez Blood2Nm.rez -rez Blood2Nm2.rez]  (only for "Launch Nightmares")
+  +multiplayer 0|1 ...
+```
+
+A later archive's file replaces an earlier one's. `BLOOD2L.REZ` and
+`BLOOD2NM2.REZ` are not shipped. Thus:
+
+* **Blood II** loads its game DLLs from `BLOOD2P2.REZ` (2.1). They are the
+  same files as those in `BLOOD2.REZ`; `BLOOD2P.REZ`'s (2.0) are replaced.
+  Scored as `CShell.dll`, `Object.lto`, `CRes.dll`, `SRes.dll`.
+* **The Nightmare Levels** load theirs from `BLOOD2NM.REZ`. Scored as
+  `NMCShell.dll`, `NMObject.lto`, `NMCRes.dll`, `NMSRes.dll`. The source
+  release builds them with its "AddOn" configurations.
+
+In both sets, `SRES.dll` is a byte-identical copy of `CRES.dll` (the
+source release's readme: "The SRES for Blood 2 is basically a dummy
+file").
+
+### The binaries
+
+`progress/targets.py` gives the scored binaries; `progress/COMPILERS.md`
+gives the toolchain of each.
+
+| Binary | Size of its own code | What it is |
+|---|--:|---|
+| `CLIENT.EXE` | 423 KB, 2,337 functions | the engine: client, renderer interface, sound, network (DirectPlay) |
+| `SERVER.DLL` | 177 KB, 1,413 functions | the engine's server |
+| `D3D.REN` | 264 KB, 356 functions | the Direct3D renderer (DirectDraw/Direct3D 6) |
+| `SOFT.REN` | 162 KB, 304 functions | the software renderer |
+| `SOFTSND.DLL` | 11 KB, 70 functions | the software sound driver (DirectSound) |
+| `IMA.DLL` | 7 KB, 88 functions | the music driver for the Interactive Music Architecture |
+| `LAUNCH.DLL` | 6 KB, 41 functions | the launcher's command-line DLL (a Debug build) |
+| `DE_MSG.DLL` | resources | the engine's messages |
+| `BLOOD2.EXE` | 31 KB, 202 functions | the launcher (MFC, static) |
+| `BLOOD2SV.EXE` | 32 KB, 259 functions | the dedicated server (MFC, static) |
+| `B2NMSRV.EXE` | 32 KB, 255 functions | the dedicated server, AddOn build |
+| `AUTORUN.EXE` | 3 KB, 25 functions | the disc's autorun menu, which setup copies too (MFC, static) |
+| `CShell.dll` | 609 KB, 1,683 functions | Blood II: client |
+| `Object.lto` | 656 KB, 3,280 functions | Blood II: server objects |
+| `NMCShell.dll` | 625 KB, 1,697 functions | The Nightmare Levels: client |
+| `NMObject.lto` | 679 KB, 3,390 functions | The Nightmare Levels: server objects |
+| `CRes.dll`, `SRes.dll`, `NMCRes.dll`, `NMSRes.dll` | resources | the game's resources |
+
+15,400 functions in all (`ext/tools/enumfuncs.py`, inside the provisional
+`app` ranges). Every binary is Visual C++ 5.0. Nothing is protected. The
+engine imports DirectDraw, DirectInput, DirectPlay, DirectSound and
+Winsock. Third-party, and not built here: Smacker, Miles, and Microsoft's
+Interactive Music Architecture runtime.
+
+## Ground rules (every package)
+
+- **Source.** Game code is the source release, kept as Monolith wrote it;
+  what the retail binaries do differently is changed in place and marked
+  `RETAIL:` with the retail address (`0x...`). Engine code is written from
+  the retail disassembly, citing the address, with the SDK headers
+  (`AppHeaders`) as the interface.
+- **Compiler.** Visual C++ 5.0 (`msvc-5.00-7303`), until the matching
+  shows that the linker's service pack (link 5.10.7287) needs its own
+  compiler. Prove the flags per binary (the release's projects say
+  `/G5 /MT /O2`; prove it).
+- **Project files.** The release's VC5 `.dsp` files (`ext/tools/dsp2mk.py`).
+- **Legacy vs modern.** `BLOOD2SRC_MODERN` gates every fix and feature,
+  and `BLOOD2SRC_DEBUG` the debug build's logging; the legacy build must
+  keep compiling to the retail bytes.
+- **Retail bugs.** Every bug found goes into `docs/RETAIL_BUGS.md`, fixed
+  (if at all) only behind `BLOOD2SRC_MODERN`.
+- **Commits.** Small commits, each leaving the tree building.
+
+## Packages
+
+| # | Package | Depends on | Status |
+|---|---|---|---|
+| 1 | `scaffold`: submodules (`ext/tools`, `ext/toolchains`), the build image, `make retail`/`reference`/`progress`, `targets.py`, the source release archived in `../blood2` | -- | done (below) |
+| 2 | `import`: the source release into `src/`, as it is, with its EULA, and `docs/LICENSE_NOTES.md` | 1 | |
+| 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` for Visual C++ 5.0 under Wine, `build/all.sh` assembling a game directory, `build/variant.sh` (debug, modern) | 2 | |
+| 4 | `game`: `CShell.dll`, `Object.lto`, `CRes.dll` (Release), the AddOn set (`NMCShell.dll`, ...), `SRes.dll` (a copy of `CRes.dll`), and the two dedicated servers; the prebuilt `Misc` libraries rebuilt (or reconstructed: `StdLith.lib`, `LTGUIMgr.lib`, `GameSpyMgr.lib`, `BareList.lib`) | 3 | |
+| 5 | `engine`: `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`, `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`, `DE_MSG.DLL`, from the retail disassembly, the SDK headers and the tools; with `../shogosrc` | 3 | |
+| 6 | `launcher`: `BLOOD2.EXE`, `LAUNCH.DLL`, `AUTORUN.EXE` (needs VC5's MFC) | 3 | |
+| 7 | `boot`: the built binaries in the game under Wine, to the menu, a level of each game, saving and loading, multiplayer with the dedicated server (`make test`) | 4-6 | |
+| 8 | `match`: byte-matching, module by module, ratcheted by `make progress` | 4-6 | |
+| 9 | `modern`: the modern build (`BLOOD2SRC_MODERN`, `docs/MODERN.md`) | 7 | |
+| 10 | `release`: archives, install scripts from the player's own discs, and the GitHub Actions workflow | 7, 9 | |
+
+## Notes per package
+
+### 1. scaffold
+
+Done.
+
+- `make retail` installs `blood2-nm-eu` from the two redump dumps
+  (`build/discs.py`; the files are on the discs as they are, so it reads
+  byte ranges, from a `.zip` in place, a `.bin`/`.cue` or a `.iso`). The
+  272 files are the same as `rez`'s `blood2-eu-nightmares` (without its
+  `install.reg`).
+- `make reference` copies the 20 scored binaries (the game DLLs out of
+  `BLOOD2P2.REZ` and `BLOOD2NM.REZ`) with `ext/tools/retailextract.py`
+  (`build/retail.py`); `make progress` scores 15,400 functions, all
+  unwritten.
+- `targets.py`'s `app` boundaries are provisional (the first runtime or MFC
+  member `libscan.py` finds); each is to be pinned from our own `.map` once
+  the binary links.
+
+### 2. import
+
+The release is an InstallShield 3 installer (`data.z`); `../blood2` holds
+its 627 files as the installer writes them. Import them as they are
+(`src/`, or `src/Blood2/`), and their EULA. The release's include paths
+are `..\appheaders`, `..\shared`, `..\misc`. The ClientShell's lobby code
+needs `dplobby.h` (DirectX 6 SDK; not in `ext/toolchains/`: see open
+questions).
+
+### 5. engine
+
+No source exists. Write it from the retail disassembly, function by
+function, with `AppHeaders` (the interface the game DLLs see), the
+`LITHTECH.HLP` of the tools release, and Shogo's engine (`../shogosrc`),
+which is the same generation. 2.0's and 1.0's engines are further
+witnesses.
+
+### 9. modern
+
+What the modern build is to have, besides the fixes in `RETAIL_BUGS.md`
+(`docs/MODERN.md` keeps the inventory as items land): widescreen with
+modern resolutions, borderless window, unlocked frame rate, FOV, 16x AF
+and 8x AA, raw mouse input, XInput, open-source replacements for Smacker
+and Miles, the launcher as `BLOOD2Launcher.exe`, 32-bit colour by
+default, settings beside the executable, and multiplayer through OpenSpy.
+
+## Open questions
+
+* **The compiler revision.** The linker is 5.10.7287; `ext/toolchains/`
+  has 5.10.7303 (VC5 SP3). Find the service pack of 7287 and, if the code
+  of SP3's compiler does not match, add that compiler
+  (`progress/COMPILERS.md`).
+* **VC5's MFC.** Needed for `BLOOD2.EXE`, the two dedicated servers and
+  `AUTORUN.EXE`. Not in `ext/toolchains/`.
+* **The renderers' `.data1` and `CONST` sections**: Intel C/C++, hand
+  assembly, or MASM? (`progress/COMPILERS.md`).
+* **The DirectX 6 SDK** (`dplobby.h`, `ddraw.h`, `d3d.h`, `dinput.h` of
+  DirectX 6) for the game and the engine. `ext/toolchains/` has DirectX
+  8.1 and 9.0 only.
+* **The unidentified runs** between the runtime runs of `SERVER.DLL`
+  (0x1003d3b0..0x100406e0) and `SOFTSND.DLL` (0x1000ea0c..0x10010c40).
+* **The CD check.** The launcher asks for *The Nightmare Levels'* disc
+  ("Please insert the Blood2: Nightmares CD-ROM into the drive."). The
+  boot package needs a way past it under Wine (the disc image, or the
+  modern build without it).
+* **The movies** (`MOVIES\` on the Blood II disc) are installed only by a
+  "Custom" install, which `make retail` does not do. The boot package
+  decides if the game needs them.
+* **`GameSpyMgr.lib`** in the dedicated servers and the game: the GameSpy
+  code is to be placed as `middleware` if it is GameSpy's SDK.

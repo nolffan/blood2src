@@ -1,0 +1,47 @@
+# Bugs in the retail game
+
+Bugs in *Blood II: The Chosen* 2.1 and *The Nightmare Levels* as they
+shipped, found while rebuilding them. Each is a mistake in the code that a
+source change would fix. This is a living list: add a bug when it is found,
+in the format below, whether or not it is fixed yet.
+
+The legacy build reproduces every one of them, on purpose: compiling to
+the retail machine code means compiling its mistakes too. They are fixed
+in the **modern build** (`make modern`, the `BLOOD2SRC_MODERN` define;
+`MODERN.md`): each fix goes behind `#ifdef BLOOD2SRC_MODERN`, with the
+retail code kept in the `#else`, so the legacy build is unchanged and still
+matches (`make progress`).
+
+An entry that is fixed says so under its heading, with the file the fix is
+in and its `MODERN.md` id. One that is not says why, or which part of the
+tree it waits for.
+
+The engine is a reconstruction (`docs/PLAN.md`), so an engine entry is
+listed only where our function is byte-identical to the retail one at the
+address it names (`ext/tools/exematch.py`; for a string, the string is in
+the retail image too): it describes what the retail code does, not a
+guess. Game entries cite the source release and the retail address.
+Addresses are as in the retail images (`build/reference.sh` extracts them
+into `out/reference/`). Say which game DLL set an entry is for (Blood II,
+The Nightmare Levels, or both).
+
+The 2.1 readme lists one known bug ("When jumping across the bridge in
+18_Temple level, it is possible for the player to get stuck in the
+building wall ... a physics bug"). Add it here when its code is found.
+
+**Fixed so far** (in the modern build): none yet.
+
+## Format
+
+```
+### <What goes wrong, as a player or a programmer would put it>
+
+<binary> <address> (<function>, <source file>). What the code does, and
+what it should do; how it shows in the game, if it does.
+
+Fixed in the modern build: <file>, MODERN.md <id>. (Or: not fixed, because ...)
+```
+
+## The bugs
+
+(none listed yet)

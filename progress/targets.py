@@ -1,0 +1,185 @@
+"""What the scoreboard scores: the binaries of Blood II: The Chosen 2.1 with
+The Nightmare Levels (both game DLL sets), and where each one's own code,
+and ours, is.
+
+ext/tools/progress.py and ext/tools/ratchet.py read this file and nothing
+else about the project, so they know no binary by name: a binary is added
+here, not in the tools. Plain data, with the evidence for every address
+beside it.
+
+TARGETS, one dict per shipped binary, in the README's order:
+
+  label      the binary's name, as the README and functions.csv show it
+  what       what it is, for the README
+  kind       "image": scored function by function against the shipped
+             image's code; "resources": a resource-only image (or one with
+             no code of its own), scored by its resources
+  shipped    the retail binary, copied by build/reference.sh
+  stem       the prefix of its files here and in out/reference/
+             (<stem>-functions.csv)
+  built      our build of it: a path or glob under the repository, or None
+             while it has no source. Its link is read from the response
+             file beside it (<built>.rsp): every object and library of ours
+             it names is scored, and its .map places our functions. A
+             target without a build scores as all unwritten
+  optional   True: a missing build is expected (no source yet)
+  app        [(lo, hi)]: the image's own code -- everything the scoreboard
+             counts. Outside it are the C runtime (the static parts of
+             libcmt.lib), MFC (nafxcw.lib) and the import thunks: status
+             `crt`, listed, not counted
+  middleware [(lo, hi)]: third-party code linked inside `app`: status
+             `middleware`, listed, not counted
+  third_party  link inputs of ours (file names) that build `middleware`:
+             left out of our side
+
+The reconstruction tools (ext/tools/tgt.py) read the same entries: a tool
+is given a target by label or stem (`CLIENT.EXE`, `CLIENT`).
+
+How the ranges were found: `ext/tools/libscan.py <image> <lib>...` puts
+each library's functions in the image. Every image is Visual C++ 5.0 (its
+objects have no @comp.id; link 5.10: COMPILERS.md), so the libraries are
+those of msvc-5.00-7303 (VC5 SP3, the nearest held: the images' linker is
+build 7287): libcmt.lib (libcmtd.lib for LAUNCH.DLL, a Debug build). The
+three MFC images link MFC statically; VC5's MFC is not held, so VC6 RTM's
+nafxcw.lib (msvc-6.00-8168) stands in, and finds the MFC 4.2 members that
+did not change. Every image links the C runtime statically. The image's
+own code ends where the first library's run of unique hits starts. Until
+a binary has a link of ours, that boundary is "provisional", to be pinned
+from our .map (which names the library of every function) once there is
+one, as nolf2src did.
+"""
+
+REFERENCE = "out/reference"     # build/reference.sh writes it
+OUT = "out/progress"            # each run's functions.csv and summary.json
+DATA = "progress"               # the recorded baseline and the evidence
+
+# Every hex address cited in these source trees marks the address
+# `attempted` in a target with `cites`.
+CITED_SRC = []
+
+# No prebuilt static library of the game's ships: every library is built
+# from source and scored inside the binaries that link it.
+LIBS = []
+SHIPPED_LIB = None
+SHIPPED_AS = {}
+SHIPPED_ENV = None
+
+DRIVER_OBJS = set()
+
+TARGETS = [
+    # ---- the engine (LithTech 1.0; no source exists) ----------------------
+    dict(label="CLIENT.EXE", what="the engine", kind="image",
+         shipped=REFERENCE + "/CLIENT.EXE", stem="CLIENT",
+         built="src/built/Release/CLIENT/CLIENT.EXE", optional=True,
+         # provisional: libcmt.lib from malloc.obj (0x46c340) to .text's
+         # end. A lone 31-byte hit of strftime.obj at 0x40aa50 is a
+         # look-alike, not the runtime.
+         app=[(0x00401000, 0x0046c340)]),
+    dict(label="SERVER.DLL", what="the engine's server", kind="image",
+         shipped=REFERENCE + "/SERVER.DLL", stem="SERVER",
+         built="src/built/Release/SERVER/SERVER.DLL", optional=True,
+         # provisional: libcmt.lib from sqrt.obj (0x1002c2a0); a second run
+         # from strupr.obj (0x100406e0). What is between the two runs
+         # (0x1003d3b0..0x100406e0) is not identified: runtime members with
+         # no unique hit, or code of the DLL's linked after them.
+         app=[(0x10001000, 0x1002c2a0)]),
+    dict(label="D3D.REN", what="the Direct3D renderer", kind="image",
+         shipped=REFERENCE + "/D3D.REN", stem="D3D",
+         built="src/built/Release/D3D/D3D.REN", optional=True,
+         # provisional: libcmt.lib from strcmp.obj (0x10041850)
+         app=[(0x10001000, 0x10041850)]),
+    dict(label="SOFT.REN", what="the software renderer", kind="image",
+         shipped=REFERENCE + "/SOFT.REN", stem="SOFT",
+         built="src/built/Release/SOFT/SOFT.REN", optional=True,
+         # provisional: libcmt.lib from malloc.obj (0x100288c0)
+         app=[(0x10001000, 0x100288c0)]),
+    dict(label="SOFTSND.DLL", what="the software sound driver", kind="image",
+         shipped=REFERENCE + "/SOFTSND.DLL", stem="SOFTSND",
+         built="src/built/Release/SOFTSND/SOFTSND.DLL", optional=True,
+         # provisional: libcmt.lib from vsprintf.obj (0x10003b30); a second
+         # run from log.obj (0x10010c40). Between them
+         # (0x1000ea0c..0x10010c40) is not identified.
+         app=[(0x10001000, 0x10003b30)]),
+    dict(label="IMA.DLL", what="the music driver (Interactive Music Architecture)",
+         kind="image",
+         shipped=REFERENCE + "/IMA.DLL", stem="IMA",
+         built="src/built/Release/IMA/IMA.DLL", optional=True,
+         # provisional: libcmt.lib from onexit.obj (0x10002cb0)
+         app=[(0x10001000, 0x10002cb0)]),
+    dict(label="LAUNCH.DLL", what="the launcher's command-line DLL", kind="image",
+         shipped=REFERENCE + "/LAUNCH.DLL", stem="LAUNCH",
+         built="src/built/Debug/LAUNCH/LAUNCH.DLL", optional=True,
+         # a Debug build: libcmtd.lib from mbscat.obj (0x10002d10) to
+         # .text's end (261 unique hits; libcmt.lib finds only 25)
+         app=[(0x10001000, 0x10002d10)]),
+    dict(label="DE_MSG.DLL", what="the engine's messages", kind="resources",
+         shipped=REFERENCE + "/DE_MSG.DLL", stem="DE_MSG",
+         # all of .text is libcmt.lib, from dllcrt0.obj (0x10001000): no
+         # code of its own
+         built="src/built/Release/DE_MSG/DE_MSG.DLL", optional=True),
+    # ---- the launcher, the servers, the autorun menu ----------------------
+    dict(label="BLOOD2.EXE", what="the launcher (The Nightmare Levels')", kind="image",
+         shipped=REFERENCE + "/BLOOD2.EXE", stem="BLOOD2",
+         built="src/built/Release/BLOOD2/BLOOD2.EXE", optional=True,
+         # provisional: MFC (nafxcw.lib) from 0x408db1, the CArchive
+         # operators of arccore.obj (they can be inline copies in the
+         # launcher's own objects: check), libcmt.lib from trnsctrl.obj
+         # (0x409440), MFC again from 0x41881e
+         app=[(0x00401000, 0x00408db1)]),
+    dict(label="BLOOD2SV.EXE", what="the dedicated server", kind="image",
+         shipped=REFERENCE + "/BLOOD2SV.EXE", stem="BLOOD2SV",
+         built="src/built/Release/BLOOD2SV/BLOOD2SV.EXE", optional=True,
+         # provisional: MFC (nafxcw.lib) from occmgr.obj (0x409402),
+         # libcmt.lib from onexit.obj (0x40ec60), MFC again from 0x420ce9
+         app=[(0x00401000, 0x00409402)]),
+    dict(label="B2NMSRV.EXE", what="the dedicated server (The Nightmare Levels)",
+         kind="image",
+         shipped=REFERENCE + "/B2NMSRV.EXE", stem="B2NMSRV",
+         built="src/built/ReleaseAddOn/B2NMSRV/B2NMSRV.EXE", optional=True,
+         # provisional: MFC (nafxcw.lib) from occmgr.obj (0x4094b2),
+         # libcmt.lib from onexit.obj (0x40ed10)
+         app=[(0x00401000, 0x004094b2)]),
+    dict(label="AUTORUN.EXE", what="the disc's autorun menu", kind="image",
+         shipped=REFERENCE + "/AUTORUN.EXE", stem="AUTORUN",
+         built="src/built/Release/AUTORUN/AUTORUN.EXE", optional=True,
+         # provisional: MFC (nafxcw.lib) from winctrl2.obj (0x401a87),
+         # libcmt.lib from trnsctrl.obj (0x401ee0)
+         app=[(0x00401000, 0x00401a87)]),
+    # ---- Blood II 2.1's game DLLs (BLOOD2P2.REZ) --------------------------
+    dict(label="CShell.dll", what="the game: client", kind="image",
+         shipped=REFERENCE + "/CShell.dll", stem="CShell",
+         built="src/built/Release/CShell/CShell.dll", optional=True,
+         # provisional: libcmt.lib from mbscat.obj (0x100967b0)
+         app=[(0x10001000, 0x100967b0)]),
+    dict(label="Object.lto", what="the game: server objects", kind="image",
+         shipped=REFERENCE + "/Object.lto", stem="Object",
+         built="src/built/Release/Object/Object.lto", optional=True,
+         # provisional: libcmt.lib from mbscat.obj (0x100a6b20)
+         app=[(0x10001000, 0x100a6b20)]),
+    dict(label="CRes.dll", what="the game's client resources", kind="resources",
+         shipped=REFERENCE + "/CRes.dll", stem="CRes",
+         built="src/built/Release/CRes/CRes.dll", optional=True),
+    dict(label="SRes.dll", what="the game's server resources (a copy of CRes.dll)",
+         kind="resources",
+         shipped=REFERENCE + "/SRes.dll", stem="SRes",
+         built="src/built/Release/SRes/SRes.dll", optional=True),
+    # ---- The Nightmare Levels' game DLLs (BLOOD2NM.REZ) -------------------
+    dict(label="NMCShell.dll", what="The Nightmare Levels: client", kind="image",
+         shipped=REFERENCE + "/NMCShell.dll", stem="NMCShell",
+         built="src/built/ReleaseAddOn/CShell/CShell.dll", optional=True,
+         # provisional: libcmt.lib from mbscat.obj (0x1009a620)
+         app=[(0x10001000, 0x1009a620)]),
+    dict(label="NMObject.lto", what="The Nightmare Levels: server objects", kind="image",
+         shipped=REFERENCE + "/NMObject.lto", stem="NMObject",
+         built="src/built/ReleaseAddOn/Object/Object.lto", optional=True,
+         # provisional: libcmt.lib from mbscat.obj (0x100ac620)
+         app=[(0x10001000, 0x100ac620)]),
+    dict(label="NMCRes.dll", what="The Nightmare Levels' client resources",
+         kind="resources",
+         shipped=REFERENCE + "/NMCRes.dll", stem="NMCRes",
+         built="src/built/ReleaseAddOn/CRes/CRes.dll", optional=True),
+    dict(label="NMSRes.dll", what="The Nightmare Levels' server resources (a copy of NMCRes.dll)",
+         kind="resources",
+         shipped=REFERENCE + "/NMSRes.dll", stem="NMSRes",
+         built="src/built/ReleaseAddOn/SRes/SRes.dll", optional=True),
+]
