@@ -72,6 +72,9 @@ BLOOD2SRC_RCFLAGS ?=
 #                       ReleaseAddOn directories of Blood2Serv
 #   DE_Msg              DE_MSG.DLL, the engine's messages (src/DE_Msg/,
 #                       ours: not in the source release)
+#   AutoRun, RegMgr     AUTORUN.EXE, the disc's autorun program (MFC,
+#                       static), and the library CRegMgr that it links
+#                       (src/AutoRun/, src/RegMgr/: ours)
 #   OUR_LIBS            the libraries of Misc built from our source
 #                       (src/LTGUIMgr/, ...) instead of the release's
 #                       prebuilt copies: with Blood II's projects
@@ -81,7 +84,7 @@ BLOOD2SRC_RCFLAGS ?=
 OUR_LIBS := LTGUIMgr BareList
 LITHSHARED := RegMgr DibMgr
 WORKSPACES := \
-    build/Blood2.dsw:Release:ClientShellDLL,ObjectDLL,ClientRes,CoolServ,DE_Msg$(subst $(space),,$(foreach l,$(OUR_LIBS) $(LITHSHARED),$(comma)$(l))),Launcher \
+    build/Blood2.dsw:Release:ClientShellDLL,ObjectDLL,ClientRes,CoolServ,DE_Msg$(subst $(space),,$(foreach l,$(OUR_LIBS) $(LITHSHARED),$(comma)$(l))),Launcher,AutoRun \
     build/Blood2Nm.dsw:Release_AddOn:ClientShellDLL_NM,ObjectDLL_NM,ClientRes_NM,CoolServ_NM
 
 # ---------------------------------------------------------------------------
@@ -282,6 +285,12 @@ $(foreach w,$(WORKSPACES),$(eval $(call workspace,$(word 1,$(subst :, ,$(w))),$(
 
 .PHONY: all game
 all game: $(WANTED)
+
+# AUTORUN.EXE takes regmgr.lib only as a default library (regmgr.h's
+# #pragma comment(lib)), from its /libpath: named on the link, the library
+# would come before MFC and the C run time, and retail has it after them.
+# Thus its link only waits for the library.
+$(P_AutoRun_OUT): $(P_RegMgr_OUT)
 
 # ---------------------------------------------------------------------------
 # The launcher's inputs that are not in git (above)

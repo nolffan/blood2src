@@ -26,7 +26,7 @@ without `@comp.id`" (tool 0, build 0).
 | `BLOOD2.EXE` | 1999-02-25 | 676 | none; 5.10 | `msvc-5.00-7303` with its MFC (also Monolith's libraries) | Proven |
 | `BLOOD2SV.EXE` | 1999-02-20 | 889 | none; 5.10 | `msvc-5.00-7303` with its MFC | Proven |
 | `B2NMSRV.EXE` | 1999-02-20 | 889 | none; 5.10 | `msvc-5.00-7303` with its MFC | Proven |
-| `AUTORUN.EXE` | 1998-10-07 | 583 | none; 5.10 | `msvc-5.00-7303` with its MFC | Provisional |
+| `AUTORUN.EXE` | 1998-10-07 | 583 | none; 5.10 | `msvc-5.00-7303` with its MFC (app code proven; see below) | Provisional |
 | `CShell.dll`, `NMCShell.dll` | 1999-02-27 | 456 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Proven |
 | `Object.lto` | 1999-02-26 | 369 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Proven |
 | `NMObject.lto` | 1999-02-26 | 370 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Proven |
@@ -343,6 +343,41 @@ the PE time stamp (2026-12-20).
 The resource data must have the string blocks in retail's order. `rc`
 writes a block when it first sees one of its strings, so `DE_Msg.rc`
 gives the strings in the order 1-15, 64-79, 80-95, 32-47, 16-31.
+
+## `AUTORUN.EXE`
+
+The disc's menu: a program with `WinMain` (no `CWinApp`), linked with
+MFC 4.2 statically, and Shogo's `CRegMgr` (`src/RegMgr/`, from shogosrc).
+`src/AutoRun/` compiles it with `msvc-5.00-7303` and links it with SP3's
+`nafxcw.lib` and `libcmt.lib`. All 10 functions of the program are
+byte-identical, at retail's addresses (0x401000 to 0x401924), and the
+resources are identical (2026-12-20).
+
+Two link details set the layout:
+
+* The import descriptors are in retail's order (`KERNEL32`, `USER32`,
+  `COMCTL32`, `GDI32`, `WINSPOOL`, `ADVAPI32`, `SHELL32`) only when the
+  link line has the AppWizard's libraries (`kernel32.lib user32.lib ...
+  odbccp32.lib`) before the default libraries of `afx.h`.
+* `regmgr.lib` must come only as a default library (the `#pragma
+  comment(lib)` of `regmgr.h`). Then the linker searches it after
+  `libcmt.lib`, and `CRegMgr` is at 0x4092c0, as in retail. A
+  `regmgr.lib` on the link line puts it before the library code.
+
+The library code is not identical. The libraries and the size of each
+part are the same (`regmgr.obj` is at the same address), but the
+linker puts some members of `libcmt.lib` and of `nafxcw.lib` in a
+different order. For example, retail starts the run time with
+`trnsctrl.obj` at 0x401ee0, and our link starts it with `strstr.obj`.
+The Rich header of retail has 583 objects, ours 579. The retail `.rdata`
+has the name `WINMM.dll` in its import names, but no import descriptor
+and no function of `WINMM.dll`. Thus the program had code that called a
+function of `winmm.dll`, and `/OPT:REF` discarded that code. A test with
+one such function (`PlaySound`, not called) and `winmm.lib` gives 582
+objects and the `WINMM.dll` name, but the order of the run time stays
+ours. The source of that code is not known, so `src/AutoRun/` does not
+have it. A link with the libraries of `msvc-5.00-7153` (SP2) is worse
+(64,647 bytes of `.text` differ, against 35,341 with SP3).
 
 ## MFC
 

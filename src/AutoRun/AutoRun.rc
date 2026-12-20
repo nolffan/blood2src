@@ -1,0 +1,51 @@
+//Microsoft Developer Studio generated resource script.
+//
+// blood2src: AUTORUN.EXE's resources, from the retail image
+// (ext/tools/rsrc2rc.py). The icon is the disc's AUTORUN.ICO.
+//
+#include "resource.h"
+
+#define APSTUDIO_READONLY_SYMBOLS
+/////////////////////////////////////////////////////////////////////////////
+//
+// Generated from the TEXTINCLUDE 2 resource.
+//
+#include "afxres.h"
+
+/////////////////////////////////////////////////////////////////////////////
+#undef APSTUDIO_READONLY_SYMBOLS
+
+/////////////////////////////////////////////////////////////////////////////
+// English (U.S.) resources
+
+#if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
+#ifdef _WIN32
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+#pragma code_page(1252)
+#endif //_WIN32
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// Icon
+//
+
+// Icon with lowest ID value placed first to ensure application icon
+// remains consistent on all systems.
+ICON                    ICON    DISCARDABLE     "AutoRun.ico"
+
+/////////////////////////////////////////////////////////////////////////////
+//
+// String Table
+//
+
+STRINGTABLE DISCARDABLE
+BEGIN
+    IDS_CANTRUNINSTALLER    "ERROR - Unable to run the installer."
+    IDS_CANTLAUNCHGAME      "ERROR - Unable to launch the game."
+    IDS_CANTLAUNCHSETUP     "ERROR - Unable to launch the setup program."
+    IDS_CANTUNINSTALL       "ERROR - Unable to launch the uninstaller."
+    IDS_BADINSTALL          "The game is not installed properly.  Would you like to run the installer now?"
+END
+
+#endif    // English (U.S.) resources
+/////////////////////////////////////////////////////////////////////////////

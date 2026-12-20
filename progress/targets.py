@@ -164,10 +164,12 @@ TARGETS = [
          app=[(0x00401000, 0x00409370)]),
     dict(label="AUTORUN.EXE", what="the disc's autorun menu", kind="image",
          shipped=REFERENCE + "/AUTORUN.EXE", stem="AUTORUN",
-         built="src/built/Release/AUTORUN/AUTORUN.EXE", optional=True,
-         # provisional: MFC (nafxcw.lib) from winctrl2.obj (0x401a87),
-         # libcmt.lib from trnsctrl.obj (0x401ee0)
-         app=[(0x00401000, 0x00401a87)]),
+         built="src/AutoRun/Release/AutoRun.exe", optional=True,
+         # pinned from our map: AutoRun.obj and Utils.obj, then MFC
+         # (nafxcw.lib) from except.obj's CObject::AssertValid (0x401930),
+         # libcmt.lib from 0x401ee0 (retail: trnsctrl.obj; ours:
+         # strstr.obj), CRegMgr (regmgr.lib) at 0x4092c0, MFC again after it
+         app=[(0x00401000, 0x00401930)]),
     # ---- Blood II 2.1's game DLLs (BLOOD2P2.REZ) --------------------------
     dict(label="CShell.dll", what="the game: client", kind="image",
          shipped=REFERENCE + "/CShell.dll", stem="CShell",

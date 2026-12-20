@@ -118,3 +118,17 @@ handle. The handle stays open until the launcher stops. The function
 must call `CloseHandle` before it returns.
 
 Not fixed yet: the modern launcher is package 9's.
+
+### The autorun menu does not close its process snapshot when it finds the process
+
+Both games (the disc's menu): AUTORUN.EXE 0x4015f0 (`ExistProcess`,
+src/AutoRun/Utils.cpp; our function is byte-identical). The function
+makes a snapshot of the processes (`CreateToolhelp32Snapshot`). When it
+finds the process, it returns `TRUE` and does not close the snapshot
+handle. Only the path that returns `FALSE` calls `CloseHandle`. Thus each
+call that finds the process leaks one handle. When `WinMain` gets
+`TRUE` from the function, it stops the program. Thus the leak has no
+effect that a player can see. The function must call `CloseHandle(hProcessSnap)`
+before each `return(TRUE)`.
+
+Not fixed yet.
