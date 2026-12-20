@@ -202,6 +202,44 @@ Visual Studio 97 SP3. Of the MFC builds that were tried, SP3's
 launchers and servers. The two dedicated servers, built with it, are 98 %
 byte-identical.
 
+### The dedicated servers: the order of the MFC type descriptors
+
+With SP3's `nafxcw.lib`, the `.text` of `BLOOD2SV.EXE` is byte-identical
+to retail. In `.rdata` 161 bytes are different, and in `.data` 191 bytes
+(2026-12-20). `B2NMSRV.EXE` is the same: 162 bytes in `.rdata` and 191
+bytes in `.data`. All of these bytes are in the data of two members of
+`nafxcw.lib`: `occsite.obj` and `olemsgf.obj`. The data is the same, but
+the order of the RTTI data of some classes is different:
+
+* `olemsgf.obj`: retail puts the type descriptor (`??_R0`) and the other
+  RTTI data (`??_R1` to `??_R4`) of `COleMessageFilter` after those of
+  `IMessageFilter` and `XMessageFilter`. Our link puts them first.
+* `occsite.obj`: retail puts the RTTI data of `COleControlSite` after
+  that of `XOleControlSite`. Our link puts it after that of
+  `XOleClientSite`.
+
+The linker puts these COMDATs in the order of the sections of the
+object, and the order of the sections comes from the compile of MFC.
+We examined the section order of these two members in each
+`nafxcw.lib` that we hold:
+
+| `nafxcw.lib` | `olemsgf.obj` | `occsite.obj` | `.text` of `BLOOD2SV.EXE` when linked with it |
+|---|---|---|---|
+| `msvc-5.00-7022` (RTM) | `COleMessageFilter` first | as SP3 | 191,145 bytes differ |
+| `msvc-5.00-7153` (SP2) | `COleMessageFilter` first | `COleControlSite` after `XPropertyNotifySink` | 141,746 bytes differ |
+| `msvc-5.00-7303` (SP3) | `COleMessageFilter` first | `COleControlSite` after `XOleClientSite` | identical |
+| `msvc-6.00-8168`, `-8447` (MFC 6.0) | `COleMessageFilter` first | other classes | not tried (shogosrc: does not link) |
+
+No library that we hold has retail's order. Thus SP3's `nafxcw.lib`
+stays the build's library. The cause is one of these:
+
+* Another build of MFC 4.2 with the same code as SP3's, but other
+  section orders in these two objects.
+* Link 5.10.7287 (not held, "The linker" above) puts COMDAT data in a
+  different order.
+
+shogosrc found the same difference in `ShogoSrv.exe`.
+
 ## The resource compiler
 
 `msvc-5.00-7303` has no `rc.exe`. rc writes no Rich row, and the build
