@@ -51,6 +51,18 @@ Package=<4>
 
 ###############################################################################
 
+Project: "DE_Msg"=..\src\DE_Msg\DE_Msg.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
 Project: "LTGUIMgr"=..\src\LTGUIMgr\LTGUIMgr.dsp - Package Owner=<4>
 
 Package=<5>

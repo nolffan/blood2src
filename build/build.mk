@@ -70,6 +70,8 @@ BLOOD2SRC_RCFLAGS ?=
 #   CoolServ, CoolServ_NM  the dedicated servers, BLOOD2SV.EXE and
 #                       B2NMSRV.EXE (MFC, static), into the Release and
 #                       ReleaseAddOn directories of Blood2Serv
+#   DE_Msg              DE_MSG.DLL, the engine's messages (src/DE_Msg/,
+#                       ours: not in the source release)
 #   OUR_LIBS            the libraries of Misc built from our source
 #                       (src/LTGUIMgr/, ...) instead of the release's
 #                       prebuilt copies: with Blood II's projects
@@ -79,7 +81,7 @@ BLOOD2SRC_RCFLAGS ?=
 OUR_LIBS := LTGUIMgr BareList
 LITHSHARED := RegMgr DibMgr
 WORKSPACES := \
-    build/Blood2.dsw:Release:ClientShellDLL,ObjectDLL,ClientRes,CoolServ$(subst $(space),,$(foreach l,$(OUR_LIBS) $(LITHSHARED),$(comma)$(l))),Launcher \
+    build/Blood2.dsw:Release:ClientShellDLL,ObjectDLL,ClientRes,CoolServ,DE_Msg$(subst $(space),,$(foreach l,$(OUR_LIBS) $(LITHSHARED),$(comma)$(l))),Launcher \
     build/Blood2Nm.dsw:Release_AddOn:ClientShellDLL_NM,ObjectDLL_NM,ClientRes_NM,CoolServ_NM
 
 # ---------------------------------------------------------------------------

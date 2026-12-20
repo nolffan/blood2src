@@ -131,8 +131,9 @@ TARGETS = [
     dict(label="DE_MSG.DLL", what="the engine's messages", kind="resources",
          shipped=REFERENCE + "/DE_MSG.DLL", stem="DE_MSG",
          # all of .text is libcmt.lib, from dllcrt0.obj (0x10001000): no
-         # code of its own
-         built="src/built/Release/DE_MSG/DE_MSG.DLL", optional=True),
+         # code of its own (src/DE_Msg/: the image is byte-identical but
+         # for its time stamp)
+         built="src/DE_Msg/Release/DE_Msg.dll", optional=True),
     # ---- the launcher, the servers, the autorun menu ----------------------
     dict(label="BLOOD2.EXE", what="the launcher (The Nightmare Levels')", kind="image",
          shipped=REFERENCE + "/BLOOD2.EXE", stem="BLOOD2",

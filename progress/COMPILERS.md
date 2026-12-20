@@ -22,7 +22,7 @@ without `@comp.id`" (tool 0, build 0).
 | `SOFTSND.DLL` | 1998-10-30 | 258 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Proven (see "The engine") |
 | `IMA.DLL` | 1998-10-08 | 189 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Provisional |
 | `LAUNCH.DLL` | 1998-09-13 | 210 | 5.10.7287; 5.10 | `msvc-5.00-7303`, Debug | Provisional |
-| `DE_MSG.DLL` | 1999-01-06 | 92 | none; 5.10 | `msvc-5.00-7303` | Provisional |
+| `DE_MSG.DLL` | 1999-01-06 | 92 | none; 5.10 | `msvc-5.00-7303` (`cl`, `cvtres`, `link`, `libcmt.lib`), `rc` of `msvc-6.00-9782` | Proven |
 | `BLOOD2.EXE` | 1999-02-25 | 676 | none; 5.10 | `msvc-5.00-7303` with its MFC (also Monolith's libraries) | Proven |
 | `BLOOD2SV.EXE` | 1999-02-20 | 889 | none; 5.10 | `msvc-5.00-7303` with its MFC | Proven |
 | `B2NMSRV.EXE` | 1999-02-20 | 889 | none; 5.10 | `msvc-5.00-7303` with its MFC | Proven |
@@ -325,6 +325,24 @@ A Debug build: its CodeView data names
 `libcmtd.lib` (261 unique hits, against 25 for `libcmt.lib`). It is
 Blood II's own launcher DLL, older (September 1998) than the one that NOLF
 and AvP2 ship.
+
+## `DE_MSG.DLL`
+
+The same file as Shogo's `DE_Msg.dll` (the same SHA-256). It has
+resources (three dialogs and the engine's message strings) and the C run
+time of `libcmt.lib`: its entry point is `_DllMainCRTStartup`, and its
+`DllMain` is the run time's own. It has no code of its own. Its Rich
+header has 92 objects without `@comp.id`. A link of the resources with
+`libcmt.lib` named on the command line gives 91: the run time's members
+only. Thus the project had one more object, without code, that brings
+`libcmt.lib` to the link as its default library. `src/DE_Msg/` compiles
+such an object (`DE_Msg.cpp`, `/MT`) and links it with the AppWizard's
+default libraries. The image is then byte-identical to retail but for
+the PE time stamp (2026-12-20).
+
+The resource data must have the string blocks in retail's order. `rc`
+writes a block when it first sees one of its strings, so `DE_Msg.rc`
+gives the strings in the order 1-15, 64-79, 80-95, 32-47, 16-31.
 
 ## MFC
 
