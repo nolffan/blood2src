@@ -175,7 +175,10 @@ Declarations in three places have different effects. Search all three:
   grid of the two counts (0 to 15 each) found a pair that makes
   `AI_STATE_Escape_RunAway` retail's in `Fanatic.cpp` (5 and 11) and in
   `CivilianAI.cpp` (9 and 3), in both builds. A count at one place only
-  did not find one.
+  did not find one. In the add-on builds of `IshmaelAI.cpp` and
+  `IshmaelREV.cpp`, only the sum was important: each pair with 7 or more
+  before `AI_STATE_AttackClose` and a sum of 22 made it and
+  `AI_STATE_AttackFar` retail's.
 * Before the includes. These also change the numbers of the symbols of
   the headers. `CWeapon::UpdateMuzzleFlash` (operand order) did not
   change with any count after the includes (256 pairs), but 44 to 48
@@ -185,7 +188,12 @@ Declarations in three places have different effects. Search all three:
   `TheHandAI.cpp`, `AncientOneTentacle.cpp`, `DeathShroud.cpp` and
   `GabriellaAI.cpp` retail's in both builds, and `OpheliaREV.cpp` in the
   add-on build. Possibly the retail files included one more header
-  first. Start a search with 48.
+  first. Start a search with 48. Other files needed other counts there:
+  `ObjectUtilities.cpp` 4, 20 or 36 (the result repeats every 16),
+  `GameProjectiles.cpp` 180 to 200.
+* If no count fixes both builds, put the declarations in `#ifdef
+  _ADD_ON` or `#ifndef _ADD_ON`: the two builds came from different
+  translation units.
 * Unused local variables in the function have the same effect as
   declarations at that place.
 
@@ -196,7 +204,11 @@ new one). A compile without the chain's `.pch` can give other ties.
 `CLTGUIFadeColorCtrl::GetCurrentColor` (`CShell.dll` 0x10094dc0, 15
 bytes) did not become retail's: declarations, blank lines, empty
 statements, `#line`, six forms of its source and some compiler options
-gave only two different results, and neither is retail's.
+gave only two different results, and neither is retail's. The add-on
+build of `GabriellaREV.cpp` (`AI_STATE_AttackClose`,
+`AI_STATE_Escape_RunAway`) did not become retail's with 0 to 250
+declarations before the includes or with a grid of 0 to 15 before
+`AI_STATE_AttackClose` and 0 to 15 at the end of the file.
 
 ## The linker: link 5.10.7287 (not held)
 
