@@ -249,9 +249,13 @@ different. Thus there is one engine source for the two games, not two.
 `shogosrc` writes it now, in `../shogosrc/src/engine/` (one directory
 for each binary), and keeps Shogo-only code out of it where it can. It
 can move later to a shared repository. `blood2src` starts after its game
-DLLs match: it uses that source (it does not copy it) and adds the
-Blood II differences, most of them in `CLIENT.EXE` and `D3D.REN`, and
-the functions of `SERVER.DLL` that only Blood II has.
+DLLs match. It takes the source as `avp2src` took `nolfsrc`'s engine
+(`avp2src` bef5102): one import commit into `src/engine/` that names the
+`shogosrc` commit it came from (not a submodule). Then our own commits
+add the Blood II differences, most of them in `CLIENT.EXE` and
+`D3D.REN`, and the functions of `SERVER.DLL` that only Blood II has. We
+do not edit `shogosrc`: we send what we find in Blood II's binaries to
+`shogosrc`.
 
 ### 9. modern
 
