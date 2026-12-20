@@ -76,16 +76,16 @@ code, by size, those functions make up.
 | `BLOOD2SV.EXE` | the dedicated server | 190 / 216 | 31,587 / 31,889 bytes | `███████████████████░` 99.0% | 0 | 0 |
 | `B2NMSRV.EXE` | the dedicated server (The Nightmare Levels) | 189 / 215 | 31,796 / 32,098 bytes | `███████████████████░` 99.0% | 0 | 0 |
 | `AUTORUN.EXE` | the disc's autorun menu | 0 / 25 | 0 / 2,604 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 25 | 0 |
-| `CShell.dll` | the game: client | 1,280 / 1,471 | 593,444 / 609,347 bytes | `███████████████████░` 97.3% | 177 | 0 |
-| `Object.lto` | the game: server objects | 2,538 / 3,172 | 613,228 / 656,286 bytes | `██████████████████░░` 93.4% | 6 | 0 |
-| `NMCShell.dll` | The Nightmare Levels: client | 1,279 / 1,470 | 609,471 / 625,374 bytes | `███████████████████░` 97.4% | 177 | 0 |
-| `NMObject.lto` | The Nightmare Levels: server objects | 2,615 / 3,289 | 633,373 / 678,773 bytes | `██████████████████░░` 93.3% | 5 | 0 |
+| `CShell.dll` | the game: client | 1,280 / 1,468 | 593,444 / 609,252 bytes | `███████████████████░` 97.4% | 174 | 0 |
+| `Object.lto` | the game: server objects | 2,543 / 3,168 | 613,311 / 656,190 bytes | `██████████████████░░` 93.4% | 3 | 0 |
+| `NMCShell.dll` | The Nightmare Levels: client | 1,279 / 1,467 | 609,471 / 625,279 bytes | `███████████████████░` 97.4% | 174 | 0 |
+| `NMObject.lto` | The Nightmare Levels: server objects | 2,624 / 3,285 | 633,512 / 678,677 bytes | `██████████████████░░` 93.3% | 2 | 0 |
 | `DE_MSG.DLL` | the engine's messages, not in the total | 0 / 8 resources | 0 / 3,322 bytes | `░░░░░░░░░░░░░░░░░░░░` 0.0% | 8 | -- |
 | `CRes.dll` | the game's client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `SRes.dll` | the game's server resources (a copy of CRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMCRes.dll` | The Nightmare Levels' client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMSRes.dll` | The Nightmare Levels' server resources (a copy of NMCRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **8,091 / 14,669** | **2,512,899 / 3,716,262 bytes** | `█████████████░░░░░░░` **67.6%** | **5,201** | **0** |
+| **All** | | **8,105 / 14,655** | **2,513,121 / 3,715,880 bytes** | `█████████████░░░░░░░` **67.6%** | **5,189** | **0** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `progress/identical.txt`, and

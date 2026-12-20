@@ -166,14 +166,16 @@ TARGETS = [
          shipped=REFERENCE + "/CShell.dll", stem="CShell",
          built="src/Blood2/CShell.dll", optional=True,
          third_party=PREBUILT_LIBS,
-         # provisional: libcmt.lib from mbscat.obj (0x100967b0)
-         app=[(0x10001000, 0x100967b0)]),
+         # pinned from retail's code: libcmt.lib from fpinit.obj's _fpmath
+         # (0x10096740: calls _cfltcvt_init, then fnclex), after BareList.lib
+         app=[(0x10001000, 0x10096740)]),
     dict(label="Object.lto", what="the game: server objects", kind="image",
          shipped=REFERENCE + "/Object.lto", stem="Object",
          built="src/Blood2/Object.lto", optional=True,
          third_party=PREBUILT_LIBS,
-         # provisional: libcmt.lib from mbscat.obj (0x100a6b20)
-         app=[(0x10001000, 0x100a6b20)]),
+         # pinned from retail's code: libcmt.lib from fpinit.obj's _fpmath
+         # (0x100a6aa0: calls _cfltcvt_init, then fnclex), after BareList.lib
+         app=[(0x10001000, 0x100a6aa0)]),
     dict(label="CRes.dll", what="the game's client resources", kind="resources",
          shipped=REFERENCE + "/CRes.dll", stem="CRes",
          built="src/Blood2/CRes.dll", optional=True),
@@ -186,14 +188,16 @@ TARGETS = [
          shipped=REFERENCE + "/NMCShell.dll", stem="NMCShell",
          built="src/Blood2Nm/CShell.dll", optional=True,
          third_party=PREBUILT_LIBS,
-         # provisional: libcmt.lib from mbscat.obj (0x1009a620)
-         app=[(0x10001000, 0x1009a620)]),
+         # pinned from retail's code: libcmt.lib from fpinit.obj's _fpmath
+         # (0x1009a5b0: calls _cfltcvt_init, then fnclex), after BareList.lib
+         app=[(0x10001000, 0x1009a5b0)]),
     dict(label="NMObject.lto", what="The Nightmare Levels: server objects", kind="image",
          shipped=REFERENCE + "/NMObject.lto", stem="NMObject",
          built="src/Blood2Nm/Object.lto", optional=True,
          third_party=PREBUILT_LIBS,
-         # provisional: libcmt.lib from mbscat.obj (0x100ac620)
-         app=[(0x10001000, 0x100ac620)]),
+         # pinned from retail's code: libcmt.lib from fpinit.obj's _fpmath
+         # (0x100ac5a0: calls _cfltcvt_init, then fnclex), after BareList.lib
+         app=[(0x10001000, 0x100ac5a0)]),
     dict(label="NMCRes.dll", what="The Nightmare Levels' client resources",
          kind="resources",
          shipped=REFERENCE + "/NMCRes.dll", stem="NMCRes",
