@@ -181,7 +181,11 @@ Declarations in three places have different effects. Search all three:
   change with any count after the includes (256 pairs), but 44 to 48
   before the includes make it retail's. `CPlayerObj::HandleMovement`
   needs 130 to 240 there (0 to 120 do not change it). Thus also try
-  large counts before the includes.
+  large counts before the includes. 48 before the includes made
+  `TheHandAI.cpp`, `AncientOneTentacle.cpp`, `DeathShroud.cpp` and
+  `GabriellaAI.cpp` retail's in both builds, and `OpheliaREV.cpp` in the
+  add-on build. Possibly the retail files included one more header
+  first. Start a search with 48.
 * Unused local variables in the function have the same effect as
   declarations at that place.
 
