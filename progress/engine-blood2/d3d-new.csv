@@ -1,0 +1,7 @@
+address,size,file,symbol,status
+0x1000c650,112,lmsurfaces.cpp,d3d_QueueTexturePass,identical
+0x1000c6c0,128,lmsurfaces.cpp,d3d_SetPolyLMTexture,identical
+0x1000c740,63,lmsurfaces.cpp,d3d_SetupClipVertsLM@,identical
+0x1000c780,192,lmsurfaces.cpp,d3d_SetupClipVertsLMUV@,identical
+0x1000c840,512,lmsurfaces.cpp,d3d_XFormClipView,identical
+0x1000ca40,160,lmsurfaces.cpp,d3d_SetClipVertsLMUV@,identical
