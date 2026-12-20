@@ -15,7 +15,9 @@ The data for each function is in `progress/engine/<BINARY>.csv`.
   36% are changed versions of Shogo functions. Blood II adds almost no
   functions to it.
 * `CLIENT.EXE`: 52% of the bytes are the same, 45% are changed, and 3%
-  are only in Blood II.
+  are class c. A later check found that the class c rows are all
+  Shogo functions: `CLIENT.EXE` has no Blood II-only code (see "The
+  Blood II-only code").
 * `D3D.REN` is the binary with the most changes: 4% of the bytes are the
   same, 63% are changed and 33% are only in Blood II.
 * `SOFTSND.DLL`: 49% is the same and 51% is changed.
@@ -130,7 +132,9 @@ The application ranges of `build/targets.py` include these libraries.
 The source files of each binary, in Blood II's link order. The counts
 are a/b/c. A file name `new? (after X)` is a run of class c functions
 after the file X. A file can have more than one run; the range is the
-largest run with its near neighbours.
+largest run with its near neighbours. In `CLIENT.EXE` and `SERVER.DLL`
+the `new?` rows are Shogo functions, not new files (see "The Blood
+II-only code").
 
 ### `CLIENT.EXE`
 
@@ -384,32 +388,93 @@ are provisional.
 The other c functions of `D3D.REN` are in the files of the table above,
 in runs of one to five functions.
 
-### `CLIENT.EXE`
+### `CLIENT.EXE`: no new code
 
-| Range | Bytes | Evidence |
-|---|--:|---|
-| 0x414cb0 | 405 | After `collision.cpp`. |
-| 0x41d2d0..0x41d59c | 716 | After `de_objects.cpp`. A 4x4 matrix multiply. `model.cpp`, `moveobject.cpp` and `serverde_impl.cpp` call it. |
-| 0x428540 | 609 | In `impl_common.cpp`. |
-| 0x428fe0..0x42912f | 335 | In `impl_common.cpp`. |
-| 0x42b1e0 | 1,642 | In `impl_common.cpp`; 0x42af60 calls it. |
-| 0x42ba60 | 600 | In `impl_common.cpp`; it calls 0x4287b0. |
-| 0x42c380..0x42c652 | 722 | After `impl_common.cpp`. |
-| 0x445230 | 277 | `render.cpp`: the strings `DE_ERRORLOADINGRENDERDLL` and `r_InitRender`. A changed version of Shogo's renderer load. |
-| 0x454080 | 448 | In `serverde_impl.cpp`. |
-| 0x454a60 | 489 | In `serverde_impl.cpp`. It calls the four functions of `server_extradata.cpp` and `packet.cpp`. |
+Package engine-client-new (2026-12-20) examined each of the 53 class c
+rows of `CLIENT.EXE`. **None of them is Blood II-only code.** Each row
+is one of these:
 
-The other c rows of `CLIENT.EXE` are small, or they come from a data
-pointer into the code (for example 0x422c50, 0x422dc0 and 0x423060 after
-`dutil.cpp`, which data tables at 0x487718..0x487738 point to). Thus the
-bytes of real new code in `CLIENT.EXE` are less than 12,654: about
-6,500 bytes are certain.
+* The start of a Shogo function whose next row (from a data pointer)
+  the survey paired. The function list cut the function in two.
+* The inside of a function (a data pointer or a jump target).
+* A function of shogosrc that Shogo's compiler expands inline (or that
+  Shogo's linker folds with another copy), and that Blood II's
+  compiler (`msvc-5.00-7303`) or linker keeps as a function.
+
+The `note` and `shogo_symbol` columns of `progress/engine/CLIENT.csv`
+give the result for each row. "Identical" and "near" are the result of
+shogosrc's source (2026-12-20) with `msvc-5.00-7303` `/O2 /G5`, scored
+with `fndiff.py` at the retail address.
+
+The ten ranges that the survey gave as certain new code:
+
+| Range | Bytes | Function (shogosrc file) | Status |
+|---|--:|---|---|
+| 0x414cb0..0x414f26 | 630 | `DoInterObjectCollisionResponse` (`collision.cpp`). 0x414e45 is inside it. | Near (x87 order). No declaration count from 0 to 48 helps. |
+| 0x41d2d0..0x41d59c | 716 | `MatMul` (SDK `matrix_ops.h`). `msvc-5.00-7303` does not expand it, and the linker keeps the copy of `de_objects.obj`. | Identical with `src/engine-blood2/shared/de_objects_b2.cpp` (a declaration count). |
+| 0x428540 | 609 | `gr_GetPerpendicularVector` (`impl_common.cpp`) | Identical. |
+| 0x428fe0..0x42912f | 335 | `ci_SetupRotationFromMatrix` (`impl_common.cpp`) | Near (registers). |
+| 0x42b1e0 | 1,642 | `ic_UncompressRotation` (`impl_common.cpp`) | Near: the frame is 4 bytes larger, so more stack offsets have 32 bits. The `SERVER.DLL` copy (0x10010232) is identical. |
+| 0x42ba60 | 600 | `ci_AlignRotation` (`impl_common.cpp`) | Near (3 instructions with some declaration counts). |
+| 0x42c380..0x42c652 | 722 | `IC_Matrix::Mul` (`impl_common.cpp`, an inline method) | Near. |
+| 0x445230 | 277 | `r_InitRender` (`render.cpp`). 0x445345 is inside it: the function is 1,014 bytes. | Near: one instruction (`cmp edi,eax` for `test eax,eax` after `g_RenderStruct.Init`). |
+| 0x454080 | 448 | `si_TiltToPlane` (`serverde_impl.cpp`) | Near. The `SERVER.DLL` copy (0x10025322) is identical. |
+| 0x454a60..0x454d8d | 813 | `si_SetObjectFilenames` (`serverde_impl.cpp`). 0x454c49 and 0x454d49 are inside it. | Near: retail calls two `CPacket::WriteType` copies that our compile expands (shogosrc has the same note for Shogo). |
+
+The other real function starts among the c rows:
+
+| Address | Function | Status |
+|---|---|---|
+| 0x40c0f0, 0x40c480, 0x40c510 | `cis_BlitSolidColor`, `cis_BlitNormal`, `cis_BlitTransparent` (`clientde_impl.cpp`) | Near (also near in shogosrc for Shogo). |
+| 0x414500 | `PushOutOfPlanes` (`collision.cpp`, an inline function) | Near. |
+| 0x416f00 | `con_ModelDirAdd` (`consolecommands.cpp`) | Identical. |
+| 0x41c9d0 | The start of `pg_LinkIntoWorld` (`de_objects.cpp`) | Near. |
+| 0x422c50, 0x422dc0, 0x423060 | `du_PanUpdate`, `du_RotateUpdate`, `du_WarbleUpdate` (`dutil.cpp`) | Near. |
+| 0x423860 | The start of `fts_AddFile` (`ftserv.cpp`) | Near. |
+| 0x42517c | The start of `i_TestWorldModels` (`fullintersectline.cpp`) | Near. |
+| 0x4274f0, 0x427920 | `CHuffNode::Load` (changed), `CCompressTable::Uncompress` (near) (`huffman.cpp`) | - |
+| 0x434380 | `LMessageImpl::WriteByte` (`lmessage.cpp`) | Near: one instruction (the order of base and index in the store of the expanded `CPacket::WriteType`). Not a tie. |
+| 0x435dd0 | `CMoArray<DBYTE>::GetArray` (3 bytes), which `CLocalDriver::GetPacket` calls | See `src/engine-blood2/shared/localdriver_b2.cpp`. |
+| 0x43e730 | `_CVector<float>::Norm` (an inline, from `moveobject.obj`) | Near. |
+| 0x443280 | The start of `ps_AddParticles` (`particlesystem.cpp`) | Changed (772 bytes; shogosrc 764). |
+| 0x444e40 | `GetRendererTextureMemory` (`render.cpp`) | The same code. |
+| 0x445df0 | The start of `sm_TellClientToPreloadStuff` (`s_client.cpp`) | Changed. |
+| 0x455330 | The start of `CServerMgr::Init` (`servermgr.cpp`) | Changed. |
+| 0x4600f0 | `C3DSoundInstance::Preupdate` (`soundinstance.cpp`) | Identical. It is the same code as `CAmbientSoundInstance::Preupdate` (0x45fb10). Shogo's linker folds the two; Blood II's does not. |
+
+Thus the 12,654 bytes of class c in the counts above are all Shogo
+code. The Blood II differences in `CLIENT.EXE` are changes to Shogo
+functions (class b), not new functions.
 
 ### `SERVER.DLL`
 
-Five rows, 183 bytes, each of less than 80 bytes, in `collision.cpp` and
-`moveobject.cpp`. They are probably not function starts. Blood II adds
-no file to `SERVER.DLL`.
+Five rows, 183 bytes. None is new code:
+
+| Address | Function | Status |
+|---|---|---|
+| 0x10001d5c | The start of `ReallyClassifyPointsGeneric` (`collision.cpp`) | Near. |
+| 0x1001375f | `CMoArray<DBYTE>::GetArray`, for `CLocalDriver::GetPacket` | See `localdriver_b2.cpp`. |
+| 0x100173b0 | The start of `CheckIntersectOnMovement` (`moveobject.cpp`) | Changed. |
+| 0x10017889 | `IsWorldModel` (`moveobject.cpp`; Shogo has it at 0x100175ed, 52 bytes) | Identical with `src/engine-blood2/shared/moveobject_b2.cpp`. |
+| 0x100180f1 | Inside the function at 0x10017dfd | - |
+
+Blood II adds no file and no function to `SERVER.DLL`.
+
+### The Blood II changes found
+
+The check of the c rows found these differences between the Blood II
+engine and shogosrc's source. The fragments in `src/engine-blood2/`
+hold them (`src/engine-blood2/README.md`). Against shogosrc's source as
+it is, they make 6 more `CLIENT.EXE` functions identical (2,018 bytes)
+and 5 more `SERVER.DLL` functions (773 bytes). They make no function
+different.
+
+| Fragment | Difference | Kind |
+|---|---|---|
+| `moveobject_b2.cpp` | `HasWorldModel` gives a `DBOOL` (char), not a `BOOL`. The AvP2 engine has the same form (`LTBOOL`). | Source |
+| `localdriver_b2.cpp` | `#pragma optimize("", on)` at the end of `localdriver.cpp`: the template functions are optimized and not expanded. `CLocalDriver::GetPacket` calls `CMoArray<DBYTE>::GetArray`. This is the `LocalDriver::GetPacket` candidate of "Structures": it is not a structure change. | Source |
+| `de_objects_b2.cpp` | 18 declarations before the includes: `MatMul` (Client 0x41d2d0). | Tie |
+| `impl_common_b2.cpp` | 11 declarations before the includes, server build only: `ic_UncompressSuperRotation` (server 0x10010095). | Tie |
 
 ## Structures
 
@@ -460,7 +525,7 @@ Candidates to examine during the work on each file:
 | `ic_GetModelNodeTransform` (0x428a40) | stack 0xa4 | stack 0xa8 | One more local. |
 | `ic_SetupEuler` (0x429290) | stack 0x5c | stack 0x58 | One less local. |
 | `si_GetPropGeneric` (0x451330) | +0x58, +0x5c | +0x5c, +0x60 | `GenericProp` has one more member before +0x58. |
-| `LocalDriver::GetPacket` (0x435a90) | +0x58, +0x3c | +0x14, +0x98 | Changed code, not only offsets. |
+| `LocalDriver::GetPacket` (0x435a90) | +0x58, +0x3c | +0x14, +0x98 | Not a structure change: Blood II calls `CMoArray<DBYTE>::GetArray` (0x435dd0), so the unoptimized code loads the members in another order. Identical with `src/engine-blood2/shared/localdriver_b2.cpp`. |
 
 ## Proposed packages
 
@@ -476,7 +541,7 @@ These packages do not need shogosrc's code. Write them in
 | Package | Files | Bytes | Note |
 |---|---|--:|---|
 | engine-d3d-new | D3D-N1 to D3D-N5, and the c runs of `D3D.REN` | 86,219 | `icl-2.4` `/O1`. The largest part of new code. |
-| engine-client-new | The c functions of `CLIENT.EXE` (the table above) | about 6,500 | `msvc-5.00-7303` `/O2 /G5`. |
+| engine-client-new | The c functions of `CLIENT.EXE` (the table above) | 0 | Done (2026-12-20). No new code: all c rows are Shogo functions. The package gave four fragments for shogosrc's files (`src/engine-blood2/`). |
 | engine-softsnd | `softsnd.cpp` changes | 5,400 | Small; shogosrc has the file. |
 
 ### After the import

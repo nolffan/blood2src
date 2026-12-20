@@ -42,7 +42,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x10001c95,1,a,0x10001c76,collision.cpp,collision.cpp,,engine,not identical,
 0x10001c96,5,a,0x10001c77,collision.cpp,collision.cpp,,engine,identical,_$E14
 0x10001c9b,193,a,0x10001c7c,collision.cpp,collision.cpp,,engine,identical,_$E13
-0x10001d5c,15,c,,,collision.cpp,,engine,,
+0x10001d5c,15,c,,,collision.cpp,not new: the start of ReallyClassifyPointsGeneric (0x10001d6b is inside it); near,engine,,ReallyClassifyPointsGeneric
 0x10001d6b,114,b,0x10001d3d,collision.cpp,collision.cpp,changed,engine,identical,?ReallyClassifyPointsGeneric@@YAHPAUClassifyPoints@@@Z
 0x10001ddd,90,a,0x10001dbd,collision.cpp,collision.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ClassifyPointsGeneric@@YAHPAUClassifyPoints@@@Z
 0x10001e37,76,a,0x10001e17,collision.cpp,collision.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ClassifyHighX@@YAHPAUClassifyPoints@@@Z
@@ -587,7 +587,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x10013547,37,a,0x100133ab,localdriver.cpp,localdriver.cpp,,engine,identical,?DisconnectFromMe@CLocalDriver@@UAEXXZ
 0x1001356c,99,a,0x100133d0,localdriver.cpp,localdriver.cpp,,engine,identical,?DoConnection@CLocalDriver@@UAEXPAV1@@Z
 0x100135cf,400,a,0x10013433,localdriver.cpp,localdriver.cpp,,engine,identical,?RecvPacket@CLocalDriver@@UAEXPAXH@Z
-0x1001375f,3,c,,,new? (after localdriver.cpp),,engine,,
+0x1001375f,3,c,,,new? (after localdriver.cpp),not new: out-of-line copy for CLocalDriver::GetPacket; see src/engine-blood2/shared/localdriver_b2.cpp,engine,,CMoArray<DBYTE>::GetArray
 0x10013762,24,a,0x100135c3,lttimer.cpp,lttimer.cpp,,engine,identical,??0LTTimer@@QAE@XZ
 0x1001377a,20,a,0x100135db,lttimer.cpp,lttimer.cpp,,engine,identical,?SetUpdateRate@LTTimer@@QAEXM@Z
 0x1001378e,4,a,0x100135ef,lttimer.cpp,lttimer.cpp,,engine,identical,?GetUpdateRate@LTTimer@@QAEMXZ
@@ -650,14 +650,14 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x10016b65,949,b,0x10016916,moveobject.cpp,moveobject.cpp,changed,engine,near,?DoSolidWMCollision@@YAHPAUMoveState@@PAVLTObject@@PAV?$_CVector@M@@2HPAH@Z
 0x10016f1a,926,b,0x10016cb8,moveobject.cpp,moveobject.cpp,changed,engine,identical,?DoSolidBBoxCollision@@YAHPAUMoveState@@PAVLTObject@@PAV?$_CVector@M@@2@Z
 0x100172b8,248,a,0x10017060,moveobject.cpp,moveobject.cpp,same source; VC5 code differs from Shogo's,engine,identical,?GetSmallestPushaway@@YAXPAV?$_CVector@M@@0000PAH@Z
-0x100173b0,41,c,,,moveobject.cpp,,engine,,
+0x100173b0,41,c,,,moveobject.cpp,not new: the start of CheckIntersectOnMovement (0x100173d9 is inside it); changed,engine,,CheckIntersectOnMovement
 0x100173d9,1200,b,0x1001714e,moveobject.cpp,moveobject.cpp,changed,engine,near,?CheckIntersectOnMovement@@YAHPAUMoveState@@PAVLTObject@@@Z
-0x10017889,77,c,,,moveobject.cpp,,engine,,
+0x10017889,77,c,,,moveobject.cpp,not new: shogosrc moveobject.cpp; identical with src/engine-blood2/shared/moveobject_b2.cpp,engine,,IsWorldModel
 0x100178d6,314,a,0x10017621,moveobject.cpp,moveobject.cpp,same source; VC5 code differs from Shogo's,engine,identical,?FindObjectsInBox@@YAXPAUMoveState@@PAUObjectTreeNode@@PAPAVLTObject@@PAH@Z
 0x10017a10,489,b,0x1001775b,moveobject.cpp,moveobject.cpp,changed,engine,identical,?ChangeObjectDimensions@@YAHPAUMoveState@@PAV?$_CVector@M@@HH@Z
 0x10017bf9,516,b,0x10017943,moveobject.cpp,moveobject.cpp,changed,engine,near,?GrowDim@@YAXPAUMoveState@@HPAM@Z
 0x10017dfd,756,b,0x10017b47,moveobject.cpp,moveobject.cpp,changed,engine,near,?RotateWorldModel@@YAXPAUMoveState@@PAUDRotation_t@@@Z
-0x100180f1,47,c,,,moveobject.cpp,,engine,,
+0x100180f1,47,c,,,moveobject.cpp,not new: inside the function at 0x10017dfd,engine,,
 0x10018120,727,b,0x10017e5c,moveobject.cpp,moveobject.cpp,changed,engine,near,?MaybeCollideWorldModel@@YAXPAUMoveState@@PAVLTObject@@@Z
 0x100183f7,220,b,0x10018130,moveobject.cpp,moveobject.cpp,changed,engine,near,?CollideWorldModelTree@@YAXPAUMoveState@@PAUObjectTreeNode@@@Z
 0x100184d3,51,b,0x1001820c,moveobject.cpp,moveobject.cpp,changed,engine,identical,?Norm@?$_CVector@M@@QAEXM@Z

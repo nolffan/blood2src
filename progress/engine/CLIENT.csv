@@ -353,10 +353,10 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x0040bf50,56,a,0x0040bae0,clientde_impl.cpp,clientde_impl.cpp,,engine,identical,?ci_GetSurfaceDims@@YAXPAUHSURFACE_t@@PAK1@Z
 0x0040bf90,78,a,0x0040bb20,clientde_impl.cpp,clientde_impl.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ci_DrawBitmapToSurface@@YADPAUHSURFACE_t@@PADPAUDRect_t@@HH@Z
 0x0040bfe0,270,a,0x0040bb70,clientde_impl.cpp,clientde_impl.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ci_DrawSurfaceSolidColor@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HHKK@Z
-0x0040c0f0,152,c,,,clientde_impl.cpp,,engine,,
+0x0040c0f0,152,c,,,clientde_impl.cpp,not new: shogosrc clientde_impl.cpp; near,engine,,cis_BlitSolidColor
 0x0040c190,750,b,0x0040bd10,clientde_impl.cpp,clientde_impl.cpp,changed,engine,not identical,
-0x0040c480,139,c,,,clientde_impl.cpp,,engine,,
-0x0040c510,146,c,,,clientde_impl.cpp,,engine,,
+0x0040c480,139,c,,,clientde_impl.cpp,not new: shogosrc clientde_impl.cpp; near,engine,,cis_BlitNormal
+0x0040c510,146,c,,,clientde_impl.cpp,not new: shogosrc clientde_impl.cpp; near,engine,,cis_BlitTransparent
 0x0040c5b0,194,a,0x0040c120,clientde_impl.cpp,clientde_impl.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ci_DrawSurfaceMasked@@YAKPAUHSURFACE_t@@00PAUDRect_t@@HHK@Z
 0x0040c680,694,b,0x0040c1e0,clientde_impl.cpp,clientde_impl.cpp,changed,engine,not identical,
 0x0040c940,103,a,0x0040c490,clientde_impl.cpp,clientde_impl.cpp,,engine,identical,?ci_DrawSurfaceToSurface@@YAKPAUHSURFACE_t@@0PAUDRect_t@@HH@Z
@@ -491,7 +491,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00412320,1,a,0x00411b40,collision.cpp,collision.cpp,,engine,not identical,
 0x00412330,5,a,0x00411b50,collision.cpp,collision.cpp,,engine,not identical,
 0x00412340,241,a,0x00411b60,collision.cpp,collision.cpp,,engine,identical,_$E13
-0x00412431,0,c,,,collision.cpp,,engine,,
+0x00412431,0,c,,,collision.cpp,not a function: an empty row at the end of 0x4123d0,engine,,
 0x00412440,166,b,0x00411c60,collision.cpp,collision.cpp,changed,engine,identical,?ReallyClassifyPointsGeneric@@YAHPAUClassifyPoints@@@Z
 0x004124f0,115,a,0x00411d00,collision.cpp,collision.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ClassifyPointsGeneric@@YAHPAUClassifyPoints@@@Z
 0x00412570,94,a,0x00411d70,collision.cpp,collision.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ClassifyHighX@@YAHPAUClassifyPoints@@@Z
@@ -508,19 +508,19 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00413700,707,b,0x00412dc0,collision.cpp,collision.cpp,"call-graph role match (2 of 3 relations), similarity 0.36; size 707 vs 454",engine,not identical,
 0x004139d0,550,a,0x00413040,collision.cpp,collision.cpp,,engine,identical,?SetupBoxPoints@@YAXPAV?$_CVector@M@@0@Z
 0x00413c00,2296,b,0x00413270,collision.cpp,collision.cpp,"changed; new strings: ""p%A""",engine,not identical,
-0x00414500,68,c,,,collision.cpp,,engine,,
-0x00414544,568,c,,,collision.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x00414500,68,c,,,collision.cpp,not new: shogosrc collision.cpp (an inline that VC5 does not expand); near,engine,,PushOutOfPlanes
+0x00414544,568,c,,,collision.cpp,not new: inside the function at 0x414500 (PushOutOfPlanes),engine,,
 0x00414780,866,b,0x00413d30,collision.cpp,collision.cpp,changed,engine,not identical,
 0x00414af0,445,b,0x00414070,collision.cpp,collision.cpp,"call-graph role match (3 of 3 relations), similarity 0.50; size 445 vs 417",engine,identical,?DoObjectCollisionResponse@@YAXPAVCollisionInfo@@PAUCollideInfo@@PAVLTObject@@2PAVNode@@@Z
-0x00414cb0,405,c,,,new? (after collision.cpp),,engine,,
-0x00414e45,225,c,,,new? (after collision.cpp),row from a data pointer: perhaps not a function start,engine,,
+0x00414cb0,405,c,,,new? (after collision.cpp),not new: shogosrc collision.cpp; near (x87 order),engine,,DoInterObjectCollisionResponse
+0x00414e45,225,c,,,new? (after collision.cpp),not new: inside the function at 0x414cb0,engine,,
 0x00414f30,89,a,0x00414440,concommand.cpp,concommand.cpp,same source; VC5 code differs from Shogo's,engine,identical,?cc_PrintStringColor@@YAXEEEPADZZ
 0x00414f90,21,a,0x004144a0,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_RotateObject@@YAKPAVLTObject@@PAUDRotation_t@@@Z
 0x00414fb0,26,a,0x004144c0,lasm.cpp,lasm.cpp,,engine,identical,?lasm_AddCFunction@@YAHPAULasmMachine@@PADP6AX0@Z@Z
 0x00414fd0,630,b,0x00414544,concommand.cpp,concommand.cpp,shorter (-84 ins),engine,not identical,
-0x00415246,255,c,,,concommand.cpp,row from a data pointer: perhaps not a function start,engine,,
-0x00415345,16,c,,,concommand.cpp,row from a data pointer: perhaps not a function start,engine,,
-0x00415355,76,c,,,concommand.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x00415246,255,c,,,concommand.cpp,not new: inside the function at 0x414fd0,engine,,
+0x00415345,16,c,,,concommand.cpp,not new: inside the function at 0x414fd0,engine,,
+0x00415355,76,c,,,concommand.cpp,not new: inside the function at 0x414fd0,engine,,
 0x004153b0,81,a,0x004148a0,concommand.cpp,concommand.cpp,,engine,identical,?cc_AddString@@YAPADPAUConsoleState@@PAD@Z
 0x00415410,165,a,0x00414900,concommand.cpp,concommand.cpp,same source; VC5 code differs from Shogo's,engine,identical,?cc_AddConsoleVar@@YAPAULTCommandVar@@PAUConsoleState@@PAD@Z
 0x004154c0,84,a,0x004149b0,concommand.cpp,concommand.cpp,same source; VC5 code differs from Shogo's,engine,identical,?cc_SetEngineVar@@YAXPAUConsoleState@@PAULTCommandVar@@@Z
@@ -558,9 +558,9 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00416330,30,a,0x004157b0,console.cpp,console.cpp,,engine,identical,?con_FreeBackground@@YAXPAVCConsole@@@Z
 0x00416350,257,a,0x004157d0,console.cpp,console.cpp,same source; VC5 code differs from Shogo's,engine,identical,?con_Init@@YAHPAUDRect_t@@P6AXPAD@ZPAURenderStruct@@@Z
 0x00416460,259,b,0x004158d0,console.cpp,console.cpp,longer (+34 ins),engine,not identical,
-0x00416563,9,c,,,console.cpp,row from a data pointer: perhaps not a function start,engine,,
-0x0041656c,4,c,,,console.cpp,row from a data pointer: perhaps not a function start,engine,,
-0x00416570,337,c,,,console.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x00416563,9,c,,,console.cpp,not new: inside the function at 0x416460,engine,,
+0x0041656c,4,c,,,console.cpp,not new: inside the function at 0x416460,engine,,
+0x00416570,337,c,,,console.cpp,not new: inside the function at 0x416460,engine,,
 0x004166d0,82,a,0x00415b20,console.cpp,console.cpp,,engine,identical,?con_InitHistory@@YAXPAVCConsole@@@Z
 0x00416730,10,a,0x00415b80,console.cpp,console.cpp,,engine,not identical,
 0x00416740,61,a,0x00415b90,console.cpp,console.cpp,,engine,identical,?con_CycleCommandsBack@@YAXXZ
@@ -575,7 +575,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00416d40,95,a,0x00416180,console.cpp,console.cpp,same source; VC5 code differs from Shogo's,engine,identical,?con_OnKeyPress@@YAXD@Z
 0x00416da0,88,a,0x004161e0,console.cpp,console.cpp,,engine,identical,?con_AddHistory@@YAXPAVCConsole@@PAD@Z
 0x00416e00,253,a,0x00416240,consolecommands.cpp,consolecommands.cpp,same source; VC5 code differs from Shogo's,engine,identical,?con_ModelDirAdd@@YAXHQAPAD@Z
-0x00416f00,102,c,,,consolecommands.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x00416f00,102,c,,,consolecommands.cpp,not new: shogosrc consolecommands.cpp; identical (0x416f66 is inside it),engine,,con_ModelDirAdd
 0x00416f66,151,b,0x00416340,consolecommands.cpp,consolecommands.cpp,shorter (-23 ins),engine,not identical,
 0x00417000,39,a,0x00416440,consolecommands.cpp,consolecommands.cpp,same source; VC5 code differs from Shogo's,engine,identical,?con_World@@YAXHQAPAD@Z
 0x00417030,443,a,0x00416470,consolecommands.cpp,consolecommands.cpp,same source; VC5 code differs from Shogo's,engine,identical,?con_DoWorldCommand@@YAXPAD0@Z
@@ -729,7 +729,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x0041c7f0,33,a,0x0041b9a0,de_objects.cpp,de_objects.cpp,,engine,identical,?obj_InitLeafLinkBank@@YAXXZ
 0x0041c820,27,a,0x0041b9d0,de_objects.cpp,de_objects.cpp,same source; VC5 code differs from Shogo's,engine,identical,?obj_TermLeafLinkBank@@YAXXZ
 0x0041c840,399,b,0x0041b9f0,de_objects.cpp,de_objects.cpp,changed,engine,identical,?FilterPolyGridIntoLeaves@@YAXPAVNode@@PAV?$_CVector@M@@HPAVLTObject@@PAVDLink@@@Z
-0x0041c9d0,15,c,,,de_objects.cpp,,engine,,
+0x0041c9d0,15,c,,,de_objects.cpp,not new: the start of pg_LinkIntoWorld (0x41c9df is inside it); near,engine,,pg_LinkIntoWorld
 0x0041c9df,652,b,0x0041bb70,de_objects.cpp,de_objects.cpp,"call-graph role match (2 of 2 relations), similarity 0.16; size 652 vs 508",engine,identical,?pg_LinkIntoWorld@@YAXPAVWorldBsp@@PAVLTPolyGrid@@@Z
 0x0041cc70,20,a,0x0041bd70,de_objects.cpp,de_objects.cpp,,engine,identical,?pg_UnlinkFromWorld@@YAXPAVLTPolyGrid@@@Z
 0x0041cc84,62,a,0x0041bd70,de_objects.cpp,de_objects.cpp,not a function start: inside 0x41cc70,engine,identical,?pg_UnlinkFromWorld@@YAXPAVLTPolyGrid@@@Z
@@ -737,7 +737,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x0041cd50,119,a,0x0041be50,de_objects.cpp,de_objects.cpp,same source; VC5 code differs from Shogo's,engine,identical,?FindObjectTreeNode@@YAPAUObjectTreeNode@@PAU1@PAV?$_CVector@M@@M@Z
 0x0041cdd0,51,a,0x0041bec0,de_objects.cpp,de_objects.cpp,same source; VC5 code differs from Shogo's,engine,identical,?obj_UnlinkFromWorld@@YAXPAVLTObject@@@Z
 0x0041ce10,1206,b,0x0041bf00,de_objects.cpp,de_objects.cpp,"call-graph role match (4 of 4 relations), similarity 0.42; size 1206 vs 992",engine,identical,?obj_SetupWorldModelTransform@@YAXPAVWorldModelInstance@@@Z
-0x0041d2d0,716,c,,,new? (after de_objects.cpp),,engine,,
+0x0041d2d0,716,c,,,new? (after de_objects.cpp),"not new: MatMul of AppHeaders/matrix_ops.h, not expanded by VC5; identical with src/engine-blood2/shared/de_objects_b2.cpp",engine,,MatMul
 0x0041d5a0,63,a,0x0041c500,de_smacker.cpp,de_smacker.cpp,,engine,identical,?smk_Init@@YAHXZ
 0x0041d5e0,5,a,0x0041c540,de_smacker.cpp,de_smacker.cpp,,engine,not identical,
 0x0041d5f0,795,b,0x0041c550,de_smacker.cpp,de_smacker.cpp,changed,engine,identical,?smk_StartVideo@@YAHPADK@Z
@@ -888,14 +888,14 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00422a50,68,a,0x00421820,dutil.cpp,dutil.cpp,same source; VC5 code differs from Shogo's,engine,identical,?str_UpperCompare@@YAHPAD0@Z
 0x00422aa0,79,a,0x00421870,dutil.cpp,dutil.cpp,,engine,identical,?du_PanInit@@YAPAXPAUSurfaceData_t@@HPAPAD@Z
 0x00422af0,346,b,0x004218c0,dutil.cpp,dutil.cpp,changed,engine,identical,?du_AllocEffectData@@YAPAUSurfaceEffectData@@PAUSurfaceData_t@@HHPAPAD@Z
-0x00422c50,179,c,,,new? (after dutil.cpp),row from a data pointer: perhaps not a function start,engine,,
+0x00422c50,179,c,,,new? (after dutil.cpp),not new: shogosrc dutil.cpp; near,engine,,du_PanUpdate
 0x00422d10,14,a,0x00427c50,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_GetStringData@@YAPADPAUHSTRING_t@@@Z
 0x00422d20,18,a,0x00421ad0,dutil.cpp,dutil.cpp,same source; VC5 code differs from Shogo's,engine,identical,?du_FreeEffectData@@YAXPAX@Z
 0x00422d40,119,b,0x00421ae0,dutil.cpp,dutil.cpp,changed,engine,identical,?du_RotateInit@@YAPAXPAUSurfaceData_t@@HPAPAD@Z
-0x00422dc0,547,c,,,new? (after dutil.cpp),row from a data pointer: perhaps not a function start,engine,,
+0x00422dc0,547,c,,,new? (after dutil.cpp),not new: shogosrc dutil.cpp; near,engine,,du_RotateUpdate
 0x00422ff0,14,a,0x00427c50,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_GetStringData@@YAPADPAUHSTRING_t@@@Z
 0x00423000,87,a,0x00421cf0,dutil.cpp,dutil.cpp,,engine,identical,?du_WarbleInit@@YAPAXPAUSurfaceData_t@@HPAPAD@Z
-0x00423060,172,c,,,new? (after dutil.cpp),row from a data pointer: perhaps not a function start,engine,,
+0x00423060,172,c,,,new? (after dutil.cpp),not new: shogosrc dutil.cpp; near,engine,,du_WarbleUpdate
 0x00423110,14,a,0x00427c50,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_GetStringData@@YAPADPAUHSTRING_t@@@Z
 0x00423120,35,a,0x00421df0,dutil.cpp,dutil.cpp,same source; VC5 code differs from Shogo's,engine,identical,?du_AddSurfaceEffects@@YAXPAVCClientMgr@@@Z
 0x00423150,35,a,0x00421e20,dutil.cpp,dutil.cpp,,engine,identical,?du_FreeSurfaceEffects@@YAXPAVCClientMgr@@@Z
@@ -923,7 +923,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00423830,16,a,0x004224f0,ftserv.cpp,ftserv.cpp,,engine,identical,?fts_SetUserData@@YAXPAUFTServ@@PAX@Z
 0x00423840,15,a,0x00422500,ftserv.cpp,ftserv.cpp,,engine,identical,?fts_GetNumNeededFiles@@YAKPAUFTServ@@@Z
 0x00423850,15,a,0x00422510,ftserv.cpp,ftserv.cpp,,engine,identical,?fts_GetNumTotalFiles@@YAKPAUFTServ@@@Z
-0x00423860,19,c,,,ftserv.cpp,,engine,,
+0x00423860,19,c,,,ftserv.cpp,not new: the start of fts_AddFile (0x423873 is inside it); near,engine,,fts_AddFile
 0x00423873,444,b,0x00422520,ftserv.cpp,ftserv.cpp,changed,engine,not identical,
 0x00423a30,271,b,0x004226f0,ftserv.cpp,ftserv.cpp,changed,engine,not identical,
 0x00423b40,52,a,0x00422800,ftserv.cpp,ftserv.cpp,same source; VC5 code differs from Shogo's,engine,identical,?fts_ClearFiles@@YAXPAUFTServ@@@Z
@@ -954,10 +954,10 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00424f49,134,a,0x00423c09,fullintersectline.cpp,fullintersectline.cpp,,engine,identical,?i_ClientNodeFn@@YAXPAVNode@@@Z
 0x00424fcf,248,a,0x00423c8f,fullintersectline.cpp,fullintersectline.cpp,,engine,identical,?i_FindIntersectionsHPoly@@YAXPAVWorldBsp@@PAPAVNode@@PAV?$_CVector@M@@PAMPAK22H@Z
 0x004250c7,181,a,0x00423d87,fullintersectline.cpp,fullintersectline.cpp,,engine,identical,?i_FindIntersections@@YAXPAVWorldBsp@@PAPAVNode@@PAV?$_CVector@M@@PAMPAK22H@Z
-0x0042517c,202,c,,,fullintersectline.cpp,,engine,,
+0x0042517c,202,c,,,fullintersectline.cpp,not new: the start of i_TestWorldModels (0x425246 is inside it); near,engine,,i_TestWorldModels
 0x00425246,255,b,0x00423e3c,fullintersectline.cpp,fullintersectline.cpp,shorter (-149 ins),engine,not identical,
-0x00425345,267,c,,,fullintersectline.cpp,row from a data pointer: perhaps not a function start,engine,,
-0x00425450,33,c,,,fullintersectline.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x00425345,267,c,,,fullintersectline.cpp,not new: inside the function at 0x42517c (i_TestWorldModels),engine,,
+0x00425450,33,c,,,fullintersectline.cpp,not new: inside the function at 0x42517c (i_TestWorldModels),engine,,
 0x00425471,223,a,0x00424131,fullintersectline.cpp,fullintersectline.cpp,,engine,not identical,
 0x00425550,243,a,0x00424210,fullintersectline.cpp,fullintersectline.cpp,,engine,not identical,
 0x00425643,138,a,0x00424303,fullintersectline.cpp,fullintersectline.cpp,,engine,not identical,
@@ -980,12 +980,12 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00427260,59,a,0x00425ec0,game_serialize.cpp,game_serialize.cpp,,engine,identical,??0CSaveXlatInit@@QAE@XZ
 0x004272a0,574,b,0x00425f00,geomroutines.cpp,geomroutines.cpp,"call-graph role match (5 of 5 relations), similarity 0.31; size 574 vs 476",engine,identical,?gr_SetupTransformation@@YAXPAV?$_CVector@M@@PAUDRotation_t@@0PAUDMatrix@@@Z
 0x004274e0,14,a,0x004260e0,huffman.cpp,huffman.cpp,,engine,identical,??0CHuffNode@@QAE@XZ
-0x004274f0,178,c,,,huffman.cpp,,engine,,
+0x004274f0,178,c,,,huffman.cpp,"not new: shogosrc huffman.cpp; changed (178 bytes, shogosrc 167)",engine,,CHuffNode::Load
 0x004275b0,165,a,0x004261a0,huffman.cpp,huffman.cpp,,engine,identical,?FillTable@CHuffNode@@QAEXPAVCCompressTable@@UHuffCode@@@Z
 0x00427660,148,a,0x00426250,huffman.cpp,huffman.cpp,,engine,identical,??0CCompressTable@@QAE@XZ
 0x00427700,252,a,0x004262f0,huffman.cpp,huffman.cpp,same source; VC5 code differs from Shogo's,engine,identical,?Load@CCompressTable@@QAEHPAVDStream@@@Z
 0x00427800,280,a,0x004263e0,huffman.cpp,huffman.cpp,same source; VC5 code differs from Shogo's,engine,identical,?Compress@CCompressTable@@QAEHPAEK0PAK@Z
-0x00427920,123,c,,,huffman.cpp,,engine,,
+0x00427920,123,c,,,huffman.cpp,not new: shogosrc huffman.cpp; near,engine,,CCompressTable::Uncompress
 0x004279a0,16,a,0x00426580,huffman.cpp,huffman.cpp,,engine,identical,??0CHuffBuildNode@@QAE@XZ
 0x004279b0,26,a,0x00426590,huffman.cpp,huffman.cpp,,engine,identical,??0CHuffBuildNode@@QAE@KE@Z
 0x004279d0,112,a,0x004265b0,huffman.cpp,huffman.cpp,same source; VC5 code differs from Shogo's,engine,identical,?Save@CHuffBuildNode@@QAEXPAVDStream@@@Z
@@ -1012,7 +1012,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00428340,80,a,0x00426fb0,impl_common.cpp,impl_common.cpp,,engine,identical,?SetObjectMass@PhysicsLT@@UAEKPAVLTObject@@M@Z
 0x00428390,306,b,0x00427000,impl_common.cpp,impl_common.cpp,changed,engine,identical,?GetStandingOn@PhysicsLT@@UAEKPAVLTObject@@PAVCollisionInfo@@@Z
 0x004284d0,101,a,0x00427140,impl_common.cpp,impl_common.cpp,,engine,identical,?GetObjectDims@PhysicsLT@@UAEKPAVLTObject@@PAV?$_CVector@M@@@Z
-0x00428540,609,c,,,impl_common.cpp,,engine,,
+0x00428540,609,c,,,impl_common.cpp,not new: shogosrc impl_common.cpp; identical,engine,,gr_GetPerpendicularVector
 0x004287b0,285,a,0x004273b0,impl_common.cpp,impl_common.cpp,same source; VC5 code differs from Shogo's,engine,identical,?gr_BuildFrameOfReference@@YAXPAV?$_CVector@M@@0000@Z
 0x004288d0,170,a,0x004274c0,impl_common.cpp,impl_common.cpp,same source; VC5 code differs from Shogo's,engine,identical,?w_GetSphereStatus@@YAKPAVNode@@PAV?$_CVector@M@@M@Z
 0x00428980,93,a,0x00427570,impl_common.cpp,impl_common.cpp,same source; VC5 code differs from Shogo's,engine,identical,?w_IsPointInsideBSP@@YAHPAVNode@@PAV?$_CVector@M@@@Z
@@ -1024,7 +1024,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00428f80,23,a,0x00427ad0,impl_common.cpp,impl_common.cpp,,engine,identical,?ci_SetupTranslationMatrix@@YAXPAUDMatrix@@PAV?$_CVector@M@@@Z
 0x00428fa0,23,a,0x00427af0,impl_common.cpp,impl_common.cpp,,engine,identical,?ci_SetupRotationMatrix@@YAXPAUDMatrix@@PAUDRotation_t@@@Z
 0x00428fc0,26,a,0x00427b10,impl_common.cpp,impl_common.cpp,,engine,identical,?ci_SetupTranslationFromMatrix@@YAXPAV?$_CVector@M@@PAUDMatrix@@@Z
-0x00428fe0,335,c,,,new? (after impl_common.cpp),,engine,,
+0x00428fe0,335,c,,,new? (after impl_common.cpp),not new: shogosrc impl_common.cpp; near,engine,,ci_SetupRotationFromMatrix
 0x00429130,14,a,0x00427c50,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_GetStringData@@YAPADPAUHSTRING_t@@@Z
 0x00429140,14,a,0x00427c50,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_GetStringData@@YAPADPAUHSTRING_t@@@Z
 0x00429150,317,b,0x00427c60,impl_common.cpp,impl_common.cpp,longer (+19 ins),engine,identical,?ci_InterpolateRotation@@YAKPAUDRotation_t@@00M@Z
@@ -1046,10 +1046,10 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x0042ac10,796,b,0x00429400,impl_common.cpp,impl_common.cpp,changed,engine,not identical,
 0x0042af30,43,a,0x00429720,impl_common.cpp,impl_common.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ic_WriteCompRotation@@YAXPAVCPacket@@PAUDRotation_t@@@Z
 0x0042af60,632,a,0x00429750,impl_common.cpp,impl_common.cpp,,engine,not identical,
-0x0042b1e0,1642,c,,,impl_common.cpp,,engine,,
+0x0042b1e0,1642,c,,,impl_common.cpp,not new: shogosrc impl_common.cpp; near (frame 4 bytes larger),engine,,ic_UncompressRotation
 0x0042b850,352,a,0x00429e80,impl_common.cpp,impl_common.cpp,same source; VC5 code differs from Shogo's,engine,not identical,
 0x0042b9b0,168,b,0x00429fa0,impl_common.cpp,impl_common.cpp,changed,engine,identical,?ic_ReadYRotation@@YAXPAVCPacket@@PAUDRotation_t@@@Z
-0x0042ba60,600,c,,,impl_common.cpp,,engine,,
+0x0042ba60,600,c,,,impl_common.cpp,not new: shogosrc impl_common.cpp; near,engine,,ci_AlignRotation
 0x0042bcc0,113,a,0x0042a210,impl_common.cpp,impl_common.cpp,,engine,not identical,
 0x0042bd40,151,a,0x0042a290,impl_common.cpp,impl_common.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ci_GetModelNodeName@@YAKPAVLTObject@@KPADK@Z
 0x0042bde0,186,a,0x0042a330,impl_common.cpp,impl_common.cpp,,engine,identical,?ci_GetModelNodeHideStatus@@YAKPAVLTObject@@PAD1@Z
@@ -1061,7 +1061,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x0042c2b0,29,a,0x0042a7f0,impl_common.cpp,impl_common.cpp,,engine,identical,?ci_FreeFileList@@YAXPAUFileEntry_t@@@Z
 0x0042c2d0,40,a,0x0042a810,impl_common.cpp,impl_common.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ci_Random@@YAMMM@Z
 0x0042c300,124,a,0x0042a840,shellnet.cpp,shellnet.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ReadType@CPacket@@QAEEE@Z
-0x0042c380,722,c,,,new? (after shellnet.cpp),,engine,,
+0x0042c380,722,c,,,new? (after shellnet.cpp),not new: shogosrc impl_common.cpp (an inline that VC5 does not expand); near,engine,,IC_Matrix::Mul
 0x0042c660,5,a,0x0042aae0,impl_common.cpp,impl_common.cpp,,engine,not identical,
 0x0042c670,16,a,0x0042aaf0,impl_common.cpp,impl_common.cpp,,engine,not identical,
 0x0042c680,10,a,0x0042ab00,impl_common.cpp,impl_common.cpp,,engine,not identical,
@@ -1113,8 +1113,8 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x0042fda0,100,a,0x0042e1a0,interface_helpers.cpp,interface_helpers.cpp,same source; VC5 code differs from Shogo's,engine,identical,?cr_ClipFillRect@@YAHPAUDRect_t@@PAH0@Z
 0x0042fe10,439,a,0x0042e210,interface_helpers.cpp,interface_helpers.cpp,same source; VC5 code differs from Shogo's,engine,identical,?cr_ClipScaleRects@@YAHHHHHHHHHHHHHPAUDRect_t@@0@Z
 0x0042ffd0,48,b,0x0042e3d0,interface_helpers.cpp,interface_helpers.cpp,"call-graph role match (2 of 2 relations), similarity 0.31; size 48 vs 239",engine,identical,?cr_ClipRect@@YAHHHHHHHHHHHPAUDRect_t@@PAUCisPoint@@@Z
-0x00430000,121,c,,,interface_helpers.cpp,row from a data pointer: perhaps not a function start,engine,,
-0x00430079,66,c,,,interface_helpers.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x00430000,121,c,,,interface_helpers.cpp,not new: inside the function at 0x42ffd0 (cr_ClipRect),engine,,
+0x00430079,66,c,,,interface_helpers.cpp,not new: inside the function at 0x42ffd0 (cr_ClipRect),engine,,
 0x004300c0,356,a,0x0042e4c0,interface_helpers.cpp,interface_helpers.cpp,same source; VC5 code differs from Shogo's,engine,identical,?cr_SetupWarp@@YAXPAX0PAUDWarpPt_t@@HPAH2@Z
 0x00430230,1140,a,0x0042e620,interface_helpers.cpp,interface_helpers.cpp,same source; VC5 code differs from Shogo's,engine,identical,?cr_ClipWarpPoly@@YAHPAPAUDWarpPt_t@@PAHMMMM@Z
 0x004306b0,87,a,0x0042ea90,interface_helpers.cpp,interface_helpers.cpp,same source; VC5 code differs from Shogo's,engine,identical,??RCRightWarpClip@@QAEXAAUDWarpPt_t@@0PAU1@@Z
@@ -1195,8 +1195,8 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x004341bb,161,a,0x004322d0,lmessage.cpp,lmessage.cpp,not a function start: inside 0x434050,engine,identical,?ReadRotationFL@LMessageImpl@@UAEKAAUDRotation_t@@@Z
 0x00434260,63,a,0x00432230,lmessage.cpp,lmessage.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ReadCompVectorFL@LMessageImpl@@UAEKAAV?$_CVector@M@@@Z
 0x004342a0,212,b,0x00432520,lmessage.cpp,lmessage.cpp,changed,engine,not identical,
-0x00434380,229,c,,,lmessage.cpp,row from a data pointer: perhaps not a function start,engine,,
-0x00434465,15,c,,,lmessage.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x00434380,229,c,,,lmessage.cpp,not new: shogosrc lmessage.cpp; near (1 instruction),engine,,LMessageImpl::WriteByte
+0x00434465,15,c,,,lmessage.cpp,not new: inside the function at 0x434380 (LMessageImpl::WriteByte),engine,,
 0x00434474,84,b,0x00432600,lmessage.cpp,lmessage.cpp,shorter (-95 ins),engine,identical,?WriteByte@LMessageImpl@@UAEKE@Z
 0x004344d0,116,a,0x00432750,lmessage.cpp,lmessage.cpp,same source; VC5 code differs from Shogo's,engine,identical,?WriteWord@LMessageImpl@@UAEKG@Z
 0x00434544,222,a,0x00432750,lmessage.cpp,lmessage.cpp,not a function start: inside 0x4344d0,engine,identical,?WriteWord@LMessageImpl@@UAEKG@Z
@@ -1215,8 +1215,8 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00435100,12,a,0x00433380,lmessage.cpp,lmessage.cpp,,engine,identical,?ResetPos@LMessageImpl@@UAEKXZ
 0x00435110,42,a,0x00433390,lmessage.cpp,lmessage.cpp,,engine,identical,?GetStatus@LMessageImpl@@UAEKAAK@Z
 0x00435140,262,b,0x004333c0,lmessage.cpp,lmessage.cpp,shorter (-107 ins),engine,not identical,
-0x00435246,255,c,,,lmessage.cpp,row from a data pointer: perhaps not a function start,engine,,
-0x00435345,44,c,,,lmessage.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x00435246,255,c,,,lmessage.cpp,not new: inside the function at 0x435140,engine,,
+0x00435345,44,c,,,lmessage.cpp,not new: inside the function at 0x435140,engine,,
 0x00435380,30,a,0x00433600,lmessage.cpp,lmessage.cpp,,engine,identical,?WriteHStringFormatted@LMessageImpl@@UAAKHZZ
 0x004353a0,26,a,0x00433620,lmessage.cpp,lmessage.cpp,,engine,identical,?WriteHStringArgList@LMessageImpl@@UAEKHPAPAD@Z
 0x004353c0,389,a,0x00433640,load_pcx.cpp,load_pcx.cpp,same source; VC5 code differs from Shogo's,engine,identical,?pcx_Create@@YAPAULoadedBitmap@@PAVDStream@@@Z
@@ -1239,7 +1239,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00435bb0,106,a,0x00433e10,localdriver.cpp,localdriver.cpp,,engine,identical,?DoConnection@CLocalDriver@@UAEXPAV1@@Z
 0x00435c20,129,a,0x00433e80,localdriver.cpp,localdriver.cpp,,engine,identical,?RecvPacket@CLocalDriver@@UAEXPAXH@Z
 0x00435ca1,298,a,0x00433e80,localdriver.cpp,localdriver.cpp,not a function start: inside 0x435c20,engine,identical,?RecvPacket@CLocalDriver@@UAEXPAXH@Z
-0x00435dd0,3,c,,,new? (after localdriver.cpp),,engine,,
+0x00435dd0,3,c,,,new? (after localdriver.cpp),not new: out-of-line copy for CLocalDriver::GetPacket; see src/engine-blood2/shared/localdriver_b2.cpp,engine,,CMoArray<DBYTE>::GetArray
 0x00435de0,28,a,0x00434030,lttimer.cpp,lttimer.cpp,,engine,identical,??0LTTimer@@QAE@XZ
 0x00435e00,22,a,0x00434050,lttimer.cpp,lttimer.cpp,,engine,identical,?SetUpdateRate@LTTimer@@QAEXM@Z
 0x00435e20,4,a,0x00434070,lttimer.cpp,lttimer.cpp,,engine,not identical,
@@ -1316,7 +1316,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x0043e690,45,a,0x0043bca0,moveobject.cpp,moveobject.cpp,same source; VC5 code differs from Shogo's,engine,identical,??G?$_CVector@M@@QBE?AV0@V0@@Z
 0x0043e6c0,49,a,0x0043bcd0,moveobject.cpp,moveobject.cpp,same source; VC5 code differs from Shogo's,engine,identical,??D?$_CVector@M@@QBE?AV0@M@Z
 0x0043e700,37,a,0x0043bd00,moveobject.cpp,moveobject.cpp,same source; VC5 code differs from Shogo's,engine,identical,??Y?$_CVector@M@@QAEXV0@@Z
-0x0043e730,108,c,,,new? (after moveobject.cpp),,engine,,
+0x0043e730,108,c,,,new? (after moveobject.cpp),not new: an inline that VC5 does not expand (moveobject.cpp); near,engine,,_CVector<float>::Norm
 0x0043e7a0,59,a,0x0043bd70,musicdriver.cpp,musicdriver.cpp,same source; VC5 code differs from Shogo's,engine,identical,?music_ConsolePrint@@YAXPADZZ
 0x0043e7e0,184,a,0x0043bdb0,musicdriver.cpp,musicdriver.cpp,same source; VC5 code differs from Shogo's,engine,identical,?music_InitDriver@@YAHPADPAUSMusicMgr_t@@@Z
 0x0043e8a0,58,a,0x0043be60,musicdriver.cpp,musicdriver.cpp,,engine,identical,?music_TermDriver@@YAXXZ
@@ -1459,7 +1459,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00443010,41,a,0x00440600,parse_world_info.cpp,parse_world_info.cpp,same source; VC5 code differs from Shogo's,engine,identical,?r_RemovePalette@@YAXPAX0@Z
 0x00443040,306,a,0x00440630,parse_world_info.cpp,parse_world_info.cpp,same source; VC5 code differs from Shogo's,engine,identical,?w_GetAmbientLight@@YAHPADPAV?$_CVector@M@@@Z
 0x00443180,245,a,0x00440760,particlesystem.cpp,particlesystem.cpp,,engine,identical,?ps_SetTexture@@YAKPAVLTParticleSystem@@PAVCClientMgr@@PAD@Z
-0x00443280,244,c,,,particlesystem.cpp,,engine,,
+0x00443280,244,c,,,particlesystem.cpp,"not new: the start of ps_AddParticles (0x443374 is inside it); changed (772 bytes, shogosrc 764)",engine,,ps_AddParticles
 0x00443374,528,b,0x00440860,particlesystem.cpp,particlesystem.cpp,changed,engine,identical,?ps_AddParticles@@YAXPAVLTParticleSystem@@KPAV?$_CVector@M@@11111MM@Z
 0x00443590,815,b,0x00440b40,particlesystem.cpp,particlesystem.cpp,changed,engine,identical,?ps_UpdateParticles@@YAXPAVLTParticleSystem@@M@Z
 0x004438c0,200,a,0x00440e50,particlesystem.cpp,particlesystem.cpp,same source; VC5 code differs from Shogo's,engine,identical,?ps_UpdateParticleBoundingBox@@YAXPAVLTParticleSystem@@@Z
@@ -1483,7 +1483,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00444c52,71,a,0x00441970,render.cpp,render.cpp,not a function start: inside 0x444450,engine,identical,?r_ProcessAttachment@@YAPAVLTObject@@PAV1@PAVAttachment@@@Z
 0x00444ca0,399,a,0x00442020,serverde_impl.cpp,render.cpp,same source; VC5 code differs from Shogo's; partner in serverde_impl.cpp,engine,identical,?quat_ConvertToMatrix@@YAXPAMQAY03M@Z
 0x00444e30,6,a,0x00442150,render.cpp,render.cpp,,engine,not identical,
-0x00444e40,5,c,,,new? (after render.cpp),,engine,,
+0x00444e40,5,c,,,new? (after render.cpp),not new: shogosrc render.cpp; the same code,engine,,GetRendererTextureMemory
 0x00444e45,1,a,0x00402a70,classbind.cpp,classbind.cpp,,engine,not identical,
 0x00444e50,5,a,0x00442170,render.cpp,render.cpp,same source; VC5 code differs from Shogo's,engine,identical,?r_InitRenderStruct@@YAXH@Z
 0x00444e55,155,a,0x00442170,render.cpp,render.cpp,not a function start: inside 0x444e50,engine,identical,?r_InitRenderStruct@@YAXH@Z
@@ -1500,7 +1500,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x004451b0,52,a,0x004424c0,render.cpp,render.cpp,same source; VC5 code differs from Shogo's,engine,identical,?r_ConsolePrint@@YAXPADZZ
 0x004451f0,19,a,0x00408c20,consolecommands.cpp,render.cpp,partner in consolecommands.cpp,engine,identical,?c_CommandHandler@@YAXPAD@Z
 0x00445210,19,a,0x004424f0,render.cpp,render.cpp,,engine,identical,?ci_GetVarValueFloat@@YAMPAUHCONSOLEVAR_t@@@Z
-0x00445230,277,c,,,render.cpp,,engine,,
+0x00445230,277,c,,,render.cpp,not new: the start of r_InitRender (0x445345 is inside it); near (1 instruction),engine,,r_InitRender
 0x00445345,737,b,0x00442510,render.cpp,render.cpp,shorter (-65 ins),engine,identical,?r_InitRender@@YAKPAVCClientMgr@@PAURMode_t@@@Z
 0x00445630,27,a,0x004428f0,render.cpp,render.cpp,,engine,identical,?r_InitSysCache@@YAXPAUSysCache@@K@Z
 0x00445650,292,a,0x00442910,render.cpp,render.cpp,same source; VC5 code differs from Shogo's,engine,identical,?r_TermRender@@YAKPAVCClientMgr@@H@Z
@@ -1510,7 +1510,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00445840,26,a,0x00442b00,render.cpp,render.cpp,,engine,identical,?cm_TagAndFreeSprites@@YAXPAVCClientMgr@@@Z
 0x00445860,871,b,0x00442b20,s_client.cpp,s_client.cpp,changed,engine,not identical,
 0x00445bd0,529,b,0x00442e90,s_client.cpp,s_client.cpp,changed,engine,not identical,
-0x00445df0,25,c,,,s_client.cpp,,engine,,
+0x00445df0,25,c,,,s_client.cpp,not new: the start of sm_TellClientToPreloadStuff (0x445e09 is inside it),engine,,sm_TellClientToPreloadStuff
 0x00445e09,1030,b,0x00443374,s_client.cpp,s_client.cpp,longer (+236 ins),engine,not identical,
 0x00446210,22,a,0x004434d0,s_net.cpp,s_client.cpp,same source; VC5 code differs from Shogo's; partner in s_net.cpp,engine,identical,?GetSpaceLeft@CPacket@@QAEHXZ
 0x00446230,1364,b,0x004434f0,s_client.cpp,s_client.cpp,changed,engine,not identical,
@@ -1828,7 +1828,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00453f50,15,a,0x00450cd0,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_GetBlockingPriority@@YAEPAVLTObject@@@Z
 0x00453f60,261,a,0x00450ce0,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_ClipSprite@@YAKPAVLTObject@@K@Z
 0x00454070,16,a,0x00450df0,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_SetBlockingPriority@@YAXPAVLTObject@@E@Z
-0x00454080,448,c,,,serverde_impl.cpp,,engine,,
+0x00454080,448,c,,,serverde_impl.cpp,not new: shogosrc serverde_impl.cpp; near (the SERVER.DLL copy is identical),engine,,si_TiltToPlane
 0x00454240,35,a,0x00450f40,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_GetLightColor@@YAXPAVLTObject@@PAM11@Z
 0x00454270,56,a,0x00450f70,serverde_impl.cpp,serverde_impl.cpp,,engine,not identical,
 0x004542b0,24,a,0x00450fb0,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_GetLightRadius@@YAMPAVLTObject@@@Z
@@ -1844,9 +1844,9 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00454880,275,a,0x00451580,serverde_impl.cpp,serverde_impl.cpp,same source; VC5 code differs from Shogo's,engine,identical,?si_SetModelLooping@@YAXPAVLTObject@@D@Z
 0x004549a0,25,a,0x004516a0,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_GetModelLooping@@YADPAVLTObject@@@Z
 0x004549c0,157,a,0x004516c0,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_GetModelFilenames@@YADPAVLTObject@@PADH1H@Z
-0x00454a60,489,c,,,serverde_impl.cpp,,engine,,
+0x00454a60,489,c,,,serverde_impl.cpp,not new: the start of si_SetObjectFilenames (0x454c49 is inside it); near,engine,,si_SetObjectFilenames
 0x00454c49,256,b,0x00451760,serverde_impl.cpp,serverde_impl.cpp,shorter (-168 ins),engine,not identical,
-0x00454d49,68,c,,,serverde_impl.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x00454d49,68,c,,,serverde_impl.cpp,not new: inside the function at 0x454a60 (si_SetObjectFilenames),engine,,
 0x00454d90,37,a,0x00451a90,serverde_impl.cpp,serverde_impl.cpp,,engine,identical,?si_GetContainerCode@@YADPAVLTObject@@PAG@Z
 0x00454dc0,94,a,0x00451ac0,serverde_impl.cpp,serverde_impl.cpp,same source; VC5 code differs from Shogo's,engine,identical,?si_GetObjectContainers@@YAKPAVLTObject@@PAPAV1@PAKK@Z
 0x00454e20,95,a,0x00451b20,serverde_impl.cpp,serverde_impl.cpp,same source; VC5 code differs from Shogo's,engine,identical,?si_GetContainedObjects@@YAKPAVLTObject@@PAPAV1@PAKK@Z
@@ -1856,10 +1856,10 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00455120,105,a,0x00451dd0,serverde_impl.cpp,serverde_impl.cpp,same source; VC5 code differs from Shogo's,engine,identical,?Release@SMessage@@QAEXXZ
 0x00455190,360,b,0x00451e40,servermgr.cpp,servermgr.cpp,changed,engine,identical,?sm_AllocateID@@YAKPAVCServerMgr@@PAPAVDLink@@G@Z
 0x00455300,45,a,0x00451fa0,servermgr.cpp,servermgr.cpp,,engine,identical,?sm_FreeID@@YAXPAVCServerMgr@@PAVDLink@@@Z
-0x00455330,21,c,,,servermgr.cpp,,engine,,
+0x00455330,21,c,,,servermgr.cpp,not new: the start of CServerMgr::Init (0x455345 is inside it),engine,,CServerMgr::Init
 0x00455345,782,b,0x00451fd0,servermgr.cpp,servermgr.cpp,shorter (-89 ins),engine,not identical,
-0x00455653,256,c,,,servermgr.cpp,row from a data pointer: perhaps not a function start,engine,,
-0x00455753,57,c,,,servermgr.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x00455653,256,c,,,servermgr.cpp,not new: inside the function at 0x455330 (CServerMgr::Init),engine,,
+0x00455753,57,c,,,servermgr.cpp,not new: inside the function at 0x455330 (CServerMgr::Init),engine,,
 0x00455790,691,a,0x00452410,servermgr.cpp,servermgr.cpp,same source; VC5 code differs from Shogo's,engine,identical,?Term@CServerMgr@@QAEXXZ
 0x00455a43,6,a,0x00452410,servermgr.cpp,servermgr.cpp,not a function start: inside 0x455790,engine,identical,?Term@CServerMgr@@QAEXXZ
 0x00455a49,100,a,0x00452410,servermgr.cpp,servermgr.cpp,not a function start: inside 0x455790,engine,identical,?Term@CServerMgr@@QAEXXZ
@@ -1893,7 +1893,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x004570b0,215,b,0x00453c80,servermgr.cpp,servermgr.cpp,changed,engine,not identical,
 0x00457190,190,a,0x00453d50,servermgr.cpp,servermgr.cpp,same source; VC5 code differs from Shogo's,engine,identical,?sm_CacheEasyStuff@@YAKPAVCServerMgr@@@Z
 0x00457250,679,b,0x00453e10,servermgr.cpp,servermgr.cpp,"changed; new strings: ""Loaded world: %s""",engine,not identical,
-0x004574f7,45,c,,,servermgr.cpp,,engine,,
+0x004574f7,45,c,,,servermgr.cpp,not new: inside the function at 0x457250,engine,,
 0x00457530,148,a,0x004540d0,servermgr.cpp,servermgr.cpp,same source; VC5 code differs from Shogo's,engine,identical,?DoRunWorld@CServerMgr@@QAEKXZ
 0x004575d0,273,b,0x00454160,servermgr.cpp,servermgr.cpp,changed,engine,not identical,
 0x004576f0,62,a,0x00454270,servermgr.cpp,servermgr.cpp,same source; VC5 code differs from Shogo's,engine,identical,?s_DisassociateClientsFromObjects@@YAXPAVCServerMgr@@@Z
@@ -2047,7 +2047,7 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x00460041,53,a,0x0045ca60,soundinstance.cpp,soundinstance.cpp,not a function start: inside 0x460030,engine,identical,?SetPosition@C3DSoundInstance@@UAEKPAV?$_CVector@M@@H@Z
 0x00460080,30,a,0x0040fd40,tcpdriver.cpp,soundinstance.cpp,partner in tcpdriver.cpp,engine,identical,??_GTCPDriver@@UAEPAXI@Z
 0x004600a0,77,a,0x0045cab0,soundinstance.cpp,soundinstance.cpp,same source; VC5 code differs from Shogo's,engine,identical,?Init@C3DSoundInstance@@UAEKPAVCSoundBuffer@@PAUPlaySoundInfo_t@@K@Z
-0x004600f0,270,c,,,soundinstance.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x004600f0,270,c,,,soundinstance.cpp,not new: shogosrc soundinstance.cpp; identical (the same code as 0x45fb10; Shogo's linker folds the two),engine,,C3DSoundInstance::Preupdate
 0x00460200,1373,b,0x0045cb20,soundinstance.cpp,soundinstance.cpp,changed,engine,not identical,
 0x00460760,758,a,0x0045d000,soundmgr.cpp,soundmgr.cpp,same source; VC5 code differs from Shogo's,engine,identical,??0CSoundMgr@@QAE@XZ
 0x00460a60,144,a,0x0045d2e0,soundmgr.cpp,soundmgr.cpp,same source; VC5 code differs from Shogo's,engine,identical,??1CSoundMgr@@QAE@XZ
@@ -2148,8 +2148,8 @@ address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status
 0x004650a0,201,a,0x00461870,tcpdriver.cpp,tcpdriver.cpp,same source; VC5 code differs from Shogo's,engine,identical,?tcp_OpenSocket@@YAIPAVTCPDriver@@PAUsockaddr_in@@1@Z
 0x00465170,43,a,0x00461940,tcpdriver.cpp,tcpdriver.cpp,same source; VC5 code differs from Shogo's,engine,identical,?tcp_GetLastErrorString@@YAPADXZ
 0x004651a0,421,b,0x00461970,tcpdriver.cpp,tcpdriver.cpp,"call-graph role match (7 of 8 relations), similarity 0.50; size 421 vs 1170",engine,not identical,
-0x00465345,265,c,,,tcpdriver.cpp,row from a data pointer: perhaps not a function start,engine,,
-0x0046544e,482,c,,,tcpdriver.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x00465345,265,c,,,tcpdriver.cpp,not new: inside the function at 0x4651a0,engine,,
+0x0046544e,482,c,,,tcpdriver.cpp,not new: inside the function at 0x4651a0,engine,,
 0x00465630,35,a,0x00461e10,tcpdriver.cpp,tcpdriver.cpp,same source; VC5 code differs from Shogo's,engine,identical,?tcp_FindResponse@@YAKPAUsockaddr_in@@PAV?$CMoArray@VTCPQueryResponse@@VDefaultCache@@@@@Z
 0x00465653,26,a,0x00461e10,tcpdriver.cpp,tcpdriver.cpp,not a function start: inside 0x465630,engine,identical,?tcp_FindResponse@@YAKPAUsockaddr_in@@PAV?$CMoArray@VTCPQueryResponse@@VDefaultCache@@@@@Z
 0x00465670,397,a,0x00461e50,tcpdriver.cpp,tcpdriver.cpp,same source; VC5 code differs from Shogo's,engine,identical,?GetQueryResults@TCPDriver@@UAEKAAPAVNetSession@@@Z
