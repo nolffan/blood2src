@@ -1,0 +1,78 @@
+address,size,class,icl30,shogosrc_function,ratio
+0x10001000,4930,c,changed,drawmodel_tri.cpp:?DrawModelTrisClip@@YAXHP6IXPAUClipVert@@0PAUUVPair@,0.73
+0x10002342,910,c,changed,drawmodel_tri.cpp:?DrawModelIndexed@@YAHHPAUClipVert@@@Z,0.56
+0x100026d0,5667,c,changed,drawmodel_tri.cpp:?DrawModelTrisClip@@YAXHP6IXPAUClipVert@@0PAUUVPair@,0.90
+0x10003cf3,941,c,changed,drawmodel_tri.cpp:?DrawModelTrisNoClip@@YAXHP6IXPAUClipVert@@0PAUUVPai,0.53
+0x100040a0,230,c,identical,?ClipNear@@YAHPAXPAPAUClipVert@@PAH1@Z,1.00
+0x10004186,458,c,changed,drawmodel_tri.cpp:?ClipNear@@YAHPAXPAPAUClipVert@@PAH1@Z,0.78
+0x10004350,704,c,identical,?ClipLeft@@YAHPAXPAPAUClipVert@@PAH1@Z,1.00
+0x10004610,688,c,identical,?ClipTop@@YAHPAXPAPAUClipVert@@PAH1@Z,1.00
+0x100048c0,688,c,identical,?ClipRight@@YAHPAXPAPAUClipVert@@PAH1@Z,1.00
+0x10004b70,704,c,identical,?ClipBottom@@YAHPAXPAPAUClipVert@@PAH1@Z,1.00
+0x10004e30,688,c,identical,?ClipFar@@YAHPAXPAPAUClipVert@@PAH1@Z,1.00
+0x100050f0,224,c,changed,drawmodelshadows.cpp:?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@,0.68
+0x10005200,20,c,not tested,,
+0x10005cd3,888,c,new,drawmodel_tri.cpp:?DrawModelTrisNoClip@@YAXHP6IXPAUClipVert@@0PAUUVPai,0.40
+0x10006993,882,c,changed,drawmodel_tri.cpp:?DrawModelIndexed@@YAHHPAUClipVert@@@Z,0.50
+0x10006d05,11,c,not tested,,
+0x10008610,895,c,new,d3d_texture.cpp:?d3d_CreateLMTextures@@YAXXZ,0.30
+0x10008f20,64,c,identical,?d3d_GetPolyVertices@@YAXPAUWorldPoly@@PAPAUSPolyVertex@@PAK@Z,1.00
+0x10009000,352,c,new,drawmodel.cpp:?d3d_ApplyCloudShadow@@YAXXZ,0.28
+0x10009160,137,c,new,d3d_matrix.cpp:?MatVMul_InPlace_3x3@@YAXPAUDMatrix@@PAV?$_CVector@M@@@,0.38
+0x100091e9,167,c,changed,drawpolygrid.cpp:?d3d_ProcessPolyGrid@@YAXPAULTObject@@@Z,0.51
+0x10009290,416,c,identical,?ClipPoly@@YAHKPAPAUClipVert@@PAH@Z,1.00
+0x1000c650,112,c,changed,d3d_matrix.cpp:?MatVMul_InPlace_3x3@@YAXPAUDMatrix@@PAV?$_CVector@M@@@,0.67
+0x1000c6c0,128,c,changed,drawobjects.cpp:?d3d_DrawTranslucentModels@@YAXXZ,0.66
+0x1000c740,63,c,not tested,,
+0x1000c780,192,c,new,drawmodel.cpp:?d3d_EnvMapVert@@YIXPAUModelVert@@PAUTLVertex@@@Z,0.46
+0x1000c840,512,c,identical,?d3d_XFormClipView@@YAHPAPAUClipVert@@PAHPAUViewParams@@K@Z,1.00
+0x1000ca40,160,c,changed,drawmodel.cpp:?d3d_EnvMapVert@@YIXPAUModelVert@@PAUTLVertex@@@Z,0.52
+0x1000cae0,6096,c,new,lmsurfaces.cpp:?d3d_QueueLightmapPoly@@YAXPAUWorldPoly@@@Z,0.28
+0x1000e680,5312,c,new,drawlinesystem.cpp:?d3d_DrawLineSystem@@YAXPAULineSystem@@@Z,0.23
+0x1000fde0,2064,c,changed,d3d_matrix.cpp:?d3d_GetLightGridColor@@YAXPAULightGridInfo@@PAV?$_CVec,0.89
+0x100166d4,44,c,not tested,,
+0x10016700,80,c,not tested,,
+0x10016750,304,c,identical,?d3d_SetTextureModulate@@YAXXZ,1.00
+0x10017d8c,52,c,not tested,,
+0x100192b0,928,c,identical,?d3d_DrawLightAddPoly@@YAXPAM@Z,1.00
+0x10019650,144,c,identical,?d3d_Clear@@YAXPAUtagRECT@@K@Z,1.00
+0x1001b940,128,c,identical,?MatVMul_H@@YAMPAV?$_CVector@M@@PAUDMatrix@@0@Z,1.00
+0x1001c9e0,704,c,identical,?d3d_SetDefaultStates@@YAXXZ,1.00
+0x1001e990,896,c,changed,d3d_optimizedsurface.cpp:?d3d_BlitOptimized@@YAXPAUBlitRequest@@@Z,0.89
+0x10020600,1520,c,changed,d3d_texture.cpp:?d3d_UploadTexture@@YAHPAUTextureData@@PAUIDirectDrawS,0.75
+0x10020f04,114,c,changed,d3d_texture.cpp:?d3d_SetTexture@@YAHPAXKK@Z,0.59
+0x10020f76,58,c,not tested,,
+0x100213e6,42,c,not tested,,
+0x100228f9,135,c,changed,drawparticles.cpp:___sti__drawparticles_cpp_a50f668c,0.56
+0x10023f62,382,c,changed,d3d_surface.cpp:?d3d_BlitNormal@@YAXPAUBlitRequest@@@Z,0.50
+0x1002620f,726,c,new,objlight.cpp:?d3d_GetFogColor@@YAXPAV?$_CVector@M@@PAE@Z,0.19
+0x100264e5,280,c,new,texstage.cpp:?d3d_SetupTransform@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@,0.20
+0x100265fd,946,c,changed,drawmodelshadows.cpp:?d3d_ClipLine@@YAHPAUTLVertex@@K@Z,0.58
+0x10027875,2811,c,changed,drawlinesystem.cpp:?d3d_DrawLineSystem@@YAXPAULineSystem@@@Z,0.54
+0x10028444,107,c,new,d3d_texture.cpp:?d3d_FindLightmapFormat@@YAPAUTextureFormat@@XZ,0.43
+0x10029e70,256,c,changed,drawparticles.cpp:?d3d_ParticlePreFrame@@YAXXZ,0.97
+0x1002a100,80,c,identical,___sti__drawparticles_cpp_a50f668c,1.00
+0x1002a1c0,128,c,changed,drawmodel.cpp:?d3d_DrawModel@@YAXPAUModelInstance@@@Z,0.55
+0x1002c850,320,c,new,d3d_texture.cpp:___sti__d3d_texture_cpp_a50f668c,0.48
+0x1002c990,320,c,new,d3d_texture.cpp:___sti__d3d_texture_cpp_a50f668c,0.47
+0x1002cad0,256,c,changed,modelanim.cpp:?d3d_SetupNodeTransforms@@YAXPAUModel@@PAUModelAnim@@1KK,0.51
+0x1002cbd0,191,c,changed,drawmodelshadows.cpp:?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@,0.85
+0x1002e460,96,c,identical,?MatVMul@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z,1.00
+0x1002e4c0,528,c,new,drawmodel_tri.cpp:?ClipTop@@YAHPAXPAPAUClipVert@@PAH1@Z,0.37
+0x1002e6d0,224,c,changed,drawmodelshadows.cpp:?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@,0.68
+0x1002e7b0,64,c,not tested,,
+0x100307b8,9384,c,new,drawsprite.cpp:?d3d_DrawSprite@@YAXPAUViewParams@@PAULTObject@@@Z,0.48
+0x10037760,208,c,new,drawmodel.cpp:?d3d_EnvMapVert@@YIXPAUModelVert@@PAUTLVertex@@@Z,0.45
+0x10037830,160,c,changed,drawmodel.cpp:?d3d_EnvMapVert@@YIXPAUModelVert@@PAUTLVertex@@@Z,0.51
+0x100378d0,540,c,new,lmclip.cpp:?ClipLMNear@@YAHPAXPAPAULMVert@@PAH1@Z,0.30
+0x10037aec,116,c,changed,drawparticles.cpp:?d3d_DrawParticleSystems@@YAXXZ,0.55
+0x10037b60,7588,c,new,lmworld.cpp:?d3d_DrawLMPoly@@YAHPAULMWorldPoly@@@Z,0.22
+0x10039904,5900,c,new,drawlightmaps.cpp:?d3d_DrawPanLMPoly@@YAHPAULMWorldPoly@@@Z,0.30
+0x1003b010,144,c,changed,drawmodelshadows.cpp:?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@,0.68
+0x1003b0a0,4944,c,new,drawlinesystem.cpp:?d3d_DrawLineSystem@@YAXPAULineSystem@@@Z,0.22
+0x1003c3f0,5696,c,new,lmworld.cpp:?d3d_DrawLMPoly@@YAHPAULMWorldPoly@@@Z,0.26
+0x1003f200,368,c,changed,modelanim.cpp:?d3d_SetupNodeTransforms@@YAXPAUModel@@PAUModelAnim@@1KK,1.00
+0x1003f490,916,c,changed,tagnodes.cpp:?d3d_ProcessLeafCB@@YAXPAULeaf@@PAX@Z,0.98
+0x10040760,128,c,identical,___sti__tagnodes_cpp_35ea76fc,1.00
+0x100408c8,1112,c,changed,worldtree.cpp:?wt_FindObjectsInVisibleArea@@YAXPAUFindObjInfo@@@Z,0.91
+0x10040d20,848,c,changed,worldtree.cpp:?wt_RecurseTree@@YAXPAUObjectTreeNode@@PAPAULTObject@@H@,0.98

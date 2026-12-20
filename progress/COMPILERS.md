@@ -17,7 +17,7 @@ without `@comp.id`" (tool 0, build 0).
 |---|---|--:|---|---|---|
 | `CLIENT.EXE` | 1999-02-24 | 507 | none; 5.10 | `msvc-5.00-7303` | Proven: `/O2`, probably `/G5` (see "The engine") |
 | `SERVER.DLL` | 1999-02-24 | 426 | 5.10.**7287**; 5.10 | `msvc-5.00-7303` | Proven: `/O1`, probably `/G5` (see "The engine") |
-| `D3D.REN` | 1999-02-24 | 261 | 5.10.7287; 5.10 | Intel C/C++ 2.4 (`icl-2.4`), `/O1` | Proven (see "The renderers") |
+| `D3D.REN` | 1999-02-24 | 261 | 5.10.7287; 5.10 | Intel C/C++ 3.0 (`icl-3.0`), `/O1` and the per-file flags of shogosrc's `d3d.dsp` | Proven (see "The renderers"); `icl-3.0` is Needed |
 | `SOFT.REN` | 1999-02-24 | 276 | 5.10.7287; 5.10 | `msvc-5.00-7303` (or Intel C/C++) | Provisional |
 | `SOFTSND.DLL` | 1998-10-30 | 258 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Proven (see "The engine") |
 | `IMA.DLL` | 1998-10-08 | 189 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Provisional |
@@ -304,9 +304,27 @@ Visual C++ compiler does not make. They come from Intel C/C++, which
 writes no `@comp.id` either (shogosrc's survey of the LithTech 1.0
 engine, 2026-12):
 
-* `D3D.REN`: Intel C/C++ 2.4 (`icl-2.4`), `/O1`: six test functions are
-  identical. Its StdLith `struct_bank.obj` has the VC6 8168 back end
-  (the one cl 8168 row of the Rich header).
+* `D3D.REN`: Intel C/C++ 3.0 (`icl-3.0`), not 2.4 (engine-d3d-new,
+  2026-12). Shogo's `d3d.ren` is icl 2.4, but Blood II's is newer. The
+  test: compile all the d3d sources of `../shogosrc` with the flags of
+  its `d3d.dsp`, and compare the objects with `D3D.REN` (`exematch`,
+  and `fndiff` on each row of `progress/engine/D3D.csv` that has a Shogo
+  partner):
+
+  | Compiler | Rows identical | Bytes |
+  |---|--:|--:|
+  | `icl-2.4` | 59 | 3,944 |
+  | `icl-2.4` with `/G6` | 81 | 7,639 |
+  | `icl-3.0` | 155 | 24,541 |
+
+  With `icl-3.0`, `exematch` finds 223 functions of shogosrc's source
+  in `D3D.REN`, for example the six model clippers (`ClipNear` ..
+  `ClipFar`, 0x100040a0 .. 0x10004e30). The per-file flags of
+  shogosrc's `d3d.dsp` (`/Qip`, `/O2`, `/Ot`, `/Oi`) are correct for
+  these functions. `icl-3.0` is not in blood2src's `ext/toolchains`
+  yet; it is in the toolchains repository (commit 26b63b9 and later).
+  Its StdLith `struct_bank.obj` has the VC6 8168 back end (the one cl
+  8168 row of the Rich header).
 * `SOFT.REN`: Intel C/C++ 3.0 build 98309 (`icl-3.0`, toolchains
   26b63b9), `/O2 /Qvc5` with the VC5 SP3 headers: 4 of 6 test functions
   are identical, and its `libm` gives `floor`, `ceil` and `modf`. Its

@@ -388,6 +388,49 @@ are provisional.
 The other c functions of `D3D.REN` are in the files of the table above,
 in runs of one to five functions.
 
+#### The compiler is `icl-3.0`: a new survey (engine-d3d-new)
+
+`D3D.REN` is compiled with Intel C/C++ 3.0, not 2.4 as Shogo's
+`d3d.ren` (`progress/COMPILERS.md`, "The renderers"). The survey above
+used the code of Shogo's binary, and the compilers are different. Thus
+many of its b and c rows are not correct. When we compile shogosrc's
+d3d sources with `icl-3.0` and the flags of its `d3d.dsp`:
+
+| Survey class | Now identical to shogosrc's source | Changed (similar to a shogosrc function) | No partner |
+|---|---|---|---|
+| a (80 rows, 11,364 bytes) | 60 rows, 10,824 bytes | - | - |
+| b (178 rows, 164,651 bytes) | 98 rows, 21,114 bytes | 80 rows, 143,537 bytes | - |
+| c (77 rows, 86,219 bytes) | 17 rows, 7,206 bytes | 31 rows, 28,166 bytes | 29 rows, 50,847 bytes |
+
+"Changed" is a row with a difflib ratio of at least 0.5 between its
+mnemonics and the mnemonics of a function of the `icl-3.0` objects
+(`out/scratch/engine-d3d/simmatch.py`). The ratio is approximate. The
+data for each c row is in `progress/engine-blood2/D3D-c-icl30.csv`.
+
+Thus the Blood II-only code of `D3D.REN` is about 51 KB, not 86 KB.
+The findings:
+
+* D3D-N1 is not new. It is Blood II's `DrawModelTrisReallyClose`
+  (0x10001000; it uses the z push 7.0) and `DrawModelTrisClip`
+  (0x100026d0), both changed, and the six clippers `ClipNear` ..
+  `ClipFar` (0x100040a0 .. 0x10004e30), which are identical to
+  shogosrc's source. The rows 0x10002342, 0x10003cf3 and 0x10004186 are
+  parts of these functions, not function starts.
+* The link order of `D3D.REN` is not the order of the files. The hot
+  model draw functions are at the start of `.text`, and Shogo functions
+  of one file are in different places (for example `ClipPoly`
+  0x10009290, `d3d_XFormClipView` of `lmsurfaces.cpp` 0x1000c840,
+  `d3d_SetTextureModulate` 0x10016750). `icl-3.0` has `proforder.exe`,
+  which makes a link order from profile data. Thus the place of a
+  function in `.text` does not tell its file. The `.data1` pools and the
+  `.bss` order can tell the file.
+* 0x100307b8 (9,384 bytes) is the changed `d3d_DrawSprite` (ratio
+  0.48). It is for the package engine-d3d-changed.
+* The large rows with no partner: 0x1000cae0 (6,096), 0x1000e680
+  (5,312), and D3D-N4: 0x10037b60 (7,588), 0x10039904 (5,900),
+  0x1003b0a0 (4,944), 0x1003c3f0 (5,696). D3D-N4 is in the link place
+  of Shogo's `lmsurfaces.cpp`, `lmworld.cpp` and `lmclip.cpp`.
+
 ### `CLIENT.EXE`: no new code
 
 Package engine-client-new (2026-12-20) examined each of the 53 class c
