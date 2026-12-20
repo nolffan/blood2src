@@ -13,8 +13,13 @@ REZ = ["BLOOD2.REZ", "SOUND.REZ", "BLOOD2P.REZ", "BLOOD2P2.REZ", "BLOOD2NM.REZ"]
 
 # Data outside the archives (the DirectMusic music, the multiplayer
 # characters), and the settings the game rewrites, kept as the retail copy.
+# The other files in the game's root that the game reads: the default
+# settings and the three detail levels that the options menu loads, and
+# the console's background.
 DATA_DIRS = ["MUSIC", "PLAYERS"]
-RETAIL_COPIES = [("AUTOEXEC.CFG", "autoexec.cfg.retail")]
+RETAIL_COPIES = [("AUTOEXEC.CFG", "autoexec.cfg.retail"), ("DEFAULTS.CFG", "DEFAULTS.CFG"),
+                 ("DETAILHI.CFG", "DETAILHI.CFG"), ("DETAILMD.CFG", "DETAILMD.CFG"),
+                 ("DETAILLO.CFG", "DETAILLO.CFG"), ("CONSOLE.PCX", "CONSOLE.PCX")]
 
 # THIRD-PARTY RUNTIME: Smacker (the movies), Miles (MSS32.DLL, its 16-bit
 # half and its 3D providers) and the Microsoft Interactive Music
