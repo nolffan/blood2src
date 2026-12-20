@@ -1,0 +1,14 @@
+# Every text file in this tree uses LF line endings, except these: they are
+# embedded byte for byte in CRes.dll (the TEXT resources CREDITS and
+# CREDITS_AO, which the game reads at run time) and keep the CRLF endings
+# they shipped with.
+src/Blood2/ClientRes/credits.txt -text
+src/Blood2/ClientRes/credits_ao.txt -text
+# The release's binary files, byte for byte
+*.bmp -text -diff
+*.ico -text -diff
+*.ncb -text -diff
+*.opt -text -diff
+*.scc -text -diff
+*.lib -text -diff
+*.ren -text -diff

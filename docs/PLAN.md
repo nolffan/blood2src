@@ -134,7 +134,7 @@ Interactive Music Architecture runtime.
 | # | Package | Depends on | Status |
 |---|---|---|---|
 | 1 | `scaffold`: submodules (`ext/tools`, `ext/toolchains`), the build image, `make retail`/`reference`/`progress`, `targets.py`, the source release archived in `../blood2` | -- | done (below) |
-| 2 | `import`: the source release into `src/`, as it is, with its EULA, and `docs/LICENSE_NOTES.md` | 1 | |
+| 2 | `import`: the source release into `src/`, as it is, with its EULA, and `docs/LICENSE_NOTES.md` | 1 | done (below) |
 | 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` for Visual C++ 5.0 under Wine, `build/all.sh` assembling a game directory, `build/variant.sh` (debug, modern) | 2 | |
 | 4 | `game`: `CShell.dll`, `Object.lto`, `CRes.dll` (Release), the AddOn set (`NMCShell.dll`, ...), `SRes.dll` (a copy of `CRes.dll`), and the two dedicated servers; the prebuilt `Misc` libraries rebuilt (or reconstructed: `StdLith.lib`, `LTGUIMgr.lib`, `GameSpyMgr.lib`, `BareList.lib`) | 3 | |
 | 5 | `engine`: `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`, `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`, `DE_MSG.DLL`, from the retail disassembly, the SDK headers and the tools; with `../shogosrc` | 3 | |
@@ -165,12 +165,19 @@ Done.
 
 ### 2. import
 
-The release is an InstallShield 3 installer (`data.z`); `../blood2` holds
-its 627 files as the installer writes them. Import them as they are
-(`src/`, or `src/Blood2/`), and their EULA. The release's include paths
-are `..\appheaders`, `..\shared`, `..\misc`. The ClientShell's lobby code
-needs `dplobby.h` (DirectX 6 SDK; not in `ext/toolchains/`: see open
-questions).
+Done. The release (`../blood2`) is in `src/Blood2/` as it came, with each
+text file in LF line endings. `ClientRes/credits.txt` and
+`credits_ao.txt`, which `CRes.dll` contains byte for byte, keep CRLF
+(`.gitattributes`). Its readme and EULA are `src/MONOLITH-README.txt` and
+`src/MONOLITH-EULA.txt`. The four prebuilt libraries of `Misc`
+(`StdLith.lib`, `LTGUIMgr.lib`, `GameSpyMgr.lib`, `BareList.lib`) and
+`softdib.ren` are in `progress/reference/`, with their `SHA256SUMS`
+(`progress/reference/README.md`). What is whose: `docs/LICENSE_NOTES.md`.
+
+The include paths of the projects are `..\AppHeaders`, `..\Shared` and
+`..\Misc`: the six folders must stay beside each other. The ClientShell's
+lobby code needs `dplobby.h` (DirectX 6 SDK; not in `ext/toolchains/`: see
+open questions).
 
 ### 5. engine
 

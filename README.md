@@ -45,7 +45,8 @@ make help                       # everything else
 ## Where it stands
 
 Started. The retail game installs from its discs, and the scoreboard
-scores every retail binary against our build. `docs/PLAN.md` is the plan,
+scores every retail binary against our build. Monolith's source release is
+in `src/` (`docs/LICENSE_NOTES.md` tells what is whose). `docs/PLAN.md` is the plan,
 package by package.
 
 ## Progress
