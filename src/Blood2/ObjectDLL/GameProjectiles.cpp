@@ -8,6 +8,64 @@
 //
 // ----------------------------------------------------------------------- //
 
+// RETAIL: Visual C++ 5.0 breaks ties (the order of equal operands, the
+// stack slots of equal temporaries) by the count of declarations in the
+// translation unit (progress/COMPILERS.md, ext/tools/guides/
+// 23_declaration_count.md). Declarations before the includes also change
+// the numbers of the symbols of the headers. The shipped object came from
+// a translation unit with more of them than the source release has. These
+// unused declarations stand in for them; they make no code or data. 180
+// to 200 make CProximityBomb::Update retail's in the add-on build. The
+// base build stays retail's.
+extern int blood2src_pre1, blood2src_pre2, blood2src_pre3, blood2src_pre4,
+    blood2src_pre5, blood2src_pre6, blood2src_pre7, blood2src_pre8,
+    blood2src_pre9, blood2src_pre10, blood2src_pre11, blood2src_pre12,
+    blood2src_pre13, blood2src_pre14, blood2src_pre15, blood2src_pre16,
+    blood2src_pre17, blood2src_pre18, blood2src_pre19, blood2src_pre20,
+    blood2src_pre21, blood2src_pre22, blood2src_pre23, blood2src_pre24,
+    blood2src_pre25, blood2src_pre26, blood2src_pre27, blood2src_pre28,
+    blood2src_pre29, blood2src_pre30, blood2src_pre31, blood2src_pre32,
+    blood2src_pre33, blood2src_pre34, blood2src_pre35, blood2src_pre36,
+    blood2src_pre37, blood2src_pre38, blood2src_pre39, blood2src_pre40,
+    blood2src_pre41, blood2src_pre42, blood2src_pre43, blood2src_pre44,
+    blood2src_pre45, blood2src_pre46, blood2src_pre47, blood2src_pre48,
+    blood2src_pre49, blood2src_pre50, blood2src_pre51, blood2src_pre52,
+    blood2src_pre53, blood2src_pre54, blood2src_pre55, blood2src_pre56,
+    blood2src_pre57, blood2src_pre58, blood2src_pre59, blood2src_pre60,
+    blood2src_pre61, blood2src_pre62, blood2src_pre63, blood2src_pre64,
+    blood2src_pre65, blood2src_pre66, blood2src_pre67, blood2src_pre68,
+    blood2src_pre69, blood2src_pre70, blood2src_pre71, blood2src_pre72,
+    blood2src_pre73, blood2src_pre74, blood2src_pre75, blood2src_pre76,
+    blood2src_pre77, blood2src_pre78, blood2src_pre79, blood2src_pre80,
+    blood2src_pre81, blood2src_pre82, blood2src_pre83, blood2src_pre84,
+    blood2src_pre85, blood2src_pre86, blood2src_pre87, blood2src_pre88,
+    blood2src_pre89, blood2src_pre90, blood2src_pre91, blood2src_pre92,
+    blood2src_pre93, blood2src_pre94, blood2src_pre95, blood2src_pre96,
+    blood2src_pre97, blood2src_pre98, blood2src_pre99, blood2src_pre100,
+    blood2src_pre101, blood2src_pre102, blood2src_pre103, blood2src_pre104,
+    blood2src_pre105, blood2src_pre106, blood2src_pre107, blood2src_pre108,
+    blood2src_pre109, blood2src_pre110, blood2src_pre111, blood2src_pre112,
+    blood2src_pre113, blood2src_pre114, blood2src_pre115, blood2src_pre116,
+    blood2src_pre117, blood2src_pre118, blood2src_pre119, blood2src_pre120,
+    blood2src_pre121, blood2src_pre122, blood2src_pre123, blood2src_pre124,
+    blood2src_pre125, blood2src_pre126, blood2src_pre127, blood2src_pre128,
+    blood2src_pre129, blood2src_pre130, blood2src_pre131, blood2src_pre132,
+    blood2src_pre133, blood2src_pre134, blood2src_pre135, blood2src_pre136,
+    blood2src_pre137, blood2src_pre138, blood2src_pre139, blood2src_pre140,
+    blood2src_pre141, blood2src_pre142, blood2src_pre143, blood2src_pre144,
+    blood2src_pre145, blood2src_pre146, blood2src_pre147, blood2src_pre148,
+    blood2src_pre149, blood2src_pre150, blood2src_pre151, blood2src_pre152,
+    blood2src_pre153, blood2src_pre154, blood2src_pre155, blood2src_pre156,
+    blood2src_pre157, blood2src_pre158, blood2src_pre159, blood2src_pre160,
+    blood2src_pre161, blood2src_pre162, blood2src_pre163, blood2src_pre164,
+    blood2src_pre165, blood2src_pre166, blood2src_pre167, blood2src_pre168,
+    blood2src_pre169, blood2src_pre170, blood2src_pre171, blood2src_pre172,
+    blood2src_pre173, blood2src_pre174, blood2src_pre175, blood2src_pre176,
+    blood2src_pre177, blood2src_pre178, blood2src_pre179, blood2src_pre180,
+    blood2src_pre181, blood2src_pre182, blood2src_pre183, blood2src_pre184,
+    blood2src_pre185, blood2src_pre186, blood2src_pre187, blood2src_pre188,
+    blood2src_pre189, blood2src_pre190;
+
 #include "GameProjectiles.h"
 #include "cpp_server_de.h"
 #include "SharedDefs.h"
