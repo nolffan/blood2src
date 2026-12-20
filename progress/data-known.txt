@@ -1,0 +1,7 @@
+## The text differences from the retail images that are known: ext/tools/datacheck.py.
+## <image><TAB><retail|ours><TAB><string>; `# ...` is the reason for the entries after it.
+
+# AUTORUN.EXE: retail had code, which /OPT:REF discarded, that called winmm.dll: its import name stays in .rdata (WINMM.dll), and the import names are in another order, so a tail of comdlg32.dll is a separate string (progress/COMPILERS.md, AUTORUN.EXE). The source of that code is not known.
+AUTORUN.EXE	ours	comdlg32.dll
+AUTORUN.EXE	retail	WINMM.dll
+AUTORUN.EXE	retail	mdlg32.dll

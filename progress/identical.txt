@@ -1,6 +1,16 @@
 # Every function the scoreboard has verified byte-identical to the retail binaries
 # (target<TAB>function). Written by ext/tools/ratchet.py update; `make progress`
 # fails if one of them stops matching.
+AUTORUN.EXE	sub_401000
+AUTORUN.EXE	sub_401230
+AUTORUN.EXE	sub_4012d0
+AUTORUN.EXE	sub_401340
+AUTORUN.EXE	sub_401370
+AUTORUN.EXE	sub_4014a0
+AUTORUN.EXE	sub_4014f0
+AUTORUN.EXE	sub_401570
+AUTORUN.EXE	sub_4015f0
+AUTORUN.EXE	sub_4017f0
 B2NMSRV.EXE	sub_401000
 B2NMSRV.EXE	sub_401010
 B2NMSRV.EXE	sub_401030
@@ -2102,6 +2112,14 @@ CShell.dll	sub_10096660
 CShell.dll	sub_10096690
 CShell.dll	sub_100966c0
 CShell.dll	sub_10096700
+DE_MSG.DLL	rsrc:5/130/1033
+DE_MSG.DLL	rsrc:5/131/1033
+DE_MSG.DLL	rsrc:5/139/1033
+DE_MSG.DLL	rsrc:6/1/1033
+DE_MSG.DLL	rsrc:6/2/1033
+DE_MSG.DLL	rsrc:6/3/1033
+DE_MSG.DLL	rsrc:6/5/1033
+DE_MSG.DLL	rsrc:6/6/1033
 NMCRes.dll	rsrc:2/BLOOD2/1033
 NMCRes.dll	rsrc:240/NET_GAMEITEMS/1033
 NMCRes.dll	rsrc:5/NET_ADDIP/1033
