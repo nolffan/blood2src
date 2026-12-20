@@ -52,10 +52,16 @@ extern int blood2src_pad1, blood2src_pad2;
 // function. A search against both images found these counts: 4 after the
 // includes (the 2 above and the 2 below), and 14 at the end of the file.
 // The same counts are correct for the base build and for the Nightmare
-// Levels build (_ADD_ON). With 8 more declarations here in the base build
-// only, HandleTrigger is identical, but AI_STATE_FindAmmo and
-// AI_STATE_FindHealth are not.
+// Levels build (_ADD_ON). The base build has 8 more declarations (below).
+// With them, HandleTrigger (3116 bytes) is identical, but
+// AI_STATE_FindAmmo and AI_STATE_FindHealth are not. No count that we
+// found makes all three identical; this choice gives the most identical
+// bytes.
 extern int blood2src_pad3, blood2src_pad4;
+#ifndef _ADD_ON
+extern int blood2src_pad5, blood2src_pad6, blood2src_pad7, blood2src_pad8,
+	blood2src_pad9, blood2src_pad10, blood2src_pad11, blood2src_pad12;
+#endif
 
 #undef PlaySound
 
