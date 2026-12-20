@@ -238,20 +238,25 @@ function, with `AppHeaders` (the interface the game DLLs see), the
 which is the same generation. 2.0's and 1.0's engines are further
 witnesses.
 
-Much of the engine is the same code in both games. We compared the
-retail functions of 16 bytes or more, with the relocated addresses and
-the call targets masked:
+Much of the engine is the same code in both games. `docs/ENGINE.md`
+gives the survey of each engine function against Shogo (the data is in
+`progress/engine/`). The engine part only:
 
-| Binary | Functions the same as Shogo's | Bytes the same |
-|---|---|---|
-| `SOFT.REN` | 517 of 517 | 100% |
-| `SOFTSND.DLL` | 400 of 419 | 91% |
-| `SERVER.DLL` | 1,218 of 1,746 | 49% |
-| `D3D.REN` | 254 of 522 | 14% |
-| `CLIENT.EXE` | 610 of 2,451 | 7% |
+| Binary | Same code or same source as Shogo (a) | Changed (b) | Blood II only (c) |
+|---|--:|--:|--:|
+| `SOFT.REN`, `IMA.DLL` | 100% | 0 | 0 |
+| `SERVER.DLL` | 63% | 37% | 0% |
+| `CLIENT.EXE` | 52% | 45% | 3% |
+| `SOFTSND.DLL` | 49% | 51% | 0% |
+| `D3D.REN` | 4% | 63% | 33% |
 
-These figures are a minimum: a changed structure offset makes a function
-different. Thus there is one engine source for the two games, not two.
+(Percentages of bytes.) Blood II's engine is compiled with
+`msvc-5.00-7303`, and Shogo's with a hybrid VC6 compiler: about 1,100
+functions have the same source but different code. The structure sizes
+are the same. Thus there is one engine source for the two games, not
+two. Blood II's new code is mostly in `D3D.REN` (about 86 KB). Some
+packages can start before the import (`docs/ENGINE.md`, "Proposed
+packages").
 `shogosrc` writes it now, in `../shogosrc/src/engine/` (one directory
 for each binary), and keeps Shogo-only code out of it where it can. It
 can move later to a shared repository. `blood2src` starts after its game
@@ -339,6 +344,9 @@ default, settings beside the executable, and multiplayer through OpenSpy.
   `CDibPal` are VC5 SP3, as Shogo's (`progress/COMPILERS.md`).
 * **The unidentified runs** between the runtime runs of `SERVER.DLL`
   (0x1003d3b0..0x100406e0) and `SOFTSND.DLL` (0x1000ea0c..0x10010c40).
+  Answered: they are Monolith's libraries (RezMgr and Lith in
+  `SERVER.DLL`; StdLith and DSndMgr in `SOFTSND.DLL`), as in Shogo.
+  See `docs/ENGINE.md`.
 * **The CD check.** The launcher asks for *The Nightmare Levels'* disc
   ("Please insert the Blood2: Nightmares CD-ROM into the drive."). The
   boot package needs a way past it under Wine (the disc image, or the

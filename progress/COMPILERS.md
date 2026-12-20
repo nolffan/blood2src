@@ -15,11 +15,11 @@ without `@comp.id`" (tool 0, build 0).
 
 | Binary | Link date | Objects without `@comp.id` | Linker (Rich row; PE header) | Toolchain | Status |
 |---|---|--:|---|---|---|
-| `CLIENT.EXE` | 1999-02-24 | 507 | none; 5.10 | `msvc-5.00-7303` | Provisional |
-| `SERVER.DLL` | 1999-02-24 | 426 | 5.10.**7287**; 5.10 | `msvc-5.00-7303` | Provisional |
-| `D3D.REN` | 1999-02-24 | 261 | 5.10.7287; 5.10 | `msvc-5.00-7303` (or Intel C/C++: see below) | Provisional |
+| `CLIENT.EXE` | 1999-02-24 | 507 | none; 5.10 | `msvc-5.00-7303` | Proven: `/O2`, probably `/G5` (see "The engine") |
+| `SERVER.DLL` | 1999-02-24 | 426 | 5.10.**7287**; 5.10 | `msvc-5.00-7303` | Proven: `/O1`, probably `/G5` (see "The engine") |
+| `D3D.REN` | 1999-02-24 | 261 | 5.10.7287; 5.10 | Intel C/C++ 2.4 (`icl-2.4`), `/O1` | Proven (see "The renderers") |
 | `SOFT.REN` | 1999-02-24 | 276 | 5.10.7287; 5.10 | `msvc-5.00-7303` (or Intel C/C++) | Provisional |
-| `SOFTSND.DLL` | 1998-10-30 | 258 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Provisional |
+| `SOFTSND.DLL` | 1998-10-30 | 258 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Proven (see "The engine") |
 | `IMA.DLL` | 1998-10-08 | 189 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Provisional |
 | `LAUNCH.DLL` | 1998-09-13 | 210 | 5.10.7287; 5.10 | `msvc-5.00-7303`, Debug | Provisional |
 | `DE_MSG.DLL` | 1999-01-06 | 92 | none; 5.10 | `msvc-5.00-7303` | Provisional |
@@ -257,6 +257,45 @@ and lib loads Microsoft's `msvcrt.dll` from beside `link.exe`
   (`mss32.lib`), which RAD made with Visual C++ 6.0: `MSS32.DLL` itself is
   cl 12.00.8168. `BLOOD2.EXE` imports `MSS32.DLL` too, but has no such
   rows.
+
+## The engine (`CLIENT.EXE`, `SERVER.DLL`, `SOFTSND.DLL`)
+
+Test (engine survey, 2026-12, `docs/ENGINE.md`): compile the engine
+sources of `../shogosrc` with two toolchains, then compare each object
+with `exematch` against Blood II and against Shogo. Shogo's own engine
+build uses the hybrid `msvc-6.00-8168-c1xx7307` (the VC6 back end, with
+`/D_MSC_VER=1100`). Flags: `/O2` and `LT_CLIENT_BUILD` for the client,
+`/O1` and `LT_SERVER_BUILD` for the server.
+
+| Objects | Blood II `SERVER.DLL` | Shogo `server.dll` | Blood II `CLIENT.EXE` | Shogo `Client.exe` |
+|---|--:|--:|--:|--:|
+| `msvc-5.00-7303` | 1269 | 912 | 1736 | 1008 |
+| `msvc-5.00-7303`, `/G5` | 1270 | - | 1738 | - |
+| hybrid (shogosrc's own objects) | 906 | 1376 | 990 | 1906 |
+
+(The numbers count identical functions.)
+
+* The engine of Blood II is Visual C++ 5.0 SP3, not the hybrid. Shogo's
+  engine is the hybrid. Thus a function that is identical in shogosrc
+  gives different code in Blood II when its source is the same. About
+  1030 of Blood II's engine functions are such functions (see
+  `docs/ENGINE.md`, class "a2").
+* `/G5` adds three functions and loses none: `quat_ConvertFromMatrix`
+  (`SERVER.DLL` 0x1000f670), `quat_ConvertToMatrix` (`CLIENT.EXE`
+  0x444ca0) and `CSoundMgr::GetReverbProperties` (`CLIENT.EXE`
+  0x463610). Use `/G5`. The Blood II game code (`CShell.dll`,
+  `Object.lto`) does not use `/G5`; the engine is a different project.
+* `SOFTSND.DLL`: shogosrc's `SoftSnd` objects (`msvc-5.00-7303`) give 39
+  identical functions in Blood II and 52 in Shogo. The differences are
+  changes in the source (`docs/ENGINE.md`).
+* `D3D.REN`: shogosrc's `icl-2.4` objects give 100 identical functions in
+  Blood II (251 in Shogo). This proves `icl-2.4` for `D3D.REN`.
+* The application ranges in `build/targets.py` include Monolith's
+  libraries. `CLIENT.EXE`: StdLith from 0x4686c0, RezMgr from 0x468fa0,
+  Lith from 0x46b310, before `libcmt`; the engine ends at about 0x4683c0.
+  `SERVER.DLL`: the engine ends at 0x1002bc6e, and StdLith starts at
+  0x1002bc70. `D3D.REN`: the engine ends at 0x10041070, and StdLith
+  starts at 0x10041080.
 
 ## The renderers
 

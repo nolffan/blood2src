@@ -1,0 +1,508 @@
+# The engine: Blood II against Shogo
+
+This document gives the result of the engine survey (2026-12). It
+compares each engine function of Blood II with the engine of *Shogo:
+Mobile Armor Division* (`../shogosrc`). Both games use LithTech 1.0.
+Blood II's engine is build 26.8 of February 1999.
+
+The data for each function is in `progress/engine/<BINARY>.csv`.
+
+## Summary
+
+* `SOFT.REN` and `IMA.DLL` are the same code as Shogo's. `IMA.DLL` is the
+  same file. Shogo's `soft.ren` is a relink of Blood II's.
+* `SERVER.DLL`: 63% of the engine bytes are the same as Shogo's, and
+  36% are changed versions of Shogo functions. Blood II adds almost no
+  functions to it.
+* `CLIENT.EXE`: 52% of the bytes are the same, 45% are changed, and 3%
+  are only in Blood II.
+* `D3D.REN` is the binary with the most changes: 4% of the bytes are the
+  same, 63% are changed and 33% are only in Blood II.
+* `SOFTSND.DLL`: 49% is the same and 51% is changed.
+* Blood II's engine is compiled with Visual C++ 5.0 SP3
+  (`msvc-5.00-7303`), not with Shogo's hybrid compiler. Thus the same
+  source gives different code in the two games. About 1,100 Blood II
+  functions have the same source as a Shogo function, but different
+  code.
+* The object sizes and the member offsets of the main engine structures
+  are the same in the two games. We found no structure change that is
+  certain (see "Structures").
+
+## Method
+
+The survey scripts are not in the repository. Their copy is in
+`out/scratch/engine-survey/`.
+
+1. Disassemble the six Blood II binaries and the six Shogo binaries
+   (`exedump.py`). Use the function lists in `out/reference/`.
+2. Calculate a hash of each function. Mask the addresses in the image,
+   the string pointers and the imports. A second ("loose") hash also
+   masks all numbers.
+3. Pair the functions. First use the hashes and the string sets that
+   occur only one time in each binary as anchors. Keep the longest
+   increasing sequence of anchors (the link order is the same). Then
+   align the functions between two anchors (Needleman-Wunsch, with a
+   score from the instruction pairs). A pair is a changed version if
+   the instructions are at least 50% the same, or 45% with a shared
+   string.
+4. Pair more functions with the call graph. A function that is not
+   paired gets the free Shogo function whose callers and callees are the
+   partners of its own callers and callees.
+5. Compile the engine sources of `../shogosrc` with `msvc-5.00-7303`
+   (client `/O2 /G5`, server `/O1 /G5`), and compare each object with
+   the Blood II binaries (`exematch`). An identical function has the
+   same source in the two games.
+6. Give each function a source file: the file of its Shogo partner. For
+   this, use the file map of `../shogosrc` (`out/progress/pairs.csv`,
+   the range comments of its sources and its `exematch` results). A
+   function without a partner gets the file of its neighbours.
+
+### The classes
+
+| Class | Meaning |
+|---|---|
+| a1 | The same code as a Shogo function (masked hash or identical alignment). |
+| a2 | The same source as a Shogo function: the `msvc-5.00-7303` object of shogosrc's source is identical to the Blood II function. The code is different from Shogo's because the compilers are different. |
+| b | A changed version of a Shogo function. The `note` column gives the kind: `changed`, `longer`, `shorter`, `constants/offsets only`, or `call-graph` (paired by step 4). |
+| c | Only in Blood II. |
+
+The CSV columns are `address`, `size`, `class`, `shogo_address`,
+`shogo_file`, `blood2_file`, `note`, `region` (`engine`, `lib` or
+`runtime`), `shogo_status` (the status of the Shogo partner in
+shogosrc: `identical`, `near` or `not identical`) and `shogo_symbol`.
+
+### Limits
+
+* Class b is a maximum. Many b functions are perhaps a2 functions:
+  shogosrc has not written their source yet, or its source gives the
+  same code with VC6 but not with VC5 (a different count or order of
+  declarations). Do the test of step 5 again after the import.
+* Some rows of the function lists start inside a function (a data
+  pointer into the code, for example 0x444553). Step 5 removes these
+  rows when an object covers them. Other such rows give false c
+  functions. The CSV marks a c row that comes from a data pointer.
+* The ranges in "The file map" are approximate. A function that the
+  linker folds (identical COMDAT folding) can be far from its file.
+
+## Counts
+
+Only the engine part of each binary (not Monolith's libraries and not
+the C runtime).
+
+| Binary | Functions | a1 | a2 | b | c | Bytes | a1 bytes | a2 bytes | b bytes | c bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| `CLIENT.EXE` | 2,198 | 1,055 | 768 | 322 | 53 | 407,423 | 61,844 | 148,942 | 183,983 (45.2%) | 12,654 (3.1%) |
+| `SERVER.DLL` | 1,385 | 908 | 328 | 144 | 5 | 175,196 | 54,582 | 56,497 | 63,934 (36.5%) | 183 (0.1%) |
+| `D3D.REN` | 335 | 76 | 4 | 178 | 77 | 262,234 | 5,680 | 5,684 | 164,651 (62.8%) | 86,219 (32.9%) |
+| `SOFT.REN` | 287 | 287 | 0 | 0 | 0 | 160,871 | 160,871 | 0 | 0 | 0 |
+| `SOFTSND.DLL` | 70 | 54 | 0 | 15 | 1 | 10,515 | 5,115 | 0 | 5,363 (51.0%) | 37 (0.4%) |
+| `IMA.DLL` | 88 | 88 | 0 | 0 | 0 | 6,751 | 6,751 | 0 | 0 | 0 |
+
+The status in shogosrc of the partners of class b:
+
+| Binary | b: partner identical in shogosrc | b: partner not identical yet |
+|---|---|---|
+| `CLIENT.EXE` | 132 functions, 51,988 bytes | 190 functions, 131,995 bytes |
+| `SERVER.DLL` | 81 functions, 23,195 bytes | 63 functions, 40,739 bytes |
+| `D3D.REN` | 92 functions, 18,091 bytes | 86 functions, 146,560 bytes |
+| `SOFTSND.DLL` | 12 functions, 2,096 bytes | 3 functions, 3,267 bytes |
+
+The a2 functions of `CLIENT.EXE` and `SERVER.DLL` are almost all
+identical in shogosrc: the import gives them with no change.
+
+## Monolith's libraries in the engine binaries
+
+| Binary | Range | Library |
+|---|---|---|
+| `CLIENT.EXE` | 0x4686c0.. | StdLith |
+| `CLIENT.EXE` | 0x468fa0.. | RezMgr |
+| `CLIENT.EXE` | 0x46b310.. | Lith, then `libcmt` |
+| `SERVER.DLL` | 0x1002bc70.. | StdLith |
+| `SERVER.DLL` | 0x1003d3b0..0x100406e0 | RezMgr and Lith, mixed with runtime functions. Shogo's `server.dll` has RezMgr at 0x1003d0c0..0x1003fc40 and Lith at 0x10040bb0. |
+| `SOFTSND.DLL` | 0x1000ea10..0x10010c2b | StdLith and DSndMgr (`C:\proj\DSndMgr\DSNDMGR.CPP`). Shogo's `SoftSnd.dll` has the same run at 0x1000eac0..0x10010ce0. |
+| `SOFTSND.DLL` | 0x100122d0..0x10012783 | Lith |
+| `D3D.REN` | 0x10041080..0x100411ae | StdLith |
+
+The application ranges of `build/targets.py` include these libraries.
+
+## The file map
+
+The source files of each binary, in Blood II's link order. The counts
+are a/b/c. A file name `new? (after X)` is a run of class c functions
+after the file X. A file can have more than one run; the range is the
+largest run with its near neighbours.
+
+### `CLIENT.EXE`
+
+| File | Blood II range | Functions a/b/c | Bytes a/b/c |
+|---|---|---|---|
+| animtracker.cpp | 0x401000..0x40145d | 9/0/0 | 1062/0/0 |
+| bindmgr.cpp | 0x4014d0..0x4015f3 | 5/0/0 | 269/0/0 |
+| c_net.cpp | 0x401600..0x40181d | 0/2/0 | 0/541/0 |
+| c_util.cpp | 0x401970..0x402973 | 30/5/0 | 2653/1180/0 |
+| classbind.cpp | 0x402980..0x402b8b | 7/1/0 | 285/184/0 |
+| classmgr.cpp | 0x402b90..0x403125 | 9/0/0 | 1383/0/0 |
+| client.cpp | 0x403130..0x404014 | 4/3/0 | 894/2867/0 |
+| client_filemgr.cpp | 0x404020..0x4049fd | 19/1/0 | 1886/493/0 |
+| client_ticks.cpp | 0x404a00..0x404c3d | 2/0/0 | 572/0/0 |
+| clientde_impl.cpp | 0x404c40..0x40dfcb | 252/31/3 | 23238/11898/437 |
+| clientmgr.cpp | 0x40dfd0..0x4102b5 | 40/6/0 | 5512/3065/0 |
+| clientshell.cpp | 0x410380..0x411c83 | 31/5/0 | 4397/1737/0 |
+| cmoveabstract.cpp | 0x411c90..0x4122a8 | 10/0/0 | 1464/0/0 |
+| collision.cpp | 0x4122b0..0x414cad | 19/9/3 | 2391/7437/636 |
+| new? (after collision.cpp) | 0x414cb0..0x414f26 | 0/0/2 | 0/0/630 |
+| concommand.cpp | 0x414f30..0x415cda | 19/2/3 | 2005/892/347 |
+| console.cpp | 0x415ce0..0x416df8 | 24/7/3 | 1980/1796/350 |
+| consolecommands.cpp | 0x416e00..0x417ca3 | 33/3/1 | 3257/176/102 |
+| counter.cpp | 0x417cb0..0x417db9 | 8/0/0 | 205/0/0 |
+| csbase.cpp | 0x417dc0..0x4187a4 | 30/0/0 | 2348/0/0 |
+| de_file.cpp | 0x4187b0..0x41955e | 29/2/0 | 3307/28/0 |
+| de_mainworld.cpp | 0x419560..0x41c513 | 21/9/0 | 4014/7975/0 |
+| de_memory.cpp | 0x41c520..0x41c71c | 12/0/0 | 432/0/0 |
+| de_objects.cpp | 0x41c730..0x41d2c6 | 11/3/1 | 598/2257/15 |
+| new? (after de_objects.cpp) | 0x41d2d0..0x41d59c | 0/0/1 | 0/0/716 |
+| de_smacker.cpp | 0x41d5a0..0x41db9b | 4/2/0 | 158/1350/0 |
+| debugging.cpp | 0x41dba0..0x41dbd9 | 1/0/0 | 57/0/0 |
+| demomgr.cpp | 0x41dbe0..0x41e402 | 11/1/0 | 1236/739/0 |
+| dhashtable.cpp | 0x41e410..0x41ea7a | 24/1/0 | 1483/14/0 |
+| dplaydriver.cpp | 0x41ea80..0x421277 | 53/8/0 | 7070/2694/0 |
+| dsys_interface.cpp | 0x421350..0x42251a | 35/3/0 | 3691/608/0 |
+| dtxmgr.cpp | 0x422520..0x422a42 | 2/1/0 | 489/814/0 |
+| dutil.cpp | 0x422a50..0x423173 | 6/2/0 | 322/465/0 |
+| new? (after dutil.cpp) | 0x422c50..0x42310c | 0/0/3 | 0/0/898 |
+| engine_vars.cpp | 0x423180..0x4231f6 | 5/1/0 | 78/6/0 |
+| errorlog.cpp | 0x423200..0x4232bb | 3/0/0 | 179/0/0 |
+| ftclient.cpp | 0x4232c0..0x4234c6 | 5/1/0 | 172/314/0 |
+| ftserv.cpp | 0x423730..0x4240bb | 14/4/1 | 1258/1278/19 |
+| fullintersectline.cpp | 0x4240c0..0x42570b | 23/1/3 | 4950/255/502 |
+| game_serialize.cpp | 0x425710..0x42729b | 7/4/0 | 2133/4611/0 |
+| geomroutines.cpp | 0x4272a0..0x4274de | 0/1/0 | 0/574/0 |
+| huffman.cpp | 0x4274e0..0x427d77 | 14/2/2 | 1440/588/301 |
+| impl_common.cpp | 0x427d80..0x42c68a | 51/13/3 | 8622/5573/2851 |
+| new? (after impl_common.cpp) | 0x428fe0..0x42912f | 0/0/1 | 0/0/335 |
+| new? (after shellnet.cpp) | 0x42c380..0x42c652 | 0/0/1 | 0/0/722 |
+| input.cpp | 0x42c690..0x42fd9d | 40/5/0 | 8212/5601/0 |
+| interface_helpers.cpp | 0x42fda0..0x431135 | 7/4/2 | 2614/2104/187 |
+| interlink.cpp | 0x431140..0x431439 | 4/0/0 | 746/0/0 |
+| intersect_line.cpp | 0x431440..0x431a81 | 1/2/0 | 1/1593/0 |
+| lasm.cpp | 0x431a90..0x433210 | 42/1/0 | 5520/232/0 |
+| linesystem.cpp | 0x433210..0x433919 | 6/0/0 | 1764/0/0 |
+| lmessage.cpp | 0x433920..0x4353ba | 28/9/4 | 4337/1717/543 |
+| load_pcx.cpp | 0x4353c0..0x435562 | 1/1/0 | 389/18/0 |
+| localdriver.cpp | 0x435570..0x435dcb | 15/3/0 | 1525/508/0 |
+| lttimer.cpp | 0x435de0..0x435ebb | 5/0/0 | 185/0/0 |
+| memorywatch.cpp | 0x435ec0..0x436061 | 2/0/0 | 414/0/0 |
+| model.cpp | 0x436070..0x438c1b | 26/6/0 | 4093/6851/0 |
+| moveobject.cpp | 0x438c20..0x43e725 | 20/17/0 | 1569/21495/0 |
+| new? (after moveobject.cpp) | 0x43e730..0x43e79c | 0/0/1 | 0/0/108 |
+| musicdriver.cpp | 0x43e7a0..0x43e8da | 3/0/0 | 301/0/0 |
+| netmgr.cpp | 0x43e8e0..0x4417e4 | 55/12/0 | 4937/6666/0 |
+| objectmgr.cpp | 0x4417f0..0x442644 | 41/0/0 | 3410/0/0 |
+| packet.cpp | 0x442650..0x442e32 | 22/3/0 | 1843/183/0 |
+| parse_world_info.cpp | 0x442e40..0x443172 | 7/0/0 | 775/0/0 |
+| particlesystem.cpp | 0x443180..0x443b7b | 5/2/1 | 914/1343/244 |
+| polygrid.cpp | 0x443b80..0x443d11 | 2/0/0 | 387/0/0 |
+| predict.cpp | 0x443d20..0x4443ce | 1/3/0 | 43/1650/0 |
+| ratetracker.cpp | 0x4443d0..0x444445 | 3/0/0 | 97/0/0 |
+| render.cpp | 0x444450..0x44585a | 29/1/1 | 3915/737/277 |
+| s_client.cpp | 0x445860..0x4491cc | 23/20/1 | 2461/11887/25 |
+| s_concommand.cpp | 0x449320..0x449a3f | 16/1/0 | 1527/167/0 |
+| s_net.cpp | 0x449a40..0x44c114 | 15/8/0 | 1966/8808/0 |
+| s_object.cpp | 0x44c120..0x44d0f6 | 20/1/0 | 3256/727/0 |
+| server_demo.cpp | 0x44d100..0x44d7b4 | 11/2/0 | 1049/594/0 |
+| server_extload.cpp | 0x44d7c0..0x44dd08 | 6/0/0 | 1298/0/0 |
+| server_extradata.cpp | 0x44dd10..0x44de6d | 4/0/0 | 324/0/0 |
+| server_filemgr.cpp | 0x44de70..0x44e3bc | 11/1/0 | 1117/156/0 |
+| serverde_impl.cpp | 0x44e3c0..0x455189 | 205/12/3 | 19114/6712/1005 |
+| servermgr.cpp | 0x455190..0x458970 | 45/21/4 | 5230/8262/379 |
+| setupobject.cpp | 0x458970..0x458f1c | 6/1/0 | 907/511/0 |
+| shellbind.cpp | 0x458f20..0x459097 | 4/0/0 | 357/0/0 |
+| shellnet.cpp | 0x4590a0..0x45ce41 | 26/13/0 | 5252/10563/0 |
+| smoveabstract.cpp | 0x45ce50..0x45d8cc | 15/2/0 | 1691/861/0 |
+| soundbuffer.cpp | 0x45d8d0..0x45e788 | 12/4/0 | 999/2692/0 |
+| sounddata.cpp | 0x45e790..0x45e9ee | 3/0/0 | 586/0/0 |
+| soundinstance.cpp | 0x45e9f0..0x46075d | 29/11/1 | 2288/4757/270 |
+| soundmgr.cpp | 0x460760..0x4636a2 | 35/9/0 | 5764/5991/0 |
+| soundtrack.cpp | 0x4636b0..0x463a05 | 0/2/0 | 0/839/0 |
+| sprite.cpp | 0x463a10..0x463d12 | 4/0/0 | 738/0/0 |
+| streamsim.cpp | 0x463d20..0x46431a | 16/1/0 | 1142/282/0 |
+| stringmgr.cpp | 0x464320..0x4646d9 | 14/0/0 | 866/0/0 |
+| tcpdriver.cpp | 0x4646e0..0x4670cd | 41/6/2 | 5489/4253/747 |
+| text_mgr.cpp | 0x4670d0..0x467b73 | 10/2/0 | 1646/992/0 |
+| timemgr.cpp | 0x467b80..0x467bcb | 3/0/0 | 60/0/0 |
+| visit_pvs.cpp | 0x467bd0..0x4683b9 | 2/2/0 | 178/1822/0 |
+
+### `SERVER.DLL`
+
+| File | Blood II range | Functions a/b/c | Bytes a/b/c |
+|---|---|---|---|
+| animtracker.cpp | 0x10001000..0x100013ab | 9/1/0 | 897/42/0 |
+| bindmgr.cpp | 0x100013ab..0x1000145d | 4/0/0 | 178/0/0 |
+| classbind.cpp | 0x1000145d..0x100015c1 | 7/0/0 | 356/0/0 |
+| classmgr.cpp | 0x100015c1..0x10001a43 | 11/0/0 | 1154/0/0 |
+| collision.cpp | 0x10001a43..0x10003e13 | 22/14/1 | 2093/7060/15 |
+| concommand.cpp | 0x10003e13..0x100047bb | 20/2/0 | 1555/917/0 |
+| counter.cpp | 0x100047bb..0x1000485f | 5/1/0 | 133/31/0 |
+| csbase.cpp | 0x1000485f..0x10005105 | 30/0/0 | 2214/0/0 |
+| de_file.cpp | 0x10005105..0x10005b6f | 34/0/0 | 2666/0/0 |
+| de_mainworld.cpp | 0x10005b6f..0x10007e0c | 22/7/0 | 3147/5714/0 |
+| de_memory.cpp | 0x10007e0c..0x10007f30 | 8/0/0 | 292/0/0 |
+| de_objects.cpp | 0x10007f30..0x1000890b | 16/3/0 | 1223/1300/0 |
+| debugging.cpp | 0x1000890b..0x1000893d | 1/0/0 | 50/0/0 |
+| dhashtable.cpp | 0x1000893d..0x10008e5c | 23/0/0 | 1311/0/0 |
+| dplaydriver.cpp | 0x10008e5c..0x1000a7bc | 55/10/0 | 3871/2377/0 |
+| dsys_interface.cpp | 0x1000a7bc..0x1000ae5d | 10/1/0 | 1479/218/0 |
+| dutil.cpp | 0x1000ae5d..0x1000ae9e | 1/0/0 | 65/0/0 |
+| engine_vars.cpp | 0x1000ae9e..0x1000aee4 | 6/0/0 | 70/0/0 |
+| ftserv.cpp | 0x1000aee4..0x1000b6dd | 23/1/0 | 1828/213/0 |
+| fullintersectline.cpp | 0x1000b77f..0x1000cc07 | 19/0/0 | 5256/0/0 |
+| game_serialize.cpp | 0x1000cc07..0x1000e2c6 | 15/3/0 | 2834/2989/0 |
+| geomroutines.cpp | 0x1000e2c6..0x1000e3a7 | 1/1/0 | 84/141/0 |
+| huffman.cpp | 0x1000e3a7..0x1000ea5c | 19/3/0 | 1179/568/0 |
+| impl_common.cpp | 0x1000ea5c..0x100110ed | 63/12/0 | 6610/3263/0 |
+| interlink.cpp | 0x100110ed..0x1001134d | 4/0/0 | 608/0/0 |
+| intersect_line.cpp | 0x1001134d..0x10011830 | 2/2/0 | 404/847/0 |
+| lasm.cpp | 0x10011830..0x10012a5b | 39/2/0 | 3480/1171/0 |
+| lmessage.cpp | 0x10012a5b..0x10013048 | 33/2/0 | 1453/64/0 |
+| localdriver.cpp | 0x10013048..0x1001375f | 16/1/0 | 1630/185/0 |
+| lttimer.cpp | 0x10013762..0x10013800 | 4/0/0 | 158/0/0 |
+| model.cpp | 0x10013800..0x10015373 | 26/7/0 | 3401/3626/0 |
+| moveobject.cpp | 0x10015373..0x10018506 | 17/16/3 | 1898/10628/165 |
+| netmgr.cpp | 0x10018506..0x1001a2c8 | 64/3/0 | 5223/2613/0 |
+| objectmgr.cpp | 0x1001a2c8..0x1001af58 | 42/0/0 | 3216/0/0 |
+| packet.cpp | 0x1001af58..0x1001b322 | 20/0/0 | 970/0/0 |
+| parse_world_info.cpp | 0x1001b322..0x1001b411 | 1/0/0 | 239/0/0 |
+| ratetracker.cpp | 0x1001b411..0x1001b46b | 3/0/0 | 90/0/0 |
+| s_client.cpp | 0x1001b46b..0x1001d5e3 | 44/6/0 | 5482/3086/0 |
+| s_concommand.cpp | 0x1001d5e3..0x1001dbd5 | 17/1/0 | 1360/162/0 |
+| s_net.cpp | 0x1001dbd5..0x1001ec6f | 18/4/0 | 1967/2283/0 |
+| s_object.cpp | 0x1001ec6f..0x1001f995 | 22/2/0 | 2859/507/0 |
+| server_demo.cpp | 0x1001f995..0x1001feec | 10/2/0 | 935/432/0 |
+| server_extload.cpp | 0x1001feec..0x10020357 | 6/0/0 | 1131/0/0 |
+| server_extradata.cpp | 0x10020357..0x10020486 | 4/0/0 | 303/0/0 |
+| server_filemgr.cpp | 0x10020486..0x1002089b | 13/0/0 | 1045/0/0 |
+| server_interface.cpp | 0x1002089b..0x100211b4 | 40/1/0 | 2283/46/0 |
+| serverde_impl.cpp | 0x100211b4..0x10025d3a | 205/11/0 | 14499/4835/0 |
+| servermgr.cpp | 0x10025d3a..0x10028997 | 55/15/0 | 5266/6091/0 |
+| shellbind.cpp | 0x10028997..0x10028a96 | 4/0/0 | 255/0/0 |
+| smoveabstract.cpp | 0x10028a96..0x10028e5f | 16/2/0 | 646/323/0 |
+| sounddata.cpp | 0x10028e5f..0x10029038 | 3/0/0 | 473/0/0 |
+| soundtrack.cpp | 0x10029038..0x100292ef | 2/1/0 | 501/194/0 |
+| streamsim.cpp | 0x100292ef..0x10029670 | 18/1/0 | 909/150/0 |
+| stringmgr.cpp | 0x10029670..0x10029943 | 13/0/0 | 723/0/0 |
+| tcpdriver.cpp | 0x10029943..0x1002b84d | 42/5/0 | 6219/1727/0 |
+| timemgr.cpp | 0x1002b84d..0x1002b881 | 3/0/0 | 52/0/0 |
+| visit_pvs.cpp | 0x1002b881..0x1002bc5c | 6/1/0 | 856/131/0 |
+
+### `D3D.REN`
+
+The order of `D3D.REN` is not alphabetical at the start:
+`drawmodel_tri`, `texstage`, `drawoverlays` and `drawpsys_tri` come
+first, as in Shogo's `d3d.ren`.
+
+| File | Blood II range | Functions a/b/c | Bytes a/b/c |
+|---|---|---|---|
+| new: D3D-N1 (model triangle drawers) | 0x10001000..0x100050e0 | 0/0/11 | 0/0/16608 |
+| new? (after drawsprite.cpp) | 0x100050f0..0x100051d0 | 0/0/1 | 0/0/224 |
+| drawmodel_tri.cpp | 0x100051d0..0x1000851f | 5/5/4 | 203/12553/1801 |
+| new? (after common_init.cpp) | 0x10008610..0x1000898f | 0/0/1 | 0/0/895 |
+| new? (after drawmodel_tri.cpp) | 0x10008f20..0x10008f60 | 0/0/1 | 0/0/64 |
+| new: D3D-N2 (after texstage) | 0x10009000..0x10009430 | 0/0/4 | 0/0/1072 |
+| drawoverlays.cpp | 0x10009430..0x1000ac10 | 2/2/0 | 288/5824/0 |
+| texstage.cpp | 0x1000ac10..0x1000ae40 | 0/3/0 | 0/720/0 |
+| drawpsys_tri.cpp | 0x1000aef0..0x1000c380 | 0/2/0 | 0/5264/0 |
+| intersect_line.cpp | 0x1000c390..0x1000c650 | 0/1/0 | 0/704/0 |
+| new: D3D-N3 (world polygon helpers) | 0x1000c650..0x1000e2b0 | 0/0/7 | 0/0/7263 |
+| lmworld.cpp | 0x1000e2b0..0x1000fb60 | 1/1/1 | 32/976/5312 |
+| d3d_matrix.cpp | 0x1000fb60..0x10010630 | 0/3/1 | 0/704/2064 |
+| drawmodel.cpp | 0x10010630..0x10012d40 | 3/13/0 | 492/9505/0 |
+| objlight.cpp | 0x10012d40..0x100131a0 | 0/2/0 | 0/1120/0 |
+| common_draw.cpp | 0x100131a0..0x100159d0 | 5/7/0 | 235/10052/0 |
+| common_init.cpp | 0x100159d0..0x10016430 | 6/6/0 | 856/2040/0 |
+| common_stuff.cpp | 0x10016430..0x10016620 | 1/5/0 | 32/464/0 |
+| conparse.cpp | 0x10016620..0x10016680 | 0/2/0 | 0/96/0 |
+| counter.cpp | 0x10016680..0x100166d4 | 1/2/0 | 16/68/0 |
+| new? (after counter.cpp) | 0x100166d4..0x10016880 | 0/0/3 | 0/0/428 |
+| d3d_draw.cpp | 0x10016880..0x1001a448 | 13/8/3 | 5927/8252/1124 |
+| d3d_skyobjects.cpp | 0x1001a448..0x1001bcf0 | 0/4/1 | 0/6311/128 |
+| d3d_init.cpp | 0x1001bcf0..0x1001ded0 | 10/11/1 | 688/7288/704 |
+| d3d_optimizedsurface.cpp | 0x1001ded0..0x1001e990 | 2/6/0 | 28/2736/0 |
+| new? (after d3d_optimizedsurface.cpp) | 0x1001e990..0x1001ed10 | 0/0/1 | 0/0/896 |
+| d3d_surface.cpp | 0x1001ed10..0x1001f5af | 3/9/0 | 144/2063/0 |
+| d3d_texture.cpp | 0x1001f5b0..0x10022ae0 | 7/25/5 | 1332/10413/1869 |
+| drawgouraud.cpp | 0x10022ae0..0x100241d0 | 1/4/1 | 4/5486/382 |
+| drawlight.cpp | 0x100241d0..0x100246a0 | 0/1/0 | 0/1232/0 |
+| drawlinesystem.cpp | 0x100246a0..0x10026080 | 2/3/0 | 128/6495/0 |
+| drawmodelshadows.cpp | 0x10026080..0x10029b80 | 0/8/5 | 0/10409/4870 |
+| drawobjects.cpp | 0x10029b80..0x10029e70 | 3/4/0 | 240/512/0 |
+| new? (after drawobjects.cpp) | 0x10029e70..0x10029f70 | 0/0/1 | 0/0/256 |
+| drawparticles.cpp | 0x10029f70..0x1002a0ff | 1/1/0 | 79/320/0 |
+| new? (after drawparticles.cpp) | 0x1002a100..0x1002a150 | 0/0/1 | 0/0/80 |
+| drawpolygrid.cpp | 0x1002a180..0x1002cd60 | 4/5/5 | 156/9859/1215 |
+| drawsky.cpp | 0x1002cd60..0x1002e460 | 2/3/0 | 128/5760/0 |
+| new? (after drawsky.cpp) | 0x1002e460..0x1002e7f0 | 0/0/4 | 0/0/912 |
+| drawsprite.cpp | 0x1002e7f0..0x100307b0 | 3/3/0 | 80/8080/0 |
+| new? (after d3d_init.cpp) | 0x100307b8..0x10032c60 | 0/0/1 | 0/0/9384 |
+| drawworldmodel.cpp | 0x10032c60..0x10035fc0 | 3/3/0 | 256/12894/0 |
+| gdenum.cpp | 0x10035fcc..0x100361f0 | 0/3/0 | 0/548/0 |
+| lightmap.cpp | 0x100361f0..0x10036a64 | 0/3/0 | 0/2164/0 |
+| lmpaging.cpp | 0x10036a64..0x10037760 | 0/4/0 | 0/3324/0 |
+| new: D3D-N4 (world polygon drawers) | 0x10037760..0x1003da30 | 0/0/9 | 0/0/25296 |
+| drawlightmaps.cpp | 0x1003da30..0x1003e1d0 | 0/4/0 | 0/1952/0 |
+| modelanim.cpp | 0x1003e1d0..0x1003f200 | 0/4/0 | 0/4144/0 |
+| new? (after modelanim.cpp) | 0x1003f200..0x1003f370 | 0/0/1 | 0/0/368 |
+| tagnodes.cpp | 0x1003f3f0..0x10040760 | 1/6/1 | 4/4103/916 |
+| new? (after tagnodes.cpp) | 0x10040760..0x100407e0 | 0/0/1 | 0/0/128 |
+| worldtree.cpp | 0x100407e0..0x100408c8 | 1/2/0 | 16/216/0 |
+| new: D3D-N5 (after worldtree) | 0x100408c8..0x10041070 | 0/0/2 | 0/0/1960 |
+
+### `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`
+
+`SOFT.REN` and `IMA.DLL`: all functions are a1; the file map is
+shogosrc's. `SOFTSND.DLL`: one file, `softsnd.cpp`
+(0x10001000..0x10003ea0); 15 functions are changed and one (0x10003750,
+37 bytes) is new.
+
+## The Blood II-only code
+
+### `D3D.REN`
+
+Almost all class c bytes are in `D3D.REN`. `D3D.REN` has almost no new
+strings (the only one is "X: %.3f, Y: %.3f, SX: %.7f, SY: %.7f").
+Thus the names below come from the call graph, not from strings. They
+are provisional.
+
+| Block | Range | Functions, bytes | Evidence |
+|---|---|---|---|
+| D3D-N1 | 0x10001000..0x100050e0 | 11, 16,608 | Before `drawmodel_tri`. Two large drawers (0x10001000, 0x100026d0) and six helpers (0x100040a0..0x10004e30) that 0x10006993 in `drawmodel_tri` calls. Model triangle drawing. |
+| D3D-N2 | 0x10009000..0x10009430 | 4, 1,072 | After `texstage`. |
+| D3D-N3 | 0x1000c650..0x1000e2b0 | 7, 7,263 | Between `intersect_line` and `lmworld`. D3D-N4 calls 0x1000c6c0. World polygon helpers. |
+| D3D-N4 | 0x10037760..0x1003da30 | 9, 25,296 | After `lmpaging`. `drawlightmaps` (0x1003da30) calls the three large drawers 0x10037b60, 0x1003b0a0 and 0x1003c3f0. 0x1003b010 has callers in nine files. World polygon drawing (the lightmap passes). |
+| D3D-N5 | 0x100408c8..0x10041070 | 2, 1,960 | After `worldtree`. |
+| - | 0x100307b8..0x10032c60 | 1, 9,384 | One row. Probably the changed version of Shogo's 0x100260a8 (`drawsprite`); the call graph gives this pair. |
+
+The other c functions of `D3D.REN` are in the files of the table above,
+in runs of one to five functions.
+
+### `CLIENT.EXE`
+
+| Range | Bytes | Evidence |
+|---|--:|---|
+| 0x414cb0 | 405 | After `collision.cpp`. |
+| 0x41d2d0..0x41d59c | 716 | After `de_objects.cpp`. A 4x4 matrix multiply. `model.cpp`, `moveobject.cpp` and `serverde_impl.cpp` call it. |
+| 0x428540 | 609 | In `impl_common.cpp`. |
+| 0x428fe0..0x42912f | 335 | In `impl_common.cpp`. |
+| 0x42b1e0 | 1,642 | In `impl_common.cpp`; 0x42af60 calls it. |
+| 0x42ba60 | 600 | In `impl_common.cpp`; it calls 0x4287b0. |
+| 0x42c380..0x42c652 | 722 | After `impl_common.cpp`. |
+| 0x445230 | 277 | `render.cpp`: the strings `DE_ERRORLOADINGRENDERDLL` and `r_InitRender`. A changed version of Shogo's renderer load. |
+| 0x454080 | 448 | In `serverde_impl.cpp`. |
+| 0x454a60 | 489 | In `serverde_impl.cpp`. It calls the four functions of `server_extradata.cpp` and `packet.cpp`. |
+
+The other c rows of `CLIENT.EXE` are small, or they come from a data
+pointer into the code (for example 0x422c50, 0x422dc0 and 0x423060 after
+`dutil.cpp`, which data tables at 0x487718..0x487738 point to). Thus the
+bytes of real new code in `CLIENT.EXE` are less than 12,654: about
+6,500 bytes are certain.
+
+### `SERVER.DLL`
+
+Five rows, 183 bytes, each of less than 80 bytes, in `collision.cpp` and
+`moveobject.cpp`. They are probably not function starts. Blood II adds
+no file to `SERVER.DLL`.
+
+## Structures
+
+The object banks of `om_Init` (`objectmgr.cpp`) give the sizes of the
+object structures. They are the same in Blood II and Shogo:
+
+| Structure | Size |
+|---|--:|
+| `LTObject` | 0x128 |
+| `ModelInstance` | 0x180 |
+| `WorldModelInstance` | 0x1ac |
+| `SpriteInstance` | 0x148 |
+| `DynamicLight` | 0x12c |
+| `CameraInstance` | 0x150 |
+| `LTParticleSystem` | 0x1c8 |
+| `LTPolyGrid` | 0x1178 |
+| `LineSystem` | 0x19c |
+| `ContainerInstance` | 0x1b0 |
+| `PSParticle` | 0x30 |
+| `LSLine` | 0x44 |
+| `Attachment` | 0x28 |
+| `CPacket` (`new` in `packet_Get`, 0x44275b) | 0x5c |
+
+`CPacket` has its `m_Data` array at +0x50 in the two games.
+
+The method to find offset changes:
+
+1. Compare each b function with its Shogo partner, instruction by
+   instruction, and collect the pairs of different offsets. Many pairs
+   (for example `CPacket` +0x38 and +0x36 in 17 functions) come from a
+   different order of instructions: the VC5 code reads the two members
+   in the opposite order. These pairs are not structure changes.
+2. Compare each b function with the `msvc-5.00-7303` object of
+   shogosrc's source (the same compiler). Of 138 such `CLIENT.EXE`
+   functions, only 7 are different in offsets only; of 83 `SERVER.DLL`
+   functions, 8. The pairs do not repeat across functions.
+
+The SDK headers (`AppHeaders`) of Blood II are the same as Shogo's
+version 2.2, except `generic_msg_de.h` and the extra `SpriteControl.h`.
+Thus the interfaces `ClientDE` and `ServerDE` are the same.
+
+Candidates to examine during the work on each file:
+
+| Where | Shogo | Blood II | Possible meaning |
+|---|---|---|---|
+| `OnUnguaranteedUpdatePacket` (0x45b410) | `test $0x20,%bh` | `test $0x80,%bh` | A different update flag bit. |
+| `input_SetupDeviceFormats` (0x42d9b0) | stack 0xbfc | stack 0xc00 | A larger local buffer. |
+| `ic_GetModelNodeTransform` (0x428a40) | stack 0xa4 | stack 0xa8 | One more local. |
+| `ic_SetupEuler` (0x429290) | stack 0x5c | stack 0x58 | One less local. |
+| `si_GetPropGeneric` (0x451330) | +0x58, +0x5c | +0x5c, +0x60 | `GenericProp` has one more member before +0x58. |
+| `LocalDriver::GetPacket` (0x435a90) | +0x58, +0x3c | +0x14, +0x98 | Changed code, not only offsets. |
+
+## Proposed packages
+
+The engine source comes from shogosrc, in one import (`docs/PLAN.md`,
+package 5). This split follows shogosrc's `SPLIT.md`: one package for
+each group of source files.
+
+### Before the import
+
+These packages do not need shogosrc's code. Write them in
+`out/scratch/engine/` or in a branch, then add them after the import.
+
+| Package | Files | Bytes | Note |
+|---|---|--:|---|
+| engine-d3d-new | D3D-N1 to D3D-N5, and the c runs of `D3D.REN` | 86,219 | `icl-2.4` `/O1`. The largest part of new code. |
+| engine-client-new | The c functions of `CLIENT.EXE` (the table above) | about 6,500 | `msvc-5.00-7303` `/O2 /G5`. |
+| engine-softsnd | `softsnd.cpp` changes | 5,400 | Small; shogosrc has the file. |
+
+### After the import
+
+These packages change shogosrc's files. Start each one when its files
+are in shogosrc and the import is done. The order is by the bytes to
+change (class b).
+
+| Package | Files | b bytes |
+|---|---|--:|
+| engine-client-move | `CLIENT.EXE`: `moveobject.cpp`, `collision.cpp` | 28,932 |
+| engine-client-net | `CLIENT.EXE`: `shellnet.cpp`, `s_net.cpp`, `s_client.cpp`, `netmgr.cpp`, `servermgr.cpp`, `dplaydriver.cpp`, `tcpdriver.cpp`, `game_serialize.cpp` | 57,744 |
+| engine-client-impl | `CLIENT.EXE`: `clientde_impl.cpp`, `serverde_impl.cpp`, `impl_common.cpp`, `interface_helpers.cpp`, `client.cpp`, `clientmgr.cpp` | 32,219 |
+| engine-client-world | `CLIENT.EXE`: `de_mainworld.cpp`, `model.cpp`, `input.cpp` | 20,427 |
+| engine-client-sound | `CLIENT.EXE`: `soundmgr.cpp`, `soundinstance.cpp`, `soundbuffer.cpp` | 13,440 |
+| engine-server | `SERVER.DLL`: all b files (`moveobject.cpp`, `collision.cpp`, `servermgr.cpp` and others) | 63,934 |
+| engine-d3d-changed | `D3D.REN`: all b files (`drawworldmodel.cpp`, `drawmodel_tri.cpp`, `drawmodelshadows.cpp`, `d3d_texture.cpp`, `common_draw.cpp`, `drawpolygrid.cpp`, `drawmodel.cpp` and others) | 164,651 |
+
+`SERVER.DLL` and `CLIENT.EXE` use the same source files (the shared
+engine): do the server changes and the client changes of one file in
+the same package.
+
+## Open questions
+
+* The names of the D3D-N blocks. The 2.0 and 1.0 engines of Blood II
+  (`docs/PLAN.md`) can show which blocks are older.
+* The b functions with a partner that is not identical in shogosrc yet
+  (about 320,000 bytes over the four binaries). Do the a2 test again
+  after shogosrc writes them.

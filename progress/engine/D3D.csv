@@ -1,0 +1,555 @@
+address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status,shogo_symbol
+0x10001000,4930,c,,,new: D3D-N1 (model triangle drawers),,engine,,
+0x10002342,910,c,,,new: D3D-N1 (model triangle drawers),,engine,,
+0x100026d0,5667,c,,,new: D3D-N1 (model triangle drawers),,engine,,
+0x10003cf3,941,c,,,new: D3D-N1 (model triangle drawers),,engine,,
+0x100040a0,230,c,,,new: D3D-N1 (model triangle drawers),,engine,,
+0x10004186,458,c,,,new: D3D-N1 (model triangle drawers),,engine,,
+0x10004350,704,c,,,new: D3D-N1 (model triangle drawers),,engine,,
+0x10004610,688,c,,,new: D3D-N1 (model triangle drawers),,engine,,
+0x100048c0,688,c,,,new: D3D-N1 (model triangle drawers),,engine,,
+0x10004b70,704,c,,,new: D3D-N1 (model triangle drawers),,engine,,
+0x10004e30,688,c,,,new: D3D-N1 (model triangle drawers),,engine,,
+0x100050e0,16,a,0x1001b190,drawsprite.cpp,drawsprite.cpp,,engine,identical,??0?$CFixedArray@UClipVert@@$0BCM@@@QAE@H@Z
+0x100050f0,224,c,,,new? (after drawsprite.cpp),,engine,,
+0x100051d0,32,a,0x10001000,drawmodel_tri.cpp,drawmodel_tri.cpp,,engine,identical,?SetUV_FromPair@@YIXPAUClipVert@@0PAUUVPair@@@Z
+0x100051f0,15,a,0x10001020,drawmodel_tri.cpp,drawmodel_tri.cpp,,engine,identical,?SetUV_FromVert@@YIXPAUClipVert@@0PAUUVPair@@@Z
+0x10005200,20,c,,,drawmodel_tri.cpp,,engine,,
+0x10005214,60,a,0x10001034,drawmodel_tri.cpp,drawmodel_tri.cpp,,engine,identical,?GetTextureLOD.@@YAHH@Z
+0x10005250,2691,b,0x10007560,drawmodel_tri.cpp,drawmodel_tri.cpp,"call-graph role match (3 of 6 relations), similarity 0.24; size 2691 vs 1184",engine,near,?DrawModelIndexed@@YAHHPAUClipVert@@@Z
+0x10005cd3,888,c,,,drawmodel_tri.cpp,,engine,,
+0x1000604b,2376,b,0x100044f0,drawmodel_tri.cpp,drawmodel_tri.cpp,changed,engine,near,?DrawModelTrisNoClip@@YAXHP6IXPAUClipVert@@0PAUUVPair@@@Z2P6IX00@Z0@Z
+0x10006993,882,c,,,drawmodel_tri.cpp,,engine,,
+0x10006d05,11,c,,,drawmodel_tri.cpp,,engine,,
+0x10006d10,6159,b,0x10004d30,drawmodel_tri.cpp,drawmodel_tri.cpp,"call-graph role match (2 of 3 relations), similarity 0.10; size 6159 vs 4592",engine,near,?d3d_DrawModelShadowClip@@YAXK@Z
+0x10008520,240,a,,common_init.cpp,common_init.cpp,same source as shogosrc common_init.cpp,engine,,
+0x10008610,895,c,,,new? (after common_init.cpp),,engine,,
+0x10008990,1279,b,0x10006fe0,drawmodel_tri.cpp,drawmodel_tri.cpp,changed,engine,near,?d3d_DrawModelShadow@@YAXK@Z
+0x10008e90,48,b,0x10007530,drawmodel_tri.cpp,drawmodel_tri.cpp,changed,engine,identical,?d3d_ReleaseModelVB@@YAXXZ
+0x10008ec0,64,a,,drawoverlays.cpp,drawmodel_tri.cpp,same source as shogosrc drawoverlays.cpp; partner in drawoverlays.cpp,engine,,
+0x10008f00,32,a,0x10007a00,drawmodel_tri.cpp,drawmodel_tri.cpp,,engine,identical,?dl_Insert@@YAXPAVDLink@@0@Z
+0x10008f20,64,c,,,new? (after drawmodel_tri.cpp),,engine,,
+0x10008f60,160,b,0x10007c60,texstage.cpp,texstage.cpp,"call-graph role match (2 of 2 relations), similarity 0.52; size 160 vs 176",engine,identical,?d3d_SetTextureDirect@@YAXPAURTexture@@@Z
+0x10009000,352,c,,,new: D3D-N2 (after texstage),,engine,,
+0x10009160,137,c,,,new: D3D-N2 (after texstage),,engine,,
+0x100091e9,167,c,,,new: D3D-N2 (after texstage),,engine,,
+0x10009290,416,c,,,new: D3D-N2 (after texstage),,engine,,
+0x10009430,368,b,0x10020d10,drawoverlays.cpp,drawoverlays.cpp,"call-graph role match (3 of 3 relations), similarity 0.87; size 368 vs 384",engine,identical,?d3d_DrawOverlays@@YAXXZ
+0x100095a0,5456,b,0x10020e90,drawoverlays.cpp,drawoverlays.cpp,"call-graph role match (3 of 5 relations), similarity 0.16; size 5456 vs 2432",engine,near,?d3d_DrawPanPoly@@YAXPAUWorldPoly@@@Z
+0x1000aaf0,208,a,0x1001b120,drawlinesystem.cpp,drawoverlays.cpp,same source; VC5 code differs from Shogo's; partner in drawlinesystem.cpp,engine,identical,?d3d_ProjectTLVert@@YAXPAUTLVertex@@PAUViewParams@@@Z
+0x1000abc0,80,a,0x10021810,drawoverlays.cpp,drawoverlays.cpp,,engine,identical,?d3d_SetupPanCoords@@YAXXZ
+0x1000ac10,256,b,0x10007a20,texstage.cpp,texstage.cpp,changed,engine,near,?quat_ConvertToMatrix@@YAXPAMQAY03M@Z
+0x1000ad10,304,b,0x10007b20,texstage.cpp,texstage.cpp,changed,engine,identical,?d3d_SetupTransform@@YAXPAV?$_CVector@M@@PAM0PAUDMatrix@@@Z
+0x1000ae40,176,b,0x10007d10,drawmodelshadows.cpp,drawmodelshadows.cpp,changed,engine,identical,?d3d_SetStageTexture@@YAHPAUSharedTexture@@K@Z
+0x1000aef0,3600,b,0x10007dc0,drawpsys_tri.cpp,drawpsys_tri.cpp,"call-graph role match (7 of 7 relations), similarity 0.48; size 3600 vs 3872",engine,near,?d3d_DrawParticleSystem@@YAXPAULTParticleSystem@@@Z
+0x1000bd00,1664,b,0x10008ce0,drawpsys_tri.cpp,drawpsys_tri.cpp,changed,engine,near,?d3d_DrawParticleBatch@@YAPAUPSParticle@@PAULTParticleSystem@@PAU1@HPAUDMatrix@@HM@Z
+0x1000c380,16,a,0x1000a810,drawsprite.cpp,drawsprite.cpp,same source; VC5 code differs from Shogo's,engine,identical,??0DPlaneSprite_t@@QAE@XZ
+0x1000c390,704,b,0x1002a0a0,intersect_line.cpp,intersect_line.cpp,"call-graph role match (4 of 4 relations), similarity 0.60; size 704 vs 775",engine,near,?i_IntersectLine@@YAPAUNode@@PAU1@PAV?$_CVector@M@@11PAUDPlane_t@@P6AX0@Z@Z
+0x1000c650,112,c,,,new: D3D-N3 (world polygon helpers),,engine,,
+0x1000c6c0,128,c,,,new: D3D-N3 (world polygon helpers),,engine,,
+0x1000c740,63,c,,,new: D3D-N3 (world polygon helpers),,engine,,
+0x1000c780,192,c,,,new: D3D-N3 (world polygon helpers),,engine,,
+0x1000c840,512,c,,,new: D3D-N3 (world polygon helpers),,engine,,
+0x1000ca40,160,c,,,new: D3D-N3 (world polygon helpers),,engine,,
+0x1000cae0,6096,c,,,new: D3D-N3 (world polygon helpers),,engine,,
+0x1000e2b0,976,b,0x1002cb70,lmworld.cpp,lmworld.cpp,"call-graph role match (2 of 2 relations), similarity 0.69; size 976 vs 1008",engine,near,?d3d_DrawLMTexGroups@@YAXXZ
+0x1000e680,5312,c,,,lmworld.cpp,,engine,,
+0x1000fb40,32,a,0x1002d440,lmworld.cpp,lmworld.cpp,,engine,identical,?d3d_FlushLMTexGroups@@YAXXZ
+0x1000fb60,544,b,0x100093b0,d3d_matrix.cpp,d3d_matrix.cpp,changed,engine,identical,?MatMul@@YAXPAUDMatrix@@00@Z
+0x1000fd80,96,b,0x10009610,d3d_matrix.cpp,d3d_matrix.cpp,changed,engine,identical,?MatVMul_3x3@@YAXPAV?$_CVector@M@@PAUDMatrix@@0@Z
+0x1000fde0,2064,c,,,d3d_matrix.cpp,,engine,,
+0x100105f0,64,b,0x10009ef0,d3d_matrix.cpp,d3d_matrix.cpp,changed,engine,identical,?MatVMul_InPlace_3x3@@YAXPAUDMatrix@@PAV?$_CVector@M@@@Z
+0x10010630,80,b,0x1000a1a0,drawmodel.cpp,drawmodel.cpp,changed,engine,identical,?d3d_CallModelHook@@YAXXZ
+0x10010680,448,b,0x1000a1f0,drawmodel.cpp,drawmodel.cpp,changed,engine,near,?d3d_ApplyCloudShadow@@YAXXZ
+0x10010840,1167,b,0x1000a3c0,drawmodel.cpp,drawmodel.cpp,"call-graph role match (4 of 4 relations), similarity 0.36; size 1167 vs 1104",engine,near,?d3d_LightModel@@YAXXZ
+0x10010cd0,428,a,0x1000a8c0,drawmodel.cpp,drawmodel.cpp,same source; VC5 code differs from Shogo's,engine,identical,?d3d_WarbleStart@@YAXXZ
+0x10010e7c,915,b,0x1000aa9c,drawmodel.cpp,drawmodel.cpp,changed,engine,near,?d3d_TransformModelVerts.@@YAXP6AXXZP6IXPAUModelVert@@PAUTLVertex@@PAUModelNodeXForm@@@ZP6IX12@Z@Z
+0x10011210,32,a,0x1000ae80,drawmodel.cpp,drawmodel.cpp,,engine,identical,?d3d_TransformModelVertsDefault@@YAXXZ
+0x10011230,4943,b,0x1000aea0,drawmodel.cpp,drawmodel.cpp,changed,engine,near,?d3d_DrawModelInstance@@YAXPAUModelInstance@@@Z
+0x10012580,240,b,0x1000c160,drawmodel.cpp,drawmodel.cpp,changed,engine,near,?d3d_InitModels@@YAXXZ
+0x10012670,96,b,0x1000c260,drawmodel.cpp,drawmodel.cpp,changed,engine,near,?d3d_DrawModel@@YAXPAUModelInstance@@@Z
+0x100126d0,112,b,0x1000c2c0,drawmodel.cpp,drawmodel.cpp,changed,engine,identical,?d3d_ModelLineTest@@YAHPAV?$_CVector@M@@PAUDPlane_t@@@Z
+0x10012740,256,b,0x1000c330,drawmodel.cpp,drawmodel.cpp,longer (+16 ins),engine,identical,?d3d_SetupShadowMatrix@@YAXPAUDMatrix@@PAUDPlane_t@@PAV?$_CVector@M@@2@Z
+0x10012840,544,b,0x1000c3f0,drawmodel.cpp,drawmodel.cpp,changed,engine,identical,?d3d_InitModelLightDirs@@YAXXZ
+0x10012a60,176,b,0x1000c610,drawmodel.cpp,drawmodel.cpp,changed,engine,identical,?d3d_InitWarbleTable@@YAXXZ
+0x10012b10,224,b,0x1000c6c0,drawmodel.cpp,drawmodel.cpp,changed,engine,identical,?d3d_TermModels@@YAXXZ
+0x10012bf0,32,a,0x1000c7a0,drawmodel.cpp,drawmodel.cpp,,engine,identical,___sti____drawmodel_cpp__g_ModelHookData__3UModelHookData_t__A
+0x10012c10,304,b,0x1000c7c0,drawmodel.cpp,drawmodel.cpp,changed,engine,not identical,
+0x10012d40,288,b,0x1000c8f0,objlight.cpp,objlight.cpp,changed,engine,identical,?d3d_GetDynamicLightColor@@YAXPAULTObject@@PAV?$_CVector@M@@@Z
+0x10012e60,832,b,0x1000ca20,objlight.cpp,objlight.cpp,changed,engine,near,?d3d_GetFogColor@@YAXPAV?$_CVector@M@@PAE@Z
+0x100131a0,160,b,0x1000ce00,common_draw.cpp,common_draw.cpp,changed,engine,near,?d3d_SetupPerspectiveMatrix@@YAXPAUDMatrix@@MM@Z
+0x10013240,208,b,0x1000cea0,common_draw.cpp,common_draw.cpp,changed,engine,near,?d3d_SetupSkyStuff@@YAXXZ
+0x10013310,356,b,0x1000cf80,common_draw.cpp,common_draw.cpp,changed,engine,near,?d3d_NodeFilter@@YAHPAUVisNode@@@Z
+0x10013474,75,a,0x1000d0e4,common_draw.cpp,common_draw.cpp,,engine,identical,?d3d_SetupProjectionTerms.@@YAXPAUViewParams@@@Z
+0x100134c0,96,b,0x1000d130,common_draw.cpp,common_draw.cpp,changed,engine,near,?d3d_FreeWorldBankList@@YAXXZ
+0x10013520,48,a,0x1000d190,common_draw.cpp,common_draw.cpp,,engine,identical,?d3d_TermWorldBanks@@YAXXZ
+0x10013550,16,a,0x1000d1c0,common_draw.cpp,common_draw.cpp,,engine,identical,___sti____common_draw_cpp__g_LitPolys__3PAULitPolyLink__A
+0x10013560,80,a,0x1000d1d0,common_draw.cpp,common_draw.cpp,,engine,identical,?d3d_InitWorldBanks@@YAXXZ
+0x100135b0,16,a,0x1000d220,common_draw.cpp,common_draw.cpp,,engine,identical,?d3d_ClearWorldBankList@@YAXXZ
+0x100135c0,2112,b,0x1000d230,common_draw.cpp,common_draw.cpp,changed,engine,near,?d3d_InitFrame@@YAHPAUSceneDesc@@PAX@Z
+0x10013e00,6832,b,0x1000e67e,common_draw.cpp,common_draw.cpp,longer (+687 ins),engine,not identical,
+0x100158b0,288,b,0x1000f590,common_draw.cpp,common_draw.cpp,changed,engine,identical,?d3d_InitFrustum@@YAHPAUViewParams@@V?$_CVector@M@@MMMMMMMMPAV2@PAUDRotation_t@@@Z
+0x100159d0,80,a,0x1000f6c0,common_init.cpp,common_init.cpp,,engine,identical,?d3d_FreeDeviceList@@YAXXZ
+0x10015a20,64,b,0x1000f710,common_init.cpp,common_init.cpp,changed,engine,identical,?d3d_IsNullRender@@YAHXZ
+0x10015a60,64,b,0x1000f750,common_init.cpp,common_init.cpp,changed,engine,identical,?d3d_ListDevices@@YAXXZ
+0x10015aa0,80,a,0x1000f7a0,common_init.cpp,common_init.cpp,,engine,identical,?d3d_GetHook@@YAPAXPAD@Z
+0x10015af0,240,b,0x1000f7f0,common_init.cpp,common_init.cpp,changed,engine,identical,?d3d_TermDirectDraw@@YAXXZ
+0x10015be0,88,a,0x1000f8f0,common_init.cpp,common_init.cpp,,engine,identical,?d3d_Term@@YAXXZ
+0x10015c38,376,b,0x1000f948,common_init.cpp,common_init.cpp,changed,engine,near,?d3d_GetSurfaceFormat.@@YAHPAUIDirectDrawSurface4@@PAK@Z
+0x10015db0,240,b,0x1000fab0,common_init.cpp,common_init.cpp,changed,engine,near,_GetSupportedModes
+0x10015ea0,48,a,0x1000fba0,common_init.cpp,common_init.cpp,,engine,identical,_FreeModeList
+0x10015ed0,320,a,0x1000fbd0,common_init.cpp,common_init.cpp,,engine,identical,_RenderDLLSetup
+0x10016010,1056,b,0x1000fd10,common_init.cpp,common_init.cpp,changed,engine,near,?d3d_Init@@YAHPAURenderStructInit@@@Z
+0x10016430,48,b,0x10010150,common_stuff.cpp,common_stuff.cpp,changed,engine,identical,?dalloc@@YAPAXK@Z
+0x10016460,64,b,0x10010190,common_stuff.cpp,common_stuff.cpp,changed,engine,identical,?dalloc_z@@YAPAXK@Z
+0x100164a0,32,a,0x100101e0,common_stuff.cpp,common_stuff.cpp,,engine,identical,?dfree@@YAXPAX@Z
+0x100164c0,64,b,0x10010200,common_stuff.cpp,common_stuff.cpp,changed,engine,identical,?AddDebugMessage@@YAXHPADZZ
+0x10016500,144,b,0x10010250,common_stuff.cpp,common_stuff.cpp,changed,engine,identical,?AddConsoleVariables@@YAXXZ
+0x10016590,144,b,0x100102f0,common_stuff.cpp,common_stuff.cpp,changed,engine,identical,?ReadConsoleVariables@@YAXXZ
+0x10016620,64,b,0x10010390,conparse.cpp,conparse.cpp,changed,engine,identical,?MyStrUpr@@YAXPAD@Z
+0x10016660,32,b,0x100103e0,conparse.cpp,conparse.cpp,changed,engine,identical,?CountBits@@YAKK@Z
+0x10016680,16,b,0x10010410,counter.cpp,counter.cpp,changed,engine,near,?cnt_StartCounter@@YAXPAVCBaseCounter@@@Z
+0x10016690,16,a,0x10010430,counter.cpp,counter.cpp,,engine,identical,?cnt_EndCounter@@YAKPAVCBaseCounter@@@Z
+0x100166a0,52,b,0x10010440,counter.cpp,counter.cpp,changed,engine,identical,??0CBaseCounter@@QAE@K@Z
+0x100166d4,44,c,,,new? (after counter.cpp),,engine,,
+0x10016700,80,c,,,new? (after counter.cpp),,engine,,
+0x10016750,304,c,,,new? (after counter.cpp),,engine,,
+0x10016880,144,b,0x100107a0,d3d_draw.cpp,d3d_draw.cpp,"call-graph role match (2 of 2 relations), similarity 0.33; size 144 vs 143",engine,identical,?d3d_SetTranslucentStates@@YAXXZ
+0x10016910,96,b,0x10010830,d3d_draw.cpp,d3d_draw.cpp,changed,engine,near,?d3d_UnsetTranslucentStates@@YAXH@Z
+0x10016970,112,a,0x10010890,d3d_draw.cpp,d3d_draw.cpp,,engine,identical,?d3d_GrowTLVertPool@@YAHK@Z
+0x100169e0,4,a,0x10010900,d3d_draw.cpp,d3d_draw.cpp,,engine,identical,?d3d_DeferPoly@@YAXPAUWorldPoly@@@Z
+0x100169e4,5032,a,0x10010904,d3d_draw.cpp,d3d_draw.cpp,same source; VC5 code differs from Shogo's,engine,identical,?d3d_DeferPoly.@@YAXPAUWorldPoly@@@Z
+0x10017d8c,52,c,,,d3d_draw.cpp,,engine,,
+0x10017dc0,4,a,0x10010e20,d3d_draw.cpp,d3d_draw.cpp,,engine,not identical,
+0x10017dc4,4876,b,0x10010e24,d3d_draw.cpp,d3d_draw.cpp,"call-graph role match (1 of 3 relations), similarity 0.06; size 4876 vs 1420",engine,near,?d3d_DrawPolyFlat.@@YAXPAUWorldPoly@@@Z
+0x100190d0,64,b,0x100113b0,d3d_draw.cpp,d3d_draw.cpp,"call-graph role match (2 of 2 relations), similarity 0.34; size 64 vs 32",engine,identical,?d3d_FreeDeferredPolies@@YAXPAUDeferredPoly@@@Z
+0x10019110,256,b,0x100113d0,d3d_draw.cpp,d3d_draw.cpp,changed,engine,identical,?d3d_SetDrawFunctions@@YAXH@Z
+0x10019210,80,b,0x100114d0,d3d_draw.cpp,d3d_draw.cpp,changed,engine,identical,?d3d_DisableTexture@@YAXXZ
+0x10019260,80,a,0x10011520,d3d_draw.cpp,d3d_draw.cpp,,engine,identical,?d3d_DrawDeferredPolies@@YAXXZ
+0x100192b0,928,c,,,d3d_draw.cpp,,engine,,
+0x10019650,144,c,,,d3d_draw.cpp,,engine,,
+0x100196e0,4,a,0x100119c0,d3d_draw.cpp,d3d_draw.cpp,,engine,not identical,
+0x100196e4,123,a,0x100119c4,d3d_draw.cpp,d3d_draw.cpp,,engine,identical,?d3d_SetDrawMode.@@YAXH@Z
+0x10019760,4,a,0x10011a40,d3d_draw.cpp,d3d_draw.cpp,,engine,not identical,
+0x10019764,116,a,0x10011a44,d3d_draw.cpp,d3d_draw.cpp,,engine,identical,?d3d_DrawWorldPolies.@@YAXH@Z
+0x100197d8,200,a,0x10011ab8,d3d_draw.cpp,d3d_draw.cpp,,engine,identical,?d3d_SetD3DMat.@@YAXPAUTLMatrix@@PAU_D3DMATRIX@@@Z
+0x100198a0,208,b,0x10011b80,d3d_draw.cpp,d3d_draw.cpp,changed,engine,near,?d3d_SetTransforms@@YAXXZ
+0x10019970,2528,b,0x10011d19,d3d_draw.cpp,d3d_draw.cpp,longer (+115 ins),engine,not identical,
+0x1001a350,80,a,0x100125b0,d3d_draw.cpp,d3d_draw.cpp,,engine,identical,?d3d_TermDraw@@YAXXZ
+0x1001a3a0,32,a,0x10012600,d3d_draw.cpp,d3d_draw.cpp,,engine,identical,___sti____d3d_draw_cpp____7DStream__6B_
+0x1001a3c0,136,a,0x10012620,d3d_draw.cpp,d3d_draw.cpp,,engine,identical,?d3d_InitDraw@@YAXXZ
+0x1001a448,5368,b,0x100126a8,d3d_skyobjects.cpp,d3d_skyobjects.cpp,"call-graph role match (2 of 3 relations), similarity 0.22; size 5368 vs 2136",engine,near,?d3d_DrawSkyPoly.@@YAXPAUWorldPoly@@PAUDMatrix@@@Z
+0x1001b940,128,c,,,d3d_skyobjects.cpp,,engine,,
+0x1001b9c0,540,b,0x10012f00,d3d_skyobjects.cpp,d3d_skyobjects.cpp,changed,engine,not identical,
+0x1001bbdc,276,b,0x10013127,d3d_skyobjects.cpp,d3d_skyobjects.cpp,changed,engine,not identical,
+0x1001bcf0,407,b,0x10013240,d3d_init.cpp,d3d_init.cpp,changed,engine,near,?d3d_SetGamma@@YAXXZ
+0x1001be87,1097,b,0x100133dd,d3d_init.cpp,d3d_init.cpp,changed,engine,not identical,
+0x1001c2d0,1040,b,0x10013850,d3d_init.cpp,d3d_init.cpp,changed,engine,near,?d3d_ListDeviceCaps@@YAXXZ
+0x1001c6e0,736,b,0x10013c50,d3d_init.cpp,d3d_init.cpp,changed,engine,near,?d3d_GetDeviceCaps@@YAXPAUIDirect3DDevice3@@PAUD3DCaps@@@Z
+0x1001c9c0,32,b,0x10013f30,d3d_init.cpp,d3d_init.cpp,changed,engine,identical,?d3d_EnumAttachedCallback@@YGJPAUIDirectDrawSurface4@@PAU_DDSURFACEDESC2@@PAX@Z
+0x1001c9e0,704,c,,,d3d_init.cpp,,engine,,
+0x1001cca0,120,a,0x10014230,d3d_init.cpp,d3d_init.cpp,,engine,identical,?d3d_EnumZBufferCallback@@YGJPAU_DDPIXELFORMAT@@PAX@Z
+0x1001cd18,72,b,0x100142a8,d3d_init.cpp,d3d_init.cpp,changed,engine,identical,?d3d_IsForceMode.@@YAHPAD0@Z
+0x1001cd60,320,b,0x100142f0,d3d_init.cpp,d3d_init.cpp,changed,engine,near,?d3d_DetectCard@@YAXXZ
+0x1001cea0,48,a,0x10014420,d3d_init.cpp,d3d_init.cpp,,engine,identical,?d3d_DeleteContext@@YAXPAX@Z
+0x1001ced0,192,b,0x10014450,d3d_init.cpp,d3d_init.cpp,changed,engine,identical,?d3d_TermD3D@@YAXXZ
+0x1001cf90,32,a,0x10014510,d3d_init.cpp,d3d_init.cpp,,engine,identical,?d3d_TermSubsystems@@YAXXZ
+0x1001cfb0,288,a,0x10014530,d3d_init.cpp,d3d_init.cpp,,engine,identical,?d3d_RenderCommand@@YAXHPAPAD@Z
+0x1001d0d0,16,a,0x10014650,d3d_init.cpp,d3d_init.cpp,,engine,identical,?d3d_GetInfoFlags@@YAKXZ
+0x1001d0e0,64,b,0x10014660,d3d_init.cpp,d3d_init.cpp,changed,engine,near,?d3d_Start3D@@YAHXZ
+0x1001d120,64,b,0x100146a0,d3d_init.cpp,d3d_init.cpp,changed,engine,identical,?d3d_End3D@@YAHXZ
+0x1001d160,16,a,0x100146e0,d3d_init.cpp,d3d_init.cpp,,engine,identical,?d3d_IsIn3D@@YAHXZ
+0x1001d170,16,a,0x10009380,drawmodel.cpp,d3d_init.cpp,partner in drawmodel.cpp,engine,identical,?d3d_NullPost@@YIXPAUModelVert@@PAUTLVertex@@@Z
+0x1001d180,32,a,0x100146f0,d3d_init.cpp,d3d_init.cpp,,engine,identical,?d3d_InitSubsystems@@YAHXZ
+0x1001d1a0,112,a,0x10014710,d3d_init.cpp,d3d_init.cpp,,engine,identical,?d3d_CreateContext@@YAPAXPAX@Z
+0x1001d210,3264,b,0x10014780,d3d_init.cpp,d3d_init.cpp,changed,engine,near,?d3d_InitDevice@@YAHPAUD3DDeviceInfo@@PAURenderStructInit@@@Z
+0x1001ded0,124,b,0x10015480,d3d_optimizedsurface.cpp,d3d_optimizedsurface.cpp,changed,engine,identical,?d3d_FreeOptimizedSurface@@YAXPAUD3DSurface@@@Z
+0x1001df4c,980,b,0x1001550c,d3d_optimizedsurface.cpp,d3d_optimizedsurface.cpp,changed,engine,near,?d3d_FillOptimizedSurface.@@YAHPAUD3DSurface@@PAUTextureFormat@@K@Z
+0x1001e320,128,b,0x10015930,d3d_optimizedsurface.cpp,d3d_optimizedsurface.cpp,changed,engine,identical,?d3d_UnoptimizeSurface@@YAXPAX@Z
+0x1001e3a0,1104,b,0x100159b0,d3d_optimizedsurface.cpp,d3d_optimizedsurface.cpp,changed,engine,identical,?d3d_OptimizeSurface@@YAHPAXK@Z
+0x1001e7f0,208,b,0x10015e10,d3d_optimizedsurface.cpp,d3d_optimizedsurface.cpp,changed,engine,identical,?d3d_StartOptimized2D@@YAHXZ
+0x1001e8c0,192,b,0x10015ef0,d3d_optimizedsurface.cpp,d3d_optimizedsurface.cpp,changed,engine,identical,?d3d_EndOptimized2D@@YAXXZ
+0x1001e980,16,a,0x10015fb0,d3d_optimizedsurface.cpp,d3d_optimizedsurface.cpp,,engine,identical,?d3d_IsInOptimized2D@@YAHXZ
+0x1001e990,896,c,,,new? (after d3d_optimizedsurface.cpp),,engine,,
+0x1001ed10,288,b,0x10016331,d3d_surface.cpp,d3d_surface.cpp,changed,engine,not identical,
+0x1001ee30,48,b,0x10016460,d3d_surface.cpp,d3d_surface.cpp,changed,engine,identical,?d3d_DeleteSurface@@YAXPAX@Z
+0x1001ee60,48,a,0x10016490,d3d_surface.cpp,d3d_surface.cpp,,engine,identical,?d3d_GetSurfaceInfo@@YAXPAXPAK1PAH@Z
+0x1001ee90,80,a,0x100164c0,d3d_surface.cpp,d3d_surface.cpp,,engine,identical,?d3d_LockSurface@@YAPAXPAX@Z
+0x1001eee0,32,b,0x10016510,d3d_surface.cpp,d3d_surface.cpp,changed,engine,identical,?d3d_UnlockSurface@@YAXPAX@Z
+0x1001ef00,160,b,0x10016530,d3d_surface.cpp,d3d_surface.cpp,changed,engine,identical,?d3d_LockScreen@@YAHHHHHPAPAXPAJ@Z
+0x1001efa0,68,b,0x100165d0,d3d_surface.cpp,d3d_surface.cpp,changed,engine,identical,?d3d_UnlockScreen@@YAXXZ
+0x1001efe4,268,b,0x10016614,d3d_surface.cpp,d3d_surface.cpp,changed,engine,near,?d3d_BlitNormal.@@YAXPAUBlitRequest@@@Z
+0x1001f0f0,80,b,0x10016710,d3d_surface.cpp,d3d_surface.cpp,changed,engine,identical,?d3d_BlitToScreen@@YAXPAX@Z
+0x1001f140,736,b,0x10016760,d3d_surface.cpp,d3d_surface.cpp,changed,engine,identical,?d3d_MakeScreenShot@@YAXPAD@Z
+0x1001f420,16,a,0x10016a40,d3d_surface.cpp,d3d_surface.cpp,,engine,identical,?d3d_GetScreenFormat@@YAKXZ
+0x1001f430,383,b,0x10016a50,d3d_surface.cpp,d3d_surface.cpp,changed,engine,near,?d3d_SwapBuffers@@YAXXZ
+0x1001f5b0,80,a,0x10016be0,d3d_texture.cpp,d3d_texture.cpp,,engine,identical,?d3d_AddFlagString@@YAPADPAD0@Z
+0x1001f600,576,a,0x10016c30,d3d_texture.cpp,d3d_texture.cpp,,engine,identical,?d3d_GetPFFlagString@@YAPADK@Z
+0x1001f840,160,b,0x10016e60,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_PrintTextureFormat@@YAXPADPAUTextureFormat@@@Z
+0x1001f8e0,240,b,0x10016f00,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_GetShift@@YAXKKPAK0@Z
+0x1001f9d0,592,a,0x10017000,d3d_texture.cpp,d3d_texture.cpp,,engine,identical,?d3d_EnumTextureFormatsCB@@YGJPAU_DDPIXELFORMAT@@PAX@Z
+0x1001fc20,144,b,0x10017250,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_FindInterfaceFormat@@YAPAUTextureFormat@@XZ
+0x1001fcb0,144,b,0x10017300,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_FindAlphaFormat@@YAPAUTextureFormat@@XZ
+0x1001fd40,368,b,0x100173b0,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_FindNormalFormat@@YAPAUTextureFormat@@XZ
+0x1001feb0,144,b,0x10017530,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_FindLightmapFormat@@YAPAUTextureFormat@@XZ
+0x1001ff40,8,a,0x100260a0,d3d_init.cpp,d3d_texture.cpp,partner in d3d_init.cpp,engine,identical,?d3d_IsForceMode@@YAHPAD0@Z
+0x1001ff48,1192,b,0x100175e8,d3d_texture.cpp,d3d_texture.cpp,changed,engine,near,?d3d_GetPaletteData.@@YAPAUPaletteData@@PAXH@Z
+0x100203f0,112,b,0x10017a40,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_FreePaletteData@@YAXPAUPaletteData@@@Z
+0x10020460,416,b,0x10017ab0,d3d_texture.cpp,d3d_texture.cpp,shorter (-461 ins),engine,near,?d3d_UploadTexture@@YAHPAUTextureData@@PAUIDirectDrawSurface4@@KKK@Z
+0x10020600,1520,c,,,d3d_texture.cpp,row from a data pointer: perhaps not a function start,engine,,
+0x10020bf0,788,b,0x10018200,d3d_texture.cpp,d3d_texture.cpp,shorter (-49 ins),engine,near,?d3d_CreateTextureSurface@@YAHPAUTextureData@@PAUTextureSurfaceInfo@@KKJK@Z
+0x10020f04,114,c,,,d3d_texture.cpp,,engine,,
+0x10020f76,58,c,,,d3d_texture.cpp,,engine,,
+0x10020fb0,1078,b,0x100185c0,d3d_texture.cpp,d3d_texture.cpp,changed,engine,near,?d3d_CreateRTexture@@YAPAURTexture@@PAXPAUTextureData@@KK@Z
+0x100213e6,42,c,,,d3d_texture.cpp,,engine,,
+0x10021410,1232,b,0x10018a40,d3d_texture.cpp,d3d_texture.cpp,"call-graph role match (2 of 2 relations), similarity 0.44; size 1232 vs 1232",engine,near,?d3d_CreateLMTextures@@YAXXZ
+0x100218e0,368,b,0x10018f10,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_TermTextureData@@YAXXZ
+0x10021a50,800,b,0x10019080,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_FreeTextures@@YAXXZ
+0x10021d70,240,b,0x100193d0,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_FreeTexture@@YAXPAURTexture@@H@Z
+0x10021e60,32,a,0x100194c0,d3d_texture.cpp,d3d_texture.cpp,,engine,identical,?d3d_ClearUploadCounts@@YAXXZ
+0x10021e80,160,b,0x100194e0,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_PrintUploadCounts@@YAXXZ
+0x10021f20,272,b,0x10019580,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_ListTextureFormats@@YAXXZ
+0x10022030,12,a,0x10019690,common_init.cpp,d3d_texture.cpp,partner in common_init.cpp,engine,identical,?d3d_GetSurfaceFormat@@YAHPAUIDirectDrawSurface4@@PAK@Z
+0x1002203c,148,b,0x1001969c,d3d_texture.cpp,d3d_texture.cpp,changed,engine,near,?d3d_SetTexture.@@YAHPAXKK@Z
+0x100220d0,816,b,0x10019730,d3d_texture.cpp,d3d_texture.cpp,changed,engine,near,?d3d_UpdateLightmap@@YAHPAULMWorldPoly@@@Z
+0x10022400,48,b,0x10019a90,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_GetTextureFullbrite@@YAKPAXK@Z
+0x10022430,32,a,0x10019ac0,d3d_texture.cpp,d3d_texture.cpp,,engine,identical,?d3d_BindTexture@@YAXPAX@Z
+0x10022450,223,b,0x10019ae0,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_UnbindTexture@@YAXPAX@Z
+0x10022530,48,b,0x10019bd0,d3d_texture.cpp,d3d_texture.cpp,changed,engine,identical,?d3d_ReleaseTexture@@YAHPAX@Z
+0x10022560,95,b,0x10019c10,d3d_texture.cpp,d3d_texture.cpp,changed,engine,near,?d3d_SetMasterTexture@@YAHPAX@Z
+0x100225c0,825,b,0x10019c80,d3d_texture.cpp,d3d_texture.cpp,changed,engine,near,?d3d_SelectTextureFormats@@YAHXZ
+0x100228f9,135,c,,,d3d_texture.cpp,,engine,,
+0x10022980,352,b,0x1001a020,d3d_texture.cpp,d3d_texture.cpp,changed,engine,near,___sti____d3d_texture_cpp____7DStream__6B_
+0x10022ae0,4,a,0x1001a180,drawgouraud.cpp,drawgouraud.cpp,,engine,not identical,
+0x10022ae4,5246,b,0x1001a184,drawgouraud.cpp,drawgouraud.cpp,"call-graph role match (3 of 5 relations), similarity 0.13; size 5246 vs 2540",engine,near,?d3d_DrawGouraudPoly.@@YAXPAUWorldPoly@@@Z
+0x10023f62,382,c,,,drawgouraud.cpp,,engine,,
+0x100240e0,80,b,0x1001ab70,drawgouraud.cpp,drawgouraud.cpp,changed,engine,identical,?d3d_SetGouraudBlend@@YAXH@Z
+0x10024130,48,b,0x1001abc0,drawgouraud.cpp,drawgouraud.cpp,changed,engine,identical,?d3d_UnsetGouraudBlend@@YAXXZ
+0x10024160,112,b,0x1001abf0,drawgouraud.cpp,drawgouraud.cpp,changed,engine,identical,?d3d_FlushGouraudPolies@@YAXXZ
+0x100241d0,1232,b,0x1001ac60,drawlight.cpp,drawlight.cpp,changed,engine,near,?d3d_ProcessLight@@YAXPAULTObject@@@Z
+0x100246a0,271,b,0x1001b1a0,drawlinesystem.cpp,drawlinesystem.cpp,changed,engine,identical,?LerpClipVert@@YAXPAUTLVertex@@00M@Z
+0x100247b0,16,a,0x1001b2b0,drawlinesystem.cpp,drawlinesystem.cpp,,engine,identical,?d3d_LineSystemPreFrame@@YAXXZ
+0x100247c0,112,a,0x1001b2c0,drawlinesystem.cpp,drawlinesystem.cpp,,engine,identical,?d3d_ProcessLineSystem@@YAXPAULTObject@@@Z
+0x10024830,256,b,0x1001b330,drawlinesystem.cpp,drawlinesystem.cpp,changed,engine,identical,?d3d_DrawLineSystems@@YAXXZ
+0x10024930,5968,b,0x1001b430,drawlinesystem.cpp,drawlinesystem.cpp,"call-graph role match (5 of 5 relations), similarity 0.45; size 5968 vs 6015",engine,near,?d3d_DrawLineSystem@@YAXPAULineSystem@@@Z
+0x10026080,160,b,0x1001cc50,drawmodelshadows.cpp,drawmodelshadows.cpp,changed,engine,identical,?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z
+0x10026120,239,b,0x1001cd10,drawmodelshadows.cpp,drawmodelshadows.cpp,"call-graph role match (2 of 2 relations), similarity 0.11; size 239 vs 2272",engine,near,?d3d_ClipLine@@YAHPAUTLVertex@@K@Z
+0x1002620f,726,c,,,drawmodelshadows.cpp,,engine,,
+0x100264e5,280,c,,,drawmodelshadows.cpp,,engine,,
+0x100265fd,946,c,,,drawmodelshadows.cpp,,engine,,
+0x100269b0,3781,b,0x1001d640,drawmodelshadows.cpp,drawmodelshadows.cpp,"call-graph role match (2 of 3 relations), similarity 0.36; size 3781 vs 6688",engine,near,?d3d_DrawModelBox@@YAXXZ
+0x10027875,2811,c,,,drawmodelshadows.cpp,,engine,,
+0x10028370,212,b,0x1001f060,drawmodelshadows.cpp,drawmodelshadows.cpp,changed,engine,identical,?d3d_DrawLine@@YAXPAV?$_CVector@M@@0K@Z
+0x10028444,107,c,,,drawmodelshadows.cpp,,engine,,
+0x100284af,3297,b,0x1001f3bd,drawmodelshadows.cpp,drawmodelshadows.cpp,"call-graph role match (4 of 5 relations), similarity 0.46; size 3297 vs 3091",engine,near,?d3d_DrawModelShadows.@@YAXPAUDMatrix@@@Z
+0x10029190,2496,b,0x1001ffd0,drawmodelshadows.cpp,drawmodelshadows.cpp,longer (+223 ins),engine,near,?d3d_DrawModelPart@@YAXPAUDMatrix@@@Z
+0x10029b50,48,b,0x100209d0,drawmodelshadows.cpp,drawmodelshadows.cpp,changed,engine,near,?d3d_GetAlphaBlendEnable@@YAKXZ
+0x10029b80,144,b,0x10020a00,drawobjects.cpp,drawobjects.cpp,changed,engine,identical,?d3d_ProcessModel@@YAXPAULTObject@@@Z
+0x10029c10,192,b,0x10020aa0,drawobjects.cpp,drawobjects.cpp,changed,engine,identical,?d3d_DrawOpaqueModels@@YAXXZ
+0x10029cd0,112,a,0x10020b60,drawobjects.cpp,drawobjects.cpp,,engine,identical,?d3d_DrawTranslucentModels@@YAXXZ
+0x10029d40,64,a,0x10020bd0,drawobjects.cpp,drawobjects.cpp,,engine,identical,?d3d_TermObjectModules@@YAXXZ
+0x10029d80,144,b,0x10020c10,drawobjects.cpp,drawobjects.cpp,shorter (-9 ins),engine,identical,?d3d_DrawObjects@@YAXXZ
+0x10029e10,32,b,0x10020cb0,drawobjects.cpp,drawobjects.cpp,changed,engine,identical,?d3d_ObjectsPreFrame@@YAXXZ
+0x10029e30,64,a,0x10020cd0,drawobjects.cpp,drawobjects.cpp,,engine,identical,?d3d_InitObjectModules@@YAXXZ
+0x10029e70,256,c,,,new? (after drawobjects.cpp),row from a data pointer: perhaps not a function start,engine,,
+0x10029f70,320,b,0x100218e0,drawparticles.cpp,drawparticles.cpp,changed,engine,near,?d3d_ProcessParticles@@YAXPAULTObject@@@Z
+0x1002a0b0,79,a,0x10021a30,drawparticles.cpp,drawparticles.cpp,,engine,identical,?d3d_DrawParticleSystems@@YAXXZ
+0x1002a100,80,c,,,new? (after drawparticles.cpp),row from a data pointer: perhaps not a function start,engine,,
+0x1002a150,48,b,0x10021b10,tagnodes.cpp,tagnodes.cpp,changed,engine,identical,?_DeleteAndDestroyArray@?$CMoArray@PAUWorldPoly@@VDefaultCache@@@@AAEXXZ
+0x1002a180,64,b,0x10021bf0,drawpolygrid.cpp,drawpolygrid.cpp,changed,engine,not identical,
+0x1002a1c0,128,c,,,drawpolygrid.cpp,,engine,,
+0x1002a240,48,a,0x10021c30,drawpolygrid.cpp,drawpolygrid.cpp,,engine,identical,?d3d_PolyGridPreFrame@@YAXXZ
+0x1002a270,127,b,0x10021c60,drawpolygrid.cpp,drawpolygrid.cpp,changed,engine,identical,?d3d_ProcessPolyGrid@@YAXPAULTObject@@@Z
+0x1002a2f0,112,b,0x10021cf0,drawpolygrid.cpp,drawpolygrid.cpp,changed,engine,identical,?d3d_DrawPolyGrids@@YAXXZ
+0x1002a360,12,a,0x10021d50,d3d_draw.cpp,drawpolygrid.cpp,partner in d3d_draw.cpp,engine,identical,?d3d_SetD3DMat@@YAXPAUTLMatrix@@PAU_D3DMATRIX@@@Z
+0x1002a36c,9444,b,0x10021d5c,drawpolygrid.cpp,drawpolygrid.cpp,"call-graph role match (9 of 10 relations), similarity 0.29; size 9444 vs 7732",engine,near,?d3d_DrawPolyGrid.@@YAXPAULTObject@@PAUViewParams@@K@Z
+0x1002c850,320,c,,,drawpolygrid.cpp,,engine,,
+0x1002c990,320,c,,,drawpolygrid.cpp,,engine,,
+0x1002cad0,256,c,,,drawpolygrid.cpp,,engine,,
+0x1002cbd0,191,c,,,drawpolygrid.cpp,,engine,,
+0x1002cc90,112,b,0x10023b90,drawpolygrid.cpp,drawpolygrid.cpp,changed,engine,identical,?d3d_DrawTranslucentPolyGrids@@YAXXZ
+0x1002cd00,64,a,0x10023bf0,drawpolygrid.cpp,drawpolygrid.cpp,,engine,identical,?d3d_PolyGridModuleTerm@@YAXXZ
+0x1002cd40,32,a,0x10023c30,drawpolygrid.cpp,drawpolygrid.cpp,,engine,identical,?d3d_PolyGridModuleInit@@YAXXZ
+0x1002cd60,112,a,0x10023c50,drawsky.cpp,drawsky.cpp,,engine,identical,?d3d_AddSkyPortal@@YAXPAUWorldPoly@@@Z
+0x1002cdd0,96,b,0x10023cc0,drawsky.cpp,drawsky.cpp,longer (+7 ins),engine,identical,?d3d_FreeSkyPortals@@YAXXZ
+0x1002ce30,5200,b,0x10023d00,drawsky.cpp,drawsky.cpp,longer (+1147 ins),engine,near,?d3d_GetSkyPortalBox@@YAHXZ
+0x1002e280,464,b,0x10024210,drawsky.cpp,drawsky.cpp,changed,engine,near,?d3d_DrawSky@@YAXXZ
+0x1002e450,16,a,0x100243e0,drawsky.cpp,drawsky.cpp,,engine,identical,?d3d_InitSkyPortals@@YAXXZ
+0x1002e460,96,c,,,new? (after drawsky.cpp),,engine,,
+0x1002e4c0,528,c,,,new? (after drawsky.cpp),,engine,,
+0x1002e6d0,224,c,,,new? (after drawsky.cpp),,engine,,
+0x1002e7b0,64,c,,,new? (after drawsky.cpp),,engine,,
+0x1002e7f0,7568,b,0x10024460,drawsprite.cpp,drawsprite.cpp,"call-graph role match (6 of 7 relations), similarity 0.21; size 7568 vs 6672",engine,near,?d3d_DrawRotatableSprite@@YAXPAUViewParams@@PAULTObject@@PAV?$_CVector@M@@MMPAUSharedTexture@@@Z
+0x10030580,48,a,0x10025e70,drawsprite.cpp,drawsprite.cpp,,engine,near,?d3d_SpritePreFrame@@YAXXZ
+0x100305b0,128,b,0x10025ea0,drawsprite.cpp,drawsprite.cpp,changed,engine,identical,?d3d_ProcessSprite@@YAXPAULTObject@@@Z
+0x10030630,384,b,0x10025f30,drawsprite.cpp,drawsprite.cpp,changed,engine,near,?d3d_DrawSprites@@YAXXZ
+0x100307b0,8,a,0x100260a0,d3d_init.cpp,d3d_init.cpp,,engine,identical,?d3d_IsForceMode@@YAHPAD0@Z
+0x100307b8,9384,c,,,new? (after d3d_init.cpp),,engine,,
+0x10032c60,48,a,0x10027690,drawworldmodel.cpp,drawworldmodel.cpp,,engine,near,?d3d_WorldModelPreFrame@@YAXXZ
+0x10032c90,176,a,0x100276c0,drawworldmodel.cpp,drawworldmodel.cpp,,engine,identical,?d3d_ProcessWorldModel@@YAXPAULTObject@@@Z
+0x10032d40,2655,b,0x10027770,drawworldmodel.cpp,drawworldmodel.cpp,"call-graph role match (2 of 2 relations), similarity 0.49; size 2655 vs 2944",engine,near,?d3d_DrawTranslucentWMList@@YAXPAVDLink@@H@Z
+0x100337a0,6511,b,0x100282f0,drawworldmodel.cpp,drawworldmodel.cpp,"call-graph role match (2 of 4 relations), similarity 0.10; size 6511 vs 3152",engine,near,?d3d_DrawGouraudWMTree@@YAXPAUNode@@K@Z
+0x10035110,3728,b,0x10028f40,drawworldmodel.cpp,drawworldmodel.cpp,"call-graph role match (3 of 4 relations), similarity 0.42; size 3728 vs 3212",engine,near,?d3d_DrawWorldModels@@YAXXZ
+0x10035fa0,32,a,0x10029e30,drawworldmodel.cpp,drawworldmodel.cpp,,engine,identical,?d3d_DrawTranslucentWorldModels@@YAXXZ
+0x10035fc0,12,a,0x10029e50,d3d_optimizedsurface.cpp,d3d_optimizedsurface.cpp,,engine,identical,?d3d_FillOptimizedSurface@@YAHPAUD3DSurface@@PAUTextureFormat@@K@Z
+0x10035fcc,356,b,0x10029e5c,gdenum.cpp,gdenum.cpp,changed,engine,identical,?d3d_EnumDDrawCallback.@@YGHPAU_GUID@@PAD1PAX@Z
+0x10036130,48,b,0x10029fc0,gdenum.cpp,gdenum.cpp,shorter (-5 ins),engine,near,?d3d_EnumDDrawCallbackEx@@YGHPAU_GUID@@PAD1PAX2@Z
+0x10036160,144,b,0x1002a000,gdenum.cpp,gdenum.cpp,changed,engine,identical,?d3d_EnumDevices@@YAHXZ
+0x100361f0,1920,b,0x1002a3d0,lightmap.cpp,lightmap.cpp,changed,engine,near,?lm_AddDynamicLights@@YAHPAULMPoly@@PAGJKK1J@Z
+0x10036970,96,b,0x1002ab70,lightmap.cpp,lightmap.cpp,longer (+5 ins),engine,identical,?lm_InitClampTable@@YAXXZ
+0x100369d0,148,b,0x1002abb0,lightmap.cpp,lightmap.cpp,changed,engine,identical,?lm_SetLightSaturate@@YAXM@Z
+0x10036a64,460,b,0x1002ac54,lmpaging.cpp,lmpaging.cpp,changed,engine,identical,?d3d_AddLMPage.@@YAPAULMPage@@PAULMContext@@@Z
+0x10036c30,1068,b,0x1002ae30,lmpaging.cpp,lmpaging.cpp,changed,engine,near,?d3d_CreateLightmapPages@@YAHPAX@Z
+0x1003705c,1556,b,0x1002b28c,lmpaging.cpp,lmpaging.cpp,changed,engine,near,?d3d_PageInPolyLM.@@YAHPAULMContext@@PAKPAULMPoly@@@Z
+0x10037670,240,b,0x1002b900,lmpaging.cpp,lmpaging.cpp,changed,engine,identical,?d3d_FreeContextLightmaps@@YAXPAX@Z
+0x10037760,208,c,,,new: D3D-N4 (world polygon drawers),,engine,,
+0x10037830,160,c,,,new: D3D-N4 (world polygon drawers),,engine,,
+0x100378d0,540,c,,,new: D3D-N4 (world polygon drawers),,engine,,
+0x10037aec,116,c,,,new: D3D-N4 (world polygon drawers),,engine,,
+0x10037b60,7588,c,,,new: D3D-N4 (world polygon drawers),,engine,,
+0x10039904,5900,c,,,new: D3D-N4 (world polygon drawers),,engine,,
+0x1003b010,144,c,,,new: D3D-N4 (world polygon drawers),,engine,,
+0x1003b0a0,4944,c,,,new: D3D-N4 (world polygon drawers),,engine,,
+0x1003c3f0,5696,c,,,new: D3D-N4 (world polygon drawers),,engine,,
+0x1003da30,1456,b,0x10030070,drawlightmaps.cpp,drawlightmaps.cpp,changed,engine,near,?d3d_DrawMultiPassPolies@@YAXXZ
+0x1003dfe0,192,b,0x10030640,drawlightmaps.cpp,drawlightmaps.cpp,changed,engine,identical,?d3d_QueueLMPoly@@YAXPAULMWorldPoly@@@Z
+0x1003e0a0,240,b,0x10030700,drawlightmaps.cpp,drawlightmaps.cpp,changed,engine,identical,?d3d_SetLightmapTextureStages@@YAXXZ
+0x1003e190,64,b,0x10030800,drawlightmaps.cpp,drawlightmaps.cpp,changed,engine,identical,?d3d_ResetTextureStages@@YAXXZ
+0x1003e1d0,256,b,0x10030870,modelanim.cpp,modelanim.cpp,changed,engine,near,?quat_ConvertToMatrix@@YAXPAMPAUDMatrix@@@Z
+0x1003e2d0,1088,b,0x10030970,modelanim.cpp,modelanim.cpp,changed,engine,near,?d3d_TransformNode@@YAPAUDMatrix@@PAUAnimNode@@0PAU1@1@Z
+0x1003e710,1029,b,0x10030dd0,modelanim.cpp,modelanim.cpp,longer (+63 ins),engine,not identical,
+0x1003eb15,1771,b,0x100310cb,modelanim.cpp,modelanim.cpp,changed,engine,near,?d3d_SetupModelTransforms@@YAXPAUModel@@PAUModelAnim@@1KKMPAUDMatrix@@2@Z
+0x1003f200,368,c,,,new? (after modelanim.cpp),,engine,,
+0x1003f370,127,b,0x10031a70,d3d_skyobjects.cpp,d3d_skyobjects.cpp,changed,engine,identical,?d3d_DrawSkyPoly@@YAXPAUWorldPoly@@PAUDMatrix@@@Z
+0x1003f3f0,160,b,0x10031b00,tagnodes.cpp,tagnodes.cpp,changed,engine,identical,?d3d_AddNodeObjects@@YAXPAUObjectTreeNode@@PAPAPAULTObject@@PAH@Z
+0x1003f490,916,c,,,tagnodes.cpp,,engine,,
+0x1003f824,1451,b,0x10031e04,tagnodes.cpp,tagnodes.cpp,changed,engine,identical,?d3d_TagNodes.@@YAXPAUNode@@@Z
+0x1003fdd0,4,a,0x10001030,drawmodel_tri.cpp,tagnodes.cpp,partner in drawmodel_tri.cpp,engine,not identical,
+0x1003fdd4,1388,b,0x10032304,tagnodes.cpp,tagnodes.cpp,changed,engine,near,?d3d_DrawNodes.@@YAXPAUNode@@@Z
+0x10040340,992,b,0x10032900,tagnodes.cpp,tagnodes.cpp,changed,engine,near,?d3d_TagAndDrawWorld@@YAXH@Z
+0x10040720,64,b,0x10032d00,tagnodes.cpp,tagnodes.cpp,changed,engine,identical,?d3d_DrawWorld@@YAXXZ
+0x10040760,128,c,,,new? (after tagnodes.cpp),row from a data pointer: perhaps not a function start,engine,,
+0x100407e0,112,b,0x10032fb0,worldtree.cpp,worldtree.cpp,changed,engine,identical,?wt_AddNodeObjects@@YAXPAUObjectTreeNode@@PAPAPAULTObject@@PAH@Z
+0x10040850,16,a,0x10033020,worldtree.cpp,worldtree.cpp,,engine,identical,?wt_ReturnTrue@@YAHPAUWorldPortal@@@Z
+0x10040860,104,b,0x10033030,worldtree.cpp,worldtree.cpp,"call-graph role match (3 of 3 relations), similarity 0.11; size 104 vs 1280",engine,near,?wt_FindObjectsInVisibleArea@@YAXPAUFindObjInfo@@@Z
+0x100408c8,1112,c,,,new: D3D-N5 (after worldtree),,engine,,
+0x10040d20,848,c,,,new: D3D-N5 (after worldtree),,engine,,
+0x10041070,6,a,0x100338c0,lib:ddraw+delete,lib:ddraw+delete,,lib,not identical,
+0x10041076,6,a,0x100338c6,lib:ddraw+delete,lib:ddraw+delete,,lib,not identical,
+0x10041080,65,a,0x100338e0,lib:StdLith:struct_bank.cpp,lib:StdLith:struct_bank.cpp,,lib,identical,?sb_Init@@YAXPAUStructBank_t@@KK@Z
+0x100410d0,40,b,0x10033930,lib:StdLith:struct_bank.cpp,lib:StdLith:struct_bank.cpp,changed,lib,identical,?sb_Init2@@YAHPAUStructBank_t@@KKK@Z
+0x10041100,49,a,0x10033960,lib:StdLith:struct_bank.cpp,lib:StdLith:struct_bank.cpp,,lib,identical,?sb_Term2@@YAXPAUStructBank_t@@H@Z
+0x10041140,16,a,0x100339a0,lib:StdLith:struct_bank.cpp,lib:StdLith:struct_bank.cpp,,lib,identical,?sb_Term@@YAXPAUStructBank_t@@@Z
+0x10041150,94,b,0x100339b0,lib:StdLith:struct_bank.cpp,lib:StdLith:struct_bank.cpp,changed,lib,identical,?sb_AllocateNewStructPage@@YAHPAUStructBank_t@@K@Z
+0x100411b0,162,a,0x10033ac0,crt,crt,,runtime,not identical,
+0x10041260,160,b,0x10033a10,crt,crt,"call-graph role match (3 of 3 relations), similarity 0.55; size 160 vs 176",runtime,not identical,
+0x10041300,38,a,0x10033b70,crt,crt,,runtime,not identical,
+0x10041330,58,b,0x10033ba0,crt,crt,longer (+14 ins),runtime,not identical,
+0x10041370,15,a,0x10033c90,crt,crt,,runtime,not identical,
+0x10041380,8,a,0x10033ca0,crt,crt,,runtime,not identical,
+0x10041390,191,c,,,crt,,runtime,,
+0x10041450,47,a,0x10033cb0,crt,crt,,runtime,not identical,
+0x10041480,16,a,0x10033ce0,crt,crt,,runtime,not identical,
+0x10041490,14,a,0x100338d0,lib:ddraw+delete,crt,partner in lib:ddraw+delete,runtime,not identical,
+0x100414a0,23,a,0x10033cf0,crt,crt,,runtime,not identical,
+0x100414c0,1,a,0x10033d10,crt,crt,,runtime,not identical,
+0x100414d0,56,a,0x10033d20,crt,crt,,runtime,not identical,
+0x10041510,821,b,0x10033d60,crt,crt,changed,runtime,not identical,
+0x10041850,132,a,0x100340a0,crt,crt,,runtime,not identical,
+0x100418e0,83,a,0x10034130,crt,crt,,runtime,not identical,
+0x10041933,5,a,0x10034183,crt,crt,,runtime,not identical,
+0x10041940,20,a,0x10034190,crt,crt,,runtime,not identical,
+0x10041960,68,a,0x100341b0,crt,crt,,runtime,not identical,
+0x100419b0,85,a,0x10034200,crt,crt,,runtime,not identical,
+0x10041a10,254,a,0x10034260,crt,crt,,runtime,not identical,
+0x10041b10,104,a,0x10034360,crt,crt,,runtime,not identical,
+0x10041b80,153,a,0x100343d0,crt,crt,,runtime,not identical,
+0x10041c20,14,a,0x10034470,crt,crt,,runtime,not identical,
+0x10041c30,104,a,0x10034480,crt,crt,,runtime,not identical,
+0x10041ca0,104,a,0x100344f0,crt,crt,,runtime,not identical,
+0x10041d10,123,a,0x10034560,crt,crt,,runtime,not identical,
+0x10041d90,27,a,0x100345e0,crt,crt,,runtime,not identical,
+0x10041dab,103,a,0x100345fb,crt,crt,,runtime,not identical,
+0x10041e20,308,a,0x10034670,crt,crt,,runtime,not identical,
+0x10041f60,170,a,0x100347b0,crt,crt,,runtime,not identical,
+0x10042010,55,a,0x10034860,crt,crt,,runtime,not identical,
+0x10042050,21,a,0x100348a0,crt,crt,,runtime,not identical,
+0x10042070,55,a,0x100348c0,crt,crt,,runtime,not identical,
+0x100420b0,326,a,0x10034900,crt,crt,,runtime,not identical,
+0x10042200,61,a,0x10034a50,crt,crt,,runtime,not identical,
+0x10042240,101,a,0x10034a90,crt,crt,,runtime,not identical,
+0x100422b0,143,a,0x10034b00,crt,crt,,runtime,not identical,
+0x10042340,21,a,0x10034b90,crt,crt,,runtime,not identical,
+0x10042360,54,a,0x10034bb0,crt,crt,,runtime,not identical,
+0x100423a0,821,b,0x10034bf0,crt,crt,changed,runtime,not identical,
+0x100426e0,283,a,0x10034f30,crt,crt,,runtime,not identical,
+0x10042800,94,a,0x10035050,crt,crt,,runtime,not identical,
+0x1004285e,79,a,0x100350ae,crt,crt,,runtime,not identical,
+0x100428b0,56,a,0x10035100,crt,crt,,runtime,not identical,
+0x100428f0,115,a,0x10035140,crt,crt,,runtime,not identical,
+0x10042970,9,a,0x100351c0,crt,crt,,runtime,not identical,
+0x10042980,9,a,0x100351d0,crt,crt,,runtime,not identical,
+0x10042990,19,a,0x100351e0,crt,crt,,runtime,not identical,
+0x100429b0,80,a,0x10035200,crt,crt,,runtime,not identical,
+0x10042a00,141,a,0x10035250,crt,crt,,runtime,not identical,
+0x10042a90,107,a,0x100352e0,crt,crt,,runtime,not identical,
+0x10042b00,28,a,0x10035350,crt,crt,,runtime,not identical,
+0x10042b20,82,a,0x10035370,crt,crt,,runtime,not identical,
+0x10042b80,115,a,0x100353d0,crt,crt,,runtime,not identical,
+0x10042c00,242,a,0x10035450,crt,crt,,runtime,not identical,
+0x10042d00,102,a,0x10035550,crt,crt,,runtime,not identical,
+0x10042d70,182,a,0x100355c0,crt,crt,,runtime,not identical,
+0x10042e30,182,a,0x10035680,crt,crt,,runtime,not identical,
+0x10042ef0,101,a,0x10035740,crt,crt,,runtime,not identical,
+0x10042f60,41,a,0x100357b0,crt,crt,,runtime,not identical,
+0x10042f90,32,a,0x100357e0,crt,crt,,runtime,not identical,
+0x10042fb0,55,a,0x10035800,crt,crt,,runtime,not identical,
+0x10042ff0,55,a,0x10035840,crt,crt,,runtime,not identical,
+0x10043030,43,a,0x10035880,crt,crt,,runtime,not identical,
+0x10043060,114,a,0x100358b0,crt,crt,,runtime,not identical,
+0x100430e0,118,a,0x10035930,crt,crt,,runtime,not identical,
+0x10043160,22,a,0x100359b0,crt,crt,,runtime,not identical,
+0x10043180,54,a,0x100359d0,crt,crt,,runtime,not identical,
+0x100431c0,40,a,0x10035a10,crt,crt,,runtime,not identical,
+0x100431f0,54,a,0x10035a40,crt,crt,,runtime,not identical,
+0x10043230,40,a,0x10035a80,crt,crt,,runtime,not identical,
+0x10043260,354,a,0x10035ab0,crt,crt,,runtime,not identical,
+0x100433d0,91,a,0x10035c20,crt,crt,,runtime,not identical,
+0x10043430,205,a,0x10035c80,crt,crt,,runtime,not identical,
+0x10043500,89,a,0x10035d50,crt,crt,,runtime,not identical,
+0x10043560,83,a,0x10035db0,crt,crt,,runtime,not identical,
+0x100435c0,563,a,0x10035e10,crt,crt,,runtime,not identical,
+0x10043800,370,a,0x10036050,crt,crt,,runtime,not identical,
+0x10043980,196,a,0x100361d0,crt,crt,,runtime,not identical,
+0x10043a50,131,a,0x100362a0,crt,crt,,runtime,not identical,
+0x10043ad3,18,a,0x10036323,crt,crt,,runtime,not identical,
+0x10043af0,304,a,0x10036340,crt,crt,,runtime,not identical,
+0x10043c20,2438,b,0x10036470,crt,crt,changed,runtime,not identical,
+0x100445b0,66,a,0x10036e00,crt,crt,,runtime,not identical,
+0x10044600,57,a,0x10036e50,crt,crt,,runtime,not identical,
+0x10044640,61,a,0x10036e90,crt,crt,,runtime,not identical,
+0x10044680,17,a,0x10036ed0,crt,crt,,runtime,not identical,
+0x100446a0,18,a,0x10036ef0,crt,crt,,runtime,not identical,
+0x100446c0,18,a,0x10036f10,crt,crt,,runtime,not identical,
+0x100446e0,549,a,0x10036f40,crt,crt,,runtime,not identical,
+0x10044910,47,a,0x10037170,crt,crt,,runtime,not identical,
+0x10044940,462,b,0x100371a0,crt,crt,changed,runtime,not identical,
+0x10044b10,217,a,0x10037370,crt,crt,,runtime,not identical,
+0x10044bf0,114,a,0x10037450,crt,crt,,runtime,not identical,
+0x10044c70,521,a,0x100374d0,crt,crt,,runtime,not identical,
+0x10044e80,53,a,0x100376e0,crt,crt,,runtime,not identical,
+0x10044ec0,110,a,0x10037720,crt,crt,,runtime,not identical,
+0x10044f30,11,a,0x10037790,crt,crt,,runtime,not identical,
+0x10044f40,187,a,0x100377a0,crt,crt,,runtime,not identical,
+0x10045000,104,a,0x10037860,crt,crt,,runtime,not identical,
+0x10045070,144,a,0x100378d0,crt,crt,,runtime,not identical,
+0x10045100,51,a,0x10037960,crt,crt,,runtime,not identical,
+0x10045140,48,a,0x100379a0,crt,crt,,runtime,not identical,
+0x10045170,18,a,0x100379d0,crt,crt,,runtime,not identical,
+0x10045190,15,a,0x100379f0,crt,crt,,runtime,not identical,
+0x100451a0,178,a,0x10037a00,crt,crt,,runtime,not identical,
+0x10045260,11,a,0x10037ac0,crt,crt,,runtime,not identical,
+0x10045270,11,a,0x10037ad0,crt,crt,,runtime,not identical,
+0x10045280,32,a,0x10037ae0,crt,crt,,runtime,not identical,
+0x100452a0,432,a,0x10037b00,crt,crt,,runtime,not identical,
+0x10045450,99,a,0x10037cb0,crt,crt,,runtime,not identical,
+0x100454c0,92,a,0x10037d20,crt,crt,,runtime,not identical,
+0x10045520,33,a,0x10037d80,crt,crt,,runtime,not identical,
+0x10045550,19,a,0x10037db0,crt,crt,,runtime,not identical,
+0x10045570,122,a,0x10037dd0,crt,crt,,runtime,not identical,
+0x100455f0,176,a,0x10037e50,crt,crt,,runtime,not identical,
+0x100456a0,524,a,0x10037f00,crt,crt,,runtime,not identical,
+0x100458b0,95,a,0x10038110,crt,crt,,runtime,not identical,
+0x10045910,238,a,0x10038170,crt,crt,,runtime,not identical,
+0x10045a00,158,a,0x10038260,crt,crt,,runtime,not identical,
+0x10045aa0,527,a,0x10038300,crt,crt,,runtime,not identical,
+0x10045cb0,555,a,0x10038510,crt,crt,,runtime,not identical,
+0x10045ee0,77,a,0x10038740,crt,crt,,runtime,not identical,
+0x10045f30,95,b,0x10038790,crt,crt,longer (+7 ins),runtime,not identical,
+0x10045f90,50,a,0x100387f0,crt,crt,,runtime,not identical,
+0x10045fd0,474,a,0x10038830,crt,crt,,runtime,not identical,
+0x100461b0,11,a,0x10038a10,crt,crt,,runtime,not identical,
+0x100461c0,342,a,0x10038a20,crt,crt,,runtime,not identical,
+0x10046320,8,a,0x10038b80,crt,crt,,runtime,not identical,
+0x10046330,61,a,0x10038b90,crt,crt,,runtime,not identical,
+0x10046370,470,a,0x10038bd0,crt,crt,,runtime,not identical,
+0x10046550,59,a,0x10038db0,crt,crt,,runtime,not identical,
+0x10046590,24,a,0x10038df0,crt,crt,,runtime,not identical,
+0x100465b0,150,a,0x10038e10,crt,crt,,runtime,not identical,
+0x10046650,139,a,0x10038eb0,crt,crt,,runtime,not identical,
+0x100466e0,27,a,0x10038f40,crt,crt,,runtime,not identical,
+0x100466fb,103,a,0x10038f5b,crt,crt,,runtime,not identical,
+0x10046770,254,a,0x10038fd0,crt,crt,,runtime,not identical,
+0x10046870,102,a,0x100390d0,crt,crt,,runtime,not identical,
+0x100468e0,105,a,0x10039140,crt,crt,,runtime,not identical,
+0x10046950,157,a,0x100391b0,crt,crt,,runtime,not identical,
+0x100469f0,29,a,0x10039250,crt,crt,,runtime,not identical,
+0x10046a10,15,a,0x10039270,crt,crt,,runtime,not identical,
+0x10046a20,29,a,0x10039280,crt,crt,,runtime,not identical,
+0x10046a40,177,a,0x100392a0,crt,crt,,runtime,not identical,
+0x10046b00,463,a,0x10039360,crt,crt,,runtime,not identical,
+0x10046cd0,24,a,0x10039530,crt,crt,,runtime,not identical,
+0x10046cf0,24,a,0x10039550,crt,crt,,runtime,not identical,
+0x10046d10,56,a,0x10039570,crt,crt,,runtime,not identical,
+0x10046d50,56,a,0x100395b0,crt,crt,,runtime,not identical,
+0x10046d90,145,a,0x100395f0,crt,crt,,runtime,not identical,
+0x10046e30,139,a,0x10039690,crt,crt,,runtime,not identical,
+0x10046ec0,190,a,0x10039720,crt,crt,,runtime,not identical,
+0x10046f80,11,a,0x100397e0,crt,crt,,runtime,not identical,
+0x10046f90,188,a,0x100397f0,crt,crt,,runtime,not identical,
+0x10047050,20,a,0x100398b0,crt,crt,,runtime,not identical,
+0x10047070,388,a,0x100398d0,crt,crt,,runtime,not identical,
+0x10047200,312,a,0x10039a60,crt,crt,,runtime,not identical,
+0x10047340,114,a,0x10039ba0,crt,crt,,runtime,not identical,
+0x100473c0,128,a,0x10039c20,crt,crt,,runtime,not identical,
+0x10047440,93,a,0x10039ca0,crt,crt,,runtime,not identical,
+0x100474a0,43,a,0x10039d00,crt,crt,,runtime,not identical,
+0x100474d0,108,a,0x10039d30,crt,crt,,runtime,not identical,
+0x10047540,114,a,0x10039da0,crt,crt,,runtime,not identical,
+0x100475c0,104,a,0x10039e20,crt,crt,,runtime,not identical,
+0x10047630,117,a,0x10039e90,crt,crt,,runtime,not identical,
+0x100476b0,174,a,0x10039f10,crt,crt,,runtime,not identical,
+0x10047760,881,a,0x10039fc0,crt,crt,,runtime,not identical,
+0x10047ae0,563,a,0x1003a340,crt,crt,,runtime,not identical,
+0x10047d20,246,a,0x1003a580,crt,crt,,runtime,not identical,
+0x10047e20,502,a,0x1003a680,crt,crt,,runtime,not identical,
+0x10048020,239,a,0x1003a880,crt,crt,,runtime,not identical,
+0x10048110,331,a,0x1003a970,crt,crt,,runtime,not identical,
+0x10048260,51,a,0x1003aac0,crt,crt,,runtime,not identical,
+0x100482a0,102,a,0x1003ab00,crt,crt,,runtime,not identical,
+0x10048310,699,a,0x1003ab70,crt,crt,,runtime,not identical,
+0x100485d0,3,a,0x10014650,d3d_init.cpp,crt,partner in d3d_init.cpp,runtime,identical,?d3d_GetInfoFlags@@YAKXZ
+0x100485e0,62,a,0x1003ae30,crt,crt,,runtime,not identical,
+0x10048620,56,a,0x1003ae70,crt,crt,,runtime,not identical,
+0x10048660,58,a,0x1003aeb0,crt,crt,,runtime,not identical,
+0x100486a0,921,b,0x1003aef0,crt,crt,changed,runtime,not identical,
+0x10048a40,360,a,0x1003b290,crt,crt,,runtime,not identical,
+0x10048bb0,161,a,0x1003b400,crt,crt,,runtime,not identical,
+0x10048c60,147,a,0x1003b4b0,crt,crt,,runtime,not identical,
+0x10048d00,73,a,0x1003b550,crt,crt,,runtime,not identical,
+0x10048d50,101,a,0x1003b5a0,crt,crt,,runtime,not identical,
+0x10048dc0,34,a,0x1003b610,crt,crt,,runtime,not identical,
+0x10048df0,158,a,0x1003b640,crt,crt,,runtime,not identical,
+0x10048e90,1923,b,0x1003b6e0,crt,crt,changed,runtime,not identical,
+0x10049620,171,a,0x1003be70,crt,crt,,runtime,not identical,
+0x100496d0,143,a,0x1003bf20,crt,crt,,runtime,not identical,
+0x10049760,35,a,0x1003bfb0,crt,crt,,runtime,not identical,
+0x10049790,104,a,0x1003bfe0,crt,crt,,runtime,not identical,
+0x10049800,46,a,0x1003c050,crt,crt,,runtime,not identical,
+0x10049830,45,a,0x1003c080,crt,crt,,runtime,not identical,
+0x10049860,241,a,0x1003c0b0,crt,crt,,runtime,not identical,
+0x10049960,898,a,0x1003c1b0,crt,crt,,runtime,not identical,
+0x10049cf0,147,a,0x1003c540,crt,crt,,runtime,not identical,
+0x10049d90,211,a,0x1003c5e0,crt,crt,,runtime,not identical,
+0x10049e63,217,a,0x1003c6b3,crt,crt,,runtime,not identical,
+0x10049f40,208,a,0x1003c790,crt,crt,,runtime,not identical,
+0x1004a010,257,a,0x1003c860,crt,crt,,runtime,not identical,
+0x1004a120,334,a,0x1003c970,crt,crt,,runtime,not identical,
+0x1004a270,549,a,0x1003cac0,crt,crt,,runtime,not identical,
+0x1004a4a0,696,a,0x1003ccf0,crt,crt,,runtime,not identical,
+0x1004a760,138,a,0x1003cfb0,crt,crt,,runtime,not identical,
+0x1004a7f0,182,a,0x1003d040,crt,crt,,runtime,not identical,
+0x1004a8a6,122,a,0x1003d0f6,crt,crt,,runtime,not identical,
+0x1004a920,185,a,0x1003d170,crt,crt,,runtime,not identical,
+0x1004a9d9,134,a,0x1003d229,crt,crt,,runtime,not identical,
+0x1004aa60,316,a,0x1003d2b0,crt,crt,,runtime,not identical,

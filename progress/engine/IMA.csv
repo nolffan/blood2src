@@ -1,0 +1,292 @@
+address,size,class,shogo_address,shogo_file,blood2_file,note,region,shogo_status,shogo_symbol
+0x10001000,10,a,0x10001000,,new?,,engine,not identical,
+0x10001010,10,a,0x10001010,ima.cpp,ima.cpp,,engine,identical,_$E1
+0x10001020,14,a,0x10001020,ima.cpp,ima.cpp,,engine,not identical,
+0x10001030,10,a,0x10001030,ima.cpp,ima.cpp,,engine,identical,_$E2
+0x10001040,10,a,0x10001040,ima.cpp,ima.cpp,,engine,not identical,
+0x10001050,26,a,0x10001050,ima.cpp,ima.cpp,,engine,identical,_$E6
+0x10001070,14,a,0x10001070,ima.cpp,ima.cpp,,engine,not identical,
+0x10001080,95,a,0x10001080,ima.cpp,ima.cpp,,engine,identical,_$E7
+0x100010e0,158,a,0x100010e0,ima.cpp,ima.cpp,,engine,identical,_MusicDLLSetup
+0x10001180,115,a,0x10001180,ima.cpp,ima.cpp,,engine,identical,?ima_Term@@YAXXZ
+0x10001200,118,a,0x10001200,ima.cpp,ima.cpp,,engine,identical,?ima_Init@@YADPAUSMusicMgr_t@@@Z
+0x10001280,12,a,0x10001280,ima.cpp,ima.cpp,,engine,identical,?ima_SetDataDirectory@@YADPAD@Z
+0x1000128c,16,a,0x1000128c,ima.cpp,ima.cpp,,engine,not identical,
+0x100012a0,67,a,0x100012a0,ima.cpp,ima.cpp,,engine,identical,?ima_InitInstruments@@YADPAD0@Z
+0x100012f0,68,a,0x100012f0,ima.cpp,ima.cpp,,engine,identical,?ima_CreateSong@@YAPAXPAD@Z
+0x10001340,34,a,0x10001340,ima.cpp,ima.cpp,,engine,identical,?ima_GetSong@@YAPAXPAD@Z
+0x10001370,1,a,0x10001370,ima.cpp,ima.cpp,,engine,identical,?ima_DestroySong@@YAXPAX@Z
+0x10001380,74,a,0x10001380,ima.cpp,ima.cpp,,engine,identical,?ima_PlayBreak@@YADPAXK@Z
+0x100013d0,56,a,0x100013d0,ima.cpp,ima.cpp,,engine,identical,?ima_ConvertBoundary@@YAKK@Z
+0x10001410,34,a,0x10001410,ima.cpp,ima.cpp,,engine,identical,?ima_CreatePlayList@@YAPAXPAD@Z
+0x10001440,120,a,0x10001440,ima.cpp,ima.cpp,,engine,near,?ima_GetPlayList@@YAPAXPAD@Z
+0x100014c0,299,a,0x100014c0,ima.cpp,ima.cpp,,engine,identical,?ima_AddSongToList@@YADPAX0@Z
+0x100015f0,16,a,0x100015f0,ima.cpp,ima.cpp,,engine,identical,?ima_GetSongFromList@@YAPAXPAXK@Z
+0x10001600,51,a,0x10001600,ima.cpp,ima.cpp,,engine,identical,?ima_RemoveList@@YAXPAX@Z
+0x10001640,231,a,0x10001640,ima.cpp,ima.cpp,,engine,identical,?ima_PlayList@@YADPAX0DK@Z
+0x10001730,70,a,0x10001730,ima.cpp,ima.cpp,,engine,identical,?ima_Stop@@YAXK@Z
+0x10001780,24,a,0x10001780,ima.cpp,ima.cpp,,engine,identical,?ima_Pause@@YADK@Z
+0x10001798,32,a,0x10001798,ima.cpp,ima.cpp,,engine,not identical,
+0x100017c0,61,a,0x100017c0,ima.cpp,ima.cpp,,engine,identical,?ima_Resume@@YADXZ
+0x10001800,133,a,0x10001800,ima.cpp,ima.cpp,,engine,identical,?ima_PlayMotif@@YADPADD@Z
+0x10001890,24,a,0x10001890,ima.cpp,ima.cpp,,engine,identical,?ima_StopMotif@@YADPAD@Z
+0x100018a8,23,a,0x100018a8,ima.cpp,ima.cpp,,engine,not identical,
+0x100018c0,147,a,0x100018c0,ima.cpp,ima.cpp,,engine,identical,?ima_DestroyAllSongs@@YAXXZ
+0x10001960,36,a,0x10001960,ima.cpp,ima.cpp,,engine,identical,?ima_GetVolume@@YAGXZ
+0x10001990,34,a,0x10001990,ima.cpp,ima.cpp,,engine,identical,?ima_SetVolume@@YAXG@Z
+0x100019c0,141,a,0x100019c0,ima.cpp,ima.cpp,,engine,near,?ima_OnSongEnd@@YAXPAX@Z
+0x10001a50,57,a,0x10001a50,ima.cpp,ima.cpp,,engine,identical,??0CIMAMgr@@QAE@XZ
+0x10001a90,71,a,0x10001a90,ima.cpp,ima.cpp,,engine,identical,??1CIMAMgr@@QAE@XZ
+0x10001ae0,14,a,0x10001ae0,ima.cpp,ima.cpp,,engine,identical,??1?$CIMALinkList@VCSong@@@@QAE@XZ
+0x10001af0,295,a,0x10001af0,ima.cpp,ima.cpp,,engine,near,?CreatePlayList@CPlayListMgr@@QAEPAVCPlayList@@PAD@Z
+0x10001c20,95,a,0x10001c20,ima.cpp,ima.cpp,,engine,identical,?SetSize@?$CMoArray@PAXVDefaultCache@@@@QAEHK@Z
+0x10001c80,146,a,0x10001c80,ima.cpp,ima.cpp,,engine,identical,??1CPlayList@@QAE@XZ
+0x10001d20,39,a,0x10001d20,ima.cpp,ima.cpp,,engine,identical,??1?$CMoArray@PAXVDefaultCache@@@@QAE@XZ
+0x10001d50,415,a,0x10001d50,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?ima_CreateEngine@@YGJPAPAVIAAEngine@@PAVIAANotifySink@@K@Z
+0x10001ef0,261,a,0x10001ef0,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,near,?Init@CIMAMgr@@QAEHPAXHP6AX0@Z1@Z
+0x10002000,16,a,0x10002000,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?SetDataDirectory@CIMAMgr@@QAEHPAD@Z
+0x10002010,192,a,0x10002010,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,not identical,
+0x100020d0,12,a,0x100020d0,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?Term@CIMAMgr@@QAEXXZ
+0x100020dc,148,a,0x100020dc,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,not identical,
+0x10002170,83,a,0x10002170,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?DestroyAllSongs@CIMAMgr@@QAEXXZ
+0x100021d0,96,a,0x100021d0,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?DestroyAllMotifs@CIMAMgr@@QAEXXZ
+0x10002230,162,a,0x10002230,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?CreateSong@CIMAMgr@@QAEPAVCSong@@PAD@Z
+0x100022d2,22,a,0x100022d2,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,not identical,
+0x100022f0,156,a,0x100022f0,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,near,?AddSong@CIMAMgr@@QAEXPAVCSong@@@Z
+0x10002390,135,a,0x10002390,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?GetSong@CIMAMgr@@QAEPAVCSong@@PAD@Z
+0x10002420,52,a,0x10002420,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?PlaySong@CIMAMgr@@QAEHPADHK@Z
+0x10002460,24,a,0x10002460,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?Stop@CIMAMgr@@QAEHK@Z
+0x10002478,41,a,0x10002478,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,not identical,
+0x100024b0,397,a,0x100024b0,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?InitInstruments@CIMAMgr@@QAEHPAD0@Z
+0x10002640,119,a,0x10002640,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?OnSectionEnd@CIMAMgr@@QAEHPAVIAASection@@@Z
+0x100026c0,8,a,0x100026c0,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?OnSectionStart@CIMAMgr@@QAEHPAVIAASection@@@Z
+0x100026d0,120,a,0x100026d0,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?OnMotifEnd@CIMAMgr@@QAEHPAVIAAMotif@@@Z
+0x10002750,15,a,0x10002750,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?GetVolume@CIMAMgr@@QAEGXZ
+0x10002760,31,a,0x10002760,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?SetVolume@CIMAMgr@@QAEHG@Z
+0x10002780,322,a,0x10002780,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,near,?GetMotif@CIMAMgr@@QAEPAVCMotif@@PAD@Z
+0x100028d0,109,a,0x100028d0,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?PlayMotif@CIMAMgr@@QAEHPADH@Z
+0x10002940,14,a,0x10002940,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,?StopMotif@CIMAMgr@@QAEHPAD@Z
+0x1000294e,45,a,0x1000294e,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,not identical,
+0x10002980,36,a,0x10002980,IMAMgr(imamgr.cpp),IMAMgr(imamgr.cpp),,engine,identical,??_GCSong@@UAEPAXI@Z
+0x100029b0,75,a,0x100029b0,IMAMgr(imasink.cpp),IMAMgr(imasink.cpp),,engine,identical,?QueryInterface@CNotifySink@@UAGJABU_GUID@@PAPAX@Z
+0x10002a00,16,a,0x10002a00,IMAMgr(imasink.cpp),IMAMgr(imasink.cpp),,engine,identical,?AddRef@CNotifySink@@UAGKXZ
+0x10002a10,46,a,0x10002a10,IMAMgr(imasink.cpp),IMAMgr(imasink.cpp),,engine,identical,?Release@CNotifySink@@UAGKXZ
+0x10002a40,25,a,0x10002a40,IMAMgr(imasink.cpp),IMAMgr(imasink.cpp),,engine,identical,??0CNotifySink@@QAE@PAVCIMAMgr@@@Z
+0x10002a60,7,a,0x10002a60,IMAMgr(imasink.cpp),IMAMgr(imasink.cpp),,engine,identical,??1CNotifySink@@QAE@XZ
+0x10002a70,34,a,0x10002a70,IMAMgr(imasink.cpp),IMAMgr(imasink.cpp),,engine,identical,?OnSectionEnd@CNotifySink@@UAGJKPAVIAASection@@K@Z
+0x10002aa0,34,a,0x10002aa0,IMAMgr(imasink.cpp),IMAMgr(imasink.cpp),,engine,identical,?OnSectionStart@CNotifySink@@UAGJKPAVIAASection@@K@Z
+0x10002ad0,34,a,0x10002ad0,IMAMgr(imasink.cpp),IMAMgr(imasink.cpp),,engine,identical,?OnMotifEnd@CNotifySink@@UAGJKPAVIAAMotif@@K@Z
+0x10002b00,5,a,0x10002b00,IMAMgr(imasink.cpp),IMAMgr(imasink.cpp),,engine,identical,?OnNotify16@CNotifySink@@UAGJKK@Z
+0x10002b10,5,a,0x10002b10,IMAMgr(imasink.cpp),IMAMgr(imasink.cpp),,engine,identical,?OnNotify03@CNotifySink@@UAGJKKK@Z
+0x10002b20,5,a,0x10002b20,IMAMgr(imasink.cpp),IMAMgr(imasink.cpp),,engine,identical,?OnNotify10@CNotifySink@@UAGJKKKK@Z
+0x10002b30,5,a,0x10002b30,IMAMgr(imasink.cpp),IMAMgr(imasink.cpp),,engine,identical,?OnNotify08@CNotifySink@@UAGJK@Z
+0x10002b40,17,a,0x10002b40,IMAMgr(imasong.cpp),IMAMgr(imasong.cpp),,engine,identical,?Load@CSong@@QAEHPAD@Z
+0x10002b51,81,a,0x10002b51,IMAMgr(imasong.cpp),IMAMgr(imasong.cpp),,engine,not identical,
+0x10002bb0,36,a,0x10002bb0,IMAMgr(imasong.cpp),IMAMgr(imasong.cpp),,engine,identical,?Term@CSong@@QAEXXZ
+0x10002be0,12,a,0x10002be0,IMAMgr(imasong.cpp),IMAMgr(imasong.cpp),,engine,identical,?Play@CSong@@QAEHHK@Z
+0x10002bec,88,a,0x10002bec,IMAMgr(imasong.cpp),IMAMgr(imasong.cpp),,engine,not identical,
+0x10002c50,10,a,0x10002c50,IMAMgr(imasong.cpp),IMAMgr(imasong.cpp),,engine,identical,?Stop@CSong@@QAEHK@Z
+0x10002c5a,84,a,0x10002c5a,IMAMgr(imasong.cpp),IMAMgr(imasong.cpp),,engine,not identical,
+0x10002cb0,143,a,0x10002cb0,crt,crt,,runtime,not identical,
+0x10002d40,21,a,0x10002d40,crt,crt,,runtime,not identical,
+0x10002d60,54,a,0x10002d60,crt,crt,,runtime,not identical,
+0x10002da0,14,a,0x10002da0,crt,crt,,runtime,not identical,
+0x10002db0,16,a,0x10002db0,crt,crt,,runtime,not identical,
+0x10002dc0,54,a,0x10002dc0,crt,crt,,runtime,not identical,
+0x10002e00,7,a,0x10002e00,crt,crt,,runtime,not identical,
+0x10002e10,44,a,0x10002e10,crt,crt,,runtime,not identical,
+0x10002e3c,42,a,0x10002e3c,crt,crt,,runtime,not identical,
+0x10002e70,60,a,0x10002e70,crt,crt,,runtime,not identical,
+0x10002eb0,91,a,0x10002eb0,crt,crt,,runtime,not identical,
+0x10002f10,42,a,0x10002f10,crt,crt,,runtime,not identical,
+0x10002f40,156,a,0x10002f40,crt,crt,,runtime,not identical,
+0x10002fdc,48,a,0x10002fdc,crt,crt,,runtime,not identical,
+0x10003010,129,a,0x10003010,crt,crt,,runtime,not identical,
+0x100030a0,127,a,0x100030a0,crt,crt,,runtime,not identical,
+0x10003120,24,a,0x10003120,crt,crt,,runtime,not identical,
+0x10003138,8,a,0x10003138,crt,crt,,runtime,not identical,
+0x10003140,34,a,0x10003140,crt,crt,,runtime,not identical,
+0x10003162,104,a,0x10003162,crt,crt,,runtime,not identical,
+0x100031ca,35,a,0x100031ca,crt,crt,,runtime,not identical,
+0x100031ed,9,a,0x100031ed,crt,crt,,runtime,not identical,
+0x100031f6,24,a,0x100031f6,crt,crt,,runtime,not identical,
+0x10003210,283,a,0x10003210,crt,crt,,runtime,not identical,
+0x10003330,94,a,0x10003330,crt,crt,,runtime,not identical,
+0x1000338e,79,a,0x1000338e,crt,crt,,runtime,not identical,
+0x100033e0,56,a,0x100033e0,crt,crt,,runtime,not identical,
+0x10003420,104,a,0x10003420,crt,crt,,runtime,not identical,
+0x10003490,48,a,0x10003490,crt,crt,,runtime,not identical,
+0x100034c0,18,a,0x100034c0,crt,crt,,runtime,not identical,
+0x100034e0,15,a,0x100034e0,crt,crt,,runtime,not identical,
+0x100034f0,178,a,0x100034f0,crt,crt,,runtime,not identical,
+0x100035b0,11,a,0x100035b0,crt,crt,,runtime,not identical,
+0x100035c0,11,a,0x100035c0,crt,crt,,runtime,not identical,
+0x100035d0,32,a,0x100035d0,crt,crt,,runtime,not identical,
+0x100035f0,432,a,0x100035f0,crt,crt,,runtime,not identical,
+0x100037a0,99,a,0x100037a0,crt,crt,,runtime,not identical,
+0x10003810,20,a,0x10003810,crt,crt,,runtime,not identical,
+0x10003830,68,a,0x10003830,crt,crt,,runtime,not identical,
+0x10003880,85,a,0x10003880,crt,crt,,runtime,not identical,
+0x100038e0,104,a,0x100038e0,crt,crt,,runtime,not identical,
+0x10003950,205,a,0x10003950,crt,crt,,runtime,not identical,
+0x10003a20,699,a,0x10003a20,crt,crt,,runtime,not identical,
+0x10003ce0,215,a,0x10003ce0,crt,crt,,runtime,not identical,
+0x10003dc0,118,a,0x10003dc0,crt,crt,,runtime,not identical,
+0x10003e36,13,a,0x10003e36,crt,crt,,runtime,not identical,
+0x10003e43,50,a,0x10003e43,crt,crt,,runtime,not identical,
+0x10003e80,22,a,0x10003e80,crt,crt,,runtime,not identical,
+0x10003ea0,137,a,0x10003ea0,crt,crt,,runtime,not identical,
+0x10003f30,183,a,0x10003f30,crt,crt,,runtime,not identical,
+0x10003fe7,13,a,0x10003fe7,crt,crt,,runtime,not identical,
+0x10003ff4,43,a,0x10003ff4,crt,crt,,runtime,not identical,
+0x1000401f,9,a,0x1000401f,crt,crt,,runtime,not identical,
+0x10004028,97,a,0x10004028,crt,crt,,runtime,not identical,
+0x10004090,45,a,0x10004090,crt,crt,,runtime,not identical,
+0x100040c0,475,a,0x100040c0,crt,crt,,runtime,not identical,
+0x1000429b,6,a,0x1000429b,crt,crt,,runtime,not identical,
+0x100042a1,32,a,0x100042a1,crt,crt,,runtime,not identical,
+0x100042d0,74,a,0x100042d0,crt,crt,,runtime,not identical,
+0x1000431a,11,a,0x1000431a,crt,crt,,runtime,not identical,
+0x10004325,32,a,0x10004325,crt,crt,,runtime,not identical,
+0x10004350,37,a,0x10004350,crt,crt,,runtime,not identical,
+0x10004380,76,a,0x10004380,crt,crt,,runtime,not identical,
+0x100043d0,92,a,0x100043d0,crt,crt,,runtime,not identical,
+0x10004430,33,a,0x10004430,crt,crt,,runtime,not identical,
+0x10004460,19,a,0x10004460,crt,crt,,runtime,not identical,
+0x10004480,122,a,0x10004480,crt,crt,,runtime,not identical,
+0x10004500,176,a,0x10004500,crt,crt,,runtime,not identical,
+0x100045b0,74,a,0x100045b0,crt,crt,,runtime,not identical,
+0x100045fa,6,a,0x100045fa,crt,crt,,runtime,not identical,
+0x10004600,39,a,0x10004600,crt,crt,,runtime,not identical,
+0x10004627,23,a,0x10004627,crt,crt,,runtime,not identical,
+0x10004640,65,a,0x10004640,crt,crt,,runtime,not identical,
+0x10004681,6,a,0x10004681,crt,crt,,runtime,not identical,
+0x10004687,39,a,0x10004687,crt,crt,,runtime,not identical,
+0x100046ae,23,a,0x100046ae,crt,crt,,runtime,not identical,
+0x100046d0,524,a,0x100046d0,crt,crt,,runtime,not identical,
+0x100048e0,95,a,0x100048e0,crt,crt,,runtime,not identical,
+0x10004940,238,a,0x10004940,crt,crt,,runtime,not identical,
+0x10004a30,158,a,0x10004a30,crt,crt,,runtime,not identical,
+0x10004ad0,527,a,0x10004ad0,crt,crt,,runtime,not identical,
+0x10004ce0,555,a,0x10004ce0,crt,crt,,runtime,not identical,
+0x10004f10,77,a,0x10004f10,crt,crt,,runtime,not identical,
+0x10004f60,95,a,0x10004f60,crt,crt,,runtime,not identical,
+0x10004fc0,50,a,0x10004fc0,crt,crt,,runtime,not identical,
+0x10005000,474,a,0x10005000,crt,crt,,runtime,not identical,
+0x100051e0,11,a,0x100051e0,crt,crt,,runtime,not identical,
+0x100051f0,342,a,0x100051f0,crt,crt,,runtime,not identical,
+0x10005350,55,a,0x10005350,crt,crt,,runtime,not identical,
+0x10005390,55,a,0x10005390,crt,crt,,runtime,not identical,
+0x100053d0,8,a,0x100053d0,crt,crt,,runtime,not identical,
+0x100053e0,61,a,0x100053e0,crt,crt,,runtime,not identical,
+0x10005420,470,a,0x10005420,crt,crt,,runtime,not identical,
+0x10005600,304,a,0x10005600,crt,crt,,runtime,not identical,
+0x10005730,2438,a,0x10005730,crt,crt,,runtime,not identical,
+0x100060c0,66,a,0x100060c0,crt,crt,,runtime,not identical,
+0x10006110,57,a,0x10006110,crt,crt,,runtime,not identical,
+0x10006150,61,a,0x10006150,crt,crt,,runtime,not identical,
+0x10006190,17,a,0x10006190,crt,crt,,runtime,not identical,
+0x100061b0,18,a,0x100061b0,crt,crt,,runtime,not identical,
+0x100061d0,18,a,0x100061d0,crt,crt,,runtime,not identical,
+0x100061f0,43,a,0x100061f0,crt,crt,,runtime,not identical,
+0x10006220,114,a,0x10006220,crt,crt,,runtime,not identical,
+0x100062a0,118,a,0x100062a0,crt,crt,,runtime,not identical,
+0x10006320,22,a,0x10006320,crt,crt,,runtime,not identical,
+0x10006340,54,a,0x10006340,crt,crt,,runtime,not identical,
+0x10006380,40,a,0x10006380,crt,crt,,runtime,not identical,
+0x100063b0,54,a,0x100063b0,crt,crt,,runtime,not identical,
+0x100063f0,40,a,0x100063f0,crt,crt,,runtime,not identical,
+0x10006420,32,a,0x10006420,crt,crt,,runtime,not identical,
+0x10006440,354,a,0x10006440,crt,crt,,runtime,not identical,
+0x100065b0,91,a,0x100065b0,crt,crt,,runtime,not identical,
+0x10006610,205,a,0x10006610,crt,crt,,runtime,not identical,
+0x100066e0,89,a,0x100066e0,crt,crt,,runtime,not identical,
+0x10006740,83,a,0x10006740,crt,crt,,runtime,not identical,
+0x100067a0,563,a,0x100067a0,crt,crt,,runtime,not identical,
+0x100069e0,370,a,0x100069e0,crt,crt,,runtime,not identical,
+0x10006b60,196,a,0x10006b60,crt,crt,,runtime,not identical,
+0x10006c30,83,a,0x10006c30,crt,crt,,runtime,not identical,
+0x10006c90,17,a,0x10006c90,crt,crt,,runtime,not identical,
+0x10006cb0,13,a,0x10006cb0,crt,crt,,runtime,not identical,
+0x10006cc0,32,a,0x10006cc0,crt,crt,,runtime,not identical,
+0x10006ce0,32,a,0x10006ce0,crt,crt,,runtime,not identical,
+0x10006d00,40,a,0x10006d00,crt,crt,,runtime,not identical,
+0x10006d28,189,a,0x10006d28,crt,crt,,runtime,not identical,
+0x10006de5,27,a,0x10006de5,crt,crt,,runtime,not identical,
+0x10006e00,821,a,0x10006e00,crt,crt,,runtime,not identical,
+0x10007140,171,a,0x10007140,crt,crt,,runtime,not identical,
+0x100071f0,31,a,0x100071f0,crt,crt,,runtime,not identical,
+0x10007210,549,a,0x10007210,crt,crt,,runtime,not identical,
+0x10007440,47,a,0x10007440,crt,crt,,runtime,not identical,
+0x10007470,388,a,0x10007470,crt,crt,,runtime,not identical,
+0x10007600,312,a,0x10007600,crt,crt,,runtime,not identical,
+0x10007740,143,a,0x10007740,crt,crt,,runtime,not identical,
+0x100077d0,254,a,0x100077d0,crt,crt,,runtime,not identical,
+0x100078d0,114,a,0x100078d0,crt,crt,,runtime,not identical,
+0x10007950,128,a,0x10007950,crt,crt,,runtime,not identical,
+0x100079d0,114,a,0x100079d0,crt,crt,,runtime,not identical,
+0x10007a50,521,a,0x10007a50,crt,crt,,runtime,not identical,
+0x10007c60,93,a,0x10007c60,crt,crt,,runtime,not identical,
+0x10007cc0,43,a,0x10007cc0,crt,crt,,runtime,not identical,
+0x10007cf0,188,a,0x10007cf0,crt,crt,,runtime,not identical,
+0x10007db0,20,a,0x10007db0,crt,crt,,runtime,not identical,
+0x10007dd0,108,a,0x10007dd0,crt,crt,,runtime,not identical,
+0x10007e40,114,a,0x10007e40,crt,crt,,runtime,not identical,
+0x10007ec0,104,a,0x10007ec0,crt,crt,,runtime,not identical,
+0x10007f30,117,a,0x10007f30,crt,crt,,runtime,not identical,
+0x10007fb0,525,a,0x10007fb0,crt,crt,,runtime,not identical,
+0x100081c0,63,a,0x100081c0,crt,crt,,runtime,not identical,
+0x10008200,115,a,0x10008200,crt,crt,,runtime,not identical,
+0x10008280,9,a,0x10008280,crt,crt,,runtime,not identical,
+0x10008290,9,a,0x10008290,crt,crt,,runtime,not identical,
+0x100082a0,147,a,0x100082a0,crt,crt,,runtime,not identical,
+0x10008340,73,a,0x10008340,crt,crt,,runtime,not identical,
+0x10008390,101,a,0x10008390,crt,crt,,runtime,not identical,
+0x10008400,34,a,0x10008400,crt,crt,,runtime,not identical,
+0x10008430,147,a,0x10008430,crt,crt,,runtime,not identical,
+0x100084d0,53,a,0x100084d0,crt,crt,,runtime,not identical,
+0x10008510,110,a,0x10008510,crt,crt,,runtime,not identical,
+0x10008580,11,a,0x10008580,crt,crt,,runtime,not identical,
+0x10008590,187,a,0x10008590,crt,crt,,runtime,not identical,
+0x10008650,11,a,0x10008650,crt,crt,,runtime,not identical,
+0x10008660,3,a,0x10008660,crt,crt,,runtime,not identical,
+0x10008670,61,a,0x10008670,crt,crt,,runtime,not identical,
+0x100086b0,101,a,0x100086b0,crt,crt,,runtime,not identical,
+0x10008720,158,a,0x10008720,crt,crt,,runtime,not identical,
+0x100087c0,174,a,0x100087c0,crt,crt,,runtime,not identical,
+0x10008870,881,a,0x10008870,crt,crt,,runtime,not identical,
+0x10008bf0,563,a,0x10008bf0,crt,crt,,runtime,not identical,
+0x10008e30,246,a,0x10008e30,crt,crt,,runtime,not identical,
+0x10008f30,502,a,0x10008f30,crt,crt,,runtime,not identical,
+0x10009130,51,a,0x10009130,crt,crt,,runtime,not identical,
+0x10009170,239,a,0x10009170,crt,crt,,runtime,not identical,
+0x10009260,331,a,0x10009260,crt,crt,,runtime,not identical,
+0x100093b0,102,a,0x100093b0,crt,crt,,runtime,not identical,
+0x10009420,699,a,0x10009420,crt,crt,,runtime,not identical,
+0x100096e0,62,a,0x100096e0,crt,crt,,runtime,not identical,
+0x10009720,56,a,0x10009720,crt,crt,,runtime,not identical,
+0x10009760,58,a,0x10009760,crt,crt,,runtime,not identical,
+0x100097a0,104,a,0x100097a0,crt,crt,,runtime,not identical,
+0x10009810,144,a,0x10009810,crt,crt,,runtime,not identical,
+0x100098a0,51,a,0x100098a0,crt,crt,,runtime,not identical,
+0x100098e0,211,a,0x100098e0,crt,crt,,runtime,not identical,
+0x100099b3,217,a,0x100099b3,crt,crt,,runtime,not identical,
+0x10009a90,208,a,0x10009a90,crt,crt,,runtime,not identical,
+0x10009b60,257,a,0x10009b60,crt,crt,,runtime,not identical,
+0x10009c70,131,a,0x10009c70,crt,crt,,runtime,not identical,
+0x10009cf3,18,a,0x10009cf3,crt,crt,,runtime,not identical,
+0x10009d10,182,a,0x10009d10,crt,crt,,runtime,not identical,
+0x10009dc6,122,a,0x10009dc6,crt,crt,,runtime,not identical,
+0x10009e40,185,a,0x10009e40,crt,crt,,runtime,not identical,
+0x10009ef9,134,a,0x10009ef9,crt,crt,,runtime,not identical,
+0x10009f80,524,a,0x10009f80,crt,crt,,runtime,not identical,
+0x1000a190,6,a,0x1000a190,crt,crt,,runtime,not identical,
+0x1000a1a0,8,a,0x1000a1a0,crt,crt,,runtime,not identical,
+0x1000a1a8,11,a,0x1000a1a8,crt,crt,,runtime,not identical,
+0x1000a1b3,10,a,0x1000a1b3,crt,crt,,runtime,not identical,
+0x1000a1c0,11,a,0x1000a1c0,crt,crt,,runtime,not identical,
+0x1000a1cb,10,a,0x1000a1cb,crt,crt,,runtime,not identical,
+0x1000a1e0,14,a,0x1000a1e0,crt,crt,,runtime,not identical,
+0x1000a1ee,10,a,0x1000a1ee,crt,crt,,runtime,not identical,
+0x1000a200,11,a,0x1000a200,crt,crt,,runtime,not identical,
+0x1000a20b,10,a,0x1000a20b,crt,crt,,runtime,not identical,
