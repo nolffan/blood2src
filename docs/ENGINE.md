@@ -427,7 +427,7 @@ The findings:
 * 0x100307b8 (9,384 bytes) is the changed `d3d_DrawSprite` (ratio
   0.48). It is for the package engine-d3d-changed.
 * The large rows with no partner: 0x1000cae0 (6,096; now written, see
-  "The staging files"), 0x1000e680
+  "The Blood II files of `D3D.REN`"), 0x1000e680
   (5,312; now written), and D3D-N4: 0x10037b60 (7,588) and 0x10039904 (5,900; one
   function with 0x10037b60, now written),
   0x1003b0a0 (4,944), 0x1003c3f0 (5,696) (both now written). D3D-N4 is in the link place
@@ -439,7 +439,7 @@ The findings:
   file.
 * The names of static functions change the code of `icl-3.0` `/Qip`:
   with some names, a static function gets a stack entry, not the
-  register entry. The staging files use names that give the retail
+  register entry. The Blood II files use names that give the retail
   code. These names are not the original names. The cause (shogosrc,
   2026-12-20): with `/Qip`, `icl` does not expand a function, and does
   not give it the register entry, when its name contains one of these
@@ -453,23 +453,49 @@ The findings:
   (`drawgouraud.cpp`) as a function. 0x100378d0 is the same code for the
   lightmapped vertices (`d3d_LightLMPoly`). Both call `sqrt`
   (0x100411b0) and do not use `fsqrt`. Both are identical with
-  `-mGLOB_opt_for_size=1` (see "The staging files").
+  `-mGLOB_opt_for_size=1` (see "The Blood II files of `D3D.REN`").
 
-#### The staging files (engine-d3d-new)
+#### The Blood II files of `D3D.REN` (engine-d3d-new)
 
 The Blood II-only functions are in `src/engine-blood2/d3d/`. The types
 that shogosrc keeps in its `.cpp` files are in the `b2_*.h` headers of
-this directory. Each file includes shogosrc's d3d headers by name (put
-`../shogosrc/src/engine/d3d` on the include path).
+this directory. Each file includes shogosrc's d3d headers by name
+(`D3DRen.dsp` puts `src/engine/d3d` on the include path).
 
-| File | Range | Written | Identical (bytes) | Evidence |
+Since 2026-12-21 these files are in the `D3D.REN` build
+(`src/engine-blood2/projects/D3DRen/D3DRen.dsp`). They replace
+shogosrc's `lmsurfaces.cpp`, `lmworld.cpp` and `lmclip.cpp` (the
+project does not compile these three files), and two functions of
+shogosrc's `drawlightmaps.cpp` and one of `drawgouraud.cpp` (`#ifndef
+BLOOD2` in the shogosrc file; Shogo's build does not change). The
+functions are identical in the linked `D3D.REN` too.
+
+| File | Range | Identical (bytes) | In place of | Evidence |
 |---|---|---|---|---|
-| `lmsurfaces.cpp` | 0x1000c650..0x1000e2b0 | 8 of 8 | 8 (7,263) | `d3d_XFormClipView` (0x1000c840) is identical to shogosrc's `lmsurfaces.cpp`. 0x1000cb80 is the changed `d3d_QueueLightmapPoly`, and it is the only caller of the others (Shogo's `lmsurfaces.cpp` inline functions and loops). |
-| `lmworld_new.cpp` | 0x1000e2b0..0x1000fb40 | 2 of 2 | 1 (5,312) | 0x1000fb40 is identical to shogosrc's `lmworld.cpp` `d3d_FlushLMTexGroups`. 0x1000e2b0 is the changed `d3d_DrawLMTexGroups` (near), and it is the only caller of 0x1000e680, the static `d3d_DrawLMTexGroup` (register entry). Merge with the changed `lmworld.cpp` at the import. |
-| `drawlightmaps_new.cpp` | 0x10037760..0x1003c3f0 | 5 of 5 | 5 (18,944) | `d3d_DrawMultiPassPolies` (0x1003da30, `drawlightmaps.cpp`) is the only caller of the large drawers. 0x10037b60 is the changed `d3d_DrawLMPoly` (Shogo's `lmworld.cpp`), 13,488 bytes. 0x1003b0a0 is the changed `d3d_DrawLMOnlyPoly` (Shogo's `lmclip.cpp`). Merge with the changed `drawlightmaps.cpp` at the import. |
-| `drawpanlmpoly_new.cpp` | 0x1003c3f0..0x1003da30 | 1 of 1 | 1 (5,696) | 0x1003c3f0 is the changed `d3d_DrawPanLMPoly` (Shogo's `drawlightmaps.cpp`). It is separate only for its inline option. Merge with `drawlightmaps_new.cpp` at the import. |
-| `lightlmpoly_new.cpp` | 0x100378d0..0x10037b60 | 1 of 1 | 1 (656) | 0x100378d0 is Shogo's `drawlightmaps.cpp` inline `d3d_LightLMPoly`. In retail it is in the file of `drawlightmaps_new.cpp`. It is separate only for its size option. Merge with `drawlightmaps_new.cpp` at the import. |
-| `drawgouraud_new.cpp` | 0x10009000..0x10009290 | 1 of 1 | 1 (656) | 0x10009000 is Shogo's `drawgouraud.cpp` inline `d3d_LightGouraudPoly`. Merge with the changed `drawgouraud.cpp` at the import. |
+| `lmsurfaces.cpp` | 0x1000c650..0x1000e2b0 | 8 of 8 (7,263) | shogosrc's `lmsurfaces.cpp` | `d3d_XFormClipView` (0x1000c840) is identical to shogosrc's `lmsurfaces.cpp`. 0x1000cb80 is the changed `d3d_QueueLightmapPoly`, and it is the only caller of the others (Shogo's `lmsurfaces.cpp` inline functions and loops). |
+| `lmworld.cpp` | 0x1000e2b0..0x1000fb60 | 2 of 3 (5,344) | shogosrc's `lmworld.cpp` | 0x1000fb40 is `d3d_FlushLMTexGroups`, the same source as shogosrc's (identical). 0x1000e2b0 is the changed `d3d_DrawLMTexGroups` (near), and it is the only caller of 0x1000e680, the static `d3d_DrawLMTexGroup` (register entry). The file also defines `g_pLMClipBuffer`. Shogo's `d3d_DrawLMPoly` of this file is in `drawlightmaps_new.cpp`. |
+| `drawlightmaps_new.cpp` | 0x10037760..0x1003c3f0 | 5 of 5 (18,944) | shogosrc's `lmclip.cpp`, and the `d3d_DrawLMPoly` of `lmworld.cpp` | `d3d_DrawMultiPassPolies` (0x1003da30, shogosrc's `drawlightmaps.cpp`) is the only caller of the large drawers. 0x10037b60 is the changed `d3d_DrawLMPoly` (Shogo's `lmworld.cpp`), 13,488 bytes. 0x1003b0a0 is the changed `d3d_DrawLMOnlyPoly` (Shogo's `lmclip.cpp`). Blood II's clippers are inline functions, thus Shogo's `ClipLMNear` .. `ClipLMFar` are not in the link. |
+| `drawpanlmpoly_new.cpp` | 0x1003c3f0..0x1003da30 | 1 of 1 (5,696) | the `d3d_DrawPanLMPoly` of `drawlightmaps.cpp` | 0x1003c3f0 is the changed `d3d_DrawPanLMPoly`. It is separate only for its inline option. |
+| `lightlmpoly_new.cpp` | 0x100378d0..0x10037b60 | 1 of 1 (656) | the inline `d3d_LightLMPoly` of `drawlightmaps.cpp` | 0x100378d0 is Shogo's inline `d3d_LightLMPoly` as a function. In retail it is in the file of `drawlightmaps_new.cpp`. It is separate only for its size option. |
+| `drawgouraud_new.cpp` | 0x10009000..0x10009290 | 1 of 1 (656) | the inline `d3d_LightGouraudPoly` of `drawgouraud.cpp` | 0x10009000 is Shogo's inline `d3d_LightGouraudPoly` as a function. With `BLOOD2`, shogosrc's `d3d_DrawGouraudPoly` calls it. |
+
+The files are not merged. The options of each file are different (see
+below), and one file cannot give the retail code of all its functions.
+`D3DRen.dsp` gives the options bare on the `# ADD CPP` line of each
+file: `icl` ignores the `-mIPOPT_...` and `-mGLOB_...` options in
+`/Qoption`.
+
+Three names in the Blood II files are shogosrc's names of out-of-line
+copies in other objects of the link:
+
+* `sb_Allocate` (0x10008ec0): `d3d_QueueTexturePass` calls the
+  out-of-line copy. The link takes the copy (COMDAT) of
+  `drawoverlays.obj`.
+* `d3d_ProjectTLVert` (0x1000aaf0, shogosrc's `drawlinesystem.cpp`):
+  the inline clippers of `b2_lmclip.h` call it (`d3d_ProjectClipVert`
+  there is a cast to its `TLVertex`, which has the layout of
+  `ClipVert`).
+* `d3d_GetPolyVertices` (0x10008f20; shogosrc's `drawworldmodel.cpp`).
 
 The size option: `/O1` gives `mcpcom` the option
 `-mGLOB_opt_for_size=100`. With this value, `icl` makes an ebp frame
@@ -480,7 +506,7 @@ slot in the frame. The value 1 gives the retail code. The value 0
 Thus `lightlmpoly_new.cpp` and `drawgouraud_new.cpp` use
 `-mGLOB_opt_for_size=1`. But `d3d_DrawLMPoly`, in the same retail file
 as `d3d_LightLMPoly`, has the ebp frame of the value 100. Thus
-`d3d_LightLMPoly` is in a separate staging file. `#pragma optimize`
+`d3d_LightLMPoly` is in a separate file. `#pragma optimize`
 does not change the result. A possible cause: Blood II compiled
 `D3D.REN` with profile feedback, and the profile made `icl` optimize the
 hot functions for speed (the link order agrees). This is not proved.
@@ -489,7 +515,7 @@ The register entries: in retail, the calls of extern functions in the
 same file (for example `d3d_TransformToView`, `d3d_LightLMPoly`,
 `d3d_SetPolyLMTexture`) push the arguments. Only the static functions
 have a /Qip register entry. Our `icl` gives a register entry to an
-extern function that has a caller in the same file. The staging files
+extern function that has a caller in the same file. The Blood II files
 prevent this with `STACK_ENTRY_ONLY` (takes the address of a parameter)
 where it does not change the code, or else with a call through a
 constant function pointer (`drawlightmaps_new.cpp`). This also agrees
@@ -503,7 +529,7 @@ static functions. With the default total, `icl` stops before the far
 clipper. With `-mIPOPT_inline_max_total_stats=2700` it expands the
 retail set (3000 is too large). Also, the out-of-line
 `d3d_QueueTexturePass` (0x1000c650) calls the out-of-line `sb_Allocate`
-(0x10008ec0), but the inline copy expands it. Thus the staging file
+(0x10008ec0), but the inline copy expands it. Thus the file
 has `sb_Allocate` as a function and `sb_AllocateInline` as the inline
 function. Both results agree with profile feedback: `icl` expanded the
 hot path (no clip planes) and not the cold path (clip planes).
@@ -530,7 +556,7 @@ function with a console print (see `docs/RETAIL_BUGS.md`). It expands
 `d3d_XFormClipLM` once and calls the array constructor of `LMVert`.
 This is the retail code only with a total of 1,700 to 2,000. One file
 cannot give the totals of `d3d_DrawLMPoly`, `d3d_DrawLMOnlyPoly` and
-`d3d_DrawPanLMPoly`. Thus `d3d_DrawPanLMPoly` is in the separate staging
+`d3d_DrawPanLMPoly`. Thus `d3d_DrawPanLMPoly` is in the separate
 file `drawpanlmpoly_new.cpp`, and the inline functions of `LMVert` are
 in the shared header `b2_lmvclip.h`. Two causes are possible. Blood II
 compiled `D3D.REN` with profile feedback (as above), or the three
@@ -547,18 +573,21 @@ identical (before: near, 3 instructions). The same change can help
 shogosrc's `d3d_DrawPanLMPoly` and `d3d_DrawMultiPassPolies` (near in
 `d3d_BindTexture`).
 
-`progress/engine-blood2/d3d-new.csv` has one row for each function
-(address, size, file, symbol, status). `build/score_d3d_new.py <objdir>`
-scores the rows with `ext/tools/fndiff.py` at the retail address. To
-compile, use `icl-3.0` with `/O1 /Qip /D B2_D3D_STAGING` and the
-per-file flags of the script: `lmsurfaces.cpp`
-`-mIPOPT_inline_max_total_stats=2700`, `lmworld_new.cpp`
-`-mIPOPT_inline_max_total_stats=2500` (2,300 to 2,600), `drawlightmaps_new.cpp`
-`-mIPOPT_inline_max_total_stats=2500` (2,500 to 2,600 give the same
-code), `drawpanlmpoly_new.cpp` `-mIPOPT_inline_max_total_stats=2000`
-(1,700 to 2,000), `lightlmpoly_new.cpp` and `drawgouraud_new.cpp`
-`-mIPOPT_inline_max_stats=4 -mGLOB_opt_for_size=1`. No staging file
-has a stand-in caller now.
+`progress/engine-blood2/d3d-new.csv` has one row for each Blood II-only
+function (address, size, file, symbol, status). The scoreboard
+(`build/progress.sh`) scores them in the linked `D3D.REN`.
+`build/score_d3d_new.py [objdir]` scores only these rows, object by
+object, with `ext/tools/fndiff.py` at the retail address (the objects
+of `build/compile.sh D3DRen`; faster when only these files change). All
+the files compile with `/O1 /Qip` and these options (`D3DRen.dsp`):
+`lmsurfaces.cpp` `-mIPOPT_inline_max_total_stats=2700`, `lmworld.cpp`
+`-mIPOPT_inline_max_total_stats=2500` (2,300 to 2,600),
+`drawlightmaps_new.cpp` `-mIPOPT_inline_max_total_stats=2500` (2,500 to
+2,600 give the same code), `drawpanlmpoly_new.cpp`
+`-mIPOPT_inline_max_total_stats=2000` (1,700 to 2,000),
+`lightlmpoly_new.cpp` and `drawgouraud_new.cpp`
+`-mIPOPT_inline_max_stats=4 -mGLOB_opt_for_size=1`. No file has a
+stand-in function or a staging define (`B2_D3D_STAGING` is gone).
 
 0x1000cae0 is not one function of 6,096 bytes. It is a static function
 of 160 bytes (`d3d_SetTLVertsLMUV`, the same code as 0x1000ca40) and
@@ -575,11 +604,12 @@ retail does. `d3d_DrawLMTexGroups` (0x1000e2b0) is near: the code has
 the same shape, but pNext is not in a register. Shogo's copy is also a
 near.
 
-`SharedTexture` is now in `b2_lmclip.h` for all the staging files
+`SharedTexture` is now in `b2_lmclip.h` for all the Blood II files
 (`m_pRenderData` at +0x08, the group table at +0x18, `m_bTranslucent`
 at +0x30).
 
-All the large Blood II-only rows are written.
+All the large Blood II-only rows are written, and they are in the
+build.
 
 ### `CLIENT.EXE`: no new code
 
@@ -683,18 +713,25 @@ in headers that our projects give with `/FI`
 |---|---|--:|--:|--:|--:|--:|
 | `CLIENT.EXE` | VC5 SP3 `/O2 /G5` | 1,823 | 341 | 25 | 18 | 51.5% |
 | `SERVER.DLL` | VC5 SP3 `/O1 /G5` | 1,205 | 165 | 6 | 16 | 62.8% |
-| `D3D.REN` | `icl-3.0` `/O1` | 230 | 74 | 58 | 21 | 15.0% |
+| `D3D.REN` | `icl-3.0` `/O1` | 245 | 72 | 41 | 12 | 29.1% |
 | `SOFT.REN` | `icl-3.0` `/O2` | 216 | 65 | 20 | 8 | 22.7% |
 | `SOFTSND.DLL` | VC5 SP3 `/O2` | 42 | 21 | 0 | 12 | 23.6% |
 | `IMA.DLL` | VC5 SP3 `/O2` | 67 | 6 | 0 | 0 | 80.1% |
 | `LAUNCH.DLL` | VC5 SP3 Debug | 16 | 9 | 16 | 0 | 28.5% |
 
-`D3D.REN` has Shogo's form of the functions that Blood II changed. The
-staging files (`src/engine-blood2/d3d/`, "The staging files") will
-replace them: `d3d_QueueLightmapPoly` and `d3d_DrawLMPoly`
-(`drawlightmaps.cpp`), the `lmsurfaces.cpp` functions, and the not
-written blocks of that section. Until then, `D3D.REN` has 58 unwritten
-functions (most of them the Blood II-only code).
+`D3D.REN` has Blood II's form of the lightmapped world (2026-12-21):
+the files of `src/engine-blood2/d3d/` ("The Blood II files of
+`D3D.REN`") replace Shogo's `lmsurfaces.cpp`, `lmworld.cpp`, `lmclip.cpp`
+and some functions of `drawlightmaps.cpp` and `drawgouraud.cpp`. Before
+this change the score was 230 identical, 74 near, 58 unwritten, 21
+unplaced, 15.0% (38,805 bytes); now 76,804 bytes are identical. The
+scoreboard lost two rows of 16 bytes (`sub_1000cad0`,
+`sub_1000cb70`). They were not functions: the old function list cut
+0x1000ca40 and 0x1000cae0 (160 bytes each) into 144 and 16 bytes, and
+it paired the last 16 bytes with a static initializer of the same
+bytes. Now the two functions are identical with all their 160 bytes.
+The other functions of `D3D.REN` keep Shogo's form of the functions
+that Blood II changed (near).
 
 ### Open work after the import
 
@@ -720,10 +757,13 @@ functions (most of them the Blood II-only code).
   `d3d_TransformNode` have the same jumps as ours, and the main parts
   of `d3d_DrawSkyPoly` and `d3d_DrawGouraudPoly` are identical. Keep
   the `<` form.
-* When the staging files go into `D3DRen.dsp`: `icl` ignores the
-  `-mIPOPT_...` options in `/Qoption`. Write them bare on the
-  `# ADD CPP` line of each file (`-mIPOPT_inline_max_total_stats`,
-  `-mGLOB_opt_for_size`; see the docstring of `build/score_d3d_new.py`).
+* `icl` ignores the `-mIPOPT_...` and `-mGLOB_...` options in
+  `/Qoption`. `D3DRen.dsp` writes them bare on the `# ADD CPP` line of
+  each file (`-mIPOPT_inline_max_total_stats`, `-mGLOB_opt_for_size`),
+  and `build/build.mk` gives them to `icl` as they are. Do the same for
+  a new file of `src/engine-blood2/d3d/`.
+* `d3d_DrawLMTexGroups` (0x1000e2b0, `src/engine-blood2/d3d/lmworld.cpp`)
+  is near (registers).
 
 #### For the next synchronization with shogosrc
 
@@ -824,7 +864,7 @@ These packages do not need shogosrc's code. Write them in
 | Package | Files | Bytes | Note |
 |---|---|--:|---|
 | engine-client-new | The c functions of `CLIENT.EXE` (the table above) | 0 | Done (2026-12-20). No new code: all c rows are Shogo functions. The package gave four fragments for shogosrc's files (`src/engine-blood2/`). |
-| engine-d3d-new | D3D-N1 to D3D-N5, and the c runs of `D3D.REN` | 86,219 (about 51 KB truly new) | `icl-3.0` `/O1` `/Qip`. The largest part of new code. Started: 4 staging files, 13 functions identical and 1 near (see "The staging files"). |
+| engine-d3d-new | D3D-N1 to D3D-N5, and the c runs of `D3D.REN` | 86,219 (about 51 KB truly new) | `icl-3.0` `/O1` `/Qip`. The largest part of new code. Done for the large rows (2026-12-21): 6 files in the build, 17 functions identical and 1 near (`d3d_DrawLMTexGroups`); see "The Blood II files of `D3D.REN`". |
 | engine-softsnd | `softsnd.cpp` changes | 5,400 | Small; shogosrc has the file. |
 
 ### After the import

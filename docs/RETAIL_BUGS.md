@@ -145,7 +145,7 @@ damages the stack. Shogo has the same mistake (a 64-entry array in
 `d3d_DrawLMPoly`). The function must limit the count to the size of the
 array, or draw the polygon without the lightmap.
 
-Not fixed yet: the engine staging files are not in the build.
+Not fixed yet: our function is in the D3D.REN build as in retail. The modern build does not change it yet.
 
 ### A world polygon with more than 64 vertices overflows the stack in the multi-pass lightmaps
 
@@ -161,7 +161,7 @@ past the array and damages the stack. Shogo has the same mistake (its
 `drawlightmaps.cpp`). The functions must limit the count to the size
 of the array.
 
-Not fixed yet: the engine staging files are not in the build.
+Not fixed yet: our function is in the D3D.REN build as in retail. The modern build does not change it yet.
 
 ### The renderer writes a console line for each polygon of a pan texture surface
 
@@ -173,4 +173,4 @@ and the four pan texture values. This is probably debug code. A level
 with many pan texture polygons fills the console and makes the frame
 slower. The function must not print the values.
 
-Not fixed yet: the engine staging files are not in the build.
+Not fixed yet: our function is in the D3D.REN build as in retail. The modern build does not change it yet.

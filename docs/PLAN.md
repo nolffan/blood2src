@@ -295,8 +295,9 @@ Write Blood II's form of `launch.cpp` (with `#ifdef BLOOD2`), then ship
 it.
 
 Next: the Blood II forms of the near functions (the packages of
-`docs/ENGINE.md`, "After the import"), and the staging files of
-`D3D.REN` in place of Shogo's forms.
+`docs/ENGINE.md`, "After the import"). The Blood II-only functions of
+`D3D.REN` (`src/engine-blood2/d3d/`) are in the build in place of
+Shogo's forms (2026-12-21).
 
 ### 6. launcher
 
