@@ -639,7 +639,11 @@ void cm_TagUsedTextures(CClientMgr *pClientMgr)
 	DLink *pCur, *pListHead;
 	MainWorld *pWorld;
 	DDWORD i;
+#ifndef BLOOD2	// Blood II: i for the global pans too (blood2src)
+#line 642
 	int j;
+#endif
+#line 643
 
 	// The textures of the world.
 	if (pClientMgr->m_pCurShell && (pWorld = pClientMgr->m_pCurShell->m_pWorld))
@@ -683,10 +687,20 @@ void cm_TagUsedTextures(CClientMgr *pClientMgr)
 	if (g_RenderStruct.m_Data3C)
 	{
 		TagTexture((SharedTexture*)g_RenderStruct.m_DataDC);
+#ifdef BLOOD2	// Blood II: an unsigned index (jb, not jl; Client 0x402190; blood2src)
+#line 686
+		for (i=0; i < NUM_GLOBALPANS; i++)
+		{
+			TagTexture(((GlobalPanInfo*)&g_RenderStruct.m_pWorld)[i].m_pTexture);
+		}
+#else
+#line 686
 		for (j=0; j < NUM_GLOBALPANS; j++)
 		{
 			TagTexture(((GlobalPanInfo*)&g_RenderStruct.m_pWorld)[j].m_pTexture);
 		}
+#endif
+#line 690
 	}
 }
 
