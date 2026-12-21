@@ -8,6 +8,7 @@ build never uses them. The legacy build stays the retail game.
 | Directory | What | Used by |
 |---|---|---|
 | `launcher/` | the entry points of `Blood2Launcher.exe` (the launcher), `Blood2.exe` and `Blood2NM.exe` (Blood II and The Nightmare Levels directly, as if Launch had been clicked): `b1_entry.cpp`, compiled three times; `b1_launch.h`, the start of the game and the wait for it (B-1); `bb07_cfgvalue.h`, the launcher's reads of `autoexec.cfg` (B-B07) | `build/build.mk`; `src/Blood2/Launcher/launcher.cpp`, `dlgdisplay.cpp` |
+| `smackw32/` | `smackw32.dll`, a Smacker player on FFmpeg in place of RAD's (M-13): `m13_smackw32.c`, `m13_smackw32.def`. They come from shogosrc's `src/modern/smackw32/` without change (the same engine, `de_smacker.cpp`). Make changes in shogosrc first, then copy the files here | `build/ext.sh` |
 
 ## Rules
 
