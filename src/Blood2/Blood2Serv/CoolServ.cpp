@@ -90,6 +90,24 @@ BOOL CCoolServApp::InitInstance()
 	// Get our instance handle...
 
 	g_hInst = AfxGetInstanceHandle();
+#ifdef BLOOD2SRC_MODERN
+
+	// B-2 (docs/MODERN.md): the server's files (its .cfg file, server.dll,
+	// the archives, the engine's files) have paths relative to the current
+	// directory. Make it the directory of BLOOD2SV.EXE or B2NMSRV.EXE, also
+	// when it starts from another one. (shogosrc's ShogoSrv.exe does the
+	// same, its M-3.)
+	{
+		char sDir[MAX_PATH];
+		DWORD nLen = GetModuleFileName(NULL, sDir, sizeof(sDir));
+		char* pSlash = (nLen > 0 && nLen < sizeof(sDir)) ? strrchr(sDir, '\\') : NULL;
+		if (pSlash)
+		{
+			pSlash[1] = '\0';
+			SetCurrentDirectory(sDir);
+		}
+	}
+#endif
 
 	char *pDLLName = "server.dll";
 	int i;
@@ -126,7 +144,14 @@ BOOL CCoolServApp::InitInstance()
 	BOOL bNoDlgs = FALSE;
 
 	char sCmdLine[256];
+#ifdef BLOOD2SRC_MODERN
+	// B-B10 (docs/MODERN.md): a longer command line is cut, not copied
+	// past the end of sCmdLine
+	strncpy(sCmdLine, theApp.m_lpCmdLine, sizeof(sCmdLine) - 1);
+	sCmdLine[sizeof(sCmdLine) - 1] = '\0';
+#else
 	strcpy(sCmdLine, theApp.m_lpCmdLine);
+#endif
 	strupr(sCmdLine);
 
 	if (strlen(sCmdLine) > 0 && strstr(sCmdLine, "-GO"))
