@@ -357,6 +357,7 @@ SOURCE=..\..\..\engine\shared\shellbind.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\client\shellnet.cpp
+# ADD CPP /FI"..\..\engine-blood2\shared\shellnet_b2.h"
 # End Source File
 # Begin Source File
 

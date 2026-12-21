@@ -127,6 +127,7 @@ SOURCE=..\..\..\engine\shared\ftclient.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\ftserv.cpp
+# ADD CPP /FI"..\..\engine-blood2\shared\ftserv_b2.h"
 # End Source File
 # Begin Source File
 
@@ -212,6 +213,7 @@ SOURCE=..\..\..\engine\shared\s_concommand.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\s_net.cpp
+# ADD CPP /FI"..\..\engine-blood2\shared\s_net_b2.h"
 # End Source File
 # Begin Source File
 

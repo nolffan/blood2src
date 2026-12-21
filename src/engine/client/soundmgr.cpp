@@ -1586,9 +1586,16 @@ DRESULT CSoundMgr::SetListener(BOOL bListenerInClient, DVector *pPos, DVector *p
 		// The up vector is the cross product of the right and forward vectors.
 		if (pForward && pRight)
 		{
+#ifdef BLOOD2	// Blood II: VEC_CROSS, identical (Client 0x463150; blood2src)
+#line 1589
+			VEC_CROSS(m_vListenerUp, *pForward, *pRight);
+#else
+#line 1589
 			m_vListenerUp.x = pForward->z * (pRight->y) - pForward->y * pRight->z;
 			m_vListenerUp.y = pRight->z * pForward->x - pForward->z * (pRight->x);
 			m_vListenerUp.z = pForward->y * pRight->x - pForward->x * (pRight->y);
+#endif
+#line 1592
 		}
 	}
 

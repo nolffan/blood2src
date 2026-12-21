@@ -14,9 +14,11 @@
 //              si_AnyPointBehind (SERVER.DLL 0x1002379f) loads the y and
 //              z products of the dot product in the other order (a tie,
 //              progress/COMPILERS.md "Ties: the count of
-//              declarations"). 2, 3, 10 or 11 unused declarations before
-//              the includes make it identical again (tested 0 to 16).
-//              The other identical functions of the file stay identical.
+//              declarations"). 2 declarations made it identical. After
+//              the synchronization to 619bae6 (GetGuid in netmgr.h),
+//              0, 7, 8, 15, 16, 24, 32, 40 or 48 make it and
+//              si_AnyPointInFront (0x10023756) identical (tested 0 to
+//              16, 24, 32, 40, 48).
 //
 //------------------------------------------------------------------
 
@@ -25,3 +27,9 @@
 // declarations than this source.
 extern int blood2src_pre0;
 extern int blood2src_pre1;
+extern int blood2src_pre2;
+extern int blood2src_pre3;
+extern int blood2src_pre4;
+extern int blood2src_pre5;
+extern int blood2src_pre6;
+extern int blood2src_pre7;

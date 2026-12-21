@@ -4423,6 +4423,17 @@ void ci_SetupSurfaceFunctions(ClientDE *pClientDE)
 // the float forms), ?:, ret set then set again.
 HDECOLOR ci_CreateColor(float r, float g, float b, DBOOL bTransparent)
 {
+#ifdef BLOOD2	// Blood II: the form before shogosrc 24d83a2 (the ties of 0x40bfe0 and 0x40de60; blood2src)
+#line 4426
+	HDECOLOR ret;
+
+	ret = (((DDWORD)(r * 255.0f) << 8) | (DDWORD)(g * 255.0f)) << 8 | (DDWORD)(b * 255.0f);
+	if (bTransparent)
+		ret |= 0x80000000;
+
+	return ret;
+#else
+#line 4426
 	DDWORD ir, ig, ib, ret;
 
 	ir = (DDWORD)(r * 255.0f);
@@ -4433,6 +4444,8 @@ HDECOLOR ci_CreateColor(float r, float g, float b, DBOOL bTransparent)
 	else
 		ret = SETRGB(ir, ig, ib);
 	return ret;
+#endif
+#line 4436
 }
 
 
@@ -5505,6 +5518,14 @@ BOOL cis_BackupAll()
 }
 
 
+#ifdef BLOOD2	// RETAIL: unused declarations, the tie of cis_Backup (Client 0x40de60; blood2src)
+extern int blood2src_mid0;
+extern int blood2src_mid1;
+extern int blood2src_mid2;
+extern int blood2src_mid3;
+extern int blood2src_mid4;
+#endif
+#line 5521
 // Copy the buffer of a surface to system memory. Client 0x40d820.
 BOOL cis_Backup(CisSurface *pSurface)
 {
