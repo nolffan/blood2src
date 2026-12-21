@@ -56,3 +56,75 @@ REFERENCE_GAME = [("CSHELL.dll", "CShell.dll", "BLOOD2P2.REZ"),
 
 # The modern build's replacements (none yet: docs/MODERN.md).
 OPEN_RUNTIME = []
+
+# --- the public archive's install scripts (build/mkinstall.py) ------------
+# The game's data is copied out of the player's own images of the two discs,
+# Blood II (Europe) and The Nightmare Levels (Europe), by
+# build/game-scripts/linux-install.sh, windows-install.ps1 and
+# mac-install.command, with the list that build/mkinstall.py writes from
+# build/retail-files.txt (each file is on a disc in one piece: "W copy").
+# The Nightmare Levels' disc has Blood II's last update, 2.1, already
+# (docs/PLAN.md, "The retail game"), thus the scripts ask for the two discs
+# only, and assets/ holds no data of an update. Each script also has the
+# modes --prepare and --verify (docs/INSTALL.md, "Manual install").
+#
+# INSTALL_SETS: the sets of discs that the scripts install from, with the
+# ids of build/retail-files.txt's D lines. INSTALL_SECTORS: the number of
+# sectors of each disc's redump dump (redump's "Sectors"). The scripts find
+# an image by the size and the SHA-256 of its .iso (2048 bytes a sector):
+# the size is this number of sectors, the SHA-256 is the .iso's line in
+# isos/SHA256SUMS. (A D line of build/retail-files.txt gives the ISO 9660
+# volume only, which is shorter than the dump.)
+INSTALL_SETS = [("Europe", ["b2", "nm"])]
+INSTALL_SECTORS = {"b2": 335561, "nm": 275128}
+# INSTALL_TAG is the word in the scripts' data markers
+# (__BLOOD2_INSTALL_DATA__, #__BLOOD2_PS__, BLOOD2INSTALL);
+# INSTALL_BAT_HEADER is the .bat's header. The .bat gives the mode to the
+# PowerShell in BLOOD2SRC_MODE, not as an argument: `powershell -File` reads
+# `--prepare` as the name of a parameter.
+INSTALL_TAG = "BLOOD2"
+INSTALL_BAT_HEADER = r"""@echo off
+rem windows-install.bat -- install the game data from your Blood II discs.
+rem
+rem   Drop the images of the two discs -- Blood II: The Chosen (Europe) and
+rem   The Nightmare Levels (Europe) -- onto this file, or put them in this
+rem   folder or the one above it and double-click it. The Nightmare Levels'
+rem   disc has Blood II's 2.1 update: you need no update. An image is a plain
+rem   .iso, a raw .bin (or its .cue), or a .zip that holds the .bin; a .bin
+rem   or .zip is first converted to a temporary .iso in this folder (up to
+rem   0.7 GB a disc, removed at the end).
+rem
+rem   windows-install.bat --prepare   prepares the retail files that you
+rem                                   copied here yourself: zeros over the
+rem                                   retail game DLLs in the .rez archives
+rem   windows-install.bat --verify    checks the retail files here against
+rem                                   RETAIL.sha256
+rem
+rem It checks each image's SHA-256, copies the game's data out of them into
+rem this folder and checks every file it writes. Then it does what
+rem --prepare and --verify do. Nothing is installed or run from them. In the
+rem legacy build it then registers the game as the two setups did (the
+rem registry values the retail launcher reads). The modern build writes
+rem nothing to the registry: its programs need nothing there.
+setlocal
+set "BLOOD2SRC_SELF=%~f0"
+set "BLOOD2SRC_PS1=%TEMP%\blood2-install-%RANDOM%%RANDOM%.ps1"
+set "BLOOD2SRC_MODE=install"
+if /i "%~1"=="--prepare" set "BLOOD2SRC_MODE=prepare"
+if /i "%~1"=="--verify" set "BLOOD2SRC_MODE=verify"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$t=[IO.File]::ReadAllText($env:BLOOD2SRC_SELF); $m='#'+'__BLOOD2_PS__'; $a=$t.IndexOf($m); $b=$t.IndexOf($m,$a+1); [IO.File]::WriteAllText($env:BLOOD2SRC_PS1,$t.Substring($a,$b-$a))"
+if errorlevel 1 goto failed
+if not "%BLOOD2SRC_MODE%"=="install" goto mode
+powershell -NoProfile -ExecutionPolicy Bypass -File "%BLOOD2SRC_PS1%" "%~f0" %*
+goto ran
+:mode
+powershell -NoProfile -ExecutionPolicy Bypass -File "%BLOOD2SRC_PS1%" "%~f0"
+:ran
+set "BLOOD2SRC_RC=%errorlevel%"
+del "%BLOOD2SRC_PS1%" 2>nul
+pause
+exit /b %BLOOD2SRC_RC%
+:failed
+echo Could not start PowerShell.
+pause
+exit /b 1"""
