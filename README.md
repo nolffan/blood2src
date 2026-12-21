@@ -65,10 +65,10 @@ code, by size, those functions make up.
 
 | Binary | | Byte-identical functions | Byte-identical code | | Unwritten | Unplaced |
 |---|---|--:|--:|---|--:|--:|
-| `CLIENT.EXE` | the engine | 1,873 / 2,255 | 243,917 / 422,568 bytes | `███████████░░░░░░░░░` 57.7% | 22 | 13 |
-| `SERVER.DLL` | the engine's server | 1,241 / 1,413 | 120,862 / 176,613 bytes | `█████████████░░░░░░░` 68.4% | 6 | 19 |
+| `CLIENT.EXE` | the engine | 1,875 / 2,255 | 243,979 / 422,568 bytes | `███████████░░░░░░░░░` 57.7% | 22 | 13 |
+| `SERVER.DLL` | the engine's server | 1,242 / 1,413 | 120,890 / 176,613 bytes | `█████████████░░░░░░░` 68.4% | 6 | 19 |
 | `D3D.REN` | the Direct3D renderer | 246 / 362 | 78,260 / 263,919 bytes | `█████░░░░░░░░░░░░░░░` 29.6% | 41 | 13 |
-| `SOFT.REN` | the software renderer | 219 / 309 | 36,838 / 161,639 bytes | `████░░░░░░░░░░░░░░░░` 22.7% | 18 | 6 |
+| `SOFT.REN` | the software renderer | 223 / 309 | 37,078 / 161,639 bytes | `████░░░░░░░░░░░░░░░░` 22.9% | 18 | 6 |
 | `SOFTSND.DLL` | the software sound driver | 42 / 71 | 2,479 / 10,508 bytes | `████░░░░░░░░░░░░░░░░` 23.5% | 0 | 11 |
 | `IMA.DLL` | the music driver (Interactive Music Architecture) | 69 / 77 | 5,825 / 6,751 bytes | `█████████████████░░░` 86.2% | 0 | 0 |
 | `LAUNCH.DLL` | the launcher's command-line DLL | 28 / 28 | 6,051 / 6,051 bytes | `████████████████████` 100.0% | 0 | 0 |
@@ -76,16 +76,16 @@ code, by size, those functions make up.
 | `BLOOD2SV.EXE` | the dedicated server | 190 / 216 | 31,587 / 31,889 bytes | `███████████████████░` 99.0% | 0 | 0 |
 | `B2NMSRV.EXE` | the dedicated server (The Nightmare Levels) | 189 / 215 | 31,796 / 32,098 bytes | `███████████████████░` 99.0% | 0 | 0 |
 | `AUTORUN.EXE` | the disc's autorun menu | 10 / 10 | 2,261 / 2,261 bytes | `████████████████████` 100.0% | 0 | 0 |
-| `CShell.dll` | the game: client | 1,445 / 1,460 | 608,897 / 609,252 bytes | `███████████████████░` 99.9% | 0 | 0 |
-| `Object.lto` | the game: server objects | 2,579 / 3,168 | 640,623 / 656,190 bytes | `███████████████████░` 97.6% | 0 | 0 |
-| `NMCShell.dll` | The Nightmare Levels: client | 1,444 / 1,459 | 624,924 / 625,279 bytes | `███████████████████░` 99.9% | 0 | 0 |
-| `NMObject.lto` | The Nightmare Levels: server objects | 2,669 / 3,285 | 662,363 / 678,677 bytes | `███████████████████░` 97.5% | 0 | 2 |
+| `CShell.dll` | the game: client | 1,448 / 1,460 | 608,951 / 609,252 bytes | `███████████████████░` 99.9% | 0 | 0 |
+| `Object.lto` | the game: server objects | 2,619 / 3,168 | 641,799 / 656,190 bytes | `███████████████████░` 97.8% | 0 | 0 |
+| `NMCShell.dll` | The Nightmare Levels: client | 1,447 / 1,459 | 624,978 / 625,279 bytes | `███████████████████░` 99.9% | 0 | 0 |
+| `NMObject.lto` | The Nightmare Levels: server objects | 2,707 / 3,285 | 663,479 / 678,677 bytes | `███████████████████░` 97.7% | 0 | 2 |
 | `DE_MSG.DLL` | the engine's messages, not in the total | 8 / 8 resources | 3,322 / 3,322 bytes | `████████████████████` 100.0% | 0 | -- |
 | `CRes.dll` | the game's client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `SRes.dll` | the game's server resources (a copy of CRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMCRes.dll` | The Nightmare Levels' client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMSRes.dll` | The Nightmare Levels' server resources (a copy of NMCRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **12,428 / 14,541** | **3,133,462 / 3,720,858 bytes** | `████████████████░░░░` **84.2%** | **87** | **64** |
+| **All** | | **12,519 / 14,541** | **3,136,192 / 3,720,858 bytes** | `████████████████░░░░` **84.2%** | **87** | **64** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `progress/identical.txt`, and
