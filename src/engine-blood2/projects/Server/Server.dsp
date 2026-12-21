@@ -91,6 +91,7 @@ SOURCE=..\..\..\engine\shared\de_file.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\de_mainworld.cpp
+# ADD CPP /FI"..\..\engine-blood2\shared\de_mainworld_b2.h"
 # End Source File
 # Begin Source File
 
@@ -170,6 +171,7 @@ SOURCE=..\..\..\engine\shared\lasm.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\lmessage.cpp
+# ADD CPP /FI"..\..\engine-blood2\shared\lmessage_b2.h"
 # End Source File
 # Begin Source File
 

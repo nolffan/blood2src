@@ -5510,9 +5510,6 @@ BOOL cis_BackupAll()
 #ifdef BLOOD2	// RETAIL: unused declarations, the tie of cis_Backup (Client 0x40de60; blood2src)
 extern int blood2src_mid0;
 extern int blood2src_mid1;
-extern int blood2src_mid2;
-extern int blood2src_mid3;
-extern int blood2src_mid4;
 #endif
 #line 5510
 // Copy the buffer of a surface to system memory. Client 0x40d820.

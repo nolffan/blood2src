@@ -1083,6 +1083,11 @@ void ic_ReadCompPos(CPacket *pPacket, DVector *pPos, MainWorld *pWorld)
 
 // Client inline, server 0x1000ff80. The forward vector from the first 3
 // bytes, and an up vector at right angles to it.
+#if defined(BLOOD2) && defined(LT_SERVER_BUILD)	// RETAIL: unused declarations, the tie of ic_UncompressSuperRotation (server 0x10010095; blood2src)
+extern int blood2src_mid0;
+extern int blood2src_mid1;
+#endif
+#line 1086
 inline void ic_UncompressSuperRotation(char *bytes, DVector *pUp, DVector *pForward)
 {
 	float t;
@@ -1462,6 +1467,13 @@ BOOL ic_IsFileInList(FileEntry *pList, char *pName);
 // full name from m_pBaseFilename (server worse); (char*)pEntry +
 // sizeof(FileEntry) for the base name (no change); the m_Type store
 // between the two link stores (as the nType form).
+#if defined(BLOOD2) && defined(LT_SERVER_BUILD)	// RETAIL: unused declarations, the tie of ic_GetFileList (server 0x100108d9; blood2src)
+extern int blood2src_mid0;
+extern int blood2src_mid1;
+extern int blood2src_mid2;
+extern int blood2src_mid3;
+#endif
+#line 1465
 FileEntry* ic_GetFileList(HLTFileTree *pTrees, int nTrees, char *pDirName)
 {
 	FileEntry *pList, *pEntry;

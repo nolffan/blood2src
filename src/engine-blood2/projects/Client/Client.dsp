@@ -219,6 +219,7 @@ SOURCE=..\..\..\engine\shared\huffman.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\impl_common.cpp
+# ADD CPP /FI"..\..\engine-blood2\shared\impl_common_b2.h"
 # End Source File
 # Begin Source File
 
@@ -247,6 +248,7 @@ SOURCE=..\..\..\engine\client\linesystem.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\lmessage.cpp
+# ADD CPP /FI"..\..\engine-blood2\shared\lmessage_b2.h"
 # End Source File
 # Begin Source File
 
@@ -287,6 +289,7 @@ SOURCE=..\..\..\engine\shared\objectmgr.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\packet.cpp
+# ADD CPP /FI"..\..\engine-blood2\shared\packet_b2.h"
 # End Source File
 # Begin Source File
 
