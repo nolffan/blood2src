@@ -14,9 +14,16 @@
 # only server_interface.h and GameSpyMgr.h, so each header is found in the
 # same place as in shogosrc's build. BLOOD2 is defined for the forms of
 # shared functions that only Blood II's build has.
-# Miles' import libraries come from build/build.mk (XLIBS_Client), as
-# in shogosrc. The libraries StdLith, RezMgr and Lith (src/engine/lib/)
-# are the workspace's dependencies (build/Engine.dsw).
+# The link line names the libraries in the order of the retail image
+# (as shogosrc 619bae6 does for Shogo): Miles' import libraries first,
+# so that the import directory starts MSS32 WINMM DPLAYX DINPUT, then
+# StdLith RezMgr Lith (src/engine/lib/) before the runtime. Blood II's
+# CLIENT.EXE has the runtime after Lith (malloc.obj at 0x46c340), so
+# libcmt.lib is not named here (Shogo names it after StdLith). The DLL
+# order of the import directory is then the retail order; 160 of 221 IAT
+# slots differ (214 before).
+# build/build.mk (ENV_Client) puts the directories of Miles' import
+# libraries on LIB.
 
 # TARGTYPE "Win32 (x86) Application" 0x0101
 
@@ -41,7 +48,7 @@ RSC=rc.exe
 # ADD CPP /nologo /MT /W3 /O2 /G5 /I "..\..\..\engine\inc" /I "..\..\..\engine\shared" /I "..\..\..\Blood2\AppHeaders" /I "..\..\..\engine\lib\StdLith" /I "..\..\..\engine\lib\RezMgr" /I "..\..\..\engine\lib\Lith" /I "..\..\..\Blood2\Misc" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "LT_CLIENT_BUILD" /D "BLOOD2" /c
 # ADD RSC /l 0x409 /d "NDEBUG"
 LINK32=link.exe
-# ADD LINK32 kernel32.lib user32.lib gdi32.lib winmm.lib ole32.lib wsock32.lib dinput.lib dplayx.lib dxguid.lib /nologo /subsystem:windows /machine:I386 /out:"Release/CLIENT.EXE"
+# ADD LINK32 mss32old.lib mss32dec.lib mss32.lib winmm.lib dplayx.lib dinput.lib kernel32.lib user32.lib gdi32.lib ole32.lib wsock32.lib dxguid.lib StdLith.lib RezMgr.lib Lith.lib /nologo /subsystem:windows /machine:I386 /out:"Release/CLIENT.EXE" /libpath:"..\..\..\engine\lib\StdLith\Release" /libpath:"..\..\..\engine\lib\RezMgr\Release" /libpath:"..\..\..\engine\lib\Lith\Release"
 
 !ENDIF
 

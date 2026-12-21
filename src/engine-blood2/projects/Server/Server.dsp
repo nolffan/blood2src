@@ -12,6 +12,11 @@
 # only server_interface.h and GameSpyMgr.h, so each header is found in the
 # same place as in shogosrc's build. BLOOD2 is defined for the forms of
 # shared functions that only Blood II's build has.
+# The link line names StdLith, libcmt, Lith and RezMgr after the import
+# libraries, as shogosrc 619bae6 does for Shogo. The retail image agrees:
+# the runtime follows StdLith (from 0x1002c280) and comes before RezMgr
+# (0x1003d3b0), and the KERNEL32 imports then have the retail order (2 of
+# 85 slots differ, not 49).
 
 # TARGTYPE "Win32 (x86) Dynamic-Link Library" 0x0102
 
@@ -36,7 +41,7 @@ RSC=rc.exe
 # ADD CPP /nologo /MT /W3 /O1 /G5 /I "..\..\..\engine\inc" /I "..\..\..\engine\shared" /I "..\..\..\Blood2\AppHeaders" /I "..\..\..\engine\lib\StdLith" /I "..\..\..\engine\lib\RezMgr" /I "..\..\..\engine\lib\Lith" /I "..\..\..\Blood2\Misc" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "LT_SERVER_BUILD" /D "BLOOD2" /c
 # ADD RSC /l 0x409 /d "NDEBUG"
 LINK32=link.exe
-# ADD LINK32 winmm.lib dplayx.lib kernel32.lib user32.lib ole32.lib wsock32.lib dxguid.lib /nologo /subsystem:windows /dll /machine:I386 /out:"Release/server.DLL"
+# ADD LINK32 winmm.lib dplayx.lib kernel32.lib user32.lib ole32.lib wsock32.lib dxguid.lib StdLith.lib libcmt.lib Lith.lib RezMgr.lib /nologo /subsystem:windows /dll /machine:I386 /out:"Release/server.DLL" /libpath:"..\..\..\engine\lib\StdLith\Release" /libpath:"..\..\..\engine\lib\RezMgr\Release" /libpath:"..\..\..\engine\lib\Lith\Release"
 
 !ENDIF
 

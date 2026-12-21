@@ -307,9 +307,11 @@ ENV_EngineRezMgr := CL=/DBLOOD2 $(ENV_GAME)
 # imports of the two are the same): the launcher's mss32dec.lib (the
 # decorated names) and mss32.lib (the import descriptor), and
 # mss32old.lib: _AIL_set_3D_sample_distances@20, the older decoration of
-# one function.
+# one function. Client.dsp names them first on its link line (the order of
+# the retail import directory); their directories go on LIB here (the
+# second LIB= replaces the one of ENV_GAME).
 ENGINE_LIB := out/build/engine
-XLIBS_Client := $(LAUNCHER_LIB)/mss32dec.lib $(ENGINE_LIB)/mss32old.lib $(LAUNCHER_LIB)/mss32.lib
+ENV_Client := $(ENV_GAME) LIB='$(call ws,$(DXSDK))\lib;$(call ws,$(V5))\LIB;$(call ws,$(V5))\MFC\LIB;$(call ws,$(ROOT)/$(LAUNCHER_LIB));$(call ws,$(ROOT)/$(ENGINE_LIB))'
 ENGINE_PROJ := src/engine-blood2/projects
 
 DEPDIR := $(ROOT)/.build
@@ -364,6 +366,9 @@ $(P_IMA_OUT): $(ENGINE_PROJ)/IMA/Release/imusic25.lib $(ENGINE_PROJ)/IMA/Release
 # D3D.REN names the engine's StdLith.lib by its path on the link line (as
 # shogosrc's d3d.dsp does), not as a dependency of the workspace
 $(P_D3DRen_OUT): $(P_EngineStdLith_OUT)
+# CLIENT.EXE names Miles' import libraries on its link line (Client.dsp;
+# ENV_Client puts their directories on LIB)
+$(P_Client_OUT): $(LAUNCHER_LIB)/mss32dec.lib $(ENGINE_LIB)/mss32old.lib $(LAUNCHER_LIB)/mss32.lib
 
 # ---------------------------------------------------------------------------
 # The rules all compiles and tools share
