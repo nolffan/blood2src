@@ -397,6 +397,29 @@ and 8x AA, raw mouse input, XInput, open-source replacements for Smacker
 and Miles, the launcher as `BLOOD2Launcher.exe`, 32-bit colour by
 default, settings beside the executable, and multiplayer through OpenSpy.
 
+## Where things are
+
+* `src/` -- the source: `Blood2/` (Monolith's source release, with the
+  `RETAIL:` changes), `engine/` (the engine, from `../shogosrc`),
+  `engine-blood2/` (Blood II's engine projects and Blood II-only engine
+  code), `lithshared/` (Monolith's small libraries), `Shogo/AppHeaders/`,
+  `DE_Msg/`, `AutoRun/`, `LTGUIMgr/`, `BareList/`
+  (`docs/LICENSE_NOTES.md` tells what is whose).
+* `build/` -- the build scripts: `all.sh` (`make`), `build.mk`,
+  `compile.sh`, `variant.sh` (`make debug`, `make modern`), `discs.py`
+  and `retail.sh` (the retail install), `reference.sh` and `progress.sh`
+  (the scoreboard), `test.sh`, `playtest.sh` and `servertest.sh` (`make
+  test`).
+* `progress/` -- the scoreboard's table, baseline and evidence
+  (`progress/README.md`; `progress/targets.py`: what is scored;
+  `progress/COMPILERS.md`: what built each binary).
+* `docs/` -- `BUILDING.md`, `INSTALL.md`, `PLAN.md`, `ENGINE.md`,
+  `MODERN.md`, `RETAIL_BUGS.md`, `CONSOLE.md`, `VARIABLES.md`,
+  `LICENSE_NOTES.md`.
+* `ext/tools/`, `ext/toolchains/` -- the reconstruction tools and the
+  compilers (submodules).
+* `isos/` -- your disc images (not committed; `isos/SHA256SUMS` is).
+
 ## Open questions
 
 * **The linker revision.** Retail was linked with link 5.10.7287 (the
