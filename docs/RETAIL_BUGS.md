@@ -212,3 +212,57 @@ with many pan texture polygons fills the console and makes the frame
 slower. The function must not print the values.
 
 Not fixed yet: our function is in the D3D.REN build as in retail. The modern build does not change it yet.
+
+### The RangeScale console command reads one argument past the end
+
+Both games: CLIENT.EXE 0x417500 (`con_RangeScale`,
+src/engine/client/consolecommands.cpp). The function accepts 5
+arguments (`cmp eax,5; jl`), but it reads 6: `argv[5]` (`[esi+0x14]`) is
+the pre-center offset. With 5 arguments, the engine reads the pointer
+after the last argument, and `atof` reads from that address. The game
+menus (`CMenuJoystickAxisBase::DoRangeScale`) and the saved
+`autoexec.cfg` always give 6 arguments, so only a command that a player
+types shows the bug. The function must accept 6 arguments or more, or
+use 0 for the offset when there are 5. Shogo has the same function.
+
+Not fixed yet.
+
+### The LeakFile console command never shows its usage
+
+Both games: CShell.dll 0x100638fb and NMCShell.dll 0x10066c4b
+(`LeakFileFn`, src/Blood2/ClientShellDLL/BloodClientShell.cpp). The
+function shows `LeakFile <filename>` only when `argc < 0`, which cannot
+occur. With no argument, it gives `argv[0]` to `LoadLeakFile`. The test
+must be `argc < 1`, as in `ConnectFn`.
+
+Not fixed yet.
+
+### The "only goal scores" multiplayer setting is not saved
+
+Both games: CShell.dll 0x100814b9 and NMCShell.dll 0x10085086, in
+`NetStart_DoWizard` (src/Blood2/ClientShellDLL/NetStart.cpp). The code
+writes `s_bNetOnlyFlagScores` as "NetOnlyFlagScores", then it writes
+`s_bNetOnlyGoalScores` with the same name, "NetOnlyFlagScores". Thus the
+"only goal scores" setting (soccer) replaces the "only flag scores"
+setting (capture the flag), and "NetOnlyGoalScores" is never saved. On
+the next start, the wizard reads the goal value into the flag setting,
+and the goal setting is off. The second call must use
+"NetOnlyGoalScores".
+
+Not fixed yet.
+
+### The Chosen knife cheat does nothing in Blood II
+
+Blood II only: CShell.dll 0x1007a8c1 (`CCheatMgr::Process`,
+src/Blood2/ClientShellDLL/MessageMgr.cpp). The game accepts the cheat
+code and does nothing. `CHEAT_KNIFE` (31) comes after
+`CHEAT_LIFELEECH` (30) in `CheatCodes` (src/Blood2/Shared/SharedDefs.h),
+but without `_ADD_ON`, `CHEAT_LASTWEAPON` is `CHEAT_LIFELEECH`. Thus the
+weapon test (`>= 0xf`, `<= 0x1e`) does not include the knife, and the
+switch sends 31 to its default case (the index table entry at
+0x1007ab71 is 0x16, the exit at 0x1007aae7). The server
+(`CPlayerObj::ProcessCheat`, PlayerObj.cpp) has the same range. In The
+Nightmare Levels, `CHEAT_LASTWEAPON` is `CHEAT_FLAYER`, so the cheat
+gives the knife. In Blood II, `CHEAT_LASTWEAPON` must be `CHEAT_KNIFE`.
+
+Not fixed yet.

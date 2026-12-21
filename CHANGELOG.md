@@ -72,12 +72,14 @@ item is to be checked against Blood II's code before it is made.
 ### Bug fixes
 
 - **The retail bugs are to be fixed.** [`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md)
-  lists 13 bugs now, none fixed yet: in the launcher (the detail dialog,
+  lists 17 bugs now, none fixed yet: in the launcher (the detail dialog,
   stack overflows from long rez lists and long `autoexec.cfg` values, a
   process snapshot that it does not close), in `LAUNCH.DLL`, which
   `CLIENT.EXE -launch` uses (the "Disable Fog" setting, Shogo's
   settings, no 2.1 patch), in the autorun menu, in the registry manager,
-  in a menu control of the game that leaks its surfaces, and in
+  in a menu control of the game that leaks its surfaces, in
   `D3D.REN` (stack overflows with world polygons that have many
   vertices, and a console line for each polygon of a pan texture
-  surface).
+  surface), in the `RangeScale` and `LeakFile` console commands, in the
+  saved "only goal scores" multiplayer setting, and in the Chosen knife
+  cheat of Blood II.
