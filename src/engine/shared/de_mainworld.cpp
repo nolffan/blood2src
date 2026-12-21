@@ -1209,7 +1209,12 @@ void w_LoadStaticLights(DStream *pStream, WorldBsp *pBsp, LightTable *pTable)
 // The parentheses around the quotient of the scale give its shipped
 // x87 order.
 // NEAR: the server loads pTable before pPos (one instruction); the
-// Client masks the red byte one instruction late (scheduling).
+// Client masks the red byte one instruction late (scheduling). Tried
+// (srv-near-4): the locals in the reverse order (no change). Tried
+// (srv-near-5): VEC_SET as three statements in four orders (x y z: no
+// change; the others worse); the bytes into a DDWORD array first
+// (Client 3 blocks but 10 bytes larger, server worse); DDWORD casts
+// on the bytes (no change).
 void w_AddStaticLight(DVector *pPos, DVector *pColor, float radius, LightTable *pTable)
 {
 	int ranges[3][2];
@@ -1616,17 +1621,17 @@ void w_TransformWorldModel(WorldModelInstance *pInst, DMatrix *pMat)
 	for (i=0; i < pDest->m_nPlanes; i++)
 	{
 #if defined(BLOOD2) && defined(LT_SERVER_BUILD)	// Blood II's server.dll: no parentheses (0x10007b5d; blood2src)
-#line 1618
+#line 1623
 		planePt.x = pSrc->m_Planes[i].m_Dist * pSrc->m_Planes[i].m_Normal.x;
 		planePt.y = pSrc->m_Planes[i].m_Dist * pSrc->m_Planes[i].m_Normal.y;
 		planePt.z = pSrc->m_Planes[i].m_Dist * pSrc->m_Planes[i].m_Normal.z;
 #else
-#line 1618
+#line 1623
 		planePt.x = (pSrc->m_Planes[i].m_Dist) * pSrc->m_Planes[i].m_Normal.x;
 		planePt.y = (pSrc->m_Planes[i].m_Dist) * pSrc->m_Planes[i].m_Normal.y;
 		planePt.z = (pSrc->m_Planes[i].m_Dist) * pSrc->m_Planes[i].m_Normal.z;
 #endif
-#line 1621
+#line 1626
 		MatVMul_InPlace(pMat, &planePt);
 
 		MatVMul_3x3(&pDest->m_Planes[i].m_Normal, pMat, &pSrc->m_Planes[i].m_Normal);

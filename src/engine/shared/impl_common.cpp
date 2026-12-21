@@ -1050,7 +1050,7 @@ void ic_WriteCompPosition(CPacket *pPacket, DVector *pPos, MainWorld *pWorld)
 // zero.
 void ic_ReadCompPos(CPacket *pPacket, DVector *pPos, MainWorld *pWorld)
 {
-	DDWORD xVal, yVal, zVal;
+	DDWORD n[3];
 	DVector vScale;
 
 	// Blood II's has no test of the world (blood2src; same line numbers).
@@ -1062,20 +1062,19 @@ void ic_ReadCompPos(CPacket *pPacket, DVector *pPos, MainWorld *pWorld)
 	}
 #endif
 
-	xVal = pPacket->ReadType((D_WORD)0);
-	yVal = pPacket->ReadType((D_WORD)0);
-	zVal = pPacket->ReadType((D_WORD)0);
+	n[0] = pPacket->ReadType((D_WORD)0);
+	n[1] = pPacket->ReadType((D_WORD)0);
+	n[2] = pPacket->ReadType((D_WORD)0);
 
-	vScale.x = (float)xVal / 65536.0f;
-	vScale.y = (float)yVal / 65536.0f;
-	vScale.z = (float)zVal / 65536.0f;
+	vScale.x = (float)n[0] / 65536.0f;
+	vScale.y = (float)n[1] / 65536.0f;
+	vScale.z = (float)n[2] / 65536.0f;
 
 	// DLERP loads both box values before the subtraction and the
 	// minimum again for the add, as retail. The frame has the vector
-	// (0x14 bytes, as retail). Blood II (no world test): identical.
-	// NEAR (both): server.dll reads all three values before it converts
-	// them and uses no register for 0 (206 bytes, retail 204); Client.exe
-	// keeps one value in a stack slot (530 bytes, retail 534).
+	// (0x14 bytes, as retail). The three values are an array (NOLF's
+	// lmsg_ReadCompPos has n[3]): with three separate locals both
+	// copies convert the first two values before the third read.
 	pPos->x = DLERP(pWorld->m_MinBox.x, pWorld->m_MaxBox.x, vScale.x);
 	pPos->y = DLERP(pWorld->m_MinBox.y, pWorld->m_MaxBox.y, vScale.y);
 	pPos->z = DLERP(pWorld->m_MinBox.z, pWorld->m_MaxBox.z, vScale.z);
@@ -1453,17 +1452,22 @@ BOOL ic_IsFileInList(FileEntry *pList, char *pName);
 // Client 0x42a600, server 0x100107c0 (the 3.x name). The files and
 // directories in a directory of all the trees. A name that is in more
 // than one tree is in the list one time.
-// The body is the 3.x form (one test of the list, the type before the
-// link). NEAR (server): the retail code keeps pList in ebx, ours
-// pDirName. NEAR (Client): retail computes m_pFullFilename into eax and
-// clears eax again for the strlen (2 bytes more). Tried: (pEntry + 1)
-// and &m_pBaseFilename[...] for the full name.
+// The body is the 3.x form (one test of the list), with NOLF's nType
+// local that is stored after the link: this gives the server.dll copy
+// (pList in ebx). NEAR (Client): retail computes m_pFullFilename into
+// eax and clears eax again for the strlen (2 bytes more), and it puts
+// the type in ecx (ours: eax). The type stored before the link (no
+// local, or nType) gives the Client type code but not the server copy.
+// Tried: (pEntry + 1) and &m_pBaseFilename[...] for the full name; the
+// full name from m_pBaseFilename (server worse); (char*)pEntry +
+// sizeof(FileEntry) for the base name (no change); the m_Type store
+// between the two link stores (as the nType form).
 FileEntry* ic_GetFileList(HLTFileTree *pTrees, int nTrees, char *pDirName)
 {
 	FileEntry *pList, *pEntry;
 	LTFindInfo info;
 	char fullName[256];
-	int i;
+	int i, nType;
 
 	pList = DNULL;
 	for (i=0; i < nTrees; i++)
@@ -1484,10 +1488,12 @@ FileEntry* ic_GetFileList(HLTFileTree *pTrees, int nTrees, char *pDirName)
 				memcpy(pEntry->m_pBaseFilename, info.m_Name, strlen(info.m_Name)+1);
 				memcpy(pEntry->m_pFullFilename, fullName, strlen(fullName)+1);
 
-				pEntry->m_Type = (info.m_Type == DIRECTORY_TYPE) ? TYPE_DIRECTORY : TYPE_FILE;
+				nType = (info.m_Type == DIRECTORY_TYPE) ? TYPE_DIRECTORY : TYPE_FILE;
 
 				pEntry->m_pNext = pList;
 				pList = pEntry;
+
+				pEntry->m_Type = nType;
 			}
 		}
 	}

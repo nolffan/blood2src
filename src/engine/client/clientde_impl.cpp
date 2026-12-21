@@ -699,9 +699,9 @@ struct LightSample
 
 // The light of the world at a point: the eight cells of the light
 // grid around it, blended along y, then x, then z. Client 0x405470.
-// NEAR: only the stack slot of iy differs (retail does not share it
-// with the int-to-float temporary). Tried: five orders of the
-// declarations, the index expression with iy first.
+// The three cell indexes are in an array (the srv-near-4 form): with
+// three int locals the compiler puts iy in the slot of the
+// int-to-float temporary.
 void w_DoLightLookup(LightTable *pTable, DVector *pPos, DBYTE *pRGB)
 {
 	DVector v, vInv;
@@ -709,31 +709,31 @@ void w_DoLightLookup(LightTable *pTable, DVector *pPos, DBYTE *pRGB)
 	DVector a[2], b[2];
 	float fz;
 	LightSample *pCell;
-	int ix, iy, iz;
+	int ii[3];
 
 	VEC_SUB(v, *pPos, pTable->m_Origin);
 	v.x *= pTable->m_InvCellSize.x;
 	v.y *= pTable->m_InvCellSize.y;
 	v.z *= pTable->m_InvCellSize.z;
 
-	ix = (int)v.x;
-	iy = (int)v.y;
-	iz = (int)v.z;
+	ii[0] = (int)v.x;
+	ii[1] = (int)v.y;
+	ii[2] = (int)v.z;
 
-	if (ix < 0)
-		ix = 0;
-	else if (ix > pTable->m_MaxX)
-		ix = pTable->m_MaxX;
+	if (ii[0] < 0)
+		ii[0] = 0;
+	else if (ii[0] > pTable->m_MaxX)
+		ii[0] = pTable->m_MaxX;
 
-	if (iy < 0)
-		iy = 0;
-	else if (iy > pTable->m_MaxY)
-		iy = pTable->m_MaxY;
+	if (ii[1] < 0)
+		ii[1] = 0;
+	else if (ii[1] > pTable->m_MaxY)
+		ii[1] = pTable->m_MaxY;
 
-	if (iz < 0)
-		iz = 0;
-	else if (iz > pTable->m_MaxZ)
-		iz = pTable->m_MaxZ;
+	if (ii[2] < 0)
+		ii[2] = 0;
+	else if (ii[2] > pTable->m_MaxZ)
+		ii[2] = pTable->m_MaxZ;
 
 	v.x -= (float)floor(v.x);
 	v.y -= (float)floor(v.y);
@@ -742,7 +742,7 @@ void w_DoLightLookup(LightTable *pTable, DVector *pPos, DBYTE *pRGB)
 	vInv.y = 1.0f - v.y;
 	vInv.z = 1.0f - fz;
 
-	pCell = &((LightSample*)pTable->m_pData)[ix + pTable->m_YStride*iy + pTable->m_ZStride*iz];
+	pCell = &((LightSample*)pTable->m_pData)[ii[0] + pTable->m_YStride*ii[1] + pTable->m_ZStride*ii[2]];
 
 	s[0].x = pCell[pTable->m_YStride].r;
 	s[0].y = pCell[pTable->m_YStride].g;
@@ -1121,22 +1121,17 @@ DRESULT CLTClient::EndMessage(HMESSAGEWRITE hMessage)
 }
 
 
-// Client 0x4063d0.
-// NEAR: ours inlines CMoArray::SetSize; retail calls Client 0x40ab90
-// and 0x43edf0. Retail expands only the SetSize of the first Term();
-// ours also expands the last SetSize and both _DeleteAndDestroyArray
-// calls, as the out-of-line CPacket::Init (Client 0x43fe10) does. Tried:
-// a declaration with the call, the Init body written in the caller, an
-// inline wrapper of AllocPacket, one comma expression, an inline helper
-// that does the Init and the return. None changes the expansion.
-// The header forms tried for this are listed at CPacket::Init (packet.h).
+// Client 0x4063d0. The inline GetMsg uses inline budget: then only the
+// SetSize of the first Term() and _InitArray are expanded, as in retail
+// (with &pPacket->m_Msg written here, the other SetSize calls and both
+// _DeleteAndDestroyArray calls are expanded too).
 HMESSAGEWRITE CLTClient::StartHMessageWrite()
 {
 	CPacket *pPacket;
 
 	pPacket = m_pClientMgr->AllocPacket();
 	pPacket->Init(0x2000, PACKET_DEFAULTSIZE);
-	return (HMESSAGEWRITE)&pPacket->m_Msg;
+	return (HMESSAGEWRITE)pPacket->GetMsg();
 }
 
 
@@ -4169,7 +4164,9 @@ CisSurface* cis_CreateSurfaceFromBitmap(LoadedBitmap *pBitmap)
 // NEAR: the register allocation of the setup of the loops (retail
 // loads srcRect.top two times; ours is 2 bytes shorter), the operand
 // order of the lea of pSrcEnd, and the order of two reloads after the
-// inner loop. The loops and the stores are as retail.
+// inner loop. The loops and the stores are as retail. Tried: srcWidth
+// before pSrcLine (8 bytes longer), left first in the source index (no
+// change), y set in the for statement (worse).
 // RETAIL BUG: the result of cr_ClipRect is not tested. When the
 // rectangle is fully clipped, the loops use the output of the clip.
 void cis_DrawBitmapToSurface(CisSurface *pDest, LoadedBitmap *pBitmap, DRect *pSrcRect, int destX, int destY)
@@ -4415,37 +4412,23 @@ void ci_SetupSurfaceFunctions(ClientDE *pClientDE)
 
 
 // Client 0x40b570.
-// NEAR: (80 bytes, retail 79) ours sets the transparency bit before the
-// copy of the result to eax; retail copies, then sets it in eax. The
-// two SETRGB forms in an if/else keep the three ftol results in
-// registers as retail. Tried: one expression, SETRGB_F with |=, three
-// locals with |=, return in each branch (also the test negated, also
-// the float forms), ?:, ret set then set again.
+// The three ftol results go in an array (the srv-near-4 form): this
+// keeps them in registers and sets the transparency bit after the copy
+// to eax, as retail. Blood II's copy (VC5) is the same expression with
+// casts in place of the array. Earlier forms (separate DDWORD locals,
+// SETRGB_T and SETRGB in an if/else) were one byte longer.
 HDECOLOR ci_CreateColor(float r, float g, float b, DBOOL bTransparent)
 {
-#ifdef BLOOD2	// Blood II: the form before shogosrc 24d83a2 (the ties of 0x40bfe0 and 0x40de60; blood2src)
-#line 4426
+	DDWORD c[3];
 	HDECOLOR ret;
 
-	ret = (((DDWORD)(r * 255.0f) << 8) | (DDWORD)(g * 255.0f)) << 8 | (DDWORD)(b * 255.0f);
+	c[0] = (DDWORD)(r * 255.0f);
+	c[1] = (DDWORD)(g * 255.0f);
+	c[2] = (DDWORD)(b * 255.0f);
+	ret = (((c[0] << 8) | c[1]) << 8) | c[2];
 	if (bTransparent)
 		ret |= 0x80000000;
-
 	return ret;
-#else
-#line 4426
-	DDWORD ir, ig, ib, ret;
-
-	ir = (DDWORD)(r * 255.0f);
-	ig = (DDWORD)(g * 255.0f);
-	ib = (DDWORD)(b * 255.0f);
-	if (bTransparent)
-		ret = SETRGB_T(ir, ig, ib);
-	else
-		ret = SETRGB(ir, ig, ib);
-	return ret;
-#endif
-#line 4436
 }
 
 
@@ -4886,7 +4869,8 @@ DRESULT ci_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMask, DRec
 // Client 0x40c1e0.
 // NEAR: only the stack slots of y, pDestLine, pMaskLine and the
 // destination offset (the compiler puts them in the argument slots in a
-// different order). The instructions are as retail.
+// different order). The instructions are as retail. The declaration
+// order of the locals does not change the slots (the two groups swapped).
 DRESULT cis_BlitMasked(D_WORD *pSrc, D_WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, CisPoint *pDestPt)
 {
 	D_WORD *pSrcLine, *pDestLine, *pCur, *pEnd, *pMaskData, *pMaskLine, *pDestCur;
@@ -5248,7 +5232,12 @@ DRESULT ci_TransformSurfaceToSurfaceTransparent(HSURFACE hDest, HSURFACE hSrc, D
 
 // Client 0x40d1b0.
 // NEAR: retail has no ebp frame and keeps ebp around the loop; ours has
-// an ebp frame (the __asm block) and keeps ebp in the block.
+// an ebp frame (the __asm block) and keeps ebp in the block. Retail reads
+// hColor esp-relative in the block (`mov eax,[esp+0x44]`) and has no
+// loads of pLine and pEnd (they are in edx and ecx from the test).
+// Tried: the block without push/pop ebp (the frame stays), the block in
+// an inline __fastcall helper (it is put in line, the frame stays; this
+// compiler has no __forceinline).
 DRESULT ci_FillRect(HSURFACE hDest, DRect *pRect, HDECOLOR hColor)
 {
 	CisSurface *pDest;
@@ -5525,7 +5514,7 @@ extern int blood2src_mid2;
 extern int blood2src_mid3;
 extern int blood2src_mid4;
 #endif
-#line 5521
+#line 5510
 // Copy the buffer of a surface to system memory. Client 0x40d820.
 BOOL cis_Backup(CisSurface *pSurface)
 {

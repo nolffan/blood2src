@@ -1161,7 +1161,11 @@ void CSoundMgr::SetVolume(DBYTE nVolume)
 //       other order), !(>) around !=, {} for the empty statement, if/else
 //       without else if, the rest of the function in the == block with
 //       return 1 at the end, the same form for the type test, an early
-//       return for !pA.
+//       return for !pA. Tried (cs-near-7): the nA < 0 test inverted around
+//       the rest (the return 1 blocks merge: 8 bytes shorter), 1L,
+//       braces on the last return 1. Blood II (VC5) has the same source
+//       and is identical there, so the form is probably correct; the
+//       Shogo compiler picks another of the equal return 1 blocks.
 int CompareSoundInstances(const void *pElem1, const void *pElem2)
 {
 	CSoundInstance *pA, *pB;
@@ -1228,14 +1232,18 @@ int CompareSoundInstances(const void *pElem1, const void *pElem2)
 // sounds that are most important, updates the sounds and kills the
 // sounds that are done. The packet m_SoundUpdatePacket gets the IDs of
 // the server sounds that are done (name ours). Client 0x45e9e0.
-// NEAR: retail loads the 32-bit m_hSound into ebx for the D_WORD
-// write (ours loads 16 bits into bx, one byte more), and two byte
-// copies of the inline CMoArray insert have base and index swapped.
-// A DDWORD value for the ID (a new local in four places, a block local,
-// or the loop counter j) gives the 32-bit load and fixes the third
-// copy, but then the compiler subtracts the orientation parts in the
-// opposite order (x first; 14 instructions differ, not 4). No effect:
-// casts through HSOUNDDE, << 0, + 0. The operator- form is much worse.
+// A DDWORD local for the ID gives retail's 32-bit load (and the
+// right base and index in the inline CMoArray insert); the orientation
+// vectors in float arrays keep the 2062 bytes of retail.
+// NEAR: (2062 bytes, the same size; 12 instructions) retail copies
+// m_vListenerForward to the stack z first and subtracts z first; ours
+// copies and subtracts x first, and the stack slots of vFace and vUp
+// differ. Tried (cs-near-7): the arrays in the other order or in two
+// declarations, a DVector vFace with a float vUp, the dwID local at
+// the top, parentheses on the member operands, operator- for the face
+// vector (much worse). Before: a DDWORD ID with DVector vFace and vUp
+// (the subtraction order flips: 14 instructions), casts through
+// HSOUNDDE, << 0, + 0.
 DRESULT CSoundMgr::Update()
 {
 	DDWORD i, j;
@@ -1245,7 +1253,7 @@ DRESULT CSoundMgr::Update()
 	LTObject *pClientObject;
 	HSAMPLE hSample;
 	H3DSAMPLE h3DSample;
-	DVector vFace, vUp;
+	float vFace[3], vUp[3];
 
 	if (!m_bValid || !m_bInited)
 		return 1;
@@ -1302,12 +1310,13 @@ DRESULT CSoundMgr::Update()
 	if (m_h3DListener && m_bCommitChanges)
 	{
 		AIL_lock();
-		AIL_3D_orientation(m_h3DListener, &vFace.x, &vFace.y, &vFace.z, &vUp.x, &vUp.y, &vUp.z);
-		// The DVector constructor gives the retail order (z first) and
-		// no copy of the member vectors (DVector::operator- takes its
-		// operand by value and copies it).
-		if (DVector(vFace.x - m_vListenerForward.x, vFace.y - m_vListenerForward.y, vFace.z - m_vListenerForward.z).MagSqr() > 0.001f ||
-			DVector(vUp.x - m_vListenerUp.x, vUp.y - m_vListenerUp.y, vUp.z - m_vListenerUp.z).MagSqr() > 0.001f)
+		AIL_3D_orientation(m_h3DListener, &vFace[0], &vFace[1], &vFace[2], &vUp[0], &vUp[1], &vUp[2]);
+		// The DVector constructor form (DVector::operator- takes its
+		// operand by value and is much worse). With the float arrays,
+		// the compiler copies m_vListenerForward to the stack, as
+		// retail does.
+		if (DVector(vFace[0] - m_vListenerForward.x, vFace[1] - m_vListenerForward.y, vFace[2] - m_vListenerForward.z).MagSqr() > 0.001f ||
+			DVector(vUp[0] - m_vListenerUp.x, vUp[1] - m_vListenerUp.y, vUp[2] - m_vListenerUp.z).MagSqr() > 0.001f)
 		{
 			AIL_set_3D_orientation(m_h3DListener,
 				m_vListenerForward.x, m_vListenerForward.y, m_vListenerForward.z,
@@ -1429,7 +1438,8 @@ DRESULT CSoundMgr::Update()
 				!(pInstance->m_dwPlaySoundFlags & PLAYSOUND_LOOP))
 			{
 				// The server must know that the sound is done.
-				m_SoundUpdatePacket.WriteType((D_WORD)pInstance->m_hSound);
+				DDWORD dwID = (DDWORD)pInstance->m_hSound;
+				m_SoundUpdatePacket.WriteType((D_WORD)dwID);
 			}
 		}
 	}
@@ -1560,7 +1570,8 @@ DRESULT CSoundMgr::PlaySound(PlaySoundInfo *pPlaySoundInfo, ClientFileIdent *pFi
 // product of the y part in the opposite order. A parenthesised operand
 // fixes the x and z parts (as VEC_CROSS, all three parts differ). Tried
 // for y: the 16 forms of operand order and parentheses of the two
-// products.
+// products. Also (cs-near-7): the VEC_CROSS y part only, a float array
+// for the three parts. Blood II's copy needs VEC_CROSS (blood2src).
 DRESULT CSoundMgr::SetListener(BOOL bListenerInClient, DVector *pPos, DVector *pForward, DVector *pRight, BOOL bTeleport)
 {
 	m_bListenerInClient = bListenerInClient;
@@ -1587,15 +1598,15 @@ DRESULT CSoundMgr::SetListener(BOOL bListenerInClient, DVector *pPos, DVector *p
 		if (pForward && pRight)
 		{
 #ifdef BLOOD2	// Blood II: VEC_CROSS, identical (Client 0x463150; blood2src)
-#line 1589
+#line 1600
 			VEC_CROSS(m_vListenerUp, *pForward, *pRight);
 #else
-#line 1589
+#line 1600
 			m_vListenerUp.x = pForward->z * (pRight->y) - pForward->y * pRight->z;
 			m_vListenerUp.y = pRight->z * pForward->x - pForward->z * (pRight->x);
 			m_vListenerUp.z = pForward->y * pRight->x - pForward->x * (pRight->y);
 #endif
-#line 1592
+#line 1603
 		}
 	}
 

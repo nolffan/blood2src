@@ -340,7 +340,14 @@ static DRESULT OnYourIDPacket(CClientShell *pShell, CPacket *pPacket)
 // Client 0x455e50.
 // NEAR: register order only (eax/edx swap in the inline WriteType).
 // Tried: DoWriteType, m_Data.GetArray()[0], the WriteType before the
-// message ID store, a cast of the written value.
+// message ID store, a cast of the written value, the 3.x early return
+// (8 bytes shorter), and in packet.h `m_MaxDataLen > m_Pos + sizeof(T)`
+// (the registers stay; the jump becomes jbe). Also (cs-near-7): the
+// operator CPacket* for the store, the WriteType or both, an inline
+// helper for the ID store, a DBYTE local for the written value, the
+// DoWriteType body written out, `CPacketRef pOut; pOut = packet_Get();`
+// (also with the CPacket* cast), packet_Get().m_pPacket.
+// CClientMgr::StartShell (Client 0x40de50) has the same swap.
 static DRESULT OnLoadWorldPacket(CClientShell *pShell, CPacket *pPacket)
 {
 	DRESULT dResult;
@@ -500,7 +507,14 @@ inline DRESULT ReadObjectSubPacket(CClientShell *pShell, CPacket *pPacket, D_WOR
 //       ReadObjectSubPacket, as an argument, the 3.x reads of the
 //       sound sub-packet, flags & CF_NEWOBJECT tested two times,
 //       BytesLeft() for the loop test. DoReadType for the object id
-//       expands more, not less.
+//       expands more, not less. Tried (cs-near-7): an inline
+//       pShell->m_pClientMgr accessor in the cm_SetupError call of this
+//       function (1204 bytes, but the ObjectCreateStruct constructor
+//       and the temporary's Release are then expanded, not called), the
+//       same accessor at all uses, the first use, the last use or the
+//       error use in ReadObjectSubPacket (no change or worse),
+//       pSFXData->GetMsg(), BytesLeft() for the pSFXData test, an inline
+//       m_GameTime accessor (no change).
 static DRESULT OnUpdatePacket(CClientShell *pShell, CPacket *pPacket)
 {
 	D_WORD flags, objectID;
@@ -586,9 +600,11 @@ inline void shell_ReadCompRotation(CPacket *pPacket, DRotation *pRot)
 
 // Client 0x456580. The rotation of the object is read through
 // shell_ReadCompRotation, the rotation of an attachment is not.
-// NEAR: the calls and the expanded ReadType copies are as retail (13 and
-//       12). The loop of the hidden nodes differs: retail keeps nNodes
-//       in ebp, ours in bl and a stack slot.
+// The calls and the expanded ReadType copies are as retail (13 and 12).
+// nNodes and i are DDWORDs (DBYTEs keep nNodes in bl and a stack slot),
+// and animTime is a DDWORD (a DBYTE goes to a stack slot). Identical
+// from 0x456580 to 0x456e3e (the function list also has a row at
+// 0x45658a, `push ebp` in the prologue; nothing refers to it).
 static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTObject *pObject, CPacket *pPacket)
 {
 	DVector newPos, newScale;
@@ -599,8 +615,9 @@ static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTOb
 	DRESULT dResult;
 	D_WORD childID;
 	DBYTE colorInfo[2];
-	DBYTE animIndex, animTime;
-	DBYTE nNodes, i;
+	DBYTE animIndex;
+	DDWORD animTime;
+	DDWORD nNodes, i;
 	ModelInstance *pInst;
 	Attachment *pAttachment, *pNext;
 	ObjectMgr *pObjMgr;
@@ -896,15 +913,15 @@ static DRESULT ReadNewObjectInfo(CPacket *pPacket, InternalObjectSetup *pStruct,
 
 
 // Client 0x457410.
-// NEAR: the calls and the expanded ReadType copies are as retail
-//       (shell_ReadCompPos). The registers differ: retail keeps the
-//       constant 1 in ebx for the flag tests and pushes ebx and ebp
-//       after the first call.
+// The calls and the expanded ReadType copies are as retail
+// (shell_ReadCompPos). bLocalOverride is a DDWORD (retail keeps it in a
+// stack slot; a DBOOL gets a byte register), and the position copy is
+// VEC_COPY (the struct copy adds the offset to the pointer first).
 static DRESULT ReadPlaySound(CClientShell *pShell, CPacket *pPacket)
 {
 	PlaySoundInfo playSoundInfo;
 	FileRef playSoundFileRef;
-	DBOOL bLocalOverride;
+	DDWORD bLocalOverride;
 	FileIDInfo *pFileIDInfo, fileIDInfoNew;
 	LTObject *pClientObject;
 
@@ -959,7 +976,7 @@ static DRESULT ReadPlaySound(CClientShell *pShell, CPacket *pPacket)
 			pClientObject = (LTObject*)pShell->m_Unknown_0xac;
 			if (pClientObject)
 			{
-				playSoundInfo.m_vPosition = pClientObject->m_Pos;
+				VEC_COPY(playSoundInfo.m_vPosition, pClientObject->m_Pos);
 			}
 			else
 			{
@@ -1025,15 +1042,15 @@ static DRESULT ReadSoundSubPacket(CClientShell *pShell, CPacket *pPacket, D_WORD
 
 
 // Client 0x457940.
-// NEAR: the ReadType calls and copies are at the retail sites. Retail
-//       keeps bLocalOverride in a stack slot; ours keeps it in bl.
-//       Tried: bool, BOOL and DDWORD for bLocalOverride (smaller).
+// The ReadType calls and copies are at the retail sites. As in
+// ReadPlaySound, bLocalOverride is a DDWORD. The frame object is read
+// from the shell for each part of the position (the 3.x form, no local):
+// then pShell gets ebx and bLocalOverride a stack slot, as in retail.
 static DRESULT ReadNewSoundInfo(CClientShell *pShell, CPacket *pPacket, PlaySoundInfo *pPlaySoundInfo, FileRef *pFileRef, float *pfOffsetTime)
 {
-	DBOOL bLocalOverride;
+	DDWORD bLocalOverride;
 	FileIDInfo *pFileIDInfo, fileIDInfoNew;
 	DDWORD dwOffsetTime;
-	LTObject *pClientObject;
 
 	PLAYSOUNDINFO_INIT(*pPlaySoundInfo);
 
@@ -1090,10 +1107,9 @@ static DRESULT ReadNewSoundInfo(CClientShell *pShell, CPacket *pPacket, PlaySoun
 
 	if (bLocalOverride)
 	{
-		pClientObject = (LTObject*)pShell->m_Unknown_0xac;
-		if (pClientObject)
+		if (pShell->m_Unknown_0xac)
 		{
-			pPlaySoundInfo->m_vPosition = pClientObject->m_Pos;
+			VEC_COPY(pPlaySoundInfo->m_vPosition, ((LTObject*)pShell->m_Unknown_0xac)->m_Pos);
 		}
 		else
 		{
@@ -1245,22 +1261,38 @@ static DRESULT OnUnguaranteedUpdatePacket_C(CClientShell *pShell, CPacket *pPack
 }
 
 
+// The last byte of a packet (the message id), as NOLF's
+// ReadByteFromEnd, with a return in each arm (name ours). The template
+// CPacket::ReadTypeFromEnd puts the id in another register. s_net.cpp
+// has the same helper for the server's OnMessagePacket.
+inline DBYTE sn_ReadByteFromEnd(CPacket *pPacket)
+{
+	if ((DDWORD)(pPacket->m_DataLen - pPacket->m_Pos) >= 1)
+	{
+		DBYTE val = pPacket->m_Data.GetArray()[pPacket->m_DataLen - 1];
+
+		pPacket->m_DataLen--;
+
+		return val;
+	}
+
+	return 0;
+}
+
 // Client 0x4582a0.
-// NEAR: register only at the OnMessage call: retail loads the client
-// manager into eax, ours into edi (the pClientMgr local fixes the msgID
-// register). Tried: a ClientShellDE local (also with pClientMgr, also
-// through m_pClientShell), a DDWORD msgID, no HMESSAGEREAD cast.
+// The helper above stores the id in the dead slot of pPacket and lets
+// the compiler load the client manager two times, as retail. Earlier
+// forms with a CClientMgr local (needed with ReadTypeFromEnd) kept the
+// client manager in edi.
 static DRESULT OnMessagePacket(CClientShell *pShell, CPacket *pPacket)
 {
 	DBYTE msgID;
-	CClientMgr *pClientMgr;
 
 	// The message ID is the last byte.
-	msgID = pPacket->ReadTypeFromEnd((DBYTE)0);
+	msgID = sn_ReadByteFromEnd(pPacket);
 
 	pShell->m_pClientMgr->SetupPacketIO(pPacket);
-	pClientMgr = pShell->m_pClientMgr;
-	CLIENT_SHELLDE(pClientMgr)->OnMessage(CLIENT_SHELLDE(pClientMgr), msgID, (HMESSAGEREAD)&pPacket->m_Msg);
+	CLIENT_SHELLDE(pShell->m_pClientMgr)->OnMessage(CLIENT_SHELLDE(pShell->m_pClientMgr), msgID, (HMESSAGEREAD)&pPacket->m_Msg);
 	return DE_OK;
 }
 
@@ -1378,56 +1410,69 @@ static DRESULT OnPortalFlagsPacket(CClientShell *pShell, CPacket *pPacket)
 }
 
 
+// The world of the client shell (name ours). This inline accessor
+// replaces pShell->m_pWorld at each use in OnLightGridPacket and spends
+// inline budget, so that the first ReadType<float> stays a call.
+inline MainWorld* sn_GetWorld(CClientShell *pShell) {return pShell->m_pWorld;}
+
 // Client 0x458960. The server changes the light of the world in a
 // sphere (the light grid and the vertex colors; names ours).
-// NEAR: the inline budget: retail calls the first ReadType<float> and
-//       expands the other three; our build expands all four. The sum in
-//       the distance adds dy*dy first in retail. An inline wrapper of
-//       RelightWorld does not change the expansion, nor an inline
-//       helper that reads the position, nor the sum in z, y, x order.
+// The cell position in a DVector gives the retail frame (0x38 bytes);
+// the cell index written out three times gives the retail registers.
+// NEAR: (649 bytes, the same size; 3 instructions) in the y loop retail
+//       stores the integer-to-float temporary before it loads
+//       m_ZSize; ours loads m_ZSize first. Tried (cs-near-7): scalar fy
+//       or fz with the DVector, a float array for the position, a cast
+//       on y, m_Origin.y first in the sum, `(DDWORD)m_ZSize`, a
+//       z-first test, separate declarations of x, y and z, a DDWORD
+//       amount, a pCell local in other forms.
+//       Before (cs-near-6 and earlier): an inline wrapper of
+//       RelightWorld, an inline helper that reads the position, the sum
+//       in z, y, x order, an accessor for the grid only, a no-call
+//       inline member (CPacket::GetMsg) after the reads, no fx, fy, fz
+//       locals.
 static DRESULT OnLightGridPacket(CClientShell *pShell, CPacket *pPacket)
 {
 	DVector pos;
 	float radius, dist;
-	float fx, fy, fz;
+	DVector cellPos;
 	LightGrid *pGrid;
 	DDWORD x, y, z;
-	DBYTE amount, *pCell;
+	DBYTE amount;
 
 	pos.x = pPacket->ReadType(0.0f);
 	pos.y = pPacket->ReadType(0.0f);
 	pos.z = pPacket->ReadType(0.0f);
 	radius = pPacket->ReadType(0.0f);
 
-	if (pShell->m_pWorld)
+	if (sn_GetWorld(pShell))
 	{
-		pGrid = (LightGrid*)pShell->m_pWorld->m_Unknown_0x8;
+		pGrid = (LightGrid*)sn_GetWorld(pShell)->m_Unknown_0x8;
 
 		for (x=0; x < pGrid->m_XSize; x++)
 		{
-			fx = x * LIGHTGRID_CELLSIZE + pGrid->m_Origin.x;
+			cellPos.x = x * LIGHTGRID_CELLSIZE + pGrid->m_Origin.x;
 			for (y=0; y < pGrid->m_YSize; y++)
 			{
-				fy = y * LIGHTGRID_CELLSIZE + pGrid->m_Origin.y;
+				cellPos.y = y * LIGHTGRID_CELLSIZE + pGrid->m_Origin.y;
 				for (z=0; z < pGrid->m_ZSize; z++)
 				{
-					fz = z * LIGHTGRID_CELLSIZE + pGrid->m_Origin.z;
+					cellPos.z = z * LIGHTGRID_CELLSIZE + pGrid->m_Origin.z;
 
-					dist = (float)sqrt((fx - pos.x) * (fx - pos.x) + (fy - pos.y) * (fy - pos.y) + (fz - pos.z) * (fz - pos.z));
+					dist = (float)sqrt((cellPos.x - pos.x) * (cellPos.x - pos.x) + (cellPos.y - pos.y) * (cellPos.y - pos.y) + (cellPos.z - pos.z) * (cellPos.z - pos.z));
 					if (dist < radius)
 					{
 						amount = (DBYTE)(dist / radius * 255.0f);
-						pCell = &pGrid->m_pData[z * pGrid->m_ZStride + y * pGrid->m_XSize + x];
-						if (amount >= *pCell)
-							*pCell = 0;
+						if (amount >= pGrid->m_pData[z * pGrid->m_ZStride + y * pGrid->m_XSize + x])
+							pGrid->m_pData[z * pGrid->m_ZStride + y * pGrid->m_XSize + x] = 0;
 						else
-							*pCell -= amount;
+							pGrid->m_pData[z * pGrid->m_ZStride + y * pGrid->m_XSize + x] -= amount;
 					}
 				}
 			}
 		}
 
-		RelightWorld(pShell->m_pWorld->m_pWorldBsp, pGrid);
+		RelightWorld(sn_GetWorld(pShell)->m_pWorldBsp, pGrid);
 	}
 
 	return DE_OK;
@@ -1436,19 +1481,30 @@ static DRESULT OnLightGridPacket(CClientShell *pShell, CPacket *pPacket)
 
 // Client 0x458bf0. Sets the light of each vertex of the world from the
 // light grid (trilinear; names ours).
-// NEAR: retail converts the eight grid values to floats before it
-//       interpolates; the instruction order is different.
+// The form of w_DoLightLookup (clientde_impl.cpp, Client 0x405470):
+// the eight grid values in a float array first, then the blend in the
+// order y, x, z through a[] and b[].
+// The three cell indexes in an array (the srv-near-4 form) give the
+// retail frame: ix no longer shares the slot of the int-to-float
+// temporary.
+// NEAR: (595 bytes, the same size; 3 instructions) retail keeps the
+//       vertex pointer at the color byte (`add edi,0x5b`, m_Vertex at
+//       [edi-0x17]); ours keeps it at m_Vertex. Tried: the index
+//       expression in the other order (no change), a vertex pointer
+//       that moves with j (worse), fz for the z fraction as in
+//       w_DoLightLookup (worse), DDWORD ix, iy, iz (no change).
+//       Tried (cs-near-7, with the array): the color store through
+//       pPoly->m_Vertices[j], also the m_Vertex read, pVert set again
+//       before the store, a DBYTE pointer to the color.
 static void RelightWorld(WorldBsp *pBsp, LightGrid *pGrid)
 {
 	DDWORD i, j;
 	WorldPoly *pPoly;
 	SPolyVertex *pVert;
-	DVector pos;
-	int ix, iy, iz;
+	DVector pos, vInv;
+	int ii[3];
 	DBYTE *pData;
-	float invX, invY, invZ;
-	float z0, z1;
-	float v000, v100, v010, v110, v001, v101, v011, v111;
+	float s[8], a[2], b[2];
 
 	for (i=0; i < pBsp->m_nPolies; i++)
 	{
@@ -1460,32 +1516,41 @@ static void RelightWorld(WorldBsp *pBsp, LightGrid *pGrid)
 			VEC_SUB(pos, pVert->m_Vertex->m_Vec, pGrid->m_Origin);
 			VEC_MULSCALAR(pos, pos, (1.0f / LIGHTGRID_CELLSIZE));
 
-			ix = (int)pos.x;
-			iy = (int)pos.y;
-			iz = (int)pos.z;
+			ii[0] = (int)pos.x;
+			ii[1] = (int)pos.y;
+			ii[2] = (int)pos.z;
 
 			pos.x -= (float)floor(pos.x);
 			pos.y -= (float)floor(pos.y);
 			pos.z -= (float)floor(pos.z);
+			vInv.x = 1.0f - pos.x;
+			vInv.y = 1.0f - pos.y;
+			vInv.z = 1.0f - pos.z;
 
-			invX = 1.0f - pos.x;
-			invY = 1.0f - pos.y;
-			invZ = 1.0f - pos.z;
-
-			pData = &pGrid->m_pData[iz * pGrid->m_ZStride + iy * pGrid->m_XSize + ix];
-			v010 = pData[pGrid->m_XSize];
-			v110 = pData[pGrid->m_XSize + 1];
-			v000 = pData[0];
-			v100 = pData[1];
+			pData = &pGrid->m_pData[ii[2] * pGrid->m_ZStride + ii[1] * pGrid->m_XSize + ii[0]];
+			s[0] = pData[pGrid->m_XSize];
+			s[1] = pData[pGrid->m_XSize + 1];
+			s[2] = pData[0];
+			s[3] = pData[1];
 			pData += pGrid->m_ZStride;
-			v011 = pData[pGrid->m_XSize];
-			v111 = pData[pGrid->m_XSize + 1];
-			v001 = pData[0];
-			v101 = pData[1];
+			s[4] = pData[pGrid->m_XSize];
+			s[5] = pData[pGrid->m_XSize + 1];
+			s[6] = pData[0];
+			s[7] = pData[1];
 
-			z0 = (v000 * invY + v010 * pos.y) * invX + (v100 * invY + v110 * pos.y) * pos.x;
-			z1 = (v001 * invY + v011 * pos.y) * invX + (v101 * invY + v111 * pos.y) * pos.x;
-			pVert->m_Color[3] = (DBYTE)(z0 * invZ + z1 * pos.z);
+			a[0] = s[2] * vInv.y;
+			a[0] = a[0] + s[0] * pos.y;
+			a[1] = s[3] * vInv.y;
+			a[1] = a[1] + s[1] * pos.y;
+			b[0] = a[0] * vInv.x;
+			b[0] = b[0] + a[1] * pos.x;
+			a[0] = s[6] * vInv.y;
+			a[0] = a[0] + s[4] * pos.y;
+			a[1] = s[7] * vInv.y;
+			a[1] = a[1] + s[5] * pos.y;
+			b[1] = a[0] * vInv.x;
+			b[1] = b[1] + a[1] * pos.x;
+			pVert->m_Color[3] = (DBYTE)(b[0] * vInv.z + b[1] * pos.z);
 		}
 	}
 }

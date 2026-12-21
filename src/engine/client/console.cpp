@@ -374,7 +374,12 @@ void CConCommandBox::AddChar(char key)
 // loop and jumps over the load in the first pass (the GDeleteAndRemoveElements
 // form, the for form and the while form give the same 125 bytes; also
 // if + do-while, the GPOS operator of the list, and GetNext written
-// out, which is smaller).
+// out, which is smaller). Also tried: a CConsole pointer local, the
+// delete in the for increment, a second `if(!pos) break;` test in the
+// loop. Ours loads the head into esi (pos) only; retail loads it into
+// ecx, tests ecx and copies it to esi, then uses ecx as the head in
+// the first pass. Tried (cs-near-7): a named loop test (DBOOL bMore),
+// a GPOS head local copied to pos, GetNext written out in a for loop.
 void con_Term(int bDeleteTextLines)
 {
 	GPOS pos;
@@ -879,7 +884,9 @@ void con_DrawTextOnly(int nLines)
 // Client 0x416000.
 // NEAR: 230 bytes, retail 233: retail keeps pMsg in ebx and
 // &pLine->m_pGNext in edi (three saved registers, ours two). Tried:
-// RemoveHead, the color stored after the strncpy.
+// RemoveHead, the color stored after the strncpy. Also (cs-near-7):
+// &pLine->m_Text[0], the head through GetHeadPosition, a char* copy
+// of pMsg. retail's edi is &pLine->m_pGNext (RemoveAt and AddTail).
 void con_PrintString(CONCOLOR theColor, int filterLevel, char *pMsg)
 {
 	CConTextLine *pLine;
