@@ -103,9 +103,13 @@ This project builds on the work of others:
   Nightmare Levels_, and for releasing the game's source code (version
   2.1, 1999), which `src/Blood2/` is, and the _Shogo_ source release,
   whose SDK headers `src/Shogo/` holds.
-- **shogosrc**, whose reconstruction
-  of the LithTech 1.0 engine `src/engine/` and `src/lithshared/` come
-  from.
-- **Wine**, which runs the compilers and the game on Linux.
+- **OpenMiles** (<https://github.com/maci0/openmiles>), the open
+  reimplementation of the Miles Sound System that the modern build uses in
+  place of Miles, with the miniaudio and TinySoundFont libraries it vendors.
+- **FFmpeg** (<https://ffmpeg.org>), on which the modern build's Smacker
+  player is built.
+- **Wine** and **Proton**, which run the compilers and the game on Linux,
+  and **333networks** (<https://333networks.com>), whose master server
+  replaces GameSpy's for the modern build's Internet games.
 - **redump.org**, for the verified disc images that the install checks
   against.
