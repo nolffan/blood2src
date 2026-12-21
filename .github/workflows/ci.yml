@@ -7,7 +7,10 @@
 #   * It compiles every binary from this repository as always, with the
 #     retail art that is committed in assets/art/. So every binary is the
 #     same as in a build with the retail game. It takes no game data and
-#     no Smacker, Miles or Interactive Music Architecture runtime.
+#     no Smacker, Miles or Interactive Music Architecture runtime. The
+#     modern builds also build their open middleware from ext/ (OpenMiles
+#     and our Smacker player on FFmpeg, build/ext.sh), which their public
+#     archives hold.
 #   * Its game directory, out/<name>-nodiscs/, does not play. Its public
 #     archive, out/<name>-public.tar.gz, does: the same archive as a build
 #     with the retail game makes (build/package.sh), with install scripts
@@ -94,10 +97,12 @@ jobs:
       fail-fast: false         # one build failing still lets the others finish
       matrix:
         include:
-          # submodules: every build needs only ext/tools (the build's
+          # submodules: the legacy builds need only ext/tools (the build's
           # scripts) and ext/toolchains (the compilers: Visual C++ 5.0,
-          # Intel C/C++ 3.0, the DirectX 6.0 SDK). Each is fetched at
-          # depth 1, at the commit recorded here.
+          # Intel C/C++ 3.0, the DirectX 6.0 SDK); the modern builds also
+          # ext/openmiles and ext/ffmpeg, the open middleware build/ext.sh
+          # builds (OpenMiles, FFmpeg's Smacker decoders). Each is fetched
+          # at depth 1, at the commit recorded here.
           - name: blood2-legacy-release
             target: game
             submodules: ext/tools ext/toolchains
@@ -106,10 +111,10 @@ jobs:
             submodules: ext/tools ext/toolchains
           - name: blood2-modern-release
             target: modern
-            submodules: ext/tools ext/toolchains
+            submodules: ext/tools ext/toolchains ext/openmiles ext/ffmpeg
           - name: blood2-modern-debug
             target: modern-debug
-            submodules: ext/tools ext/toolchains
+            submodules: ext/tools ext/toolchains ext/openmiles ext/ffmpeg
     name: ${{ matrix.name }}
     env:
       BLOOD2SRC_ARCHIVES: public

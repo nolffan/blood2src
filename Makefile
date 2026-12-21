@@ -13,7 +13,9 @@
 #
 # Needs only docker on the host, the submodules (`git submodule update
 # --init`): ext/toolchains/, the compilers (ext/toolchains/README.md);
-# ext/tools/, the reconstruction tools -- and your own images of the two
+# ext/tools/, the reconstruction tools; for the modern build only,
+# ext/openmiles/ (OpenMiles) and ext/ffmpeg/ (FFmpeg), its open middleware
+# (build/ext.sh) -- and your own images of the two
 # discs, in isos/ (or BLOOD2SRC_ISOS=<dir>), from which `make retail` installs
 # the retail game (build/discs.py). The retail art that the launcher is
 # compiled with is committed in assets/art/ (make art, make art-check). Every
@@ -44,7 +46,7 @@ DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 JOBS ?=
 
 .PHONY: all game compile test debug modern modern-debug package check-toolchain image retail retail-list retail-ranges reference \
-	art art-check progress progress-update progress-ci ci check-tools shell clean distclean help
+	art art-check progress progress-update progress-ci ci check-tools check-ext shell clean distclean help
 
 all: game
 
@@ -88,6 +90,8 @@ help:
 	@echo "make ci         what CI runs: make NODISCS=1 (the legacy release build without"
 	@echo "                the retail game: no game data), then make progress-ci"
 	@echo "make check-toolchain  check that ext/toolchains/ has the compilers the build uses"
+	@echo "make check-ext  check that ext/openmiles/ and ext/ffmpeg/ (the modern build's"
+	@echo "                open middleware, build/ext.sh) are there"
 	@echo "make shell      a shell in the build container"
 	@echo "make image      (re)build the docker image $(IMAGE)"
 	@echo "make clean      remove out/ (and with it the installed retail game)"
@@ -118,7 +122,12 @@ game: check-tools check-toolchain retail
 compile: check-tools check-toolchain image
 	$(DOCKER_RUN) bash build/compile.sh $(TARGETS)
 
-debug modern modern-debug: check-tools check-toolchain retail
+debug: check-tools check-toolchain retail
+	$(DOCKER_RUN) bash build/variant.sh $@
+
+# the modern build also builds OpenMiles and its Smacker player from ext/
+# (build/ext.sh)
+modern modern-debug: check-tools check-toolchain check-ext retail
 	$(DOCKER_RUN) bash build/variant.sh $@
 
 # The archives of a game directory (build/package.sh; every build runs it
@@ -209,6 +218,11 @@ ci:
 
 check-tools:
 	@[ -f ext/tools/progress.py ] || { echo "error: ext/tools/ is empty -- run git submodule update --init" >&2; exit 1; }
+
+check-ext:
+	@for d in ext/openmiles ext/ffmpeg; do \
+	  [ -f $$d/LICENSE ] || [ -f $$d/LICENSE.md ] || { echo "error: $$d is empty -- the modern build's middleware is the ext/ submodules: run git submodule update --init" >&2; exit 1; }; \
+	done
 
 shell: image
 	docker run --rm -it --init -u $(shell id -u):$(shell id -g) -e HOME=/tmp/home \

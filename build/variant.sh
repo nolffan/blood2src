@@ -21,7 +21,10 @@
 #            link + /DEBUG /OPT:REF /INCREMENTAL:NO.
 #   modern   BLOOD2SRC_MODERN: the modern build's fixes and features
 #            (docs/MODERN.md). Compile + /D BLOOD2SRC_MODERN, resource
-#            scripts + /d BLOOD2SRC_MODERN.
+#            scripts + /d BLOOD2SRC_MODERN. In place of RAD's Miles and
+#            Smacker, the open ones (build/ext.sh, into out/ext/, which
+#            both modern variants share): OpenMiles for Miles, our Smacker
+#            player on FFmpeg for Smacker.
 #   modern-debug   both.
 #
 # Each variant also sets LITHTECH_DEBUG / LITHTECH_MODERN with
@@ -86,6 +89,9 @@ export BLOOD2SRC_CFLAGS="$CFLAGS"
 export BLOOD2SRC_LDFLAGS="$LDFLAGS"
 export BLOOD2SRC_RCFLAGS="$RCFLAGS"
 export BLOOD2SRC_PACKAGE=0
+# the modern build's open-source middleware (build/ext.sh, from ext/), built
+# once into out/ext/ for both modern variants
+case "$VARIANT" in modern*) export BLOOD2SRC_EXT_OUT="$REPO/out/ext" ;; esac
 # the game directory it builds: out/blood2-<legacy|modern>-<release|debug>/
 # (BLOOD2SRC_NODISCS=1, make NODISCS=1: out/<name>-nodiscs/, which does not
 # play; build/all.sh)
