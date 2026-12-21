@@ -172,11 +172,12 @@ values into their Wine prefix. The launcher also looks for a disc of the
 game in a CD-ROM drive, as the retail launcher does. Thus, the scripts
 start the engine themselves.
 
-In the modern build, the launcher is to be `Blood2Launcher.exe`, and
-`Blood2.exe` is to start the game immediately with the saved settings
-([`MODERN.md`](MODERN.md)). The modern build is to need no disc and no
-registry values. Until then, the names of the modern build are the names
-of the legacy build.
+In the modern build, the launcher is `Blood2Launcher.exe`
+(`--launcher` starts it). `Blood2.exe` starts *Blood II* immediately with
+the saved settings, and `Blood2NM.exe` starts *The Nightmare Levels*
+immediately ([`MODERN.md`](MODERN.md), B-1). The modern build needs no
+disc and no registry values. Its launcher keeps its settings in
+`launcher.ini`, in the game directory.
 
 ## Windows
 
@@ -603,9 +604,9 @@ keeps them. All of them are in the game directory.
 | `RETAIL.sha256`, `SHA256SUMS` | the checksums ([Checking the installation](#checking-the-installation)) |
 
 The retail launcher writes its settings to the registry
-(`HKLM\Software\Monolith Productions\Blood2\1.0`). The modern build is
-to keep all settings and saved games in the game directory
-([`MODERN.md`](MODERN.md)).
+(`HKLM\Software\Monolith Productions\Blood2\1.0`). The modern build
+keeps all settings and saved games in the game directory: the launcher's
+settings are in `launcher.ini` ([`MODERN.md`](MODERN.md), M-3 and B-1).
 
 ## Console and cheats
 

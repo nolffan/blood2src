@@ -29,8 +29,13 @@ The 2.1 readme lists one known bug ("When jumping across the bridge in
 18_Temple level, it is possible for the player to get stuck in the
 building wall ... a physics bug"). Add it here when its code is found.
 
-**Fixed so far** (in the modern build): the two GameSpy bugs of the
-dedicated servers (B-10), and RangeScale (M-B01, from shogosrc).
+**Fixed so far** (in the modern build): the bugs of the game code, the
+launcher and the autorun menu, B-B01 to B-B10 (`MODERN.md`); the two
+GameSpy bugs of the dedicated servers (B-10); and `RangeScale` (M-B01,
+from shogosrc). shogosrc fixes the bugs of the shared engine and of
+`src/lithshared/` (`MODERN.md`, "The engine's changes come from
+shogosrc"). The `D3D.REN` bugs (`src/engine-blood2/`) are not fixed
+yet.
 
 ## Format
 
@@ -58,7 +63,9 @@ value is what was in the memory before. The menus (`CMenuBase` and
 control does not free its surfaces and they leak. `Create` must set
 `m_bOwnSurfaces=bOwnSurfaces;`.
 
-Not fixed yet.
+Fixed in the modern build: src/LTGUIMgr/LTGUIFadeItemCtrl.cpp, MODERN.md
+B-B01. Each build compiles LTGUIMgr.lib from our source (`build/build.mk`,
+`OUR_LIBS`), thus the modern build links the fix into both game DLL sets.
 
 ### "Disable Fog" in the launcher settings does not get to the engine
 
@@ -122,8 +129,11 @@ DETAIL dialog (`DoDetailDialog`, 0x4064b0), but it does not examine the
 result. If the user cancels the dialog, the game starts all the same,
 with no detail level. `LaunchGame` must return `FALSE` when the dialog
 gives 0 (as NOLF's launcher does). Shogo's launcher has the same bug.
+The DETAIL dialog has no cancel button and no system menu, thus in
+practice only a dialog that fails (-1) shows the bug.
 
-Not fixed yet: the modern launcher is package 9's.
+Fixed in the modern build: src/Blood2/Launcher/launcher.cpp, MODERN.md
+B-B05. `Blood2.exe` and `Blood2NM.exe` do not show the dialog (B-1).
 
 ### Long custom rez lists overflow the launcher's stack
 
@@ -135,7 +145,9 @@ each name of the registry value "Rez Files" into a buffer of 128 bytes,
 with no length test. Many files, or a long name, write past the
 buffers. The two functions must stop at the end of their buffers.
 
-Not fixed yet: the modern launcher is package 9's.
+Fixed in the modern build: src/Blood2/Launcher/dlgcustom.cpp, MODERN.md
+B-B06. `SaveRezFiles` stops at the first name that does not fit, and
+`LoadRezFiles` does not use a name that is too long.
 
 ### A long value in autoexec.cfg overflows the launcher's stack
 
@@ -144,9 +156,12 @@ The Nightmare Levels: BLOOD2.EXE 0x403030
 byte-identical). A line can have 511 characters, but the buffers for the
 values have 128 or 64 bytes, and `strcpy` does not examine the length.
 If a value is empty, the code reads one character before the buffer.
-The function must limit each copy to its buffer.
+The function must limit each copy to its buffer. `ParseAutoexec`
+(src/Blood2/Launcher/launcher.cpp) has the same code for
+`UseDx6Commands` and `NumRuns` (buffers of 64 bytes).
 
-Not fixed yet: the modern launcher is package 9's.
+Fixed in the modern build: src/Blood2/Launcher/dlgdisplay.cpp and
+launcher.cpp (src/modern/launcher/bb07_cfgvalue.h), MODERN.md B-B07.
 
 ### The launcher does not close a process snapshot
 
@@ -156,7 +171,8 @@ process, the function returns before it closes the ToolHelp snapshot
 handle. The handle stays open until the launcher stops. The function
 must call `CloseHandle` before it returns.
 
-Not fixed yet: the modern launcher is package 9's.
+Fixed in the modern build: src/Blood2/Launcher/Utils.cpp, MODERN.md
+B-B08 (both returns: the full path and the module name).
 
 ### The autorun menu does not close its process snapshot when it finds the process
 
@@ -170,7 +186,9 @@ call that finds the process leaks one handle. When `WinMain` gets
 effect that a player can see. The function must call `CloseHandle(hProcessSnap)`
 before each `return(TRUE)`.
 
-Not fixed yet.
+Fixed in the modern build: src/AutoRun/Utils.cpp, MODERN.md B-B09. The
+modern build compiles `AUTORUN.EXE` but does not put it in the game
+directory (MODERN.md, B-1).
 
 ### A lightmapped world polygon with more than 80 vertices overflows the stack
 
@@ -237,7 +255,8 @@ function shows `LeakFile <filename>` only when `argc < 0`, which cannot
 occur. With no argument, it gives `argv[0]` to `LoadLeakFile`. The test
 must be `argc < 1`, as in `ConnectFn`.
 
-Not fixed yet.
+Fixed in the modern build: src/Blood2/ClientShellDLL/BloodClientShell.cpp,
+MODERN.md B-B02.
 
 ### The "only goal scores" multiplayer setting is not saved
 
@@ -251,7 +270,8 @@ the next start, the wizard reads the goal value into the flag setting,
 and the goal setting is off. The second call must use
 "NetOnlyGoalScores".
 
-Not fixed yet.
+Fixed in the modern build: src/Blood2/ClientShellDLL/NetStart.cpp,
+MODERN.md B-B03.
 
 ### The Chosen knife cheat does nothing in Blood II
 
@@ -267,7 +287,11 @@ switch sends 31 to its default case (the index table entry at
 Nightmare Levels, `CHEAT_LASTWEAPON` is `CHEAT_FLAYER`, so the cheat
 gives the knife. In Blood II, `CHEAT_LASTWEAPON` must be `CHEAT_KNIFE`.
 
-Not fixed yet.
+Fixed in the modern build: src/Blood2/Shared/SharedDefs.h, MODERN.md
+B-B04. The client (`CCheatMgr::Process`) and the server
+(`CPlayerObj::ProcessCheat`) use the same range. The server gives weapon
+`CHEAT_KNIFE - CHEAT_FIRSTWEAPON + 1` = 31 - 15 + 1 = 17, `WEAP_MELEE`,
+the knife, as in The Nightmare Levels.
 
 ### A long GameSpy "secure" challenge overflows the dedicated server's stack
 
@@ -299,3 +323,22 @@ and it shows no frag limit. The second key must be `fraglimit`.
 
 Fixed in the modern build: src/Blood2/Blood2Serv/MyGameSpyMgr.cpp,
 MODERN.md B-10.
+
+### A long command line overflows the launcher's and the server's stack
+
+The Nightmare Levels: BLOOD2.EXE 0x403e60 (`WinMain`) and 0x4054c0
+(`LaunchGame`), src/Blood2/Launcher/launcher.cpp; both dedicated
+servers: `CCoolServApp::InitInstance`, src/Blood2/Blood2Serv/CoolServ.cpp.
+`WinMain` copies its command line into 256 bytes with `strcpy`.
+`LaunchGame` copies the engine's command line (the rez stack, the custom
+rez files, the options, the arguments and the saved commands) into 1024
+bytes with `strcpy`. `WinMain` also writes the current directory and
+`CLIENT.EXE` into 128 bytes, and reads only 125 characters of the
+program's path. `InitInstance` copies the server's command line into 256
+bytes with `strcpy`. A long command line, many custom rez files or a deep
+game directory write past these buffers. The copies must stop at the
+end of their buffers, or the strings must stay in buffers of their own
+size.
+
+Fixed in the modern build: src/Blood2/Launcher/launcher.cpp and
+src/Blood2/Blood2Serv/CoolServ.cpp, MODERN.md B-B10.

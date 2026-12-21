@@ -52,13 +52,12 @@ first; `docs/PLAN.md`, package 9):
 * restored multiplayer through a service such as OpenSpy, in place of the
   dead GameSpy master server (done: B-10, through 333networks, because
   OpenSpy is gone too);
-* the launcher as `BLOOD2Launcher.exe`, and `BLOOD2.EXE` starting the game
-  directly, as if "Launch Blood2" had been clicked (and a way to start The
-  Nightmare Levels the same way); the launcher stays open after it starts
-  the game (Steam remote play and overlay);
+* (done: B-1) the launcher as `Blood2Launcher.exe`, and `Blood2.exe` and
+  `Blood2NM.exe` starting the games directly;
 * 32-bit colour in place of the 16-bit defaults;
-* settings (`autoexec.cfg`, the launcher's registry values) and saved
-  games beside the executable, never in the registry or `APPDATA`.
+* (done: M-3, B-1, B-2) settings (`autoexec.cfg`, the launcher's
+  registry values) and saved games beside the executable, never in the
+  registry or `APPDATA`.
 
 ## The engine's changes come from shogosrc
 
@@ -78,12 +77,90 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | M-2 | `LAUNCH.DLL` (`CLIENT.EXE -launch`) does not look for the disc | `src/engine/launch/launch.cpp` | shogosrc 34ca4ff |
 | M-3 | `CRegMgr` keeps its values in `launcher.ini` beside the program, not in the registry. `CLIENT.EXE` makes its own directory the current directory, so `autoexec.cfg`, the saved games and the logs stay beside it (`-workingdir` can change it) | `src/lithshared/RegMgr/regmgr.cpp`, `regmgrfile.cpp`; `src/engine/client/client.cpp` | shogosrc 34ca4ff |
 | M-B01 | `RangeScale` needs the six arguments that it reads (`RETAIL_BUGS.md`) | `src/engine/client/consolecommands.cpp` | shogosrc 34ca4ff |
+| B-1 | The launchers. `Blood2.exe` starts Blood II directly, as if "Launch Blood2" had been clicked, and `Blood2NM.exe` starts The Nightmare Levels directly, as if "Launch Nightmares" had been clicked. `Blood2Launcher.exe` is the launcher. The three wait for the game that they start, and do not stop before it (Steam's overlay, Remote Play). No disc check. The current directory is the directory of the program. The game directory has no `AUTORUN.EXE` | `src/modern/launcher/` (`b1_entry.cpp`, `b1_launch.h`); `src/Blood2/Launcher/launcher.cpp`; `build/build.mk`, `build/all.sh`, `build/playtest.sh` | Blood II |
+| B-2 | The dedicated servers (`BLOOD2SV.EXE`, `B2NMSRV.EXE`) make their own directory the current directory | `src/Blood2/Blood2Serv/CoolServ.cpp` | Blood II |
+| B-10 | Internet play through a master server (333networks): the dedicated servers' heartbeat and the client's server list (below) | `src/modern/gamespy/`; `src/Blood2/Blood2Serv/`, `src/Blood2/ClientShellDLL/NetStart.cpp` | Blood II |
 
-M-3 covers every user of `CRegMgr` in the modern build: `LAUNCH.DLL`, and
-the launcher (`BLOOD2.EXE`) and the autorun menu (`AUTORUN.EXE`), which
-link `src/lithshared/RegMgr`. The launcher's own changes (its name, the
-direct start, its disc check) and the dedicated servers' current
-directory are Blood II's work and are not done yet.
+M-3 covers every user of `CRegMgr` in the modern build: `LAUNCH.DLL`, the
+launchers (B-1) and `AUTORUN.EXE`, which link `src/lithshared/RegMgr`.
+
+### B-1: the launchers
+
+shogosrc (`ShogoLauncher.exe`, `Shogo.exe`; its M-1), nolfsrc
+(`NOLFLauncher.exe`, `NOLF.exe`) and avp2src (`AVP2Launcher.exe`,
+`AVP2.exe`, and `PrimalHuntLauncher.exe`, `PrimalHunt.exe` for its
+expansion) did the same. The launcher is an MFC program with its own
+`WinMain`. In the modern build that body is
+`ModernLauncherMain(..., nDirect)`, and `src/modern/launcher/b1_entry.cpp`,
+compiled three times (`B1_DIRECT` 0, 1 and 2), gives the `WinMain` of each
+program (`build/build.mk`):
+
+| Program | `B1_DIRECT` | What it does |
+|---|---|---|
+| `Blood2.exe` | 1 | starts Blood II at once, as if "Launch Blood2" had been clicked. It is the project's own output (`BLOOD2.EXE`), copied as `Blood2.exe` |
+| `Blood2NM.exe` | 2 | starts The Nightmare Levels at once, as if "Launch Nightmares" had been clicked |
+| `Blood2Launcher.exe` | 0 | the launcher, with the retail dialogs and the "Nightmares" check box |
+
+Blood II and The Nightmare Levels are two games in one directory. The
+retail launcher chooses between them with its "Nightmares" check box (the
+value `UseAddOn`, now in `launcher.ini`), or with `-GOADDON` and `-GOREG`
+on its command line. avp2src gives its expansion a program of its own
+(`PrimalHunt.exe`). We do the same: `Blood2NM.exe` starts The Nightmare
+Levels, and a shortcut or a Steam entry can start it with no arguments.
+`Blood2.exe` and `Blood2NM.exe` do not change the `UseAddOn` value that
+the launcher keeps. `-GOADDON` and `-GOREG` still choose the game, as in
+retail.
+
+* The direct start goes to the retail "Launch" case at once (as the
+  retail `-GOGAME` argument does). It does not show the DETAIL dialog of
+  the first run: the settings of `autoexec.cfg` stay. If the start fails,
+  it shows the error and stops; it does not open the launcher. Its exit
+  code is the game's.
+* The three programs start `CLIENT.EXE` by its full path beside them,
+  from a clean `STARTUPINFO`. Then they wait for the game, and handle
+  their messages meanwhile. Steam's overlay and Remote Play think that
+  the game stopped when the program that Steam started stops. The
+  launcher's sound stops when the game starts (in retail, the launcher
+  stopped).
+* No disc check: the "Launch" case does not call `CheckCd` or
+  `CheckAddOnCd` (as shogosrc's M-2). The launcher still looks for a
+  drive with the disc (`FindCdRom`) for the Install button (the retail
+  setup on the disc) and the Previews button (the movies on the disc).
+  These look for files only, and are not needed to play.
+* The current directory is the directory of the program, also when a
+  shortcut or Steam starts it from another directory: `launcher.ini`,
+  the archives and `autoexec.cfg` are there.
+* The test of "already running" uses the name of the program, as in
+  retail, which reads its own name.
+* Arguments given to the programs go to the end of the engine's command
+  line, as in retail. `make test` uses this (`build/playtest.sh`).
+
+What uses the registry or the user's folders, and what the modern build
+does:
+
+| Where | Retail | Modern |
+|---|---|---|
+| The launcher | `CRegMgr` (`src/lithshared/RegMgr`), `HKLM\Software\Monolith Productions\Blood2\1.0`: the options, the sound provider, `UseAddOn`, the custom rez files, the saved commands, the CD-ROM drive | `CRegMgr` keeps them in `launcher.ini` beside the program (M-3) |
+| The launcher, other calls | none: no `RegOpenKey`, no `SHGetFolderPath`, no uninstall record (Blood II's launcher has no Uninstall button and no `CRegMgr32`) | -- |
+| `AUTORUN.EXE` (the disc's menu) | `CRegMgr`: it reads `WorkingDirectory`, which the retail setup writes, to find the game, else it runs `SETUP.EXE` | not in the game directory: the modern build has no setup and writes no registry value, so the menu cannot find the game (it is compiled, with B-B09) |
+| `BLOOD2SV.EXE`, `B2NMSRV.EXE` | no registry (MFC's library code only); the `.cfg` file relative to the current directory | B-2: the current directory is the server's own directory |
+| The game DLLs, the engine | no registry; `autoexec.cfg`, `Save/` relative to the current directory | `CLIENT.EXE` makes its own directory the current directory (M-3) |
+
+### Retail-bug fixes (B-B01..)
+
+| Id | Bug (`RETAIL_BUGS.md`) | Files |
+|---|---|---|
+| B-B01 | A fade item control ignores its "own surfaces" flag | `src/LTGUIMgr/LTGUIFadeItemCtrl.cpp` (both games: each build compiles `LTGUIMgr.lib` from our source) |
+| B-B02 | The LeakFile console command never shows its usage | `src/Blood2/ClientShellDLL/BloodClientShell.cpp` |
+| B-B03 | The "only goal scores" multiplayer setting is not saved | `src/Blood2/ClientShellDLL/NetStart.cpp` |
+| B-B04 | The Chosen knife cheat does nothing in Blood II | `src/Blood2/Shared/SharedDefs.h` (`CHEAT_LASTWEAPON`: the client and the server) |
+| B-B05 | The launcher starts the game when the user cancels the detail dialog | `src/Blood2/Launcher/launcher.cpp` |
+| B-B06 | Long custom rez lists overflow the launcher's stack | `src/Blood2/Launcher/dlgcustom.cpp` |
+| B-B07 | A long value in autoexec.cfg overflows the launcher's stack | `src/Blood2/Launcher/dlgdisplay.cpp`, `launcher.cpp`; `src/modern/launcher/bb07_cfgvalue.h` |
+| B-B08 | The launcher does not close a process snapshot | `src/Blood2/Launcher/Utils.cpp` |
+| B-B09 | The autorun menu does not close its process snapshot | `src/AutoRun/Utils.cpp` |
+| B-B10 | A long command line overflows the launcher's and the server's stack | `src/Blood2/Launcher/launcher.cpp`, `src/Blood2/Blood2Serv/CoolServ.cpp` |
+
 ### B-10: Internet play through a master server
 
 **Why.** The retail dedicated servers (`BLOOD2SV.EXE`, `B2NMSRV.EXE`)

@@ -236,6 +236,7 @@ in that game.
 In Blood II, `CHEAT_LASTWEAPON` is `CHEAT_LIFELEECH`. Thus the cheat
 manager knows `mpchosenknife`, but does nothing with it. In The Nightmare
 Levels, `CHEAT_LASTWEAPON` is `CHEAT_FLAYER`, and the code gives weapon 17.
+The modern build gives the knife in Blood II too (`MODERN.md`, B-B04).
 
 ## 7. The command line
 

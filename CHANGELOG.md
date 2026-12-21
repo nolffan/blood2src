@@ -10,31 +10,38 @@ describes the retail bugs.
 
 ## Unreleased
 
-There is no release yet. Little code is behind `BLOOD2SRC_MODERN` yet:
-`make modern` builds the legacy game with the items below that are
-done. The work is on the legacy build (`docs/PLAN.md`, packages 4 to 8).
-The modern build is package 9.
+There is no release yet. The modern build (`make modern`) has its first
+changes: the launchers (B-1), the dedicated servers' directory (B-2),
+the engine's first step from shogosrc (M-2, M-3, M-B01), Internet play
+through a master server (B-10), and the fixes of
+the retail bugs in the game code, the launcher and the autorun menu
+(B-B01 to B-B10). The rest is package 9 (`docs/PLAN.md`).
 
 ## The modern build, compared with retail
 
-This is the plan ([`docs/MODERN.md`](docs/MODERN.md), "Planned";
-[`docs/PLAN.md`](docs/PLAN.md), package 9). An item that is done says
-so; the others are not done yet. Each item is to be checked against
-Blood II's code before it is made.
+This is what is done, and the plan ([`docs/MODERN.md`](docs/MODERN.md);
+[`docs/PLAN.md`](docs/PLAN.md), package 9). An item that says "is to" is
+not done yet. Each item is to be checked against Blood II's code before it
+is made.
 
 ### Launcher and settings
 
-- **`BLOOD2.EXE` is to start the game at once**, as if "Launch Blood2"
-  had been clicked, with a way to start The Nightmare Levels in the same
-  way. The launcher is to be `BLOOD2Launcher.exe`.
-- **The launcher is to stay open until the game stops**, so that Steam's
-  overlay and Remote Play continue to work.
-- **No registry and no APPDATA.** The settings (`autoexec.cfg`, the
-  launcher's registry values) and the saved games are to go beside the
-  executable.
-- **No disc check.** The launcher and the game are not to ask for a
-  disc.
-- **32-bit colour by default**, in place of the 16-bit defaults.
+- **`Blood2.exe` starts Blood II at once**, as if "Launch Blood2" had
+  been clicked, and **`Blood2NM.exe` starts The Nightmare Levels at
+  once**, as if "Launch Nightmares" had been clicked. The launcher is
+  `Blood2Launcher.exe` (B-1).
+- **The launchers stay open until the game stops**, so that Steam's
+  overlay and Remote Play continue to work (B-1).
+- **No registry and no APPDATA.** The launcher keeps its settings in
+  `launcher.ini` beside it (M-3). The launchers, `CLIENT.EXE` and the
+  dedicated servers make their own directory the current directory, so
+  `autoexec.cfg`, the saved games and the logs stay in the game directory
+  (B-1, B-2, M-3). The game directory has no `AUTORUN.EXE` (the disc's
+  menu needs the retail setup's registry value).
+- **No disc check.** The launcher and `CLIENT.EXE -launch` do not ask for
+  a disc (B-1, M-2).
+- **32-bit colour by default**, in place of the 16-bit defaults (is to
+  come).
 
 ### Display
 
@@ -85,17 +92,30 @@ Blood II's code before it is made.
 
 ### Bug fixes
 
-- **The retail bugs are to be fixed.** [`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md)
-  lists 19 bugs now. Three are fixed in the modern build: `RangeScale`
-  (M-B01) and the two GameSpy bugs of the dedicated servers (B-10). The
-  others are not fixed yet: in the launcher (the detail dialog,
-  stack overflows from long rez lists and long `autoexec.cfg` values, a
-  process snapshot that it does not close), in `LAUNCH.DLL`, which
-  `CLIENT.EXE -launch` uses (the "Disable Fog" setting, Shogo's
-  settings, no 2.1 patch), in the autorun menu, in the registry manager,
-  in a menu control of the game that leaks its surfaces, in
-  `D3D.REN` (stack overflows with world polygons that have many
-  vertices, and a console line for each polygon of a pan texture
-  surface), in the `RangeScale` and `LeakFile` console commands, in the
-  saved "only goal scores" multiplayer setting, and in the Chosen knife
-  cheat of Blood II.
+[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) lists 20 bugs. These are
+fixed in the modern build:
+
+- **The menus free the surfaces of their fading items** (B-B01).
+- **`LeakFile` with no file name shows its usage** (B-B02).
+- **The "only goal scores" multiplayer setting is saved**, and does not
+  replace the "only flag scores" setting (B-B03).
+- **The Chosen knife cheat gives the knife in Blood II** (B-B04).
+- **The launcher does not start the game when the DETAIL dialog fails**
+  (B-B05).
+- **No stack overflows in the launcher** from long custom rez lists
+  (B-B06), long `autoexec.cfg` values (B-B07), or a long command line or
+  game path (B-B10); and none in the dedicated servers from a long
+  command line (B-B10).
+- **The launcher and the autorun menu close their process snapshots**
+  (B-B08, B-B09).
+- **`RangeScale` needs the six arguments that it reads** (M-B01, from
+  shogosrc).
+- **The two GameSpy bugs of the dedicated servers** (B-10): a long
+  "secure" challenge no longer overflows the stack, and the frag limit
+  is `fraglimit`.
+
+These are to be fixed: in `LAUNCH.DLL`, which `CLIENT.EXE -launch` uses
+(the "Disable Fog" setting, Shogo's settings, no 2.1 patch), in the
+registry manager, and in `D3D.REN` (stack overflows with world polygons
+that have many vertices, and a console line for each polygon of a pan
+texture surface).

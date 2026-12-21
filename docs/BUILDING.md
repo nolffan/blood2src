@@ -167,13 +167,17 @@ release build are never changed. The header of `build/variant.sh` gives
 the flags.
 
 To test a variant, give its game directory to the test: `make test
-GAME=out/blood2-legacy-debug`.
+GAME=out/blood2-legacy-debug`. In a modern game directory, the test
+starts each game through `Blood2.exe` or `Blood2NM.exe`, which start the
+game directly (`build/playtest.sh`).
 
-There is no modern build yet: no code is in `BLOOD2SRC_MODERN` blocks, so
-`make modern` builds the legacy game with other flags.
-[`MODERN.md`](MODERN.md) gives what is planned, and
+The modern build has its first changes ([`MODERN.md`](MODERN.md),
+"Done"). Its game directory has three launcher programs in place of
+`BLOOD2.EXE` and `AUTORUN.EXE`: `Blood2.exe` and `Blood2NM.exe` start
+Blood II and The Nightmare Levels directly, and `Blood2Launcher.exe` is
+the launcher (B-1). [`MODERN.md`](MODERN.md) gives what is planned, and
 [`RETAIL_BUGS.md`](RETAIL_BUGS.md) the retail bugs that the modern build
-is to fix.
+fixes.
 
 ## Playing your build
 
