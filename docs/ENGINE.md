@@ -725,6 +725,40 @@ functions (most of them the Blood II-only code).
   `# ADD CPP` line of each file (`-mIPOPT_inline_max_total_stats`,
   `-mGLOB_opt_for_size`; see the docstring of `build/score_d3d_new.py`).
 
+#### For the next synchronization with shogosrc
+
+The import is shogosrc c06bfde. These shogosrc changes came after it
+(2026-12-21). Test each of them on Blood II's binaries at the next
+synchronization:
+
+* 9562dce: `MoveObject` compares with `0.001f`. Then our `BLOOD2` form
+  of it is not necessary. Remove it.
+* 1c5c483: the DLERP form of `ic_ReadCompPos`. With it and with no
+  `if (!pWorld)` test, the function is identical in both binaries.
+* a7aa69c: the inline order of `CPacket` (`inc/packet.h`). The
+  hybrid compiler expands the calls of the caller first, in the order
+  of the source, until the budget is full. Then it expands the calls
+  that come from an expanded inline function, in the reverse order.
+  Thus `ReadType`, `WriteType` and `GetSpaceLeft` are one-line inline
+  functions that call `DoReadType`, `DoWriteType` and `CalcSpaceLeft`.
+  Examine whether `msvc-5.00-7303` agrees (for example
+  `LMessageImpl::WriteByte` 0x434380 and `si_SetObjectFilenames`
+  0x454a60, which are near).
+* c3f7dff: one class `CBaseService` (`inc/netmgr.h`, `m_pDriver` at
+  +4) in place of three views of it (`netmgr.cpp`, `dplaydriver.cpp`,
+  `tcpdriver.cpp`). Shogo's retail has one vtable and one deleting
+  destructor for it. shogosrc expects that the change also corrects
+  Blood II's 0x41f700.
+* shogosrc's link folds an external function only with an external
+  function, never a static one with an external one.
+  `sm_ConsoleAlloc` and `sm_ConsoleFree` (`s_concommand.cpp`) are now
+  external in shogosrc, so they fold with the engine's own `operator
+  new` and `operator delete` (`s_client.cpp`, `LT_CLIENT_BUILD`). Blood
+  II's retail does not fold them: possibly they are static in Blood II.
+* shogosrc did not find the caller of `dprintf` either: Shogo's retail
+  also links `dprintf.obj` (Client.exe 0x47a000..0x47a350). If we find
+  it, we tell shogosrc.
+
 ## Structures
 
 The object banks of `om_Init` (`objectmgr.cpp`) give the sizes of the
