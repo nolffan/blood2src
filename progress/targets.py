@@ -105,11 +105,15 @@ TARGETS = [
     dict(label="D3D.REN", what="the Direct3D renderer", kind="image",
          shipped=REFERENCE + "/D3D.REN", stem="D3D",
          built="src/engine-blood2/projects/D3DRen/Release/D3D.REN", optional=True,
+         # icl 3.0 /Qip: a stack entry X. and its register entry X are one
+         # function (ext/tools guides/14_progress.md).
+         icl_stack_entries=True,
          # provisional: libcmt.lib from strcmp.obj (0x10041850)
          app=[(0x10001000, 0x10041850)]),
     dict(label="SOFT.REN", what="the software renderer", kind="image",
          shipped=REFERENCE + "/SOFT.REN", stem="SOFT",
          built="src/engine-blood2/projects/SoftRen/Release/SOFT.REN", optional=True,
+         icl_stack_entries=True,
          # provisional: libcmt.lib from malloc.obj (0x100288c0)
          app=[(0x10001000, 0x100288c0)]),
     dict(label="SOFTSND.DLL", what="the software sound driver", kind="image",

@@ -35,8 +35,8 @@ size, that these functions make.
 |---|---|--:|--:|---|--:|--:|
 | `CLIENT.EXE` | the engine | 1,892 / 2,250 | 253,134 / 422,568 bytes | `███████████░░░░░░░░░` 59.9% | 16 | 11 |
 | `SERVER.DLL` | the engine's server | 1,345 / 1,516 | 134,107 / 188,854 bytes | `██████████████░░░░░░` 71.0% | 6 | 9 |
-| `D3D.REN` | the Direct3D renderer | 246 / 362 | 78,260 / 263,919 bytes | `█████░░░░░░░░░░░░░░░` 29.6% | 41 | 13 |
-| `SOFT.REN` | the software renderer | 223 / 309 | 37,078 / 161,639 bytes | `████░░░░░░░░░░░░░░░░` 22.9% | 18 | 6 |
+| `D3D.REN` | the Direct3D renderer | 231 / 342 | 78,220 / 263,975 bytes | `█████░░░░░░░░░░░░░░░` 29.6% | 39 | 13 |
+| `SOFT.REN` | the software renderer | 212 / 294 | 37,074 / 161,647 bytes | `████░░░░░░░░░░░░░░░░` 22.9% | 17 | 5 |
 | `SOFTSND.DLL` | the software sound driver | 42 / 71 | 2,479 / 10,508 bytes | `████░░░░░░░░░░░░░░░░` 23.5% | 0 | 11 |
 | `IMA.DLL` | the music driver (Interactive Music Architecture) | 69 / 77 | 5,825 / 6,751 bytes | `█████████████████░░░` 86.2% | 0 | 0 |
 | `LAUNCH.DLL` | the launcher's command-line DLL | 28 / 28 | 6,051 / 6,051 bytes | `████████████████████` 100.0% | 0 | 0 |
@@ -53,7 +53,7 @@ size, that these functions make.
 | `SRes.dll` | the game's server resources (a copy of CRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMCRes.dll` | The Nightmare Levels' client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMSRes.dll` | The Nightmare Levels' server resources (a copy of NMCRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **12,639 / 14,639** | **3,158,564 / 3,733,099 bytes** | `████████████████░░░░` **84.6%** | **81** | **52** |
+| **All** | | **12,613 / 14,604** | **3,158,520 / 3,733,163 bytes** | `████████████████░░░░` **84.6%** | **78** | **51** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make
