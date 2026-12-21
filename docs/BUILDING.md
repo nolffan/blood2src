@@ -186,7 +186,9 @@ the launcher (B-1).
 The modern builds have no RAD binary. `build/ext.sh` builds OpenMiles
 (`ext/openmiles`, `-Dmss-version=5.0f`) and our Smacker player on FFmpeg
 (`src/modern/smackw32/`, `ext/ffmpeg`) into `out/ext/` with Zig (in the
-build image), the first time and when their inputs change. The build
+build image), the first time and when their inputs change. It also
+builds `dslite.dll` (`src/modern/dslite/`, M-15), without which the music
+is silent on Windows NT and later and under Wine. The build
 installs them in place of Miles and Smacker, and it puts the three movies
 in the folder `MOVIES` of the game directory (`build/movies.py`;
 [`MODERN.md`](MODERN.md), M-13, M-14). `make modern` checks that the two

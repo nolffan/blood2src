@@ -345,3 +345,22 @@ Only the modern build (`make modern`) reads these variables.
 |---|---|---|---|---|
 | `MasterServer` | Client | (empty = `master.333networks.com`) | The master servers that the multiplayer TCP/IP join dialog asks for the Internet servers. One host or more, separated by spaces or commas: `host` or `host:port` (the port of the list, default 28900). `none`: no request. The game does not write it; put `"MasterServer" "<hosts>"` in `autoexec.cfg`, or give `++MasterServer <hosts>` on the command line | B-10 |
 | `MasterServer` | Dedicated server | `master.333networks.com` | The master servers that the server sends its heartbeat to, each minute (`host` or `host:port`, the port of the heartbeat, default 27900; up to four). `none`: no heartbeat; the server still answers queries. `-MasterServer <hosts>` on the server's command line sets it. The server writes it to its configuration file (`Blood2Sv.cfg`, `B2NmSrv.cfg` or the `-CONFIG` file). It has an effect only when "Communicate with GameSpy" (`UseGameSpy`) is on | B-10 |
+| `ScreenDepth` | Engine | (none) | The bit depth of the display mode: 16, or 32 for all other values and when it is not set. Retail always asks for 16 bits. The launcher and `++screendepth` set it | M-5 |
+| `windowed`, `WindowMode` | Engine | 0, 1 | `windowed 1`: a window. With `WindowMode 2`: a borderless window on all of the desktop. Options > MODERN sets both | M-6 |
+| `Anisotropic` | `D3D.REN` | 0 | Anisotropic texture filtering of degree 2, 4, 8 or 16; 0 is off. Options > MODERN sets it | M-8 |
+| `Trilinear` | `D3D.REN` | 0 | 1: trilinear texture filtering (with the bilinear filter). Options > MODERN sets it | M-8 |
+| `HorPlus` | Engine | 0 (the game sets 1) | How the engine makes the view wider on a screen wider than 4:3. 0: retail. 1: the game gives a 4:3 view; the horizontal view is wider, the vertical view does not change. 2: Shogo's form. The game sets 1 when it starts | M-9, B-3 |
+| `FramerateLimit` | Engine | 240 | The maximum frames each second; 0 is no limit. Options > MODERN gives 60, 120, 144, 240 and none. `MaxFPS` (section 1) also applies | M-10 |
+| `OldMouseLook` | Engine | 0 | 1: the retail mouse (DirectInput, spread over `InputRate`), not raw input | M-16 |
+| `FieldOfView` | Game | 90 | The player's horizontal field of view at 4:3, in degrees (75 to 120; 90 is retail). The vertical view follows. A wider screen shows more at the sides (`HorPlus`). Options > MODERN sets it in steps of 5 | B-3 |
+| `RestrictCinematicsTo4x3` | Game | 0 | 1: while a cutscene camera is active, black bars fill the screen beside the 4:3 area | B-3 |
+| `PadLayout` | Game | 0 | The game sets 1 after it writes the pad's default bindings one time. Set 0 to get the defaults again | B-5 |
+| `PadLookSpeed` | Game | 1 | The speed of the view with the right stick (0.1 to 5). Options > MODERN sets it | B-5 |
+| `PadLookDeadZone` | Game | 0.2 | The part of the right stick's travel that does not move the view (0 to 0.9) | B-5 |
+| `PadLookCurve` | Game | 2 | The power of the right stick's response curve (1 to 4; 1 is linear) | B-5 |
+| `PadInvertY` | Game | 0 | 1: the right stick up looks down. Options > MODERN sets it | B-5 |
+
+The engine also reads the environment variable `LITHTECH_PADTEST` (M-17):
+the name of a file with one line `<buttons> <lx> <ly> <rx> <ry> <lt>
+<rt>`. When it is set, the file is the pad, in place of XInput. The tests
+use it (`build/playtest.sh`, `pad` and `tap`).

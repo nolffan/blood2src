@@ -35,36 +35,32 @@ over as they are; the ideas do.
 To bring in once the game runs (each checked against Blood II's code
 first; `docs/PLAN.md`, package 9):
 
-* widescreen support with modern resolutions: menus, HUD and field of view
-  at any aspect ratio, with an option to keep the cinematics at 4:3;
-* borderless window fullscreen mode;
-* an unlocked frame rate (above 60 fps), with limits of 60, 120, 144, 240
-  and unlimited, and no effect on physics or animation, in multiplayer
-  too;
-* a field-of-view setting;
-* up to 16x anisotropic filtering and up to 8x antialiasing (a modern
-  renderer in place of `D3D.REN`'s Direct3D 6);
-* raw mouse input;
-* controllers through XInput, in place of DirectInput joysticks;
+* (done: M-5, M-9, B-3) widescreen support with modern resolutions:
+  menus, HUD and field of view at any aspect ratio, with an option to keep
+  the cinematics at 4:3 (B-3);
+* (done: M-6) borderless window fullscreen mode;
+* (done: M-10, B-6) an unlocked frame rate (above 60 fps), with limits of
+  60, 120, 144, 240 and unlimited, and no effect on physics or animation,
+  in multiplayer too;
+* (done: B-3) a field-of-view setting;
+* (done: M-8) up to 16x anisotropic filtering. Antialiasing is not done:
+  `D3D.REN` is Direct3D 6, and a modern renderer would be necessary;
+* (done: M-16) raw mouse input;
+* (done: M-17, B-5) controllers through XInput, in place of DirectInput
+  joysticks;
 * (done: M-13, M-14) open-source libraries in place of RAD's Smacker and
   Miles;
-* the music on Windows NT and later and under Wine and Proton: the
-  Interactive Music Architecture runtime that `IMA.DLL` drives is silent
-  there, in the legacy and the modern build (M-X1). Its mixer `AM18.DLL`
-  (the same file as Shogo's) loads only a `dslite.dll` on these systems,
-  and the game does not ship one. shogosrc's M-15 (a `dslite.dll` that
-  forwards `DirectSoundCreate` to `dsound.dll`) fixes it; it comes with a
-  later synchronization from shogosrc. Tested here: with that
-  `dslite.dll` in the modern game directory, the music of `01_SubwayA`
-  plays under Wine (sound effects off, `+soundenable 0`: 12,265,944 of
-  20,073,408 samples not zero, peak 0.478); without it, all samples are
-  zero;
+* (done: M-15) the music on Windows NT and later and under Wine and
+  Proton;
 * restored multiplayer through a service such as OpenSpy, in place of the
   dead GameSpy master server (done: B-10, through 333networks, because
   OpenSpy is gone too);
 * (done: B-1) the launcher as `Blood2Launcher.exe`, and `Blood2.exe` and
   `Blood2NM.exe` starting the games directly;
-* 32-bit colour in place of the 16-bit defaults;
+* (partly done: M-5, M-7) 32-bit colour in place of the 16-bit defaults:
+  the engine asks for 32 bits when `ScreenDepth` is not 16, and
+  `D3D.REN` lists the 32-bit modes first. The launcher's display dialog
+  is not changed yet (shogosrc's M-4 is Shogo's launcher);
 * (done: M-3, B-1, B-2) settings (`autoexec.cfg`, the launcher's
   registry values) and saved games beside the executable, never in the
   registry or `APPDATA`.
@@ -89,8 +85,22 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | M-B01 | `RangeScale` needs the six arguments that it reads (`RETAIL_BUGS.md`) | `src/engine/client/consolecommands.cpp` | shogosrc 34ca4ff |
 | M-13 | The movies play with our `smackw32.dll`, a Smacker player on FFmpeg, in place of RAD's Smacker. The three movies are in the folder `MOVIES` of the game directory | `src/modern/smackw32/`, `build/ext.sh`, `build/all.sh`, `build/movies.py`, `build/retail.py`, `build/discs.py`, `ext/ffmpeg` | shogosrc e697450 |
 | M-14 | The sound plays with OpenMiles (`mss32.dll`, the Miles 5.0f export table) in place of RAD's Miles 5.0f. No Miles 3D provider (`.M3D`) and no 16-bit Miles in the game directory | `ext/openmiles`, `build/ext.sh`, `build/all.sh`, `build/retail.py` | shogosrc e697450 |
+| M-5 | Modern display modes, 32 bits first: `D3D.REN` lists the 32-bit modes of each card (and a 16-bit mode only where there is no 32-bit mode of that size), from 640x480 up, sorted. The engine asks for the bit depth of `ScreenDepth` (32 if it is not 16) | `src/engine/d3d/d3d_modern.cpp`, `common_init.cpp`; `src/engine/client/clientmgr.cpp`, `render.cpp` | shogosrc 5247ac3 |
+| M-6 | Window modes: full screen, a window (in the middle of the desktop) and a borderless window on all of the desktop (`windowed 1` and `WindowMode 2`); the picture keeps its shape in a window of a different size | `src/engine/d3d/d3d_modern.cpp`, `common_init.cpp`, `d3d_surface.cpp` | shogosrc 5247ac3 |
+| M-7 | 32-bit colour in `D3D.REN`: a 32-bit back buffer; the engine's 2D surfaces stay 5-6-5 and the renderer changes them to 32 bits | `src/engine/d3d/d3d_modern.cpp`, `d3d_state.h`, `d3d_surface.cpp`, `common_init.cpp`, `d3d_init.cpp` | shogosrc 5247ac3 |
+| M-8 | Texture filters: `Anisotropic` 0, 2, 4, 8 or 16 and `Trilinear` 0 or 1 | `src/engine/d3d/d3d_modern.cpp`, `d3d_init.cpp`, `d3d_optimizedsurface.cpp` | shogosrc 5247ac3 |
+| M-9 | Widescreen in the engine: `HorPlus` makes the view wider on a wide screen, not cut at the top and bottom (B-3 sets it) | `src/engine/client/m9_horplus.h`, `clientmgr.cpp`, `clientde_impl.cpp`; `src/engine/d3d/d3d_modern.cpp` | shogosrc 5247ac3 |
+| M-10 | Unlocked frame rate: `FramerateLimit` (60, 120, 144, 240 by default, or 0 for no limit), a precise frame limiter, and no change of the game speed or the animations at any frame rate, multiplayer included (`RETAIL_BUGS.md`). B-6 is the client shell's part | `src/engine/client/clientmgr.cpp`, `c_util.cpp`; `src/engine/shared/servermgr.cpp`, `s_object.cpp`, `timemgr.cpp`, `engine_vars.cpp`; `src/engine/inc/engine_vars.h`, `lt_frametime.h` | shogosrc 5247ac3 |
+| M-15 | The music plays on Windows NT and later and under Wine and Proton: the game directory has our `dslite.dll`, which forwards `DirectSoundCreate` to `dsound.dll`. The IMA runtime loads it on an NT system, where retail has no such file and the music is silent (`RETAIL_BUGS.md`) | `src/modern/dslite/`, `build/ext.sh`, `build/retail.py`; `build/playtest.sh` (`PLAYTEST_AUDIO`) | shogosrc 5247ac3 |
+| M-16 | Raw mouse input: the engine reads the mouse's motion from `WM_INPUT`, not from DirectInput. `OldMouseLook 1` gives the retail mouse | `src/engine/client/input.cpp`, `m16_rawmouse.h` | shogosrc 5247ac3 |
+| M-17 | Controllers through XInput: the engine gives an XInput pad as the device `##gamepad`, in place of the DirectInput joysticks; `LITHTECH_PADTEST` gives a test pad from a file. B-5 is the game's part | `src/engine/client/input.cpp`, `m17_gamepad.h`, `m17_padread.h` | shogosrc 5247ac3 |
+| M-B07 | `SOFT.REN`: the top of the window uses the heights of the desktop and the mode, not the widths (`RETAIL_BUGS.md`) | `src/engine/soft/common_init.cpp` | shogosrc dc14518 |
 | B-1 | The launchers. `Blood2.exe` starts Blood II directly, as if "Launch Blood2" had been clicked, and `Blood2NM.exe` starts The Nightmare Levels directly, as if "Launch Nightmares" had been clicked. `Blood2Launcher.exe` is the launcher. The three wait for the game that they start, and do not stop before it (Steam's overlay, Remote Play). No disc check. The current directory is the directory of the program. The game directory has no `AUTORUN.EXE` | `src/modern/launcher/` (`b1_entry.cpp`, `b1_launch.h`); `src/Blood2/Launcher/launcher.cpp`; `build/build.mk`, `build/all.sh`, `build/playtest.sh` | Blood II |
 | B-2 | The dedicated servers (`BLOOD2SV.EXE`, `B2NMSRV.EXE`) make their own directory the current directory | `src/Blood2/Blood2Serv/CoolServ.cpp` | Blood II |
+| B-3 | Widescreen in the game, the field of view and 4:3 cinematics (shogosrc's M-9, M-11 and M-12 for Blood II): `HorPlus 1`; `FieldOfView` (75..120, 90 is retail); the splash and loading screens keep their shape; `RestrictCinematicsTo4x3` (below) | `src/modern/cshell/b3_widescreen.h`; `src/Blood2/ClientShellDLL/BloodClientShell.cpp`, `Splash.cpp` | Blood II |
+| B-4 | The options page Options > MODERN: window mode, field of view, cinematics, the two texture filters, the frame rate limit, and the pad's look speed and direction | `src/modern/cshell/b4_menumodern.h`; `MainMenus.cpp`, `.h`, `MenuOptions.cpp` | Blood II |
+| B-5 | The pad in the game: default bindings, look with the right stick, the menus and the message boxes with the pad | `src/modern/cshell/b5_pad.h`; `BloodClientShell.cpp`, `MainMenus.h`, `WinUtil.cpp`; `src/Blood2/Misc/LTGUIMessageBox.h` | Blood II |
+| B-6 | The view springs and the head tilt do not change with the frame rate (`RETAIL_BUGS.md`) | `src/modern/cshell/b6_frametime.h`; `BloodClientShell.cpp`, `.h` | Blood II |
 | B-10 | Internet play through a master server (333networks): the dedicated servers' heartbeat and the client's server list (below) | `src/modern/gamespy/`; `src/Blood2/Blood2Serv/`, `src/Blood2/ClientShellDLL/NetStart.cpp` | Blood II |
 
 M-3 covers every user of `CRegMgr` in the modern build: `LAUNCH.DLL`, the
@@ -172,6 +182,75 @@ does:
 | B-B08 | The launcher does not close a process snapshot | `src/Blood2/Launcher/Utils.cpp` |
 | B-B09 | The autorun menu does not close its process snapshot | `src/AutoRun/Utils.cpp` |
 | B-B10 | A long command line overflows the launcher's and the server's stack | `src/Blood2/Launcher/launcher.cpp`, `src/Blood2/Blood2Serv/CoolServ.cpp` |
+| B-B11 | A menu function that takes a text calls itself | `src/Blood2/ClientShellDLL/MenuBase.h` |
+| B-B12 | The joystick menu does not stop when the first joystick is not "Joystick 1" | `src/Blood2/ClientShellDLL/MenuJoystickAxis.cpp` |
+
+### The display, the frame rate and the input (M-5..M-10, M-15..M-17, B-3..B-6)
+
+The engine's parts come from shogosrc 5247ac3 (`docs/ENGINE.md`).
+shogosrc's M-11 and M-12 (the field of view and the 4:3 cinematics) and
+the game parts of its M-5, M-9, M-10 and M-17 are Shogo's game code.
+Blood II has its own: B-3 to B-6. They are in `src/modern/cshell/` and
+in `BLOOD2SRC_MODERN` blocks of the client shell, which compiles into
+both game DLL sets (`CShell.dll`, and `NMCShell.dll` with `_ADD_ON`).
+
+* **B-3, widescreen.** The game sets `HorPlus 1` when the engine starts:
+  Blood II gives a 4:3 pair (the vertical view is `m_fovYScale` 0.8
+  times the horizontal), and the engine makes the horizontal view wider
+  on a wider screen. `FieldOfView` sets the horizontal view at 4:3; the
+  vertical view follows with the shape of the retail view
+(`2 atan(tan(x/2) * tan(36 degrees))`: 72 degrees at 90, as retail).
+  The splash screens and the loading screen draw their 640x480 pictures
+  in the largest 4:3 rectangle at the center, with black at the sides;
+  the loading text goes with the picture. The under-water and the "wonky"
+  (drunk) effects use the 4:3 height. The menus and the HUD were already
+  drawn at their pixel size. The Seeing Eye, the orb, the letterbox and
+  the other cutscene cameras keep their retail fields of view (the Seeing
+  Eye's value is a retail bug, `RETAIL_BUGS.md`).
+* **B-4, Options > MODERN.** One page with the settings of the table
+  in `VARIABLES.md` ("Modern build"). Left and Right change a value;
+  the page writes the values when it closes, and changes the window mode
+  at once.
+* **B-5, the pad.** When the engine has `##gamepad` (M-17), the game
+  enables it and, one time (`PadLayout`), binds: the left stick to move
+  and strafe, the right trigger to fire, the left trigger to the
+  alternative fire, A jump, B duck, X open, Y use the inventory item,
+  LB and RB the weapons, Back the crosshair, the stick clicks run lock
+  and turn around, the D-pad detonate, grab and the inventory. The right
+  stick turns the view each frame (3 and 2 radians a second at full
+  travel, `PadLookSpeed`, a radial dead zone and a curve). In the menus,
+  the D-pad and the left stick are the arrow keys, A is Enter, B and
+  Start are Escape; in a yes/no box A is yes and B is no; in the game
+  Start opens the menu.
+* **B-6, the frame time.** `UpdateBob`'s two springs and
+  `UpdateHeadCant` (`RETAIL_BUGS.md`). The engine's part (M-10) makes the
+  server ticks and the animations correct at all frame rates.
+* **B-B12.** The engine's pad is a joystick device. The retail
+  joystick menu did not stop when it built its axis pages (`RETAIL_BUGS.md`),
+  thus the game stopped responding at the start with M-17 before this fix.
+
+**Tested** (2026-12-21, in the build container, under Wine, the modern
+release build):
+
+* `make test GAME=out/blood2-modern-release`: 4/4 (16 bits, 640x480).
+* 1280x720 at 32 bits: the Chapter 1 screen (the picture at 4:3 in the
+  center), and `01_SubwayA` with the HUD at the corners and the wider
+  view.
+* The pad (`build/playtest-pad.txt`, the test pad): A through the main
+  menu, the new game and the difficulty to `01_SubwayA`; the right
+  stick turned the view right and up, the left stick moved the player,
+  the right trigger fired (50 to 47 rounds), Start opened the menu and
+  B closed it.
+* Options > MODERN (`build/playtest-modern-menu.txt`): the page opens
+  from the Options menu, and Right changes the field of view from 90 to
+  100.
+* The music (M-15): 60 s of `01_SubwayA` with `+soundenable 0`:
+  12,282,846 of 20,066,496 samples not zero (peak 0.534). Without
+  `dslite.dll` all samples are zero (M-13, M-14, below).
+* `make test GAME=out/blood2-modern-debug`: 4/4.
+* `make progress` (the legacy build): 12,613 functions identical, as
+  recorded in each binary; every function recorded as identical still
+  is.
 
 ### M-13, M-14: Smacker and Miles
 
@@ -211,7 +290,7 @@ release build):
 * The sound: OpenMiles started (`mss_version` 51) and opened its
   `waveOut` device. A capture of the sound of `01_SubwayA` (60 s, ALSA
   file output) has 6,607,056 of 7,812,756 samples not zero (peak 0.414).
-  The music is silent without `dslite.dll` (Planned), so this is the
+  The music was silent then (no `dslite.dll` yet: M-15), so this is the
   sound of OpenMiles.
 * `make test GAME=out/blood2-modern-release`: 4/4. `make progress` (the
   legacy build): every function recorded as identical still is.

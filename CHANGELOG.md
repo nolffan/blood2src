@@ -13,9 +13,12 @@ describes the retail bugs.
 There is no release yet. The modern build (`make modern`) has its first
 changes: the launchers (B-1), the dedicated servers' directory (B-2),
 the engine's first step from shogosrc (M-2, M-3, M-B01), Internet play
-through a master server (B-10), and the fixes of
+through a master server (B-10), the fixes of
 the retail bugs in the game code, the launcher and the autorun menu
-(B-B01 to B-B10). The rest is package 9 (`docs/PLAN.md`).
+(B-B01 to B-B12), the open Smacker and Miles (M-13, M-14), the music on
+Windows NT and Wine (M-15), and the display, frame rate and input of
+the engine from shogosrc with their game parts (M-5 to M-10, M-16,
+M-17, B-3 to B-6). The rest is package 9 (`docs/PLAN.md`).
 
 ## The modern build, compared with retail
 
@@ -40,31 +43,41 @@ is made.
   menu needs the retail setup's registry value).
 - **No disc check.** The launcher and `CLIENT.EXE -launch` do not ask for
   a disc (B-1, M-2).
-- **32-bit colour by default**, in place of the 16-bit defaults (is to
-  come).
+- **32-bit colour by default**, in place of the 16-bit defaults: the
+  engine asks for 32 bits unless `ScreenDepth` is 16 (done, M-5, M-7).
+  The launcher's display dialog is not changed yet.
 
 ### Display
 
-- **Widescreen**, with modern resolutions: the menus, the HUD and the
-  field of view at all aspect ratios.
-- **A borderless window** at the desktop's resolution, in place of the
-  full screen mode.
-- **Field of view**: a setting.
-- **4:3 cinematics**: an option to keep the cinematics at 4:3 on a wide
-  screen.
-- **Antialiasing up to 8x and anisotropic filtering up to 16x**, with a
-  modern renderer in place of the Direct3D 6 renderer of `D3D.REN`.
+- **Widescreen**, with modern resolutions: the view is wider on a wide
+  screen (Hor+), the menus and the HUD are not stretched, and the splash
+  and loading screens keep their shape (done, M-5, M-9, B-3).
+- **A borderless window** on all of the desktop, or a window, in place
+  of the full screen mode (done, M-6).
+- **Field of view**: `FieldOfView`, 75 to 120 degrees (done, B-3).
+- **4:3 cinematics**: `RestrictCinematicsTo4x3` puts black bars beside
+  the 4:3 area of the cutscene cameras (done, B-3).
+- **Anisotropic filtering up to 16x** and trilinear filtering (done,
+  M-8). Antialiasing up to 8x is to come, with a modern renderer in place
+  of the Direct3D 6 renderer of `D3D.REN`.
+- **Options > MODERN**, a page for these settings, the frame rate limit
+  and the pad (done, B-4).
 
 ### Frame rate
 
-- **Frame rates above 60**, with a limit of 60, 120, 144, 240 or none,
-  in single player and multiplayer.
-- **Physics and animation are not to change with the frame rate.**
+- **Frame rates above 60**, with a limit of 60, 120, 144, 240 (the
+  default) or none, in single player and multiplayer (done, M-10).
+- **The game speed and the animations do not change with the frame
+  rate** (done, M-10), and neither do the view springs and the head tilt
+  of the player (done, B-6).
 
 ### Input
 
-- **Raw mouse input**, with no pointer acceleration.
-- **Controllers through XInput**, in place of the DirectInput joysticks.
+- **Raw mouse input**, with no pointer acceleration (done, M-16).
+  `OldMouseLook 1` gives the retail mouse.
+- **Controllers through XInput**, in place of the DirectInput joysticks
+  (done, M-17, B-5): default bindings, look with the right stick, and the
+  menus with the pad.
 
 ### Sound, music and movies
 
@@ -76,8 +89,10 @@ is made.
   Miles Sound System. The game directory has no Miles 3D providers and no
   16-bit Miles: OpenMiles has its own 3D provider, "OpenMiles Software
   3D" (done, M-14).
-- **The music still uses Microsoft's Interactive Music Architecture**, as
-  in retail. Under Wine and Proton it is silent, as in retail (M-X1).
+- **The music plays on Windows NT and later and under Wine and Proton**
+  (done, M-15). It still uses Microsoft's Interactive Music Architecture,
+  as in retail; the game directory has our `dslite.dll`, which the IMA
+  runtime needs on these systems and which retail does not ship.
 
 ### Multiplayer
 
@@ -99,7 +114,7 @@ is made.
 
 ### Bug fixes
 
-[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) lists 22 bugs. These are
+[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) lists 30 bugs. These are
 fixed in the modern build:
 
 - **The menus free the surfaces of their fading items** (B-B01).
@@ -117,6 +132,13 @@ fixed in the modern build:
   (B-B08, B-B09).
 - **`RangeScale` needs the six arguments that it reads** (M-B01, from
   shogosrc).
+- **The game does not stop responding at the start when the first
+  joystick is not "Joystick 1"** (B-B12), and a menu function no longer
+  calls itself (B-B11).
+- **The game speed and the animations at high frame rates** (M-10), **the
+  silent music on Windows NT and Wine** (M-15) and **the software
+  renderer's window position** (M-B07), from shogosrc.
+- **The view springs and the head tilt at high frame rates** (B-6).
 - **The two GameSpy bugs of the dedicated servers** (B-10): a long
   "secure" challenge no longer overflows the stack, and the frag limit
   is `fraglimit`.

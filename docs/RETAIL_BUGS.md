@@ -30,12 +30,15 @@ The 2.1 readme lists one known bug ("When jumping across the bridge in
 building wall ... a physics bug"). Add it here when its code is found.
 
 **Fixed so far** (in the modern build): the bugs of the game code, the
-launcher and the autorun menu, B-B01 to B-B10 (`MODERN.md`); the two
-GameSpy bugs of the dedicated servers (B-10); and `RangeScale` (M-B01,
-from shogosrc). shogosrc fixes the bugs of the shared engine and of
-`src/lithshared/` (`MODERN.md`, "The engine's changes come from
-shogosrc"). The `D3D.REN` bugs (`src/engine-blood2/`) are not fixed
-yet.
+launcher and the autorun menu, B-B01 to B-B12 (`MODERN.md`); the two
+GameSpy bugs of the dedicated servers (B-10); the client's springs and
+head tilt (B-6); and, from shogosrc, `RangeScale` (M-B01), the game
+speed and the animations at high frame rates (M-10), the silent music
+(M-15) and the software renderer's window (M-B07). The warp gate bugs
+and the narrow Seeing Eye view are not fixed. shogosrc fixes the bugs of
+the shared engine and of `src/lithshared/` (`MODERN.md`, "The engine's
+changes come from shogosrc"). The `D3D.REN` bugs (`src/engine-blood2/`)
+are not fixed yet.
 
 ## Format
 
@@ -383,3 +386,126 @@ thus each use puts many lines in the console. The function must not
 print the values.
 
 Not fixed yet.
+
+### The world goes faster than real time above 100 frames a second
+
+SERVER.DLL 0x10026c3b (`CServerMgr::Update`,
+src/engine/shared/servermgr.cpp; our function is byte-identical). The
+client calls the server one time each frame. Each call is one tick, and
+the tick time is the time since the previous call, held between 0.01 and
+0.2 s. Above 100 frames a second each tick takes more game time than the
+real time: at 200 frames a second the AI, the doors and the projectiles
+go 2 times as fast.
+
+Fixed in the modern build: src/engine/shared/servermgr.cpp, MODERN.md
+M-10 (from shogosrc). A tick runs only when 10 ms have passed.
+
+### The animations lose a fraction of a millisecond each frame
+
+CLIENT.EXE 0x4019b0, 0x401ac0, 0x401bf0, 0x401c50
+(`cm_UpdateParticleSystems`, `cm_UpdateAnimations`,
+`cm_UpdateSurfaceSprites`, `cm_UpdatePolyGrids`,
+src/engine/client/c_util.cpp) and SERVER.DLL 0x1001f2ab
+(`sm_UpdateModel`, src/engine/shared/s_object.cpp; CLIENT.EXE expands it
+in `FullObjectUpdate`, 0x44c3c0); our functions are byte-identical. The
+trackers get `(int)(frame time * 1000)`. The fraction is lost each
+frame. A frame time such as 0.004999 (a float difference of two times)
+becomes 4 ms. The animations, and the weapons that fire at the rate of
+their animations, are slower at high frame rates.
+
+Fixed in the modern build: the same files, MODERN.md M-10 (from
+shogosrc). The fraction stays for the next frame.
+
+### The view springs and the head tilt are for each frame, not for each second
+
+Both game DLL sets: CShell.dll 0x10069fef and NMCShell.dll 0x1006d5ea
+(`CBloodClientShell::UpdateBob`), CShell.dll 0x1006a4d7 and NMCShell.dll
+0x1006dad2 (`CBloodClientShell::UpdateHeadCant`),
+src/Blood2/ClientShellDLL/BloodClientShell.cpp; our functions are
+byte-identical. `UpdateBob` moves the view's height and the weapon's
+height with two springs (damping 0.43 and 0.312, stiffness 0.625/0.112
+and 0.5/0.047). It does one step of each spring each frame. Thus at a
+high frame rate the view and the weapon go back to their rest heights
+faster after a jump or a fall. `UpdateHeadCant` adds
+`m_fCantIncrement` to the head tilt each frame while the player strafes:
+at 120 frames a second the head tilts 4 times as fast as at 30.
+
+Fixed in the modern build: BloodClientShell.cpp and
+src/modern/cshell/b6_frametime.h, MODERN.md B-6. The springs do their
+steps each 1/30 s, and the view shows the value between the last two
+steps. The head tilt is for each 1/30 s.
+
+### The music is silent on Windows NT and later
+
+Blood II and The Nightmare Levels. The game ships Microsoft's Interactive
+Music Architecture 2.5 runtime (the same files as Shogo's) without
+`dslite.dll`. Its mixer, AM18.DLL, calls `GetVersionExA`. On Windows 95
+and 98 it loads `dsound.dll`; on an NT system (Windows NT, 2000, XP and
+later, and Wine) it loads only `dslite.dll` (AM18.DLL 0x353e466d,
+0x353e40c0, 0x353e4040). That file is not in the game and not in
+Windows. The load fails, the synthesizer is released, and the music
+plays to no device. No error shows. This is a packaging bug, not a code
+bug: the game's own code (IMA.DLL) is correct.
+
+Fixed in the modern build: src/modern/dslite/ (from shogosrc), MODERN.md
+M-15. The game directory has our `dslite.dll`, which forwards
+`DirectSoundCreate` to the system's `dsound.dll`.
+
+### The software renderer's window top uses the widths
+
+SOFT.REN 0x10004580 (`soft_Init`, src/engine/soft/common_init.cpp). Our
+function is not byte-identical, but the retail code at 0x100049c7 to
+0x100049f5 does this: it calculates `(desktop width - mode width) / 2`
+one time and writes it to the left and to the top of the window
+rectangle. The top must be `(desktop height - mode height) / 2`. In a
+window, the software renderer's window is then too low, or off the
+bottom of the desktop.
+
+Fixed in the modern build: src/engine/soft/common_init.cpp, MODERN.md
+M-B07 (from shogosrc).
+
+### A menu function that takes a text calls itself
+
+Both game DLL sets: `CMenuBase::AddLargeTextItemOption(char *, DWORD)`,
+src/Blood2/ClientShellDLL/MenuBase.h. The function makes a string from
+the text, and then calls itself with the text again, not the function
+that takes the string. A call does not stop until the stack overflows.
+No retail menu calls it, thus the DLLs do not have its code (the two
+other forms are at CShell.dll 0x100518de and 0x1005272c). A new menu item
+that uses it stops the game.
+
+Fixed in the modern build: MenuBase.h, MODERN.md B-B11. The function
+calls the form that takes the string.
+
+### The joystick menu does not stop when the first joystick is not "Joystick 1"
+
+Both game DLL sets: CShell.dll 0x1005b1cc and NMCShell.dll 0x1005e4bc
+(`CMenuJoystickAxisBase::SetDeviceName`,
+src/Blood2/ClientShellDLL/MenuJoystickAxis.cpp; our function is
+byte-identical). The function looks in the list of joystick objects for
+the device of `JOYSTICKDEVICENAME` (else "Joystick 1"), but the loop
+does not go to the next object. When the first object is not of that
+device, the loop does not stop. The main menus build the joystick menu
+when the game starts (`CMainMenus::Init`), thus the game stops
+responding before its first screen when a joystick with another name is
+connected. In the modern build the engine's XInput pad (`##gamepad`,
+M-17) is such a joystick.
+
+Fixed in the modern build: MenuJoystickAxis.cpp, MODERN.md B-B12. The
+loop goes to the next object.
+
+### The Seeing Eye and the orb views are narrower than the normal view
+
+Both game DLL sets: CShell.dll 0x1006a74f and NMCShell.dll 0x1006dd4a
+(`CBloodClientShell::SetCameraStuff`,
+src/Blood2/ClientShellDLL/BloodClientShell.cpp; our function is
+byte-identical). For the Seeing Eye and for the orb, the code calls
+`DEG2RAD(m_DefFovX + 45)` to get a wider view (135 degrees). The macro
+(src/Blood2/Shared/SharedDefs.h) is `((x*PI)/180)`, with no parentheses
+around `x`. Thus the value is `(90 + 45*PI)/180`, 1.285 radians (73.6
+degrees), not 2.356 radians (135 degrees): the view is narrower than the
+normal view of 90 degrees, not wider.
+
+Not fixed: the modern build keeps the retail view of these two cameras
+(the players know it), and its field-of-view setting (B-3) does not
+change it.

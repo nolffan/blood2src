@@ -173,6 +173,15 @@ The modern build has no new console commands yet. It has new variables
 (`VARIABLES.md`, "Modern build") and one new option of the dedicated
 servers (section 7). [`MODERN.md`](MODERN.md) lists what is planned.
 
+The XInput pad (M-17, B-5) is the device `##gamepad`. The retail
+commands `EnableDevice` and `RangeBind` operate on it, as on a
+joystick. Its objects have names such as `A Button`, `Right Trigger`
+and `Left Stick X` (the sticks give -1000 to 1000). The game writes its
+default bindings one time (`PadLayout`), and `autoexec.cfg` keeps them.
+Examples: `rangebind "##gamepad" "Right Trigger" 0 0 "Fire"`,
+`rangebind "##gamepad" "Left Stick Y" -1000 -320 "Forward" 320 1000
+"Backward"`.
+
 ## 5. Console variables
 
 [`VARIABLES.md`](VARIABLES.md) lists the engine's variables and the game's
