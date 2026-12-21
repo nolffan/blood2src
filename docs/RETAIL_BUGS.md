@@ -342,3 +342,44 @@ size.
 
 Fixed in the modern build: src/Blood2/Launcher/launcher.cpp and
 src/Blood2/Blood2Serv/CoolServ.cpp, MODERN.md B-B10.
+
+### The warp gate effect uses the ramp-up time when it ramps down
+
+Both game DLL sets: CShell.dll 0x10046e91 and NMCShell.dll 0x1004a081
+(`CWarpGateSpriteFX::Update`), CShell.dll 0x100476bd and NMCShell.dll
+0x1004a8ad (`CWarpGateParticleFX::Update`),
+src/Blood2/ClientShellDLL/WarpGateFX.cpp; our functions are
+byte-identical. The server object is `CClientWarpGateSFX`
+(src/Blood2/ObjectDLL/ClientWarpGateSFX.cpp). When the object turns off,
+the code compares the time with `m_fRampDownTime`, but it divides the
+time by `m_fRampUpTime` to get the scale and the alpha of the sprite and
+the alpha of the particles (CShell.dll 0x1004723b, 0x10047317 and
+0x10047a30, `fdivs` of the ramp-up time at offset 0x20 and 0x90; the
+compares use the ramp-down time at offset 0x24 and 0x94). When the two
+times are not equal, the fade does not agree with the ramp-down time. If
+the ramp-down time is longer, the sprite gets smaller than
+`SpriteMinScale` (and can get a negative scale), and the alpha is 0
+before the end. If the ramp-down time is shorter, the fade stops before
+the alpha is 0, and the sprite then goes away at once. The code must
+divide by `m_fRampDownTime`. Each warp gate object in the retail levels
+(`SingularityMuzzleFlash`, `Magic-Gabriella`, `Magic-Ishmael`,
+`Magic-Ophelia`, `Magic-Ressurrection`, all in BLOOD2.REZ) has equal
+times (0.25, 1.0 or 0.5 seconds), thus the bug shows only in custom
+levels.
+
+Not fixed yet.
+
+### The warp gate sprite writes console lines on each frame of its fades
+
+Both game DLL sets: CShell.dll 0x10046e91 and NMCShell.dll 0x1004a081
+(`CWarpGateSpriteFX::Update`, src/Blood2/ClientShellDLL/WarpGateFX.cpp;
+our function is byte-identical). On each frame of the ramp-up and of the
+ramp-down, the function calls `CPrint` two times, with "Scale: %f %f %f"
+and "Alpha: %f %f %f %f" (ramp-up) or "Alpha: %f" (ramp-down) (CShell.dll
+0x1004706b, 0x1004712d, 0x100472d5 and 0x1004737a; the strings are at
+0x100b13fc to 0x100b1430). This is probably debug code. The retail
+levels use this effect for magic and for the Singularity muzzle flash,
+thus each use puts many lines in the console. The function must not
+print the values.
+
+Not fixed yet.

@@ -92,7 +92,7 @@ is made.
 
 ### Bug fixes
 
-[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) lists 20 bugs. These are
+[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) lists 22 bugs. These are
 fixed in the modern build:
 
 - **The menus free the surfaces of their fading items** (B-B01).
