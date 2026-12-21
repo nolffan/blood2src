@@ -1,0 +1,25 @@
+# The "Modern" page of the Options menu (docs/MODERN.md, B-4), with the
+# keyboard: Options, MODERN (the last line), then the field of view up two
+# steps (Right on its line). Run with world "-":
+#   PLAYTEST_SCRIPT=build/playtest-modern-menu.txt build/playtest.sh out/blood2-modern-release -
+window
+wait 15
+shot 01-menu
+key Down Down
+wait 1
+key Return
+wait 3
+shot 02-options
+key Down Down Down Down Down Down
+wait 1
+key Return
+wait 3
+shot 03-modern
+key Down
+wait 1
+key Right Right
+wait 1
+shot 04-fov-100
+key Escape
+wait 2
+shot 05-back-to-options
