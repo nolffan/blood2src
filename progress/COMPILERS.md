@@ -321,10 +321,20 @@ engine, 2026-12):
   in `D3D.REN`, for example the six model clippers (`ClipNear` ..
   `ClipFar`, 0x100040a0 .. 0x10004e30). The per-file flags of
   shogosrc's `d3d.dsp` (`/Qip`, `/O2`, `/Ot`, `/Oi`) are correct for
-  these functions. `icl-3.0` is not in blood2src's `ext/toolchains`
-  yet; it is in the toolchains repository (commit 26b63b9 and later).
+  these functions. `icl-3.0` is in `ext/toolchains` (26b63b9).
   Its StdLith `struct_bank.obj` has the VC6 8168 back end (the one cl
   8168 row of the Rich header).
+
+  shogosrc's count (2026-12-21) agrees: retail Shogo `d3d.ren` (1.0 and
+  2.2) and Blood II 1.0's `D3D.REN` read the stack with
+  `lea reg,[esp+N]` before `add esp,-N`, and compare floats as
+  `fld b; fld a; fcom st(1)`. This is an `icl` 2.4 build older than
+  P98012 (P97176 or P97241; neither is held). The number of stack reads
+  after `add esp` is: Shogo 1.0 and 2.2, 1; Blood II 1.0, 2; Blood II
+  2.1, 76; P98012, 74. Thus Monolith changed the compiler of the
+  renderer between Blood II 1.0 and 2.1. Shogo's `d3d.ren` is `icl`
+  2.4 `/G5` in all files, and its code is in link order. Blood II 2.1's
+  `D3D.REN` code is not in the order of the files.
 * `SOFT.REN`: Intel C/C++ 3.0 build 98309 (`icl-3.0`, toolchains
   26b63b9), `/O2 /Qvc5` with the VC5 SP3 headers: 4 of 6 test functions
   are identical, and its `libm` gives `floor`, `ceil` and `modf`. Its
