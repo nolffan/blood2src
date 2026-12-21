@@ -12,6 +12,9 @@ what it builds.
     `make check-toolchain` tells you if one is missing).
   * `ext/tools/`, the build's helpers, the reconstruction tools and their
     guides.
+  * `ext/openmiles/` (OpenMiles) and `ext/ffmpeg/` (FFmpeg), for the
+    modern build only: its open middleware (`build/ext.sh`; `make
+    check-ext` tells you if one is missing).
 * **Your own images of the two discs.** This repository does not supply
   them. Put them in `isos/` at the root of the checkout, or set
   `BLOOD2SRC_ISOS=<directory>` (make mounts that directory read-only in
@@ -42,9 +45,11 @@ what it builds.
   cd isos && sha256sum -c --ignore-missing SHA256SUMS
   ```
 
-* **About 4 GB of disk**: 2.6 GB for the docker image, 0.9 GB for the two
-  `.zip` files in `isos/` (none if they are hard links), 0.6 GB for the
-  installed game in `out/retail/`, and the Wine prefix.
+* **About 4.5 GB of disk**: 3.1 GB for the docker image (with Zig, for
+  the modern build), 0.9 GB for the two `.zip` files in `isos/` (none if
+  they are hard links), 0.6 GB for the installed game in `out/retail/`
+  (with the three movies), the Wine prefix, and 0.25 GB for the modern
+  build's open middleware (`out/ext/`).
 
 ## What `make` does
 
@@ -88,7 +93,7 @@ header of the script gives each step.
 | Step | What it does |
 |---|---|
 | 1. resources | the game's data from the retail game: the `.rez` archives, with each binary in them set to zeros, the music, the multiplayer characters and the settings files. No binary |
-| 2. third-party runtime | Smacker, Miles and the Interactive Music Architecture runtime, from the retail game: licensed middleware with no source |
+| 2. third-party runtime | Smacker, Miles and the Interactive Music Architecture runtime, from the retail game: licensed middleware with no source. (The modern build takes only the Interactive Music Architecture runtime from it; see "Variant builds" below) |
 | 3. compile | each binary that has source, by `build/build.mk` (`build/compile.sh`): both games' `CShell.dll`, `Object.lto`, `CRes.dll` and `SRes.dll`, both dedicated servers, the launcher `BLOOD2.EXE`, `DE_MSG.DLL`, `AUTORUN.EXE`, and the engine (`CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`, `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`, `LAUNCH.DLL`) |
 | 4. assemble | the game DLLs of Blood II into `BLOOD2L.REZ`, and those of The Nightmare Levels into `BLOOD2NM2.REZ`: the last archive of the rez stack of each game, which the retail game does not ship. The other binaries go into the game directory |
 | 5. audit | each PE file in the game directory, with its origin (`MANIFEST.txt`). The build fails if a file is not accounted for, or if a retail archive still holds a binary |
@@ -131,6 +136,7 @@ make progress-update   # record the score in progress/ (the table in
 make progress-ci  # the check without the retail game, against progress/hashes/
 make ci           # what the CI does: make NODISCS=1, then make progress-ci
 make check-toolchain   # check that ext/toolchains/ has the compilers
+make check-ext    # check that ext/openmiles/ and ext/ffmpeg/ are there (modern build)
 make shell        # a shell in the build container, at /repo
 make image        # (re)build the docker image
 make clean        # remove out/ and each build output in the source tree
@@ -175,7 +181,19 @@ The modern build has its first changes ([`MODERN.md`](MODERN.md),
 "Done"). Its game directory has three launcher programs in place of
 `BLOOD2.EXE` and `AUTORUN.EXE`: `Blood2.exe` and `Blood2NM.exe` start
 Blood II and The Nightmare Levels directly, and `Blood2Launcher.exe` is
-the launcher (B-1). [`MODERN.md`](MODERN.md) gives what is planned, and
+the launcher (B-1).
+
+The modern builds have no RAD binary. `build/ext.sh` builds OpenMiles
+(`ext/openmiles`, `-Dmss-version=5.0f`) and our Smacker player on FFmpeg
+(`src/modern/smackw32/`, `ext/ffmpeg`) into `out/ext/` with Zig (in the
+build image), the first time and when their inputs change. The build
+installs them in place of Miles and Smacker, and it puts the three movies
+in the folder `MOVIES` of the game directory (`build/movies.py`;
+[`MODERN.md`](MODERN.md), M-13, M-14). `make modern` checks that the two
+submodules are there (`make check-ext`). `JOBS=<n>` also limits the jobs
+of the FFmpeg and OpenMiles builds.
+
+[`MODERN.md`](MODERN.md) gives what is planned, and
 [`RETAIL_BUGS.md`](RETAIL_BUGS.md) the retail bugs that the modern build
 fixes.
 
@@ -221,7 +239,9 @@ build with the discs: the only retail art that they contain is the art
 of the launcher, which is in `assets/art/` (`assets/README.md`). It
 copies no game data, and no Smacker, Miles or Interactive Music
 Architecture runtime: steps 1 and 2 only write the rows of these files
-in `MANIFEST.txt` (`build/nodiscs.py`). Its game directory is
+in `MANIFEST.txt` (`build/nodiscs.py`; for the movies of the modern
+build, `build/movies.py`). The modern build also builds its open
+middleware (`build/ext.sh`), which does not need the discs. Its game directory is
 `out/<name>-nodiscs/`, with the file `NOT-PLAYABLE.txt`. You cannot play
 this directory: `make test` refuses it. Its public archive,
 `out/<name>-public.tar.gz`, is the same as the public archive of a build

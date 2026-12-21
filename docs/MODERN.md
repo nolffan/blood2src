@@ -46,9 +46,19 @@ first; `docs/PLAN.md`, package 9):
   renderer in place of `D3D.REN`'s Direct3D 6);
 * raw mouse input;
 * controllers through XInput, in place of DirectInput joysticks;
-* open-source replacements for the proprietary libraries: Smacker
-  (`SMACKW32.DLL`), Miles (`MSS32.DLL`, OpenMiles as in nolfsrc), and the
-  Interactive Music Architecture runtime that `IMA.DLL` drives;
+* (done: M-13, M-14) open-source libraries in place of RAD's Smacker and
+  Miles;
+* the music on Windows NT and later and under Wine and Proton: the
+  Interactive Music Architecture runtime that `IMA.DLL` drives is silent
+  there, in the legacy and the modern build (M-X1). Its mixer `AM18.DLL`
+  (the same file as Shogo's) loads only a `dslite.dll` on these systems,
+  and the game does not ship one. shogosrc's M-15 (a `dslite.dll` that
+  forwards `DirectSoundCreate` to `dsound.dll`) fixes it; it comes with a
+  later synchronization from shogosrc. Tested here: with that
+  `dslite.dll` in the modern game directory, the music of `01_SubwayA`
+  plays under Wine (sound effects off, `+soundenable 0`: 12,265,944 of
+  20,073,408 samples not zero, peak 0.478); without it, all samples are
+  zero;
 * restored multiplayer through a service such as OpenSpy, in place of the
   dead GameSpy master server (done: B-10, through 333networks, because
   OpenSpy is gone too);
@@ -77,6 +87,8 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | M-2 | `LAUNCH.DLL` (`CLIENT.EXE -launch`) does not look for the disc | `src/engine/launch/launch.cpp` | shogosrc 34ca4ff |
 | M-3 | `CRegMgr` keeps its values in `launcher.ini` beside the program, not in the registry. `CLIENT.EXE` makes its own directory the current directory, so `autoexec.cfg`, the saved games and the logs stay beside it (`-workingdir` can change it) | `src/lithshared/RegMgr/regmgr.cpp`, `regmgrfile.cpp`; `src/engine/client/client.cpp` | shogosrc 34ca4ff |
 | M-B01 | `RangeScale` needs the six arguments that it reads (`RETAIL_BUGS.md`) | `src/engine/client/consolecommands.cpp` | shogosrc 34ca4ff |
+| M-13 | The movies play with our `smackw32.dll`, a Smacker player on FFmpeg, in place of RAD's Smacker. The three movies are in the folder `MOVIES` of the game directory | `src/modern/smackw32/`, `build/ext.sh`, `build/all.sh`, `build/movies.py`, `build/retail.py`, `build/discs.py`, `ext/ffmpeg` | shogosrc e697450 |
+| M-14 | The sound plays with OpenMiles (`mss32.dll`, the Miles 5.0f export table) in place of RAD's Miles 5.0f. No Miles 3D provider (`.M3D`) and no 16-bit Miles in the game directory | `ext/openmiles`, `build/ext.sh`, `build/all.sh`, `build/retail.py` | shogosrc e697450 |
 | B-1 | The launchers. `Blood2.exe` starts Blood II directly, as if "Launch Blood2" had been clicked, and `Blood2NM.exe` starts The Nightmare Levels directly, as if "Launch Nightmares" had been clicked. `Blood2Launcher.exe` is the launcher. The three wait for the game that they start, and do not stop before it (Steam's overlay, Remote Play). No disc check. The current directory is the directory of the program. The game directory has no `AUTORUN.EXE` | `src/modern/launcher/` (`b1_entry.cpp`, `b1_launch.h`); `src/Blood2/Launcher/launcher.cpp`; `build/build.mk`, `build/all.sh`, `build/playtest.sh` | Blood II |
 | B-2 | The dedicated servers (`BLOOD2SV.EXE`, `B2NMSRV.EXE`) make their own directory the current directory | `src/Blood2/Blood2Serv/CoolServ.cpp` | Blood II |
 | B-10 | Internet play through a master server (333networks): the dedicated servers' heartbeat and the client's server list (below) | `src/modern/gamespy/`; `src/Blood2/Blood2Serv/`, `src/Blood2/ClientShellDLL/NetStart.cpp` | Blood II |
@@ -160,6 +172,49 @@ does:
 | B-B08 | The launcher does not close a process snapshot | `src/Blood2/Launcher/Utils.cpp` |
 | B-B09 | The autorun menu does not close its process snapshot | `src/AutoRun/Utils.cpp` |
 | B-B10 | A long command line overflows the launcher's and the server's stack | `src/Blood2/Launcher/launcher.cpp`, `src/Blood2/Blood2Serv/CoolServ.cpp` |
+
+### M-13, M-14: Smacker and Miles
+
+The engine is shogosrc's, and Blood II uses RAD's Smacker and Miles as
+Shogo does. Thus the two replacements are shogosrc's, without change:
+
+| Retail | Modern | Source |
+|---|---|---|
+| `SMACKW32.DLL` (Smacker) | `smackw32.dll`, our Smacker player: FFmpeg's Smacker demuxer and decoders (video, sound), linked statically. It exports the 7 functions that `CLIENT.EXE` imports (`_SmackOpen@12`, `_SmackClose@4`, `_SmackWait@4`, `_SmackToBuffer@28`, `_SmackDoFrame@4`, `_SmackNextFrame@4`, `_SmackSoundUseMSS@4`) | `src/modern/smackw32/` (from shogosrc), `ext/ffmpeg` (n8.1.3) |
+| `MSS32.DLL` (Miles 5.0f) | `mss32.dll`, OpenMiles with the Miles 5.0f export table (`-Dmss-version=5.0f`) | `ext/openmiles` (branch `miles6-fixes`) |
+| `MSS16.DLL`, `MSSB16.TSK` (16-bit Miles, Windows 9x only), the Miles 3D providers (`MSSA3D.M3D`, `MSSDS3DH.M3D`, `MSSDS3DS.M3D`, `MSSEAX.M3D`, `MSSFAST.M3D`) | none: OpenMiles has its own 3D providers, and the providers import `MSS32.DLL` | -- |
+
+`build/ext.sh` builds the two DLLs into `out/ext/` with Zig (the build
+image has Zig 0.16.0), and `build/all.sh` installs them (step 2; EXT rows
+in `MANIFEST.txt`). The legacy build keeps the retail files.
+
+The movies are `MONOLITH.SMK`, `GTI.SMK` and `INTRO.SMK`, in the folder
+`MOVIES` of the Blood II disc. Only a "Custom" install copies them, and
+the game plays them from the disc when they are not in the game
+directory (`CBloodClientShell::PlayMovie`: `<name>`, then
+`Movies\<name>`, then the CD). `build/discs.py` now installs them, and
+`build/movies.py` puts them in the modern game directory. The legacy
+build stays as the retail "Typical" install: no movies.
+
+**Tested** (2026-12-21, in the build container, under Wine, the modern
+release build):
+
+* The imports: `CLIENT.EXE` (retail and ours) imports from `MSS32.DLL`
+  59 functions and `BLOOD2.EXE` 9; OpenMiles's `mss32.dll` exports all of
+  them. `CLIENT.EXE` imports the 7 `_Smack*` functions above, and our
+  `smackw32.dll` exports exactly these.
+* The movies (`CLIENT.EXE` with `+DisableMovies 0`): Wine loaded our
+  `smackw32.dll` and `mss32.dll` (`+loaddll`). The player opened the three
+  movies (`Monolith.smk` 320x240, 366 frames; `Gti.smk` 640x480, 141
+  frames; `Intro.smk` 640x480, 1038 frames; sound 22050 Hz, 2 channels),
+  and the screenshots show their frames.
+* The sound: OpenMiles started (`mss_version` 51) and opened its
+  `waveOut` device. A capture of the sound of `01_SubwayA` (60 s, ALSA
+  file output) has 6,607,056 of 7,812,756 samples not zero (peak 0.414).
+  The music is silent without `dslite.dll` (Planned), so this is the
+  sound of OpenMiles.
+* `make test GAME=out/blood2-modern-release`: 4/4. `make progress` (the
+  legacy build): every function recorded as identical still is.
 
 ### B-10: Internet play through a master server
 

@@ -68,9 +68,16 @@ is made.
 
 ### Sound, music and movies
 
-- **Open-source middleware** in place of the proprietary libraries:
-  Smacker (`SMACKW32.DLL`), Miles (`MSS32.DLL`; OpenMiles, as in nolfsrc)
-  and the Interactive Music Architecture runtime that `IMA.DLL` drives.
+- **The movies play with an open Smacker player on FFmpeg**
+  (`smackw32.dll`), in place of RAD's Smacker. The three movies are in
+  the folder `MOVIES` of the game directory, so they play without the CD
+  (done, M-13).
+- **The sound plays with OpenMiles** (`mss32.dll`), in place of RAD's
+  Miles Sound System. The game directory has no Miles 3D providers and no
+  16-bit Miles: OpenMiles has its own 3D provider, "OpenMiles Software
+  3D" (done, M-14).
+- **The music still uses Microsoft's Interactive Music Architecture**, as
+  in retail. Under Wine and Proton it is silent, as in retail (M-X1).
 
 ### Multiplayer
 
