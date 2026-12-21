@@ -207,11 +207,15 @@ endef
 # Through a response file, as Developer Studio links; with a map beside it.
 # Every link waits for the prebuilt libraries (below), which the projects
 # name only through /libpath and the headers' #pragma comment(lib).
+# Links in one Wine prefix run one at a time (LINK_LOCK): two links at once
+# can take the same temporary file name and one stops with LNK1104
+# ("cannot open file C:\windows\temp\lnk3"), as avp2src found.
 Z7 := $(findstring /Z7,$(BLOOD2SRC_CFLAGS))
+LINK_LOCK := flock $(PFX)/../link.lock
 define binary
 $(call tool,$(1),$(4) | wine-drives prebuilt,\
     cd $(2) && { printf '%s\n' $(call q,$(BLOOD2SRC_LDFLAGS) $(3) /map:$(call ws,$(ROOT)/$(basename $(1))).map $(subst /,\,$(5) $(if $(Z7),$(6)))) > $(1:%=$(ROOT)/%).rsp; } && \
-    $(7) $(LINK_ENV) $(WINE) $(8) '@$(call ws,$(ROOT)/$(1)).rsp')
+    $(7) $(LINK_ENV) $(LINK_LOCK) $(WINE) $(8) '@$(call ws,$(ROOT)/$(1)).rsp')
 endef
 
 # $(call custom,<outputs>,<input>,<project dir>,<commands>): a source's
