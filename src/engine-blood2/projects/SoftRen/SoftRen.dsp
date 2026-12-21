@@ -75,7 +75,7 @@ SOURCE=..\..\..\engine\soft\drawlight.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\drawsky.cpp
-# ADD CPP /Qip
+# ADD CPP /Qip /Qoption,0,-mIPOPT_inline_max_total_stats=2300
 # End Source File
 # Begin Source File
 
@@ -186,7 +186,7 @@ SOURCE=..\..\..\engine\soft\drawsprite.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\drawworldmodel.cpp
-# ADD CPP /Qip
+# ADD CPP /Qip /Qoption,0,-mIPOPT_inline_max_total_stats=2200
 # End Source File
 # Begin Source File
 
