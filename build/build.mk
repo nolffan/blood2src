@@ -340,6 +340,12 @@ ENV_EngineRezMgr := CL=/DBLOOD2 $(ENV_GAME)
 ENGINE_LIB := out/build/engine
 ENV_Client := $(ENV_GAME) LIB='$(call ws,$(DXSDK))\lib;$(call ws,$(V5))\LIB;$(call ws,$(V5))\MFC\LIB;$(call ws,$(ROOT)/$(LAUNCHER_LIB));$(call ws,$(ROOT)/$(ENGINE_LIB))'
 ENGINE_PROJ := src/engine-blood2/projects
+# M-5 .. M-8 (docs/MODERN.md, from shogosrc): D3D.REN's modern display
+# code (src/engine/d3d/d3d_modern.cpp: the mode list, the window kinds,
+# 32-bit colour, the texture filters). Only the modern build compiles and
+# links it (below); the shared files call it from their LITHTECH_MODERN
+# blocks.
+XLIBS_D3DRen := $(if $(MODERN),$(ENGINE_PROJ)/D3DRen/Release/d3d_modern.obj)
 
 DEPDIR := $(ROOT)/.build
 $(shell mkdir -p $(DEPDIR))
@@ -407,6 +413,10 @@ $(P_IMA_OUT): $(ENGINE_PROJ)/IMA/Release/imusic25.lib $(ENGINE_PROJ)/IMA/Release
 # D3D.REN names the engine's StdLith.lib by its path on the link line (as
 # shogosrc's d3d.dsp does), not as a dependency of the workspace
 $(P_D3DRen_OUT): $(P_EngineStdLith_OUT)
+# M-5 .. M-8: d3d_modern.obj (above), with icl-3.0 and the project's flags
+ifneq ($(MODERN),)
+$(eval $(call compile,$(ENGINE_PROJ)/D3DRen/Release/d3d_modern.obj,$(ENGINE_PROJ)/D3DRen,..\..\..\engine\d3d\d3d_modern.cpp,$(ENV_D3DRen),$(CL_D3DRen),/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D BLOOD2 /FoRelease\d3d_modern.obj /c,wine-drives))
+endif
 # CLIENT.EXE names Miles' import libraries on its link line (Client.dsp;
 # ENV_Client puts their directories on LIB)
 $(P_Client_OUT): $(LAUNCHER_LIB)/mss32dec.lib $(ENGINE_LIB)/mss32old.lib $(LAUNCHER_LIB)/mss32.lib

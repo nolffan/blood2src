@@ -33,6 +33,9 @@
 #include "moveobject.h"
 #include "render.h"
 #include "sprite.h"
+#ifdef LITHTECH_MODERN
+#include "lt_frametime.h"
+#endif
 
 
 // Defined in other files (to headers at integration)
@@ -225,7 +228,13 @@ static void cm_UpdateParticleSystems(CClientMgr *pClientMgr)
 	DDWORD flags;
 	int bChanged;
 
+#ifdef LITHTECH_MODERN
+	// M-10 (docs/MODERN.md): keep the fraction of a millisecond.
+	static float s_Carry = 0.0f;
+	msFrameTime = (int)lt_FrameMs(pClientMgr->m_FrameTime, &s_Carry);
+#else
 	msFrameTime = (int)(pClientMgr->m_FrameTime * 1000.0f);
+#endif
 	if (msFrameTime > 0)
 	{
 		pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_PARTICLESYSTEM].m_Head;
@@ -274,7 +283,13 @@ static void cm_UpdateAnimations(CClientMgr *pClientMgr)
 	LTAnimTracker *pTracker;
 	int msFrameTime;
 
+#ifdef LITHTECH_MODERN
+	// M-10 (docs/MODERN.md): keep the fraction of a millisecond.
+	static float s_Carry = 0.0f;
+	msFrameTime = (int)lt_FrameMs(pClientMgr->m_FrameTime, &s_Carry);
+#else
 	msFrameTime = (int)(pClientMgr->m_FrameTime * 1000.0f);
+#endif
 	if (msFrameTime > 0)
 	{
 		// The models.
@@ -335,7 +350,13 @@ static void cm_UpdateSurfaceSprites(CClientMgr *pClientMgr)
 
 	if (pClientMgr->m_pCurShell)
 	{
+#ifdef LITHTECH_MODERN
+		// M-10 (docs/MODERN.md): keep the fraction of a millisecond.
+		static float s_Carry = 0.0f;
+		msFrameTime = (DDWORD)lt_FrameMs(pClientMgr->m_pCurShell->m_FrameTime, &s_Carry);
+#else
 		msFrameTime = (DDWORD)(pClientMgr->m_pCurShell->m_FrameTime * 1000.0f);
+#endif
 		if (msFrameTime > 0)
 		{
 			for (pSprite=CM_SURFACESPRITES(pClientMgr); pSprite; pSprite=pSprite->m_pNext)
@@ -356,7 +377,13 @@ static void cm_UpdatePolyGrids(CClientMgr *pClientMgr)
 	LTPolyGrid *pGrid;
 	DDWORD flags, msFrameTime;
 
+#ifdef LITHTECH_MODERN
+	// M-10 (docs/MODERN.md): keep the fraction of a millisecond.
+	static float s_Carry = 0.0f;
+	msFrameTime = (DDWORD)lt_FrameMs(pClientMgr->m_FrameTime, &s_Carry);
+#else
 	msFrameTime = (DDWORD)(pClientMgr->m_FrameTime * 1000.0f);
+#endif
 	if (msFrameTime)
 	{
 		pListHead = &CM_OBJECTMGR(pClientMgr)->m_ObjectLists[OT_POLYGRID].m_Head;
@@ -640,10 +667,10 @@ void cm_TagUsedTextures(CClientMgr *pClientMgr)
 	MainWorld *pWorld;
 	DDWORD i;
 #ifndef BLOOD2	// Blood II: i for the global pans too (blood2src)
-#line 642
+#line 669
 	int j;
 #endif
-#line 643
+#line 670
 
 	// The textures of the world.
 	if (pClientMgr->m_pCurShell && (pWorld = pClientMgr->m_pCurShell->m_pWorld))
@@ -688,19 +715,19 @@ void cm_TagUsedTextures(CClientMgr *pClientMgr)
 	{
 		TagTexture((SharedTexture*)g_RenderStruct.m_DataDC);
 #ifdef BLOOD2	// Blood II: an unsigned index (jb, not jl; Client 0x402190; blood2src)
-#line 686
+#line 713
 		for (i=0; i < NUM_GLOBALPANS; i++)
 		{
 			TagTexture(((GlobalPanInfo*)&g_RenderStruct.m_pWorld)[i].m_pTexture);
 		}
 #else
-#line 686
+#line 713
 		for (j=0; j < NUM_GLOBALPANS; j++)
 		{
 			TagTexture(((GlobalPanInfo*)&g_RenderStruct.m_pWorld)[j].m_pTexture);
 		}
 #endif
-#line 690
+#line 717
 	}
 }
 

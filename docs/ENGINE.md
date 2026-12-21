@@ -777,6 +777,8 @@ The engine follows shogosrc. One synchronization applies shogosrc's
 | 2026-12-21 | 25dcd08 | 40 files. No file added, removed or renamed. One conflict with a Blood II block (`tcpdriver.cpp`): shogosrc now has that form itself. The `#line` numbers of `soundinstance.cpp` changed (shogosrc removed two comment lines above the block). |
 | 2026-12-21 | 619bae6 | 15 files. No file added, removed or renamed. No conflict with a Blood II block. |
 | 2026-12-21 | b6bb2d1 | 20 files. No file added, removed or renamed. Two conflicts: the comment of `ic_ReadCompPos` (`impl_common.cpp`), and `ci_CreateColor` (`clientde_impl.cpp`): shogosrc's new form is good for Blood II, the `BLOOD2` block is removed. shogosrc moved the lines above three `BLOOD2` blocks: their `#line` numbers changed. |
+| 2026-12-21 | 34ca4ff | 6 files, all in `LITHTECH_MODERN` blocks (M-2, M-3, M-B01; `docs/MODERN.md`). One file added (`regmgrfile.cpp`). `regmgr.cpp` merged by hand. The legacy build does not change. |
+| 2026-12-21 | 5247ac3 | 22 files, all in `LITHTECH_MODERN` blocks (M-5 to M-12, M-16, M-17; `docs/MODERN.md`). Seven files added (`d3d_modern.cpp`, `d3d_modern.h`, `m9_horplus.h`, `m16_rawmouse.h`, `m17_gamepad.h`, `m17_padread.h`, `lt_frametime.h`). No conflict. shogosrc moved the lines above the `BLOOD2` blocks of `c_util.cpp` (+27) and `clientde_impl.cpp` (+15): their `#line` numbers changed. `build/build.mk` compiles `d3d_modern.cpp` into `D3D.REN` for the modern build only. The legacy build does not change. |
 
 The scores after the synchronization to dced115 (2026-12-21), with the
 changes of "Tested at the synchronization to dced115" (below):
