@@ -25,6 +25,11 @@
 #include "..\Shared\ClientRes.h"
 #include <mbstring.h>
 
+#ifdef BLOOD2SRC_MODERN
+// B-10: the Internet server list from the master servers
+#include "../../modern/gamespy/b10_masterlist.cpp"
+#endif
+
 
 // Defines...
 
@@ -3876,15 +3881,42 @@ BOOL CALLBACK NetDlg_SessionsTcpIp(HWND hDlg, UINT uMsg, WPARAM wParam, LPARAM l
 			s_IpMgr.ReadIps();
 			s_IpMgr.FillListBox(GetDlgItem(hDlg, IDC_IPLIST));
 
+#ifdef BLOOD2SRC_MODERN
+			// B-10: ask the master servers for the Internet servers (in a
+			// thread; the query restarts with them when they come)
+			{
+				char sMasters[B10_MASTER_LEN];
+				GetConsoleString("MasterServer", sMasters, "");
+				B10_StartMasterList(sMasters);
+			}
+#endif
+
 			SetTimer(hDlg, TIMER_UPDATEDIALOG, 100, NULL);
 
 			return(TRUE);
 		}
 
+#ifdef BLOOD2SRC_MODERN
+		case WM_DESTROY:
+		{
+			B10_StopMasterList();
+			return(FALSE);
+		}
+#endif
+
 		case WM_TIMER:
 		{
 			if (bInTimer) return(TRUE);
 			bInTimer = TRUE;
+
+#ifdef BLOOD2SRC_MODERN
+			// B-10: the master servers' list has come
+			{
+				const char* sList;
+				int         nCount;
+				if (B10_TakeMasterList(&sList, &nCount)) bRestartQuery = TRUE;
+			}
+#endif
 
 			if (wParam == TIMER_UPDATEQUERY)
 			{
@@ -4050,7 +4082,12 @@ DBOOL NetStart_StartSessionQuery(CClientDE* pClientDE, CIpMgr* pIpMgr)
 
 	// Get the string of ips for search on...
 
+#ifdef BLOOD2SRC_MODERN
+	// B-10: room for the master servers' list too
+	static char sBuf[2048 + B10_LIST_LEN + 16];
+#else
 	char sBuf[2048];
+#endif
 
 	if (!pIpMgr->GetAllIpString(sBuf, 2040))
 	{
@@ -4062,6 +4099,18 @@ DBOOL NetStart_StartSessionQuery(CClientDE* pClientDE, CIpMgr* pIpMgr)
 		// If there's room, automatically broadcast.
 		strcat(sBuf, ";*");
 	}
+
+#ifdef BLOOD2SRC_MODERN
+	// B-10: and the servers that the master servers list
+	{
+		const char* sList = B10_GetMasterList();
+		if (sList[0] && strlen(sBuf) + strlen(sList) + 2 < sizeof(sBuf))
+		{
+			strcat(sBuf, ";");
+			strcat(sBuf, sList);
+		}
+	}
+#endif
 
 
 	// Start the new query...

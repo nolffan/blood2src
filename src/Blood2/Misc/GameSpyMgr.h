@@ -33,7 +33,13 @@
 
 #pragma comment (lib, "winmm.lib")
 
+#ifndef BLOOD2SRC_MODERN
 #pragma comment (lib, "GameSpyMgr.lib")
+#else
+// B-10 (docs/MODERN.md): src/modern/gamespy/b10_gamespymgr.cpp, compiled
+// into MyGameSpyMgr.cpp, is the modern build's CGameSpyMgr. It reports to
+// a master server that is still in service.
+#endif
 
 // Classes...
 
@@ -148,6 +154,19 @@ protected:
 	CString					m_sResponseAddr;
 	DWORD					m_dwResponsePort;
 	DWORD					m_dwFlags;
+#ifdef BLOOD2SRC_MODERN
+	// B-10: the state of b10_gamespymgr.cpp
+	BOOL					m_bB10Init;			// Init succeeded, Term not yet called
+	BOOL					m_bB10Beat;			// a heartbeat was sent
+	BOOL					m_bB10OnSpy;		// the response goes out through m_hB10Spy
+	SOCKET					m_hB10Spy;			// the query port (game port + 166)
+	char					m_sB10Resolved[256];// the setting that m_aB10IP was resolved from
+	DWORD					m_timeB10Resolve;	// when it was resolved
+	int						m_nB10Masters;
+	unsigned long			m_aB10IP[4];
+	int						m_aB10Port[4];
+	DWORD					m_timeB10Beat;		// when the last heartbeat was sent
+#endif
 };
 
 
@@ -187,6 +206,16 @@ inline void CGameSpyMgr::Clear()
 	m_dwResponsePort = 0;
 	m_dwFlags        = 0;
 	m_pSender        = NULL;
+#ifdef BLOOD2SRC_MODERN
+	m_bB10Init         = FALSE;
+	m_bB10Beat         = FALSE;
+	m_bB10OnSpy        = FALSE;
+	m_hB10Spy          = INVALID_SOCKET;
+	m_sB10Resolved[0]  = '\0';
+	m_timeB10Resolve   = 0;
+	m_nB10Masters      = 0;
+	m_timeB10Beat      = 0;
+#endif
 }
 
 
