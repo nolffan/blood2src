@@ -47,12 +47,13 @@ static void	DSMgrError(char *pFile, int nLine, HRESULT hr);	// 0x100109a0
 
 // Globals...
 
-// Monolith compiled this file with its full path, thus retail __FILE__
-// is "D:\proj\DSndMgr\DSNDMGR.CPP" (DSMgrError shows it). The #line
-// directive gives __FILE__ the same name here and keeps the line numbers.
-// VC5 reads escape sequences in the name of #line: thus the backslashes
-// are double.
-#line 56 "D:\\proj\\DSndMgr\\DSNDMGR.CPP"
+// Retail __FILE__ is the full path (DSMgrError shows it): Shogo's is on D:,
+// Blood II's on C: (blood2src). #line sets it; THIS_FILE stays at line 56.
+#ifdef BLOOD2
+#line 53 "C:\\proj\\DSndMgr\\DSNDMGR.CPP"
+#else
+#line 55 "D:\\proj\\DSndMgr\\DSNDMGR.CPP"
+#endif
 static char	THIS_FILE[] = __FILE__;
 
 LONG		g_PercentToDB[DSMGR_DBTABLESIZE];		// 0x10019568

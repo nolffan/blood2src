@@ -93,7 +93,7 @@ TARGETS = [
          app=[(0x00401000, 0x0046c340)]),
     dict(label="SERVER.DLL", what="the engine's server", kind="image",
          shipped=REFERENCE + "/SERVER.DLL", stem="SERVER",
-         built="src/engine-blood2/projects/Server/Release/SERVER.DLL", optional=True,
+         built="src/engine-blood2/projects/Server/Release/server.DLL", optional=True,
          # provisional: libcmt.lib from sqrt.obj (0x1002c2a0); a second run
          # from strupr.obj (0x100406e0). What is between the two runs
          # (0x1003d3b0..0x100406e0) is not identified: runtime members with
@@ -111,7 +111,7 @@ TARGETS = [
          app=[(0x10001000, 0x100288c0)]),
     dict(label="SOFTSND.DLL", what="the software sound driver", kind="image",
          shipped=REFERENCE + "/SOFTSND.DLL", stem="SOFTSND",
-         built="src/engine-blood2/projects/SoftSnd/Release/SOFTSND.DLL", optional=True,
+         built="src/engine-blood2/projects/SoftSnd/Release/SoftSnd.dll", optional=True,
          # provisional: libcmt.lib from vsprintf.obj (0x10003b30); a second
          # run from log.obj (0x10010c40). Between them
          # (0x1000ea0c..0x10010c40) is not identified.
@@ -119,12 +119,12 @@ TARGETS = [
     dict(label="IMA.DLL", what="the music driver (Interactive Music Architecture)",
          kind="image",
          shipped=REFERENCE + "/IMA.DLL", stem="IMA",
-         built="src/engine-blood2/projects/IMA/Release/IMA.DLL", optional=True,
+         built="src/engine-blood2/projects/IMA/Release/ima.dll", optional=True,
          # provisional: libcmt.lib from onexit.obj (0x10002cb0)
          app=[(0x10001000, 0x10002cb0)]),
     dict(label="LAUNCH.DLL", what="the launcher's command-line DLL", kind="image",
          shipped=REFERENCE + "/LAUNCH.DLL", stem="LAUNCH",
-         built="src/engine-blood2/projects/Launch/Debug/LAUNCH.DLL", optional=True,
+         built="src/engine-blood2/projects/Launch/Debug/Launch.dll", optional=True,
          # a Debug build: libcmtd.lib from mbscat.obj (0x10002d10) to
          # .text's end (261 unique hits; libcmt.lib finds only 25)
          app=[(0x10001000, 0x10002d10)]),

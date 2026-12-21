@@ -125,12 +125,12 @@ static DVector g_PushPlanes[6] =
 	DVector(0.0f, 0.0f, -1.0f)
 };
 // ------------------------------------------------------------------ //
-// Helpers. HasWorldModel: TRUE if the object has a BSP (a world model or a
-// container). Blood II's gives a DBOOL (blood2src; same line numbers).
-#ifdef BLOOD2
+#ifdef BLOOD2	// Blood II's HasWorldModel gives a DBOOL; MoveObject's delta limit is a float (blood2src; same lines)
 inline DBOOL HasWorldModel(LTObject *pObj)
+#define MO_DELTA_MIN 0.001f
 #else
 inline BOOL HasWorldModel(LTObject *pObj)
+#define MO_DELTA_MIN 0.001
 #endif
 {
 	return pObj->m_ObjectType == OT_WORLDMODEL || pObj->m_ObjectType == OT_CONTAINER;
@@ -1413,13 +1413,13 @@ void MoveObject(MoveState *pState, DVector P1, DDWORD flags)
 		if (!(flags & MO_TELEPORT))
 		{
 			// Remove the small parts of the move.
-			if (fabs(delta.x) < 0.001)
+			if (fabs(delta.x) < MO_DELTA_MIN)
 				delta.x = 0.0f;
 
-			if (fabs(delta.y) < 0.001)
+			if (fabs(delta.y) < MO_DELTA_MIN)
 				delta.y = 0.0f;
 
-			if (fabs(delta.z) < 0.001)
+			if (fabs(delta.z) < MO_DELTA_MIN)
 				delta.z = 0.0f;
 
 			VEC_ADD(P1, startPos, delta);

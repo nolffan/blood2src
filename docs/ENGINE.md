@@ -655,19 +655,70 @@ Blood II adds no file and no function to `SERVER.DLL`.
 
 ### The Blood II changes found
 
-The check of the c rows found these differences between the Blood II
-engine and shogosrc's source. The fragments in `src/engine-blood2/`
-hold them (`src/engine-blood2/README.md`). Against shogosrc's source as
-it is, they make 6 more `CLIENT.EXE` functions identical (2,018 bytes)
-and 5 more `SERVER.DLL` functions (773 bytes). They make no function
-different.
+These are the differences between the Blood II engine and shogosrc's
+source that we found. Since the import (package 5), they are in the
+shared files in `#ifdef BLOOD2` blocks that keep the line numbers, or
+in headers that our projects give with `/FI`
+(`src/engine-blood2/README.md`). They do not change Shogo's build.
 
-| Fragment | Difference | Kind |
+| Where | Difference | Kind |
 |---|---|---|
-| `moveobject_b2.cpp` | `HasWorldModel` gives a `DBOOL` (char), not a `BOOL`. The AvP2 engine has the same form (`LTBOOL`). | Source |
-| `localdriver_b2.cpp` | `#pragma optimize("", on)` at the end of `localdriver.cpp`: the template functions are optimized and not expanded. `CLocalDriver::GetPacket` calls `CMoArray<DBYTE>::GetArray`. This is the `LocalDriver::GetPacket` candidate of "Structures": it is not a structure change. | Source |
-| `de_objects_b2.cpp` | 18 declarations before the includes: `MatMul` (Client 0x41d2d0). | Tie |
-| `impl_common_b2.cpp` | 11 declarations before the includes, server build only: `ic_UncompressSuperRotation` (server 0x10010095). | Tie |
+| `moveobject.cpp` | `HasWorldModel` gives a `DBOOL` (char), not a `BOOL`. The AvP2 engine has the same form (`LTBOOL`). | Source |
+| `moveobject.cpp` | `MoveObject` compares `fabs(delta.x)` (and y, z) with `0.001f`, not `0.001`: retail `SERVER.DLL` has a float constant (`ext/tools/fpconst.py`). | Source |
+| `localdriver.cpp` | `#pragma optimize("", on)` at the end of the file: the template functions are optimized and not expanded. `CLocalDriver::GetPacket` calls `CMoArray<DBYTE>::GetArray`. This is the `LocalDriver::GetPacket` candidate of "Structures": it is not a structure change. | Source |
+| `impl_common.cpp` | `ic_ReadCompPos` has no test of the world (`if (!pWorld)`). With shogosrc's `DLERP` form (shogosrc 1c5c483, after the import), it is identical in both binaries. | Source |
+| `tcpdriver.cpp` | The message "gethostbyname() returned NULL in tcp_BuildSockaddrFromString" ends in a newline. | Source |
+| `lithshared/DSndMgr/dsndmgr.cpp` | `__FILE__` is `C:\proj\DSndMgr\DSNDMGR.CPP`, not `D:\...`. `build/build.mk` gives `BLOOD2` to this library through the `CL` environment variable. | Source |
+| `shared/de_objects_b2.h` | 18 declarations before the includes: `MatMul` (Client 0x41d2d0). | Tie |
+| `shared/impl_common_b2.h` | 11 declarations before the includes, server build only: `ic_UncompressSuperRotation` (server 0x10010095). | Tie |
+
+### The import (package 5)
+
+`src/engine/` is shogosrc's `src/engine/` at c06bfde, as it is, with
+`src/lithshared/` (StdLith, Lith, DSndMgr) and seven support headers in
+`src/Shogo/AppHeaders/`. Blood II's projects are in
+`src/engine-blood2/projects/`. The scores (2026-12-21):
+
+| Binary | Compiler | Identical | Near | Unwritten | Unplaced | Identical bytes |
+|---|---|--:|--:|--:|--:|--:|
+| `CLIENT.EXE` | VC5 SP3 `/O2 /G5` | 1,823 | 341 | 25 | 18 | 51.5% |
+| `SERVER.DLL` | VC5 SP3 `/O1 /G5` | 1,205 | 165 | 6 | 16 | 62.8% |
+| `D3D.REN` | `icl-3.0` `/O1` | 230 | 74 | 58 | 21 | 15.0% |
+| `SOFT.REN` | `icl-3.0` `/O2` | 216 | 65 | 20 | 8 | 22.7% |
+| `SOFTSND.DLL` | VC5 SP3 `/O2` | 42 | 21 | 0 | 12 | 23.6% |
+| `IMA.DLL` | VC5 SP3 `/O2` | 67 | 6 | 0 | 0 | 80.1% |
+| `LAUNCH.DLL` | VC5 SP3 Debug | 16 | 9 | 16 | 0 | 28.5% |
+
+`D3D.REN` has Shogo's form of the functions that Blood II changed. The
+staging files (`src/engine-blood2/d3d/`, "The staging files") will
+replace them: `d3d_QueueLightmapPoly` and `d3d_DrawLMPoly`
+(`drawlightmaps.cpp`), the `lmsurfaces.cpp` functions, and the not
+written blocks of that section. Until then, `D3D.REN` has 58 unwritten
+functions (most of them the Blood II-only code).
+
+### Open work after the import
+
+* `CLIENT.EXE` and `SERVER.DLL` link Lith's `dprintf.obj` in retail (the
+  strings `DPRINTF`, `FILEAPPEND`, `STDOUT`). Some Blood II engine code
+  calls `dprintf`. We did not find the caller (`progress/data-known.txt`).
+* Retail `CLIENT.EXE` has the engine's own `operator new` (0x41c720,
+  it calls `dalloc`) and `operator delete` (0x417bf0, it calls `dfree`;
+  the deleting destructors call it). They are two functions in
+  different places, not folded. Our link takes them from LIBCMT.
+* `LAUNCH.DLL` is shogosrc's `launch.cpp`, with Shogo's names
+  (`shogo.rez`, `SHOGO.EXE`, the registry key). Retail Blood II also
+  calls `GetCurrentDirectoryA`. Retail is an incremental link; link
+  5.10 cannot write a map of an incremental link (LNK4073), thus ours
+  is not incremental.
+* For a near function that is also in LithTech 3.x (`nolf2src`), try
+  the 3.x form first: it is often the 1.x form (shogosrc found this for
+  four server functions).
+* The `<=` hint of shogosrc for six `D3D.REN` functions (`and ah,0x41`
+  in Shogo's retail): Blood II's `icl-3.0` code tests the flags with
+  `sahf` and a jump. `d3d_LightModel` and `d3d_TransformNode` have the
+  same jumps as ours with the `<` form. The main parts of
+  `d3d_DrawSkyPoly` and `d3d_DrawGouraudPoly` are identical. Thus
+  Blood II does not show that the source has `<=`.
 
 ## Structures
 

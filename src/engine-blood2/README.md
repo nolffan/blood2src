@@ -17,12 +17,12 @@ adds to it. Do not copy shogosrc's files into this directory.
 | Project | Binary | Compiler and flags | Sources |
 |---|---|---|---|
 | `Client` | `CLIENT.EXE` | `msvc-5.00-7303`, `/O2 /G5` | `src/engine/client`, `src/engine/shared` |
-| `Server` | `SERVER.DLL` | `msvc-5.00-7303`, `/O1 /G5` | `src/engine/server`, `src/engine/shared` |
+| `Server` | `SERVER.DLL` (`server.DLL`, the retail name) | `msvc-5.00-7303`, `/O1 /G5` | `src/engine/server`, `src/engine/shared` |
 | `D3DRen` | `D3D.REN` | `icl-3.0`, `/O1` and the per-file flags of shogosrc's `d3d.dsp` | `src/engine/d3d` |
 | `SoftRen` | `SOFT.REN` | `icl-3.0`, `/O2` and the per-file flags of `soft.dsp` | `src/engine/soft` |
-| `SoftSnd` | `SOFTSND.DLL` | `msvc-5.00-7303`, `/O2` | `src/engine/softsnd` |
-| `IMA` | `IMA.DLL` | `msvc-5.00-7303`, `/O2` | `src/engine/ima` |
-| `Launch` | `LAUNCH.DLL` | `msvc-5.00-7303`, Debug (`/Od /Z7`, `libcmtd.lib`, an incremental link) | `src/engine/launch` |
+| `SoftSnd` | `SOFTSND.DLL` (`SoftSnd.dll`) | `msvc-5.00-7303`, `/O2` | `src/engine/softsnd` |
+| `IMA` | `IMA.DLL` (`ima.dll`) | `msvc-5.00-7303`, `/O2` | `src/engine/ima` |
+| `Launch` | `LAUNCH.DLL` (`Launch.dll`) | `msvc-5.00-7303`, Debug (`/Od /Z7`, `libcmtd.lib`; retail is an incremental link, ours is not: LNK4073) | `src/engine/launch` |
 
 Each project defines `BLOOD2`. The libraries are shogosrc's projects as
 they are (`src/engine/lib/`, `src/lithshared/`).
@@ -45,7 +45,11 @@ The changes that are in the build now:
 | Change | Where | Effect (`docs/ENGINE.md`, "The Blood II changes found") |
 |---|---|---|
 | `HasWorldModel` gives a `DBOOL`, not a `BOOL` | `src/engine/shared/moveobject.cpp`, `#ifdef BLOOD2` | `CLIENT.EXE`: 4 functions; `SERVER.DLL`: 3 |
+| `MoveObject` compares the delta with `0.001f` (`MO_DELTA_MIN`) | `src/engine/shared/moveobject.cpp`, `#ifdef BLOOD2` | The float constant of `SERVER.DLL`'s `MoveObject` |
 | `#pragma optimize("", on)` at the end of the file | `src/engine/shared/localdriver.cpp`, `#ifdef BLOOD2` | `CLocalDriver::GetPacket` in both binaries |
+| `ic_ReadCompPos` has no test of the world (and shogosrc's `DLERP` form, shogosrc 1c5c483) | `src/engine/shared/impl_common.cpp`, `#ifndef BLOOD2` | `ic_ReadCompPos` in both binaries |
+| The `gethostbyname` message ends in a newline (`TCP_GHBN_NL`) | `src/engine/shared/tcpdriver.cpp`, `#ifdef BLOOD2` | The text of both binaries |
+| `__FILE__` is on `C:` | `src/lithshared/DSndMgr/dsndmgr.cpp`, `#ifdef BLOOD2` (`build/build.mk` sets `CL=/DBLOOD2` for this library) | The text of `SOFTSND.DLL` |
 | 18 declarations before the includes | `shared/de_objects_b2.h`, `/FI` in `Client` and `Server` | `MatMul` (Client 0x41d2d0) |
 | 11 declarations before the includes, server only | `shared/impl_common_b2.h`, `/FI` in `Server` | `ic_UncompressSuperRotation` (server 0x10010095) |
 

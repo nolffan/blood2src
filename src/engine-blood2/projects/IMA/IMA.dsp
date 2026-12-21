@@ -31,7 +31,7 @@ RSC=rc.exe
 # ADD CPP /nologo /MT /W3 /GX /O2 /I "..\..\..\engine\lib\IMAMgr" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "BLOOD2" /YX /c
 # ADD RSC /l 0x409 /d "NDEBUG"
 LINK32=link.exe
-# ADD LINK32 IMAMgr.lib Release\imusic25.lib Release\msynth25.lib uuid.lib /nologo /subsystem:windows /dll /machine:I386 /libpath:"..\..\..\engine\lib\IMAMgr\Release" /out:"Release/IMA.DLL"
+# ADD LINK32 IMAMgr.lib Release\imusic25.lib Release\msynth25.lib uuid.lib /nologo /subsystem:windows /dll /machine:I386 /libpath:"..\..\..\engine\lib\IMAMgr\Release" /out:"Release/ima.dll"
 
 !ENDIF
 

@@ -1063,30 +1063,30 @@ void ic_WriteCompPosition(CPacket *pPacket, DVector *pPos, MainWorld *pWorld)
 void ic_ReadCompPos(CPacket *pPacket, DVector *pPos, MainWorld *pWorld)
 {
 	DDWORD xVal, yVal, zVal;
-	float fx, fy, fz;
+	DVector vScale;
 
+	// Blood II's has no test of the world (blood2src; same line numbers).
+#ifndef BLOOD2
 	if (!pWorld)
 	{
-		if (pPos)
-		{
-			VEC_INIT(*pPos);
-		}
+		if (pPos) { VEC_INIT(*pPos); }
 		return;
 	}
+#endif
 
 	xVal = pPacket->ReadType((D_WORD)0);
 	yVal = pPacket->ReadType((D_WORD)0);
 	zVal = pPacket->ReadType((D_WORD)0);
 
-	fx = (float)xVal / 65536.0f;
-	fy = (float)yVal / 65536.0f;
-	fz = (float)zVal / 65536.0f;
+	vScale.x = (float)xVal / 65536.0f;
+	vScale.y = (float)yVal / 65536.0f;
+	vScale.z = (float)zVal / 65536.0f;
 
-	// NEAR: the server copy stores fx and fy on the stack, and loads
-	// both box values before the subtraction (204 bytes, ours 184).
-	pPos->x = pWorld->m_MinBox.x + (pWorld->m_MaxBox.x - pWorld->m_MinBox.x) * fx;
-	pPos->y = pWorld->m_MinBox.y + (pWorld->m_MaxBox.y - pWorld->m_MinBox.y) * fy;
-	pPos->z = pWorld->m_MinBox.z + (pWorld->m_MaxBox.z - pWorld->m_MinBox.z) * fz;
+	// DLERP: retail's lerp (shogosrc 1c5c483). With BLOOD2, Blood II's are
+	// identical (Client 0x42a6c0, server 0x1000fea7; blood2src).
+	pPos->x = DLERP(pWorld->m_MinBox.x, pWorld->m_MaxBox.x, vScale.x);
+	pPos->y = DLERP(pWorld->m_MinBox.y, pWorld->m_MaxBox.y, vScale.y);
+	pPos->z = DLERP(pWorld->m_MinBox.z, pWorld->m_MaxBox.z, vScale.z);
 }
 
 

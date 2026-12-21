@@ -17,12 +17,8 @@
 //              reconstruction (server/tcpdriver.cpp). Other names are
 //              ours.
 //
-//              winsock2.h comes first: its functions are dllimport
-//              (`call [__imp_x]`, as retail). winsock.h, which
-//              windows.h includes, declares them without dllimport.
-//              The functions are in wsock32.dll by ordinal: the
-//              projects link wsock32.lib.
-//
+//              winsock2.h first: dllimport calls, as retail (winsock.h
+//              has none). wsock32.dll by ordinal: link wsock32.lib.
 //------------------------------------------------------------------
 
 // Includes....
@@ -30,7 +26,11 @@
 #include "bdefs.h"
 #include "netmgr.h"
 
-
+#ifdef BLOOD2	// the message ends in a newline (blood2src; same line numbers)
+#define TCP_GHBN_NL "\n"
+#else
+#define TCP_GHBN_NL
+#endif
 // Defined in other files (to headers at integration)
 
 	// engine_vars.cpp.
@@ -317,7 +317,7 @@ BOOL tcp_BuildSockaddrFromString(char *pString, sockaddr_in *pAddr)
 		pEnt = gethostbyname(hostName);
 		if(!pEnt)
 		{
-			DebugOut("gethostbyname() returned NULL in tcp_BuildSockaddrFromString");
+			DebugOut("gethostbyname() returned NULL in tcp_BuildSockaddrFromString" TCP_GHBN_NL);
 			return FALSE;
 		}
 
@@ -1338,7 +1338,7 @@ DRESULT TCPDriver::GetTcpIpAddress(char *pAddress, DDWORD bufferSize, D_WORD &ho
 	pEnt = gethostbyname(hostName);
 	if(!pEnt)
 	{
-		DebugOut("gethostbyname() returned NULL in tcp_BuildSockaddrFromString");
+		DebugOut("gethostbyname() returned NULL in tcp_BuildSockaddrFromString" TCP_GHBN_NL);
 		return FALSE;
 	}
 

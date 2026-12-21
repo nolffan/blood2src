@@ -294,6 +294,10 @@ $(foreach p,D3DRen SoftRen,$(eval CL_$(p) := $(ICL30)/BIN/icl.exe)$(eval ENV_$(p
 # .text). dsp2mk.py leaves /debug out of every link; the linker reads it
 # from its LINK environment variable.
 ENV_Launch := LINK=/debug $(ENV_GAME)
+# DSndMgr.lib (SOFTSND.DLL): shogosrc's project, without BLOOD2. cl reads
+# more options from its CL environment variable: Blood II's form of
+# dsndmgr.cpp (__FILE__ on C:, not D:) needs BLOOD2.
+ENV_DSndMgr := CL=/DBLOOD2 $(ENV_GAME)
 # Miles' import libraries for CLIENT.EXE, as shogosrc links Client.exe (the
 # imports of the two are the same): the launcher's mss32dec.lib (the
 # decorated names) and mss32.lib (the import descriptor), and

@@ -31,7 +31,7 @@ RSC=rc.exe
 # ADD CPP /nologo /MT /W3 /GX /O2 /I "..\..\..\lithshared\StdLith" /I "..\..\..\lithshared\DSndMgr" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "BLOOD2" /c
 # ADD RSC /l 0x409 /d "NDEBUG"
 LINK32=link.exe
-# ADD LINK32 libcmt.lib StdLith.lib Lith.lib dsound.lib DSndMgr.lib kernel32.lib winmm.lib user32.lib /nologo /subsystem:windows /dll /machine:I386 /libpath:"..\..\..\lithshared\StdLith\Release" /libpath:"..\..\..\lithshared\Lith\Release" /libpath:"..\..\..\lithshared\DSndMgr\Release" /out:"Release/SOFTSND.DLL"
+# ADD LINK32 libcmt.lib StdLith.lib Lith.lib dsound.lib DSndMgr.lib kernel32.lib winmm.lib user32.lib /nologo /subsystem:windows /dll /machine:I386 /libpath:"..\..\..\lithshared\StdLith\Release" /libpath:"..\..\..\lithshared\Lith\Release" /libpath:"..\..\..\lithshared\DSndMgr\Release" /out:"Release/SoftSnd.dll"
 
 !ENDIF
 
