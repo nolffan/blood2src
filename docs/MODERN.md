@@ -59,6 +59,27 @@ first; `docs/PLAN.md`, package 9):
 * settings (`autoexec.cfg`, the launcher's registry values) and saved
   games beside the executable, never in the registry or `APPDATA`.
 
+## The engine's changes come from shogosrc
+
+The engine and Monolith's libraries (`src/engine/`, `src/lithshared/`)
+come from shogosrc (`docs/ENGINE.md`). Their modern changes are made one
+time, in shogosrc, and come here with each synchronization. They test
+`LITHTECH_MODERN` and `LITHTECH_DEBUG`; `build/variant.sh` sets these
+with `BLOOD2SRC_MODERN` and `BLOOD2SRC_DEBUG`. The ids of these changes
+(M-2, M-3, M-B01 and the next) are shogosrc's (its `docs/MODERN.md`), and
+the comments in the shared files use them. The changes that only Blood II
+has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
+
 ## Done
 
-(nothing yet)
+| Id | What | Files | From |
+|---|---|---|---|
+| M-2 | `LAUNCH.DLL` (`CLIENT.EXE -launch`) does not look for the disc | `src/engine/launch/launch.cpp` | shogosrc 34ca4ff |
+| M-3 | `CRegMgr` keeps its values in `launcher.ini` beside the program, not in the registry. `CLIENT.EXE` makes its own directory the current directory, so `autoexec.cfg`, the saved games and the logs stay beside it (`-workingdir` can change it) | `src/lithshared/RegMgr/regmgr.cpp`, `regmgrfile.cpp`; `src/engine/client/client.cpp` | shogosrc 34ca4ff |
+| M-B01 | `RangeScale` needs the six arguments that it reads (`RETAIL_BUGS.md`) | `src/engine/client/consolecommands.cpp` | shogosrc 34ca4ff |
+
+M-3 covers every user of `CRegMgr` in the modern build: `LAUNCH.DLL`, and
+the launcher (`BLOOD2.EXE`) and the autorun menu (`AUTORUN.EXE`), which
+link `src/lithshared/RegMgr`. The launcher's own changes (its name, the
+direct start, its disc check) and the dedicated servers' current
+directory are Blood II's work and are not done yet.
