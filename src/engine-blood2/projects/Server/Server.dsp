@@ -240,6 +240,7 @@ SOURCE=..\..\..\engine\server\server_interface.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\serverde_impl.cpp
+# ADD CPP /FI"..\..\engine-blood2\shared\serverde_impl_b2.h"
 # End Source File
 # Begin Source File
 

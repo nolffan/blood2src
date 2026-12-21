@@ -1615,9 +1615,18 @@ void w_TransformWorldModel(WorldModelInstance *pInst, DMatrix *pMat)
 	// The planes.
 	for (i=0; i < pDest->m_nPlanes; i++)
 	{
+#if defined(BLOOD2) && defined(LT_SERVER_BUILD)	// Blood II's server.dll: no parentheses (0x10007b5d; blood2src)
+#line 1618
+		planePt.x = pSrc->m_Planes[i].m_Dist * pSrc->m_Planes[i].m_Normal.x;
+		planePt.y = pSrc->m_Planes[i].m_Dist * pSrc->m_Planes[i].m_Normal.y;
+		planePt.z = pSrc->m_Planes[i].m_Dist * pSrc->m_Planes[i].m_Normal.z;
+#else
+#line 1618
 		planePt.x = (pSrc->m_Planes[i].m_Dist) * pSrc->m_Planes[i].m_Normal.x;
 		planePt.y = (pSrc->m_Planes[i].m_Dist) * pSrc->m_Planes[i].m_Normal.y;
 		planePt.z = (pSrc->m_Planes[i].m_Dist) * pSrc->m_Planes[i].m_Normal.z;
+#endif
+#line 1621
 		MatVMul_InPlace(pMat, &planePt);
 
 		MatVMul_3x3(&pDest->m_Planes[i].m_Normal, pMat, &pSrc->m_Planes[i].m_Normal);

@@ -384,6 +384,17 @@ BOOL fts_ProcessPacket(FTServ *pServ, CPacket *pPacket)
 	}
 	else if (packetID == CTS_DATARECEIVED)
 	{
+#if defined(BLOOD2) && defined(LT_CLIENT_BUILD)	// Blood II CLIENT.EXE: the older form (0x423c50; blood2src)
+#line 387
+		if (pServ->m_State == FTSTATE_TRANSFERRING)
+			pServ->m_nUnverifiedBlocks = 0;
+
+		return TRUE;
+	}
+
+	return FALSE;
+#else
+#line 387
 		if (pServ->m_State == FTSTATE_TRANSFERRING)
 		{
 			pServ->m_nUnverifiedBlocks = 0;
@@ -398,6 +409,8 @@ BOOL fts_ProcessPacket(FTServ *pServ, CPacket *pPacket)
 	{
 		return FALSE;
 	}
+#endif
+#line 401
 }
 
 

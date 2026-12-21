@@ -308,6 +308,7 @@ SOURCE=..\..\..\engine\client\render.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\s_client.cpp
+# ADD CPP /FI"..\..\engine-blood2\shared\s_client_b2.h"
 # End Source File
 # Begin Source File
 
