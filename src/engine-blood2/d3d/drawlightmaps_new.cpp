@@ -1,14 +1,14 @@
 // drawlightmaps_new.cpp -- the Blood II-only code of the lightmapped
 // world drawers (Blood II, D3D.REN). Staging file.
 //
-// D3D.REN 0x10037760 .. 0x1003da30 (5 of 7 functions written here, and
+// D3D.REN 0x10037760 .. 0x1003da30 (6 of 7 functions written here, and
 // d3d_LightLMPoly in lightlmpoly_new.cpp):
 //   0x10037760    208  d3d_SetupLMVerts (name not known)
 //   0x10037830    160  d3d_SetLMUVs (name not known)
 //   0x100378d0    656  d3d_LightLMPoly (in lightlmpoly_new.cpp)
 //   0x10037b60  13488  d3d_DrawLMPoly (near)
 //   0x1003b010    144  d3d_TransformToView (name not known)
-//   0x1003b0a0   4944  (not written yet; d3d_DrawMultiPassPolies calls it)
+//   0x1003b0a0   4944  d3d_DrawLMOnlyPoly
 //   0x1003c3f0   5696  (not written yet; d3d_DrawMultiPassPolies calls it)
 //
 // 0x10037b60 is one function of 13488 bytes. Before, the survey gave
@@ -29,13 +29,17 @@
 // file as their caller (0x10037b60).
 //
 // Compiler: Intel C/C++ 3.0 (icl-3.0), /O1 /Qip
-// -mIPOPT_inline_max_total_stats=3000.
+// -mIPOPT_inline_max_total_stats=2500.
 //
 // The inline option: d3d_DrawLMPoly expands d3d_XFormClipLM two times
 // (each with the six clippers), d3d_BindTexture and the loops. With the
 // default total, icl does not expand the second d3d_XFormClipLM. With
 // 4000, icl also expands d3d_SetLMUVs, and retail calls it. 2500 to 3500
-// give the retail set.
+// give the retail set. d3d_DrawLMOnlyPoly expands d3d_XFormClipTL with
+// the six clippers, but it calls the array constructor of ClipVert. With
+// 2650 or more, icl also expands the array constructor. 2450 to 2600
+// give the retail set. Thus 2500 to 2600 give the retail set for the two
+// functions.
 //
 // d3d_LightLMPoly needs -mGLOB_opt_for_size=1, and d3d_DrawLMPoly needs
 // the /O1 value 100 (the ebp frame). Thus d3d_LightLMPoly is in a
@@ -866,4 +870,58 @@ void d3d_TransformToView(TLVec *pVec, ViewParams *pParams)
 	temp.y = pMat->m[1][0]*pVec->x + pMat->m[1][1]*pVec->y + pMat->m[1][2]*pVec->z + pMat->m[1][3];
 	temp.z = pMat->m[2][0]*pVec->x + pMat->m[2][1]*pVec->y + pMat->m[2][2]*pVec->z + pMat->m[2][3];
 	pVec->x = temp.x; pVec->y = temp.y; pVec->z = temp.z;
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_DrawLMOnlyPoly   [0x1003b0a0]
+//
+//	PURPOSE:	Draws a world polygon with only its texture (the texture
+//				is bound) and the color of the lightmaps. FALSE: the
+//				polygon is clipped away. d3d_DrawMultiPassPolies calls it.
+//
+//	The changes from Shogo (lmclip.cpp 0x1002f3c0): the vertices are
+//	ClipVert (with a constructor, thus the array constructor 0x100050e0),
+//	and the inline d3d_XFormClipTL of b2_lmclip.h (the clippers of
+//	d3d_QueueLightmapPoly) replaces the clippers of the 0x24-byte
+//	vertices.
+//
+//	RETAIL BUG:	The vertices go to a 64-entry local array without a test
+//				of the vertex count (as in Shogo). See docs/RETAIL_BUGS.md.
+// ----------------------------------------------------------------------- //
+
+BOOL d3d_DrawLMOnlyPoly(LMWorldPoly *pPoly)
+{
+	ClipVert verts[64], *pVerts, *pOut;
+	LMPolyVert *pVert;
+	DWORD i;
+	int nVerts;
+	float tu, tv;
+
+	pVert = pPoly->m_Vertices;
+	pOut = verts;
+	for (i=pPoly->m_nVertices; i > 0; i--)
+	{
+		float *pVec = pVert->m_pVec;
+
+		pOut->m_vPos.x = pVec[0];
+		pOut->m_vPos.y = pVec[1];
+		pOut->m_vPos.z = pVec[2];
+		pOut->m_Diffuse = g_LMColor;
+		tu = pVert->m_TexU * g_TextureScale[0][0];
+		tv = g_TextureScale[0][1] * pVert->m_TexV;
+		pOut->m_fU = tu;
+		pOut->m_fV = tv;
+		pVert++;
+		pOut++;
+	}
+
+	pVerts = verts;
+	nVerts = pPoly->m_nVertices;
+	if (!d3d_XFormClipTL(&pVerts, &nVerts))
+		return(FALSE);
+
+	g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
+		D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
+	return(TRUE);
 }

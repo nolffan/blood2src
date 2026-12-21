@@ -146,3 +146,16 @@ damages the stack. Shogo has the same mistake (a 64-entry array in
 array, or draw the polygon without the lightmap.
 
 Not fixed yet: the engine staging files are not in the build.
+
+### A world polygon with more than 64 vertices overflows the stack in the multi-pass lightmaps
+
+Both games: D3D.REN 0x1003b0a0 (`d3d_DrawLMOnlyPoly`,
+src/engine-blood2/d3d/drawlightmaps_new.cpp; our function is
+byte-identical). The function writes all the vertices of the polygon
+into a local array of 64 vertices (32 bytes each). It does not examine
+the vertex count. A polygon with more than 64 vertices writes past the
+array and damages the stack. Shogo has the same mistake (its
+`d3d_DrawLMOnlyPoly`, `lmclip.cpp`). The function must limit the count
+to the size of the array.
+
+Not fixed yet: the engine staging files are not in the build.

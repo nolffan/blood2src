@@ -465,7 +465,7 @@ this directory. Each file includes shogosrc's d3d headers by name (put
 | File | Range | Written | Identical (bytes) | Evidence |
 |---|---|---|---|---|
 | `lmsurfaces.cpp` | 0x1000c650..0x1000e2b0 | 8 of 8 | 8 (7,263) | `d3d_XFormClipView` (0x1000c840) is identical to shogosrc's `lmsurfaces.cpp`. 0x1000cb80 is the changed `d3d_QueueLightmapPoly`, and it is the only caller of the others (Shogo's `lmsurfaces.cpp` inline functions and loops). |
-| `drawlightmaps_new.cpp` | 0x10037760..0x1003da30 | 4 of 6 | 3 (512) | `d3d_DrawMultiPassPolies` (0x1003da30, `drawlightmaps.cpp`) is the only caller of the large drawers. 0x10037b60 is the changed `d3d_DrawLMPoly` (Shogo's `lmworld.cpp`), 13,488 bytes, near (3 instructions). Merge with the changed `drawlightmaps.cpp` at the import. |
+| `drawlightmaps_new.cpp` | 0x10037760..0x1003da30 | 5 of 6 | 4 (5,456) | `d3d_DrawMultiPassPolies` (0x1003da30, `drawlightmaps.cpp`) is the only caller of the large drawers. 0x10037b60 is the changed `d3d_DrawLMPoly` (Shogo's `lmworld.cpp`), 13,488 bytes, near (3 instructions). Merge with the changed `drawlightmaps.cpp` at the import. |
 | `lightlmpoly_new.cpp` | 0x100378d0..0x10037b60 | 1 of 1 | 1 (656) | 0x100378d0 is Shogo's `drawlightmaps.cpp` inline `d3d_LightLMPoly`. In retail it is in the file of `drawlightmaps_new.cpp`. It is separate only for its size option. Merge with `drawlightmaps_new.cpp` at the import. |
 | `drawgouraud_new.cpp` | 0x10009000..0x10009290 | 1 of 1 | 1 (656) | 0x10009000 is Shogo's `drawgouraud.cpp` inline `d3d_LightGouraudPoly`. Merge with the changed `drawgouraud.cpp` at the import. |
 
@@ -506,13 +506,27 @@ has `sb_Allocate` as a function and `sb_AllocateInline` as the inline
 function. Both results agree with profile feedback: `icl` expanded the
 hot path (no clip planes) and not the cold path (clip planes).
 
+`d3d_DrawLMOnlyPoly` (0x1003b0a0, `drawlightmaps_new.cpp`) expands the
+same inline `d3d_XFormClipTL`, but it calls the array constructor of
+`ClipVert` (0x100050e0). Thus the clip types and the inline clippers
+are in the shared header `b2_lmclip.h`. With
+`-mIPOPT_inline_max_total_stats` 2,450 to 2,600, `icl` gives the retail
+code. With 2,650 or more, it also expands the array constructor. The
+total of `d3d_DrawLMPoly` must be 2,500 to 3,500. Thus the file uses
+2,500. `-mIPOPT_trace=8` shows the steps: in its first pass, `icl`
+examines the calls of a function in the order of the callee entries
+(the inline functions in the order of the file, then the array
+constructors). It expands a call while the statement count of the
+caller is less than the total. It does not stop at the first call that
+it does not expand.
+
 `progress/engine-blood2/d3d-new.csv` has one row for each function
 (address, size, file, symbol, status). `build/score_d3d_new.py <objdir>`
 scores the rows with `ext/tools/fndiff.py` at the retail address. To
 compile, use `icl-3.0` with `/O1 /Qip /D B2_D3D_STAGING` and the
 per-file flags of the script: `lmsurfaces.cpp`
 `-mIPOPT_inline_max_total_stats=2700`, `drawlightmaps_new.cpp`
-`-mIPOPT_inline_max_total_stats=3000` (2,500 to 3,500 give the same
+`-mIPOPT_inline_max_total_stats=2500` (2,500 to 2,600 give the same
 code), `lightlmpoly_new.cpp` and `drawgouraud_new.cpp`
 `-mIPOPT_inline_max_stats=4 -mGLOB_opt_for_size=1`. No staging file
 has a stand-in caller now.
@@ -524,8 +538,8 @@ Also, 0x10037b60 and 0x10039904 are one function of 13,488 bytes, the
 changed `d3d_DrawLMPoly`. 0x10039904 is in an instruction of its second
 copy of the inline clippers.
 
-Not written: 0x1000e680 (5,312), 0x1003b0a0 (4,944), 0x1003c3f0
-(5,696; it calls `d3d_LightLMPoly`).
+Not written: 0x1000e680 (5,312), 0x1003c3f0 (5,696; it calls
+`d3d_LightLMPoly`).
 
 ### `CLIENT.EXE`: no new code
 

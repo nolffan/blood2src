@@ -13,3 +13,4 @@ address,size,file,symbol,status
 0x100378d0,656,lightlmpoly_new.cpp,d3d_LightLMPoly,identical
 0x10037b60,13488,drawlightmaps_new.cpp,d3d_DrawLMPoly,near
 0x1003b010,144,drawlightmaps_new.cpp,d3d_TransformToView,identical
+0x1003b0a0,4944,drawlightmaps_new.cpp,d3d_DrawLMOnlyPoly,identical
