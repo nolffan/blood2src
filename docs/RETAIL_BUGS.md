@@ -72,7 +72,45 @@ The string must be `+DisableFog`. Shogo's
 `Launch.dll` has the same bug (shogosrc, `docs/RETAIL_BUGS.md`, where its
 function is byte-identical).
 
-Not fixed yet: it waits for package 6 (`LAUNCH.DLL`).
+Not fixed yet. Our `LAUNCH.DLL` (src/engine/launch/launch.cpp) keeps the
+string, as retail has it.
+
+### Blood II's LAUNCH.DLL reads Shogo's settings
+
+Both games: LAUNCH.DLL 0x10001fbf (`ReadSettings`,
+src/engine/launch/launch.cpp; byte-identical). `GetLithTechCommandLine`
+gives Blood II's names (`blood2.rez`, the window title `Blood2`), but
+`ReadSettings` opens the registry key `Monolith Productions\Shogo\1.0`.
+Thus `CLIENT.EXE -launch` does not get the settings of the Blood II
+launcher ("Disable Sound", "Commands" and the other settings). It gets
+the settings of Shogo, if Shogo is installed. `ReadSettings` must open
+`Monolith Productions\Blood2\1.0` (`LAUNCH_REG_APP`).
+
+Not fixed yet.
+
+### CLIENT.EXE -launch starts the game without the 2.1 patch
+
+Both games: LAUNCH.DLL 0x10001780 (`GetLithTechCommandLine`,
+src/engine/launch/launch.cpp; byte-identical). The command line has
+`blood2.rez`, `sound.rez`, `custom` and `blood2p.rez`, but not
+`blood2p2.rez` (the 2.1 patch) and not the Nightmare Levels rez files.
+`BLOOD2.EXE` gives all of them. Thus `CLIENT.EXE -launch` runs the game
+code of the 2.0 patch. `GetLithTechCommandLine` must give the same rez
+files as `BLOOD2.EXE`.
+
+Not fixed yet.
+
+### The registry manager says that it deleted a key when it did not
+
+Both games: LAUNCH.DLL 0x10002c8a (`CRegMgr::DeleteApp`), and also
+`DeleteSubKey` and `DeleteUnderSubKey` (src/lithshared/RegMgr/regmgr.cpp,
+`REGMGR_DELETE_TRUE`; byte-identical). The functions call
+`RegDeleteKey` and always return `TRUE`. They do not look at the result.
+The functions must return `FALSE` when `RegDeleteKey` does not return
+`ERROR_SUCCESS`. Nothing in LAUNCH.DLL calls them, so the bug has no
+effect in the game.
+
+Not fixed yet.
 
 ### The launcher starts the game when the user cancels the detail dialog
 

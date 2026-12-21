@@ -21,7 +21,7 @@ without `@comp.id`" (tool 0, build 0).
 | `SOFT.REN` | 1999-02-24 | 276 | 5.10.7287; 5.10 | Intel C/C++ 3.0 (`icl-3.0`), `/O2 /Qvc5` and the per-file flags of shogosrc's `soft.dsp` | Proven (see "The renderers"; 216 functions identical) |
 | `SOFTSND.DLL` | 1998-10-30 | 258 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Proven (see "The engine") |
 | `IMA.DLL` | 1998-10-08 | 189 | 5.10.7287; 5.10 | `msvc-5.00-7303`, `/O2` | Proven (67 of 77 functions identical with shogosrc's `ima.cpp`) |
-| `LAUNCH.DLL` | 1998-09-13 | 210 | 5.10.7287; 5.10 | `msvc-5.00-7303`, Debug (`/Od /Z7`), an incremental link | Probable (16 of 43 functions identical with shogosrc's `launch.cpp`, which has Shogo's names) |
+| `LAUNCH.DLL` | 1998-09-13 | 210 | 5.10.7287; 5.10 | `msvc-5.00-7303`, Debug (`/Od /Z7`), an incremental link | Proven (28 of 28 functions identical; our link is not incremental) |
 | `DE_MSG.DLL` | 1999-01-06 | 92 | none; 5.10 | `msvc-5.00-7303` (`cl`, `cvtres`, `link`, `libcmt.lib`), `rc` of `msvc-6.00-9782` | Proven |
 | `BLOOD2.EXE` | 1999-02-25 | 676 | none; 5.10 | `msvc-5.00-7303` with its MFC (also Monolith's libraries) | Proven |
 | `BLOOD2SV.EXE` | 1999-02-20 | 889 | none; 5.10 | `msvc-5.00-7303` with its MFC | Proven |
@@ -353,6 +353,51 @@ A Debug build: its CodeView data names
 `libcmtd.lib` (261 unique hits, against 25 for `libcmt.lib`). It is
 Blood II's own launcher DLL, older (September 1998) than the one that NOLF
 and AvP2 ship.
+
+All 28 functions are identical with Blood II's form of
+`src/engine/launch/` (2026-12-21). The `regmgr` code comes from a
+library that the link searches before `libcmtd.lib`: the import thunks
+of KERNEL32 and USER32 are at 0x10002718, before it, and `strcpy`
+(`strcat.obj` of `libcmtd.lib`) is at 0x10002d00, after it.
+
+Retail is an incremental link (a table of 14 `jmp` thunks at
+0x10001005, `int3` padding after each object). Link 5.10 cannot write
+a map of an incremental link (LNK4073). Under Wine it also gives
+LNK4073 with no `/map` and with `/incremental:yes`. Thus our link is
+not incremental. The scoreboard does not score the table, the import
+thunks or `libcmtd.lib` (`progress/targets.py`).
+
+### `LAUNCH.DLL`: the frame of a Debug build
+
+With `/Od`, `msvc-5.00-7303` does not put the locals of a function in
+the frame in the order of the declarations. We found these rules by
+experiment (small test files, and the frames of retail):
+
+1. The compiler puts the locals of one scope in the order of a hash of
+   the name. The hash gives one of 16 buckets. Bucket 0 is at the top
+   of the frame (nearest to `ebp`), then bucket 1, and so on to bucket
+   15.
+2. In one bucket, the name that the source declares last comes first.
+   Only for this tie is the order of the declarations important.
+3. The locals of a nested block come after the locals of the scope
+   that holds it. The nested blocks come in the order that they open
+   (depth first).
+4. A declaration in the first part of a `for` statement belongs to the
+   scope that holds the `for`.
+
+For a name of one character, the bucket is the character code modulo
+16. We did not find the hash of longer names. To find the bucket of a
+name, compile a test function that has the name and a local of a known
+bucket, and look at the two offsets. Some buckets that we measured:
+`chDrive` 0, `nArgs` 1, `sValue` 2, `sDrive` 3, `token` 3, `seps` 6,
+`sSoundRez` 6, `sDir` 8, `sFile` 8, `i` 9, `dwSize` 9,
+`bSaveCommands` 9, `nCount` 10, `ch` 10, `sGameRez` 12, `sBuf` 12,
+`bSave` 13, `regMgr` 15.
+
+Thus the names of the locals, and the blocks that hold them, are part
+of the source that makes a Debug frame. For example, Blood II's
+`GetLithTechCommandLine` names its count `nCount` (bucket 10): with
+Shogo's `nArgs` (bucket 1), the count gets another offset.
 
 ## `DE_MSG.DLL`
 

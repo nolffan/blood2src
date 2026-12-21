@@ -701,6 +701,12 @@ in headers that our projects give with `/FI`
 | `lithshared/DSndMgr/dsndmgr.cpp` | `__FILE__` is `C:\proj\DSndMgr\DSNDMGR.CPP`, not `D:\...`. `build/build.mk` gives `BLOOD2` to this library through the `CL` environment variable. | Source |
 | `shared/de_objects_b2.h` | 18 declarations before the includes: `MatMul` (Client 0x41d2d0). | Tie |
 | `shared/impl_common_b2.h` | 11 declarations before the includes, server build only: `ic_UncompressSuperRotation` (server 0x10010095). | Tie |
+| `launch/launch.h`, `RezFind.cpp`, `cdcheck.cpp` | `LAUNCH.DLL` has Blood II's names: `blood2.rez`, `blood2`, `%c:\data\blood2.rez`, `%c:\GAME\BLOOD2.EXE`, the title `Blood2`, the registry key `Blood2` (the `LAUNCH_*` names of `launch.h`). | Source |
+| `launch/cdcheck.cpp` | `FindCd` gives `chCdRom != 0`. `ExistFile` keeps the result of `OpenFile` in a local. `FindCdRomDrive` is Blood II-only ("`LAUNCH.DLL`", below). `FindCdRom` looks at the drives with a `while` loop, and has a file buffer in each block. | Source |
+| `launch/launch.cpp` | Blood II's `GetLithTechCommandLine` is an older form: no `CheckCd`, the rez files are not inside the tests, `nCount` for `nArgs`. `ReadSettings` keeps the "Save Commands" flag in a local. | Source |
+| `launch/RezFind.cpp` | The test of the CD (`%c:\data\blood2.rez`) is not inside the test of the rez directory. | Source |
+| `lithshared/RegMgr/regmgr.cpp` | `REGMGR_DELETE_TRUE` (the Blood II build of `launch/regmgr.cpp` defines it): `DeleteApp`, `DeleteSubKey` and `DeleteUnderSubKey` return `TRUE` and do not look at the result of `RegDeleteKey`. | Source |
+| `launch/cdcheck.cpp`, `launch/launch.cpp` | The names of some locals, and two blocks: a Debug build puts the locals in the frame in the order of a hash of the name (`progress/COMPILERS.md`, "`LAUNCH.DLL`: the frame of a Debug build"). | Frame |
 
 ### The import (package 5)
 
@@ -733,6 +739,9 @@ bytes. Now the two functions are identical with all their 160 bytes.
 The other functions of `D3D.REN` keep Shogo's form of the functions
 that Blood II changed (near).
 
+`LAUNCH.DLL` after Blood II's form (2026-12-21, "`LAUNCH.DLL`"
+below): 28 identical of 28, 100%. The game ships it.
+
 ### Open work after the import
 
 * `CLIENT.EXE` and `SERVER.DLL` link Lith's `dprintf.obj` in retail (the
@@ -742,11 +751,8 @@ that Blood II changed (near).
   it calls `dalloc`) and `operator delete` (0x417bf0, it calls `dfree`;
   the deleting destructors call it). They are two functions in
   different places, not folded. Our link takes them from LIBCMT.
-* `LAUNCH.DLL` is shogosrc's `launch.cpp`, with Shogo's names
-  (`shogo.rez`, `SHOGO.EXE`, the registry key). Retail Blood II also
-  calls `GetCurrentDirectoryA`. Retail is an incremental link; link
-  5.10 cannot write a map of an incremental link (LNK4073), thus ours
-  is not incremental.
+* `LAUNCH.DLL`: the code is complete. The image is not the same: our
+  link is not incremental ("`LAUNCH.DLL`", below).
 * For a near function that is also in LithTech 3.x (`nolf2src`), try
   the 3.x form first: it is often the 1.x form (shogosrc found this for
   four server functions).
@@ -798,6 +804,54 @@ synchronization:
 * shogosrc did not find the caller of `dprintf` either: Shogo's retail
   also links `dprintf.obj` (Client.exe 0x47a000..0x47a350). If we find
   it, we tell shogosrc.
+* To tell shogosrc: Blood II's form of `src/engine/launch/` ("`LAUNCH.DLL`",
+  below). The `LAUNCH_*` names of `launch.h`, the `BLOOD2` blocks, and
+  `REGMGR_DELETE_TRUE` in `lithshared/RegMgr/regmgr.cpp` do not change
+  Shogo's build. The frame rule of a Debug build (`progress/COMPILERS.md`)
+  can help shogosrc's Debug binaries too.
+
+### `LAUNCH.DLL`
+
+Retail `LAUNCH.DLL` (1998-09-13) is a VC5 Debug build (`/MTd /Od /Z7`)
+with an incremental link. Blood II's source is an older form of
+shogosrc's `src/engine/launch/` ("The Blood II changes found", above).
+All 28 functions are identical (2026-12-21). The game ships our
+`LAUNCH.DLL`.
+
+Blood II adds one function, 0x100011ae. It finds a CD-ROM drive: the
+drive in the registry, then the drive of the current directory
+(`GetCurrentDirectoryA`), then the first CD-ROM drive from A to Z. No
+code calls it and it has no export. We call it `FindCdRomDrive`.
+
+`CLIENT.EXE` loads `launch.dll` only with `-launch`
+(`src/engine/client/client.cpp`). `BLOOD2.EXE` does not load it: the
+launcher gives the command line itself. A test program
+(`GetLithTechCommandLine` with `CLIENT.EXE -launch`, under Wine, in the
+retail game directory) gets the same 14 arguments from retail and from
+ours. With the settings "Disable Sound", "Disable Fog", "Save Commands"
+and "Commands" in the registry, it gets the same 21 arguments.
+
+The image is not the same as retail, for these reasons. They are not
+in the source:
+
+* Retail is an incremental link: a table of 14 `jmp` thunks at
+  0x10001005, and `int3` padding after each object. Link 5.10 cannot
+  write a map of an incremental link. With `/map` it links
+  non-incrementally (LNK4073). Without `/map`, and with
+  `/incremental:yes`, link 5.10 under Wine also gives LNK4073. Thus
+  ours is not incremental, and every address is different.
+* The scoreboard (`progress/targets.py`) scores the objects' code
+  (0x100010a0..0x10002718) and the `regmgr` library
+  (0x10002740..0x10002d00). The table of jumps, the linker's import
+  thunks (0x10002718) and `libcmtd.lib` (from `strcpy`, 0x10002d00) are
+  outside these ranges.
+* Retail calls nine functions through the table of jumps.
+  `ext/tools/vtabcheck.py` does not follow a `jmp`, thus
+  `progress/vtab-known.txt` lists the nine callees. Each `jmp` goes to
+  the function that our call reaches (we examined the table, 2026-12-21).
+  For the tools: `vtabcheck.py` can follow a `jmp rel32` at the target
+  of a call when the direct compare fails. Then the list is not
+  necessary.
 
 ## Structures
 

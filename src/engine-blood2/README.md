@@ -22,7 +22,7 @@ adds to it. Do not copy shogosrc's files into this directory.
 | `SoftRen` | `SOFT.REN` | `icl-3.0`, `/O2` and the per-file flags of `soft.dsp` | `src/engine/soft` |
 | `SoftSnd` | `SOFTSND.DLL` (`SoftSnd.dll`) | `msvc-5.00-7303`, `/O2` | `src/engine/softsnd` |
 | `IMA` | `IMA.DLL` (`ima.dll`) | `msvc-5.00-7303`, `/O2` | `src/engine/ima` |
-| `Launch` | `LAUNCH.DLL` (`Launch.dll`) | `msvc-5.00-7303`, Debug (`/Od /Z7`, `libcmtd.lib`; retail is an incremental link, ours is not: LNK4073) | `src/engine/launch` |
+| `Launch` | `LAUNCH.DLL` (`Launch.dll`) | `msvc-5.00-7303`, Debug (`/Od /Z7`, `libcmtd.lib`; retail is an incremental link, ours is not: LNK4073, `docs/ENGINE.md`, "`LAUNCH.DLL`") | `src/engine/launch` |
 
 Each project defines `BLOOD2`. The libraries are shogosrc's projects as
 they are (`src/engine/lib/`, `src/lithshared/`).
@@ -36,6 +36,12 @@ A change for Blood II must not change Shogo's build of the same file:
   blank or comment lines): VC5 orders some inline functions by the size
   of the line-number data (`progress/COMPILERS.md`, "Ties: the line
   layout"). At the end of a file, no line moves.
+* When a Blood II block has a different line count, give Shogo's lines
+  their numbers with `#line`: `#ifdef BLOOD2` (Blood II's lines)
+  `#else`, `#line <n>` (Shogo's lines) `#endif`, `#line <m>`. Here
+  `<n>` is the number of Shogo's first line in shogosrc's file, and
+  `<m>` is the number of the line after `#endif` in shogosrc's file.
+  `src/engine/launch/` does this.
 * Declarations before the includes (a tie of the declaration count) go
   in a header of `shared/`, which the project gives to that one compile
   with `/FI`. The shared source does not change.
@@ -54,6 +60,8 @@ The changes that are in the build now:
 | 11 declarations before the includes, server only | `shared/impl_common_b2.h`, `/FI` in `Server` | `ic_UncompressSuperRotation` (server 0x10010095) |
 | `d3d_LightLMPoly` and `d3d_DrawPanLMPoly` come from `d3d/` | `src/engine/d3d/drawlightmaps.cpp`, `#ifndef BLOOD2` | `D3D.REN` 0x100378d0, 0x1003c3f0 |
 | `d3d_DrawGouraudPoly` calls the function `d3d_LightGouraudPoly` of `d3d/drawgouraud_new.cpp` | `src/engine/d3d/drawgouraud.cpp`, `#ifdef BLOOD2` | `D3D.REN` 0x10009000 |
+| Blood II's names (`LAUNCH_*`) and Blood II's forms of the launch functions, with `FindCdRomDrive` | `src/engine/launch/launch.h`, `cdcheck.cpp`, `launch.cpp`, `RezFind.cpp`, `#ifdef BLOOD2` and `#line` | All 28 functions of `LAUNCH.DLL` |
+| `DeleteApp`, `DeleteSubKey`, `DeleteUnderSubKey` return `TRUE` (`REGMGR_DELETE_TRUE`) | `src/lithshared/RegMgr/regmgr.cpp`; `src/engine/launch/regmgr.cpp` defines it for `BLOOD2` | Three functions of `LAUNCH.DLL` |
 
 The two tie counts came from shogosrc's files of 2026-12-20. If
 shogosrc changes a host file, do the test again

@@ -285,14 +285,13 @@ binaries link. `docs/ENGINE.md` ("The import") gives the score of each
 binary and the open work.
 
 `build/all.sh` ships our `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`,
-`SOFT.REN`, `SOFTSND.DLL` and `IMA.DLL`. `make test` passes with them
-(both games reach a level, both dedicated servers host).
+`SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL` and `LAUNCH.DLL`. No engine binary
+is INTERIM. `make test` passes with them (both games reach a level,
+both dedicated servers host).
 
-Still INTERIM: `LAUNCH.DLL`. Our `LAUNCH.DLL` is shogosrc's
-`launch.cpp`. It has Shogo's names (`shogo.rez`, `SHOGO.EXE`, the
-registry key `Shogo`), and Blood II's also calls `GetCurrentDirectoryA`.
-Write Blood II's form of `launch.cpp` (with `#ifdef BLOOD2`), then ship
-it.
+`LAUNCH.DLL` is Blood II's form of `src/engine/launch/` (in `#ifdef
+BLOOD2` blocks): 28 of 28 functions identical (2026-12-21). Our link is
+not incremental, retail's is (`docs/ENGINE.md`, "`LAUNCH.DLL`").
 
 Next: the Blood II forms of the near functions (the packages of
 `docs/ENGINE.md`, "After the import"). The Blood II-only functions of
@@ -310,8 +309,9 @@ comes from the retail `BLOOD2.EXE` at build time (`ext/tools/rsrc2rc.py`)
 and is not in git. All the code is VC5 SP3 (`progress/COMPILERS.md`).
 184 of 213 scored functions are byte-identical, 99.0 % of the bytes
 (2026-12-20); the one "near" function is `CDib::InitBmp` (one `lea`).
-It runs under Wine and shows its dialog. `LAUNCH.DLL` and `AUTORUN.EXE`
-are still to do.
+It runs under Wine and shows its dialog. `BLOOD2.EXE` does not load
+`LAUNCH.DLL`: only `CLIENT.EXE -launch` loads it (package 5).
+`AUTORUN.EXE` is still to do.
 
 ### 7. boot
 
