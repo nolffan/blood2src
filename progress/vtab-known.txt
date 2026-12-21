@@ -1,0 +1,13 @@
+## Known vtable and wiring problems: ext/tools/vtabcheck.py --targets.
+## <target><TAB><table, calling function, or callee:<symbol>><TAB><reason>
+
+# LAUNCH.DLL: retail is an incremental link, ours is not (docs/ENGINE.md, "LAUNCH.DLL"). Retail calls these functions through the jmp table at 0x10001005, and vtabcheck.py does not follow a jmp. Each jmp goes to the function that our call reaches (checked by hand, 2026-12-21): 0x1000100a ReadSettings, 0x1000100f ExistRezDir, 0x10001019 ExistRezFile, 0x1000101e FindCd, 0x10001023 ExistFile, 0x10001028 ~CRegMgr, 0x1000102d FindCdRom, 0x10001037 CRegMgr, 0x10001046 FindRezFiles.
+LAUNCH.DLL	callee:?ReadSettings@@YAHXZ	incremental link (jmp table)
+LAUNCH.DLL	callee:?ExistRezDir@@YAHPBD@Z	incremental link (jmp table)
+LAUNCH.DLL	callee:?ExistRezFile@@YAHPBD@Z	incremental link (jmp table)
+LAUNCH.DLL	callee:?FindCd@@YAHXZ	incremental link (jmp table)
+LAUNCH.DLL	callee:?ExistFile@@YAHPBD@Z	incremental link (jmp table)
+LAUNCH.DLL	callee:??1CRegMgr@@QAE@XZ	incremental link (jmp table)
+LAUNCH.DLL	callee:?FindCdRom@@YADXZ	incremental link (jmp table)
+LAUNCH.DLL	callee:??0CRegMgr@@QAE@XZ	incremental link (jmp table)
+LAUNCH.DLL	callee:?FindRezFiles@@YAHD@Z	incremental link (jmp table)

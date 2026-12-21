@@ -125,9 +125,18 @@ TARGETS = [
     dict(label="LAUNCH.DLL", what="the launcher's command-line DLL", kind="image",
          shipped=REFERENCE + "/LAUNCH.DLL", stem="LAUNCH",
          built="src/engine-blood2/projects/Launch/Debug/Launch.dll", optional=True,
-         # a Debug build: libcmtd.lib from mbscat.obj (0x10002d10) to
-         # .text's end (261 unique hits; libcmt.lib finds only 25)
-         app=[(0x10001000, 0x10002d10)]),
+         # a Debug build, linked incrementally. Retail's layout (each
+         # function matched with our .map): the
+         # objects' code is 0x100010a0 (CheckCd) .. 0x10002718, then the
+         # linker's import thunks of KERNEL32 and USER32 (0x10002718,
+         # 36 bytes), then the regmgr library (0x10002740 .. 0x10002cf7),
+         # then libcmtd.lib from strcat.obj's strcpy (0x10002d00) to
+         # .text's end. Outside `app` too: the incremental link's table of
+         # jumps (0x10001005 .. 0x1000104b, 14 jmp rel32 thunks that the
+         # linker writes, not code of an object). Our link is not
+         # incremental (docs/ENGINE.md, "LAUNCH.DLL"), so it has no such
+         # table and no padding, and every address differs.
+         app=[(0x100010a0, 0x10002718), (0x10002740, 0x10002d00)]),
     dict(label="DE_MSG.DLL", what="the engine's messages", kind="resources",
          shipped=REFERENCE + "/DE_MSG.DLL", stem="DE_MSG",
          # all of .text is libcmt.lib, from dllcrt0.obj (0x10001000): no

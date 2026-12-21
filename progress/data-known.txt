@@ -13,6 +13,3 @@ CLIENT.EXE	retail	STDOUT
 SERVER.DLL	retail	DPRINTF
 SERVER.DLL	retail	FILEAPPEND
 SERVER.DLL	retail	STDOUT
-# LAUNCH.DLL: ours is shogosrc's launch source, which has Shogo's names (shogo.rez, SHOGO.EXE, the registry key). Blood II's launch source is not written yet; the game ships the retail LAUNCH.DLL (INTERIM; docs/PLAN.md, package 5).
-LAUNCH.DLL	ours	*
-LAUNCH.DLL	retail	*

@@ -122,7 +122,7 @@ ENGINE=(CLIENT.EXE="$EP/Client/Release/CLIENT.EXE" SERVER.DLL="$EP/Server/Releas
         D3D.REN="$EP/D3DRen/Release/D3D.REN" SOFT.REN="$EP/SoftRen/Release/SOFT.REN"
         SOFTSND.DLL="$EP/SoftSnd/Release/SoftSnd.dll" IMA.DLL="$EP/IMA/Release/ima.dll"
         LAUNCH.DLL="$EP/Launch/Debug/Launch.dll")
-INTERIM=(LAUNCH.DLL)   # Shogo's launch source: Blood II's is not written (docs/PLAN.md, package 5)
+INTERIM=()   # none: every engine binary, LAUNCH.DLL too, runs from source
 SHIPPED=()
 for e in "${ENGINE[@]}"; do
     f="${e%%=*}"
