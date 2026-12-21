@@ -59,20 +59,6 @@ inline void TL_MatVMul_InPlace(TLMatrix *pMat, TLVec *pSrc)
 	pSrc->x = temp.x; pSrc->y = temp.y; pSrc->z = temp.z;
 }
 
-// Matrix multiply with the homogenous divide (MatVMul_InPlace_H).
-inline float TL_MatVMul_InPlace_H(TLMatrix *pMat, TLVec *pSrc)
-{
-	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
-	DVector temp;
-
-	temp.x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
-	temp.y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
-	temp.z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
-
-	pSrc->x = temp.x; pSrc->y = temp.y; pSrc->z = temp.z;
-	return(one_over_w);
-}
-
 // Projects a camera-space vertex to the screen.
 inline void d3d_ProjectView(ViewParams *pParams, ClipVert *pVert)
 {
@@ -110,13 +96,6 @@ inline void d3d_SetLMCoords(WorldPoly *pPoly, SPolyVertex *pVert, ClipVert *pOut
 
 // Defines...
 
-#define CPLANE_NEAR		0x01
-#define CPLANE_FAR		0x02
-#define CPLANE_LEFT		0x04
-#define CPLANE_TOP		0x08
-#define CPLANE_RIGHT	0x10
-#define CPLANE_BOTTOM	0x20
-
 #define MAX_LMPOLY_VERTS	80
 #define TLPOOL_GROWBY		1500
 
@@ -137,17 +116,6 @@ BOOL			d3d_SetPolyLMTexture(WorldPoly *pPoly);
 BOOL			d3d_XFormClipView(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused);
 
 
-// Round to the nearest integer in the mode of the FPU.
-inline long RoundF(float f)
-{
-	long n;
-	__asm fld f
-	__asm fistp n
-	return n;
-}
-
-#define CLR(p, i)	(((unsigned char*)&(p)->m_Diffuse)[i])
-
 // Copies nCount DWORDs from pSrc to pDest (inline assembly with the
 // "repnz" prefix, as in ../shogosrc).
 __inline void d3d_CopyDWords(void *pDest, void *pSrc, DWORD nCount)
@@ -159,208 +127,6 @@ __inline void d3d_CopyDWords(void *pDest, void *pSrc, DWORD nCount)
 		mov		esi, pSrc
 		repnz movsd
 	}
-}
-
-inline void LerpClipVert(ClipVert *a, ClipVert *b, ClipVert *dst, float t)
-{
-	dst->m_fU = (b->m_fU - a->m_fU) * t + a->m_fU;
-	dst->m_fV = (b->m_fV - a->m_fV) * t + a->m_fV;
-	CLR(dst, 2) = (unsigned char)RoundF(CLR(a, 2) + (CLR(b, 2) - CLR(a, 2)) * t);
-	CLR(dst, 1) = (unsigned char)RoundF(CLR(a, 1) + (CLR(b, 1) - CLR(a, 1)) * t);
-	CLR(dst, 0) = (unsigned char)RoundF(CLR(a, 0) + (CLR(b, 0) - CLR(a, 0)) * t);
-	CLR(dst, 3) = (unsigned char)RoundF(CLR(a, 3) + (CLR(b, 3) - CLR(a, 3)) * t);
-}
-
-inline float ClipEdgeNear(TLVec *a, TLVec *b, TLVec *dst)
-{
-	float t;
-
-	t = (g_ViewParams.m_NearZ - a->z) / (b->z - a->z);
-	dst->x = (b->x - a->x) * t + a->x;
-	dst->y = (b->y - a->y) * t + a->y;
-	dst->z = g_ViewParams.m_NearZ;
-	return(t);
-}
-
-inline float ClipEdgeLeft(TLVec *a, TLVec *b, TLVec *dst)
-{
-	float t, fZ;
-
-	t = -(a->x + a->z) / (b->x - a->x + b->z - a->z);
-	dst->y = (b->y - a->y) * t + a->y;
-	fZ = (b->z - a->z) * t + a->z;
-	dst->z = fZ;
-	dst->x = -fZ;
-	return(t);
-}
-
-inline float ClipEdgeTop(TLVec *a, TLVec *b, TLVec *dst)
-{
-	float t, fZ;
-
-	t = -(a->y - a->z) / ((b->y - a->y) - b->z + a->z);
-	dst->x = (b->x - a->x) * t + a->x;
-	fZ = (b->z - a->z) * t + a->z;
-	dst->z = fZ;
-	dst->y = fZ;
-	return(t);
-}
-
-inline float ClipEdgeRight(TLVec *a, TLVec *b, TLVec *dst)
-{
-	float t, fZ;
-
-	t = -(a->x - a->z) / ((b->x - a->x) - b->z + a->z);
-	dst->y = (b->y - a->y) * t + a->y;
-	fZ = (b->z - a->z) * t + a->z;
-	dst->z = fZ;
-	dst->x = fZ;
-	return(t);
-}
-
-inline float ClipEdgeBottom(TLVec *a, TLVec *b, TLVec *dst)
-{
-	float t, fZ;
-
-	t = -(a->y + a->z) / (b->y - a->y + b->z - a->z);
-	dst->x = (b->x - a->x) * t + a->x;
-	fZ = (b->z - a->z) * t + a->z;
-	dst->z = fZ;
-	dst->y = -fZ;
-	return(t);
-}
-
-inline float ClipEdgeFar(TLVec *a, TLVec *b, TLVec *dst)
-{
-	float t;
-
-	t = (g_ViewParams.m_FarZ - a->z) / (b->z - a->z);
-	dst->x = (b->x - a->x) * t + a->x;
-	dst->y = (b->y - a->y) * t + a->y;
-	dst->z = g_ViewParams.m_FarZ;
-	return(t);
-}
-
-// A clipper of this file: clips the polygon *ppVerts (*pnVerts
-// vertices) against one plane into *ppOut. FALSE: nothing is left. The
-// same as the clippers of drawmodel_tri.cpp (ClipNear .. ClipFar), but
-// it copies an inside vertex as a structure (rep movsd).
-#define LM_CLIP_PLANE(NAME, INSIDE, EDGE) \
-inline int NAME(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut) \
-{ \
-	unsigned long inside[50]; \
-	ClipVert *pV, *pEnd, *pPrev, *pCur, *pOutStart; \
-	unsigned long *pFlag; \
-	long nInside, i, iPrev; \
-	float t; \
- \
-	nInside = 0; \
-	++g_nClipTests; \
- \
-	pV = *ppVerts; \
-	pEnd = pV + *pnVerts; \
-	pFlag = inside; \
-	for (; pV != pEnd; ++pV) \
-	{ \
-		unsigned long bIn = INSIDE; \
- \
-		*pFlag = bIn; \
-		nInside += bIn; \
-		pFlag++; \
-	} \
- \
-	if (nInside == 0) \
-		return(FALSE); \
- \
-	if (nInside != *pnVerts) \
-	{ \
-		pOutStart = *ppOut; \
-		iPrev = *pnVerts - 1; \
-		pPrev = &(*ppVerts)[iPrev]; \
-		for (i = 0; i < *pnVerts; i++) \
-		{ \
-			pCur = &(*ppVerts)[i]; \
- \
-			if (inside[iPrev]) \
-			{ \
-				ClipVert *pCopy = (*ppOut)++; \
- \
-				*pCopy = *pPrev; \
-			} \
- \
-			if (inside[iPrev] != inside[i]) \
-			{ \
-				t = EDGE(&pPrev->m_vPos, &pCur->m_vPos, &(*ppOut)->m_vPos); \
-				LerpClipVert(pPrev, pCur, *ppOut, t); \
-				++(*ppOut); \
-			} \
- \
-			iPrev = i; \
-			pPrev = pCur; \
-		} \
- \
-		*pnVerts = *ppOut - pOutStart; \
-		*ppVerts = pOutStart; \
-		*ppOut += *pnVerts; \
-	} \
- \
-	return(TRUE); \
-}
-
-LM_CLIP_PLANE(LMClipNear,	(pV->m_vPos.z >= g_ViewParams.m_NearZ),	ClipEdgeNear)
-LM_CLIP_PLANE(LMClipLeft,	(-pV->m_vPos.z < pV->m_vPos.x),			ClipEdgeLeft)
-LM_CLIP_PLANE(LMClipTop,	(pV->m_vPos.y < pV->m_vPos.z),			ClipEdgeTop)
-LM_CLIP_PLANE(LMClipRight,	(pV->m_vPos.x < pV->m_vPos.z),			ClipEdgeRight)
-LM_CLIP_PLANE(LMClipBottom,	(-pV->m_vPos.z < pV->m_vPos.y),			ClipEdgeBottom)
-LM_CLIP_PLANE(LMClipFar,	(pV->m_vPos.z <= g_ViewParams.m_FarZ),	ClipEdgeFar)
-
-// Clips a polygon against the planes in nClipFlags, into the clip scratch
-// buffer. FALSE: nothing is left.
-inline BOOL LMClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pOut;
-	ClipVert *pVerts;
-	int nVerts;
-	DWORD cNear, cLeft, cTop, cRight, cBottom, cFar;
-
-	pOut = g_pClipScratch;
-	pVerts = *ppVerts;
-	nVerts = *pnVerts;
-
-	if (nClipFlags & CPLANE_NEAR)
-	{
-		if (!LMClipNear(&cNear, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_LEFT)
-	{
-		if (!LMClipLeft(&cLeft, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_TOP)
-	{
-		if (!LMClipTop(&cTop, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_RIGHT)
-	{
-		if (!LMClipRight(&cRight, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_BOTTOM)
-	{
-		if (!LMClipBottom(&cBottom, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-	if (nClipFlags & CPLANE_FAR)
-	{
-		if (!LMClipFar(&cFar, &pVerts, &nVerts, &pOut))
-			return(FALSE);
-	}
-
-	*ppVerts = pVerts;
-	*pnVerts = nVerts;
-	return(TRUE);
 }
 
 // The inline copy of d3d_QueueTexturePass (the same code, with the
@@ -392,46 +158,6 @@ inline DeferredPoly* d3d_QueueTexturePassInline(WorldPoly *pPoly, PolyGroup **pp
 	pRef->m_pPoly = pPoly;
 	return(pRef);
 }
-
-// Transforms a polygon to the screen with g_ViewParams. FALSE: the
-// polygon is clipped away.
-inline BOOL d3d_XFormClipTL(ClipVert **ppVerts, int *pnVerts)
-{
-	ClipVert *pVert;
-	int i;
-
-	if (!g_ClipFlags)
-	{
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			pVert->m_fRHW = TL_MatVMul_InPlace_H(&g_ViewParams.m_mFullTransform, &pVert->m_vPos);
-			pVert++;
-		}
-	}
-	else
-	{
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			d3d_TransformToView(&pVert->m_vPos, &g_ViewParams);
-			pVert++;
-		}
-
-		if (!LMClipPoly(g_ClipFlags, ppVerts, pnVerts))
-			return(FALSE);
-
-		pVert = *ppVerts;
-		for (i=*pnVerts; i; i--)
-		{
-			d3d_ProjectClipVert(pVert, &g_ViewParams);
-			pVert++;
-		}
-	}
-
-	return(TRUE);
-}
-
 
 // Functions...
 

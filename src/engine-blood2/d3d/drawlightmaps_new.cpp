@@ -41,6 +41,14 @@
 // the /O1 value 100 (the ebp frame). Thus d3d_LightLMPoly is in a
 // separate staging file (see lightlmpoly_new.cpp).
 
+// STAGING: retail has no /Qip register entry for d3d_TransformToView.
+// All the retail calls of extern functions in this file push the
+// arguments (possibly an effect of profile feedback). A direct call
+// makes icl give d3d_TransformToView a register entry, and
+// STACK_ENTRY_ONLY changes its code. With this define, b2_lmclip.h
+// calls it through a constant pointer (g_pfnTransformToView): a direct
+// call of the stack entry, with no data.
+#define B2_LMCLIP_PUSHED_TRANSFORM
 #include "b2_drawlightmaps.h"
 
 
@@ -54,20 +62,6 @@ inline void d3d_SetUV1(LMVert *pVert, float u, float v)
 	pVert->v1 = v;
 }
 
-
-// Matrix multiply with the homogenous divide (MatVMul_InPlace_H).
-inline float TL_MatVMul_InPlace_H(TLMatrix *pMat, TLVec *pSrc)
-{
-	float one_over_w = 1.0f / (pMat->m[3][0]*pSrc->x + pMat->m[3][1]*pSrc->y + pMat->m[3][2]*pSrc->z + pMat->m[3][3]);
-	DVector temp;
-
-	temp.x = one_over_w * (pMat->m[0][0]*pSrc->x + pMat->m[0][1]*pSrc->y + pMat->m[0][2]*pSrc->z + pMat->m[0][3]);
-	temp.y = one_over_w * (pMat->m[1][0]*pSrc->x + pMat->m[1][1]*pSrc->y + pMat->m[1][2]*pSrc->z + pMat->m[1][3]);
-	temp.z = one_over_w * (pMat->m[2][0]*pSrc->x + pMat->m[2][1]*pSrc->y + pMat->m[2][2]*pSrc->z + pMat->m[2][3]);
-
-	pSrc->x = temp.x; pSrc->y = temp.y; pSrc->z = temp.z;
-	return(one_over_w);
-}
 
 // Sets the scaled texture coordinates of the first texture of a vertex
 // (the last loop of d3d_DrawLMPoly).
@@ -642,14 +636,6 @@ inline BOOL d3d_ClipLM(DWORD flags, LMVert **ppVerts, int *pnVerts)
 	*pnVerts = nVerts;
 	return(TRUE);
 }
-
-// STAGING: retail has no /Qip register entry for d3d_TransformToView.
-// All the retail calls of extern functions in this file push the
-// arguments (possibly an effect of profile feedback). A direct call
-// makes icl give d3d_TransformToView a register entry, and
-// STACK_ENTRY_ONLY changes its code. A call through this constant
-// pointer is a direct call of the stack entry and makes no data.
-static void (* const g_pfnTransformToView)(TLVec*, ViewParams*) = d3d_TransformToView;
 
 // Transforms a polygon to the screen with g_ViewParams. FALSE: the
 // polygon is clipped away.

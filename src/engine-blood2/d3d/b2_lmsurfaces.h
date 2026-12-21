@@ -15,6 +15,7 @@
 #include <string.h>
 #include "d3d_state.h"
 #include "common_draw.h"
+#include "b2_lmclip.h"
 
 
 // StdLith struct_bank.h. d3d_QueueTexturePass calls the out-of-line copy
@@ -59,55 +60,6 @@ inline void* sb_AllocateInline(StructBank *pBank)
 	return pRet;
 }
 
-
-struct TLVec
-{
-	float	x, y, z;
-};
-
-// The 32-byte TL vertex (D3DTLVERTEX, FVF 0x1c4) as the clippers see it.
-// TLVec (not DVector, which has a constructor) as in ../shogosrc's
-// lmsurfaces.cpp: with DVector, d3d_XFormClipView is not identical.
-struct ClipVert
-{
-	// d3d_QueueLightmapPoly calls the array constructor (0x100050e0)
-	// for its ClipVert array. TLVec has no constructor, thus ClipVert
-	// has one.
-	ClipVert() {}
-
-	TLVec			m_vPos;				// +0x00
-	float			m_fRHW;				// +0x0c
-	DWORD			m_Diffuse;			// +0x10
-	DWORD			m_Specular;			// +0x14
-	float			m_fU;				// +0x18
-	float			m_fV;				// +0x1c
-};
-
-struct TLMatrix
-{
-	float	m[4][4];
-};
-
-// The view of the frame (common_draw.cpp, g_ViewParams 0x1005255c). Only
-// the fields that this file uses.
-struct ViewParams
-{
-	char		m_Pad00[0x88];
-	float		m_NearZ;				// +0x88
-	char		m_Pad8C[0x90 - 0x8c];
-	float		m_FarZ;					// +0x90 (Shogo: +0x8c)
-	char		m_Pad94[0x11c - 0x94];
-	TLMatrix	m_mWorldToCamera;		// +0x11c
-	TLMatrix	m_m15C;					// +0x15c
-	TLMatrix	m_m19C;					// +0x19c
-	TLMatrix	m_mFullTransform;		// +0x1dc
-	float		m_fProjScaleX;			// +0x21c
-	float		m_fProjCenterX;			// +0x220
-	float		m_fProjScaleY;			// +0x224
-	float		m_fProjCenterY;			// +0x228
-	float		m_fProjScaleZ;			// +0x22c
-	float		m_fProjOffsetZ;			// +0x230
-};
 
 struct PolyGroup;
 
@@ -192,10 +144,5 @@ extern ClipVert		*g_TLVertPool;			// 0x10053058 (g_nTLVertPool 0x10053050, g_nTL
 BOOL	d3d_ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts);	// 0x10009290
 void	d3d_DeferPoly(WorldPoly *pPoly);										// 0x100169e0
 void	d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVerts, DWORD *pnVerts);	// 0x10008f20
-
-// Shogo's inline functions that icl did not expand (out-of-line copies
-// with callers in many files; the names are not known).
-void	d3d_TransformToView(TLVec *pVec, ViewParams *pParams);				// 0x1003b010
-void	d3d_ProjectClipVert(ClipVert *pVert, ViewParams *pParams);			// 0x1000aaf0
 
 #endif

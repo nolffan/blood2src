@@ -16,38 +16,8 @@
 #include <math.h>
 #include "d3d_state.h"
 #include "common_draw.h"
+#include "b2_lmclip.h"
 
-
-struct TLVec
-{
-	float	x, y, z;
-};
-
-struct TLMatrix
-{
-	float	m[4][4];
-};
-
-// The view of the frame (common_draw.cpp, g_ViewParams 0x1005255c). Only
-// the fields that this file uses.
-struct ViewParams
-{
-	char		m_Pad00[0x88];
-	float		m_NearZ;				// +0x88
-	char		m_Pad8C[0x90 - 0x8c];
-	float		m_FarZ;					// +0x90 (Shogo: +0x8c)
-	char		m_Pad94[0x11c - 0x94];
-	TLMatrix	m_mWorldToCamera;		// +0x11c
-	TLMatrix	m_m15C;					// +0x15c
-	TLMatrix	m_m19C;					// +0x19c
-	TLMatrix	m_mFullTransform;		// +0x1dc
-	float		m_fProjScaleX;			// +0x21c
-	float		m_fProjCenterX;			// +0x220
-	float		m_fProjScaleY;			// +0x224
-	float		m_fProjCenterY;			// +0x228
-	float		m_fProjScaleZ;			// +0x22c
-	float		m_fProjOffsetZ;			// +0x230
-};
 
 // The render data of a texture on one texture stage (d3d_texture.cpp,
 // the same layout as RTexture).
@@ -157,6 +127,5 @@ struct WorldPoly;
 int		d3d_UpdateLightmap(LMWorldPoly *pPoly);			// 0x100220d0
 void	d3d_DeferPoly(WorldPoly *pPoly);					// 0x100169e0
 BOOL	d3d_SetPolyLMTexture(WorldPoly *pPoly);			// 0x1000c6c0 (lmsurfaces.cpp)
-void	d3d_TransformToView(TLVec *pVec, ViewParams *pParams);	// 0x1003b010
 
 #endif
