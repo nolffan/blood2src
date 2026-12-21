@@ -878,6 +878,34 @@ To tell shogosrc:
   `s_concommand.cpp` use `#line`: Shogo's build gets the same line
   numbers.
 
+#### For the next synchronization with shogosrc
+
+These shogosrc changes came after dced115 (2026-12-21). Test each of
+them on Blood II's binaries at the next synchronization:
+
+* 25dcd08: Shogo's `gethostbyname` message in `tcpdriver.cpp` also ends
+  in `\n`. Then the `BLOOD2` form (`TCP_GHBN_NL`) is not necessary.
+  Remove it.
+* 25dcd08: `sm_CreateNextObject` (a temporary `LTObject` and
+  `SObjData`, as in NOLF), `CServerMgr::Init` and `w_InitLightTable`
+  are identical in both Shogo binaries. Blood II's `CServerMgr::Init`
+  (0x455330) is changed: examine it.
+* 25dcd08: `server.dsp` gives the import libraries in retail's order
+  (winmm, dplayx, kernel32, user32, ole32, wsock32, dxguid). The
+  linker orders the DLLs and the imports by the order of the libraries
+  on the link line. Compare with the import order of Blood II's
+  `SERVER.DLL` and change our `Server.dsp` if it is different.
+* 25dcd08: the `/O1` rule of `server.dll`: in an if/else chain where
+  each arm returns, the compiler puts the shared return block where
+  retail has it (6 functions in Shogo).
+* In progress in shogosrc: `DoInterObjectCollisionResponse`,
+  `tcp_BuildSockaddrFromString`, `GetTcpIpAddress` and
+  `si_SetObjectFilenames` identical in both Shogo binaries. Retail has
+  two constants of 1/255: `* (1.0f/255.0f)` and `/ 255.0f` give
+  different `__real` names with the same bytes, thus the spelling
+  decides if the linker folds them (`serverde_impl.cpp` and
+  `shellnet.cpp` use `/ 255.0f`).
+
 ### `LAUNCH.DLL`
 
 Retail `LAUNCH.DLL` (1998-09-13) is a VC5 Debug build (`/MTd /Od /Z7`)
