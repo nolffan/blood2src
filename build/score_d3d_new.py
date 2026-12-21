@@ -10,8 +10,9 @@ function and the totals. With -w it writes the status column again.
 Compile the files first, with icl-3.0 and the flags
 /O1 /Qip /D B2_D3D_STAGING -mIPOPT_inline_max_stats=4
 and the per-file flags of ../shogosrc's d3d.dsp (out/scratch/engine-d3d/
-d3dcc.sh does this in the build image; icl-3.0 is in the toolchains
-repository, not in ext/toolchains yet).
+d3dcc.sh does this in the build image; icl-3.0 is in ext/toolchains).
+drawlightmaps_new.cpp and drawgouraud_new.cpp also need
+-mGLOB_opt_for_size=1 (see the header of drawlightmaps_new.cpp).
 The last flag stops icl from expanding the static helper functions into
 the scoring stand-in callers. The real callers are not written yet.
 """

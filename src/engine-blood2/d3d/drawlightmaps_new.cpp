@@ -23,7 +23,17 @@
 // edx, ecx, then the stack). Thus they are static functions of the same
 // file as their callers (0x10037b60 and 0x10039904).
 //
-// Compiler: Intel C/C++ 3.0 (icl-3.0), /O1 /Qip.
+// Compiler: Intel C/C++ 3.0 (icl-3.0), /O1 /Qip -mGLOB_opt_for_size=1.
+//
+// The size option: /O1 gives mcpcom -mGLOB_opt_for_size=100. With 100,
+// icl makes an ebp frame in d3d_LightLMPoly and pushes the argument of
+// sqrt. Retail has no frame pointer and keeps the argument slot in the
+// frame, as with the value 1. With 0 (/O2, /Ot), icl adds alignment
+// padding in the loops, and retail has none. The other functions of
+// this file are the same with 1 and 100. Possibly Blood II compiled
+// D3D.REN with profile feedback (the link order of D3D.REN agrees, see
+// docs/ENGINE.md), and the profile made icl optimize the hot functions
+// for speed. That is not proved.
 
 #include "b2_drawlightmaps.h"
 
@@ -120,16 +130,11 @@ static void d3d_SetLMUVs(LMWorldPoly *pPoly, LMVert *pOut, LMPolyVert *pVert, in
 //				of its vertices. Shogo has this as an inline function of
 //				drawlightmaps.cpp. Blood II calls sqrt (0x100411b0).
 //
-//	NEAR:		624 bytes, retail 656 (the statements and the order of
-//				the x87 code are the same). Our build makes an ebp frame
-//				with 8-byte stack alignment (an extra "push edi") and
-//				adds 8 to esp for the argument of sqrt. Retail has no
-//				frame pointer: it keeps the argument slot of sqrt in the
-//				frame (0x74 bytes). Tried: no /Qip, /O2, /Oi-,
-//				-mP3OPT_align_doubles and -mP2OPT_align_double_arguments.
-//				d3d_InitModelLightDirs (0x10012840, identical) calls sqrt
-//				without a frame pointer, thus the cause is not the call
-//				only.
+//	Identical only with -mGLOB_opt_for_size=1 for this file (see the
+//	file header). The source differs from Shogo's inline function: the
+//	colors are read in the order r, g, b, the sign test is a "?:", the
+//	vertex loop tests "i > 0" (jbe) and the colors are written in the
+//	order r, g, b.
 // ----------------------------------------------------------------------- //
 
 void d3d_LightLMPoly(LMWorldPoly *pPoly, LMVert *pVerts)
@@ -151,9 +156,9 @@ void d3d_LightLMPoly(LMWorldPoly *pPoly, LMVert *pVerts)
 		vLightPos.x = pLight->m_Pos.x;
 		vLightPos.y = pLight->m_Pos.y;
 		vLightPos.z = pLight->m_Pos.z;
-		b = pLight->m_ColorB;
-		g = pLight->m_ColorG;
 		r = pLight->m_ColorR;
+		g = pLight->m_ColorG;
+		b = pLight->m_ColorB;
 		g_nLightTests++;
 
 		pPlane = pPoly->m_pSurface->m_pPlane;
@@ -161,8 +166,7 @@ void d3d_LightLMPoly(LMWorldPoly *pPoly, LMVert *pVerts)
 		fR = (float)r - (255.0f - (float)r);
 		fG = (float)g - (255.0f - (float)g);
 		fB = (float)b - (255.0f - (float)b);
-		if (0.0f > dist)
-			dist = -dist;
+		dist = (dist < 0.0f) ? -dist : dist;
 
 		radius = pLight->m_LightRadius;
 		if (dist < radius)
@@ -171,7 +175,7 @@ void d3d_LightLMPoly(LMWorldPoly *pPoly, LMVert *pVerts)
 			radiusSqr = radius * radius;
 
 			pOut = pVerts;
-			for (i=pPoly->m_nVertices; i; i--)
+			for (i=pPoly->m_nVertices; i > 0; i--)
 			{
 				vDelta.x = pOut->x - vLightPos.x;
 				vDelta.y = pOut->y - vLightPos.y;
@@ -188,8 +192,8 @@ void d3d_LightLMPoly(LMWorldPoly *pPoly, LMVert *pVerts)
 					if (newG > 255) newG = 255; else if (newG < 0) newG = 0;
 					if (newB > 255) newB = 255; else if (newB < 0) newB = 0;
 
-					pOut->g = (BYTE)newG;
 					pOut->r = (BYTE)newR;
+					pOut->g = (BYTE)newG;
 					pOut->b = (BYTE)newB;
 				}
 
