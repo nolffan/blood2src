@@ -149,9 +149,15 @@ $(PFX)/.ready:
 	  for v in TEMP TMP; do $(WINE) reg add 'HKCU\Environment' /v $$v /t REG_SZ /d 'C:\windows\temp' /f >/dev/null 2>&1; done; \
 	  wineserver -w; } && test -f $(@D)/system.reg && touch $@
 .PHONY: wine-drives FORCE
+# The prefix's wineserver starts here, one time, before any tool runs, and
+# stays 60 s after its last program (-p60). When parallel tools start it
+# themselves, a build in a new prefix can stop with every process at 0 %
+# CPU (shogosrc found this three times; not after this change). Exit
+# status 2: a wineserver of the prefix runs already, which is correct.
 wine-drives: $(PFX)/.ready
 	@ln -sfn $(ROOT)/src $(PFX)/dosdevices/s:
 	@ln -sfn $(TC) $(PFX)/dosdevices/t:
+	@WINEPREFIX=$(PFX) wineserver -p60 || [ $$? = 2 ]
 
 # ---------------------------------------------------------------------------
 # The machinery
