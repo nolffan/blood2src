@@ -39,6 +39,10 @@ void CMenuOptions::Build()
 	AddLargeTextItemOption(IDS_MENU_OPTIONS_MOUSE,		MENU_CMD_MOUSE);
 	AddLargeTextItemOption(IDS_MENU_OPTIONS_JOYSTICK,	MENU_CMD_JOYSTICK);
 	AddLargeTextItemOption(IDS_MENU_OPTIONS_KEYBOARD,	MENU_CMD_KEYBOARD);
+#ifdef BLOOD2SRC_MODERN
+	// B-4: the page of the modern build's settings
+	AddLargeTextItemOption("MODERN",					MENU_CMD_B4_MODERN);
+#endif
 }
 
 DDWORD CMenuOptions::OnCommand(DDWORD dwCommand, DDWORD dwParam1, DDWORD dwParam2)
@@ -99,6 +103,19 @@ DDWORD CMenuOptions::OnCommand(DDWORD dwCommand, DDWORD dwParam1, DDWORD dwParam
 			m_pMainMenus->KillMessageBox();
 			break;
 		}
+#ifdef BLOOD2SRC_MODERN
+	case MENU_CMD_B4_MODERN:
+		{
+			m_pMainMenus->SetCurrentMenu(MENU_ID_B4_MODERN);
+			break;
+		}
+#endif
 	}
 	return 0;
 }
+#ifdef BLOOD2SRC_MODERN
+
+// B-4: the code of the "Modern" page
+#define B4_MENU_IMPLEMENTATION
+#include "..\..\modern\cshell\b4_menumodern.h"
+#endif

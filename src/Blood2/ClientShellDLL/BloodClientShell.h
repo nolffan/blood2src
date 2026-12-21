@@ -24,6 +24,9 @@
 #include "LTGUIMgr.h"
 #include "MessageBoxHandler.h"
 #include "TeamMgr.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\cshell\b6_frametime.h"
+#endif
 
 
 // game version
@@ -521,6 +524,9 @@ class CBloodClientShell : public CClientShellDE
 		DFLOAT			m_fViewYVel;
 		DFLOAT			m_fWeaponY;
 		DFLOAT			m_fWeaponYVel;
+#ifdef BLOOD2SRC_MODERN
+		B6ViewSpring	m_b6ViewSpring;		// B-6: the steps of the two springs above
+#endif
 
 		DBOOL			m_bSpectatorMode;
 		DBOOL			m_bZoomView;

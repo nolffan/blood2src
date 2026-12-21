@@ -247,6 +247,14 @@ void CWinUtil::Sleep(DWORD dwSleep)
 {
 	::Sleep(dwSleep);
 }
+#ifdef BLOOD2SRC_MODERN
+
+// B-5: the code of the controller in the client shell (this file
+// includes windows.h).
+#include "cpp_client_de.h"
+#define B5_PAD_IMPLEMENTATION
+#include "..\..\modern\cshell\b5_pad.h"
+#endif
 
 
 

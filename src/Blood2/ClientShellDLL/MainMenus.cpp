@@ -171,6 +171,9 @@ DBOOL CMainMenus::Init(CClientDE* pClientDE)
 	m_mouseMenu.Init			(m_pClientDE, this, &m_optionsMenu	   ,MENU_ID_MOUSE		   ,m_nMenuHeight);
 	m_keyboardMenu.Init			(m_pClientDE, this, &m_optionsMenu	   ,MENU_ID_KEYBOARD	   ,m_nMenuHeight);
 	m_joystickMenu.Init			(m_pClientDE, this, &m_optionsMenu	   ,MENU_ID_JOYSTICK	   ,m_nMenuHeight);
+#ifdef BLOOD2SRC_MODERN
+	m_b4ModernMenu.Init			(m_pClientDE, this, &m_optionsMenu	   ,MENU_ID_B4_MODERN	   ,m_nMenuHeight);
+#endif
 
 	// Add each menu to the array
 	m_menuArray.SetSize(0);
@@ -190,6 +193,9 @@ DBOOL CMainMenus::Init(CClientDE* pClientDE)
 	m_menuArray.Add(&m_mouseMenu);
 	m_menuArray.Add(&m_keyboardMenu);
 	m_menuArray.Add(&m_joystickMenu);
+#ifdef BLOOD2SRC_MODERN
+	m_menuArray.Add(&m_b4ModernMenu);
+#endif
 
 	// Build each menu
 	unsigned int i;
@@ -940,6 +946,13 @@ CMenuBase *CMainMenus::GetMenuFromID(DWORD dwMenuID)
 			pMenu=&m_joystickMenu;
 			break;
 		}
+#ifdef BLOOD2SRC_MODERN
+	case MENU_ID_B4_MODERN:
+		{
+			pMenu=&m_b4ModernMenu;
+			break;
+		}
+#endif
 	default:
 		{
 			// Should have processed a menu above!

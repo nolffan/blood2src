@@ -33,6 +33,9 @@
 #include "MenuMouse.h"
 #include "MenuJoystick.h"
 #include "MenuKeyboard.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\cshell\b4_menumodern.h"
+#endif
 
 #include "SharedResourceMgr.h"
 
@@ -171,6 +174,12 @@ class CMainMenus
 
 		int					GetYesVKeyCode()		{ return m_nYesVKeyCode; }
 		int					GetNoVKeyCode()			{ return m_nNoVKeyCode; }
+#ifdef BLOOD2SRC_MODERN
+
+		// B-5: the pad gives "yes" or Enter by the keys of the box
+		DBOOL				IsInMessageBox()		{ return m_bInMessageBox; }
+		DBOOL				MessageBoxHasKey(int nVKeyCode)	{ return m_messageBox.HasKey(nVKeyCode); }
+#endif
 
 protected:
 		// More initialization
@@ -258,6 +267,9 @@ protected:
 		CMenuMouse				m_mouseMenu;			// The mouse settings menu
 		CMenuKeyboard			m_keyboardMenu;			// The keyboard menu
 		CMenuJoystick			m_joystickMenu;			// The joystick menu
+#ifdef BLOOD2SRC_MODERN
+		CB4MenuModern			m_b4ModernMenu;			// B-4: the "Modern" page of the options
+#endif
 
 		CMoArray<CMenuBase *>	m_menuArray;			// Pointer to each menu
 

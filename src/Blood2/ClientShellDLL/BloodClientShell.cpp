@@ -34,6 +34,10 @@
 #include "GameWeapons.h"
 #include "SoundTypes.h"
 #include "physics_lt.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\cshell\b3_widescreen.h"
+#include "..\..\modern\cshell\b5_pad.h"
+#endif
 
 PhysicsState	  g_normalPhysicsState;
 PhysicsState	  g_waterPhysicsState;
@@ -952,6 +956,14 @@ DRESULT CBloodClientShell::OnEngineInitialized(RMode *pMode, DGUID *pAppGuid)
 
 	// Set the detail console variables
 	MenuSetDetail();
+#ifdef BLOOD2SRC_MODERN
+
+	// B-3: the engine's Hor+ for Blood II's cameras
+	B3_Init(pClientDE);
+
+	// B-5: the XInput pad (##gamepad) and its default bindings
+	B5Pad_Init(pClientDE);
+#endif
 
 	// Set the player cursor display
 	hVar = pClientDE->GetConsoleVar ("Crosshair");
@@ -2504,7 +2516,41 @@ void CBloodClientShell::Update()
 	m_pMoveMgr->Update();
 
 	UpdateSoundReverb( );
-	
+#ifdef BLOOD2SRC_MODERN
+
+	// B-5: the keys of the pad (the menus, the boxes, Start in play)
+	{
+		int nB5Mode = B5PAD_MODE_MENU;
+		int nB5Yes = VK_RETURN;
+		int nB5No = VK_ESCAPE;
+
+		if (m_bInMessageBox)
+		{
+			nB5Mode = B5PAD_MODE_MENU;
+		}
+		else if (GetGameState() == GS_MENU && m_Menu.IsInMessageBox() && m_Menu.MessageBoxHasKey(m_Menu.GetYesVKeyCode()))
+		{
+			nB5Mode = B5PAD_MODE_YESNO;
+			nB5Yes = m_Menu.GetYesVKeyCode();
+			nB5No = m_Menu.GetNoVKeyCode();
+		}
+		else if (GetGameState() == GS_PLAYING)
+		{
+			nB5Mode = B5PAD_MODE_PLAY;
+		}
+
+		B5PadKey b5Keys[B5_MAX_KEYS];
+		int nB5Keys = B5Pad_Update(nB5Mode, nB5Yes, nB5No, b5Keys);
+		for (int nB5Key = 0; nB5Key < nB5Keys; nB5Key++)
+		{
+			if (b5Keys[nB5Key].bDown)
+				OnKeyDown(b5Keys[nB5Key].nCode, b5Keys[nB5Key].nRepeat);
+			else
+				OnKeyUp(b5Keys[nB5Key].nCode);
+		}
+	}
+#endif
+
 	switch (GetGameState())
 	{
 		case GS_PLAYING:
@@ -2754,6 +2800,12 @@ void CBloodClientShell::Update()
 		pClientDE->RenderCamera(m_hCamera);
 		if (m_bRollCredits && m_Credits.IsInited()) m_Credits.Update();	// [blg]
 		pClientDE->End3D();
+#ifdef BLOOD2SRC_MODERN
+
+		// B-3: RestrictCinematicsTo4x3, black bars beside a cutscene
+		if (m_pExternalCamera)
+			B3_DrawCinematicBars(pClientDE);
+#endif
 	}
 }
 
@@ -3116,6 +3168,48 @@ void CBloodClientShell::UpdateBob()
 	m_fSwayHeight = -swayV * m_fBobAmp * (float)sin(m_fSwayPhase * 4) / 3;
 	m_fSwayWidth = swayH * m_fBobAmp * (float)sin(m_fSwayPhase * 2 - (PI/3)) / 3;
 
+#ifdef BLOOD2SRC_MODERN
+	// B-6: the retail steps of the two springs (below) each 1/30 s, not
+	// each frame; the view shows the value between the last two steps
+	int nB6Steps = m_b6ViewSpring.Begin(pClientDE->GetFrameTime(), m_fViewY, m_fWeaponY);
+	for (int nB6Step = 0; nB6Step < nB6Steps; nB6Step++)
+	{
+		m_b6ViewSpring.m_fViewYPrev = m_b6ViewSpring.m_fViewY;
+		m_b6ViewSpring.m_fWeaponYPrev = m_b6ViewSpring.m_fWeaponY;
+		m_fViewY = m_b6ViewSpring.m_fViewY;
+		m_fWeaponY = m_b6ViewSpring.m_fWeaponY;
+
+	// Adjust camera velocity
+#define kViewDamping    0.43f
+#define kViewStiffnessA 0.625f  // return force when above goal y
+#define kViewStiffnessB 0.112f  // return force when below goal y
+
+	m_fViewYVel = INTERPOLATE(m_fViewYVel, fVelY, kViewDamping);
+	DFLOAT dz = m_fEyeLevel - m_fViewY;
+	if ( dz < 0 )
+		m_fViewYVel += dz * kViewStiffnessA;
+	else
+		m_fViewYVel += dz * kViewStiffnessB;
+	if (fabs(m_fViewYVel) < 0.1f) m_fViewYVel = 0;
+	m_fViewY += m_fViewYVel;
+
+#define kWeapDamping    0.312f
+#define kWeapStiffnessA 0.5f  // return force when above goal y
+#define kWeapStiffnessB 0.047f // return force when below goal y
+
+	m_fWeaponYVel = INTERPOLATE(m_fWeaponYVel, -(fVelY/80.0f), kWeapDamping);
+	dz = -m_fWeaponY;
+	if ( dz < 0 )
+		m_fWeaponYVel += dz * kWeapStiffnessA;
+	else
+		m_fWeaponYVel += dz * kWeapStiffnessB;
+	m_fWeaponY += m_fWeaponYVel;
+
+		m_b6ViewSpring.m_fViewY = m_fViewY;
+		m_b6ViewSpring.m_fWeaponY = m_fWeaponY;
+	}
+	m_b6ViewSpring.End(&m_fViewY, &m_fWeaponY);
+#else
 	// Adjust camera velocity
 #define kViewDamping    0.43f
 #define kViewStiffnessA 0.625f  // return force when above goal y
@@ -3142,6 +3236,7 @@ void CBloodClientShell::UpdateBob()
 	else
 		m_fWeaponYVel += dz * kWeapStiffnessB;
 	m_fWeaponY += m_fWeaponYVel;
+#endif
 }
 
 
@@ -3157,6 +3252,12 @@ void CBloodClientShell::UpdateBob()
 void CBloodClientShell::UpdateHeadCant()
 {
 	CClientDE* pClientDE = GetClientDE();
+#ifdef BLOOD2SRC_MODERN
+
+	// B-6: the retail amount is for each frame of 30 frames a second
+	DFLOAT fRetailCantIncrement = m_fCantIncrement;
+	m_fCantIncrement = fRetailCantIncrement * B6_PerFrame(pClientDE->GetFrameTime());
+#endif
 
 	// If we are strafing, cant our head as we move..
 
@@ -3192,6 +3293,10 @@ void CBloodClientShell::UpdateHeadCant()
 				m_fCamCant = 0.0f;
  		}
 	}
+#ifdef BLOOD2SRC_MODERN
+
+	m_fCantIncrement = fRetailCantIncrement;
+#endif
 }
 
 
@@ -3245,6 +3350,19 @@ void CBloodClientShell::SetCameraStuff(HLOCALOBJ hPlayerObj, HLOCALOBJ hCamera)
 	CClientDE* pClientDE = GetClientDE();
 
 	pClientDE->GetSurfaceDims (pClientDE->GetScreenSurface(), &m_dwScreenWidth, &m_dwScreenHeight);
+#ifdef BLOOD2SRC_MODERN
+
+	// B-3: the player's field of view from "FieldOfView", when it changes
+	// (the zoom code below moves m_fovX to it)
+	static float s_fB3FieldOfView = 0.0f;
+	float fB3FieldOfView = B3_GetFieldOfView(pClientDE);
+	if (fB3FieldOfView != s_fB3FieldOfView)
+	{
+		s_fB3FieldOfView = fB3FieldOfView;
+		m_DefFovX = fB3FieldOfView;
+		m_fovYScale = B3_GetYScale(fB3FieldOfView);
+	}
+#endif
 
 	cdata.byFlags |= CDATA_CANMOVE;
 
@@ -3255,8 +3373,14 @@ void CBloodClientShell::SetCameraStuff(HLOCALOBJ hPlayerObj, HLOCALOBJ hCamera)
 		nRight = m_dwScreenWidth - 1;
 		nBottom = m_dwScreenHeight - 1;
 
+#ifdef BLOOD2SRC_MODERN
+		// B-3: the retail view at each FieldOfView
+		fFOVx = DEG2RAD(FOV_NORMAL + 45);
+		fFOVy = fFOVx * B3_RETAIL_YSCALE;
+#else
 		fFOVx = DEG2RAD(m_DefFovX + 45);
 		fFOVy = fFOVx * m_fovYScale;
+#endif
 
 		cdata.byFlags &= ~CDATA_CANMOVE;
 	}
@@ -3267,8 +3391,14 @@ void CBloodClientShell::SetCameraStuff(HLOCALOBJ hPlayerObj, HLOCALOBJ hCamera)
 		nRight = m_dwScreenWidth - 1;
 		nBottom = m_dwScreenHeight - 1;
 
+#ifdef BLOOD2SRC_MODERN
+		// B-3: the retail view at each FieldOfView
+		fFOVx = DEG2RAD(FOV_NORMAL + 45);
+		fFOVy = fFOVx * B3_RETAIL_YSCALE;
+#else
 		fFOVx = DEG2RAD(m_DefFovX + 45);
 		fFOVy = fFOVx * m_fovYScale;
+#endif
 
 		cdata.byFlags &= ~CDATA_CANMOVE;
 	}
@@ -3281,7 +3411,12 @@ void CBloodClientShell::SetCameraStuff(HLOCALOBJ hPlayerObj, HLOCALOBJ hCamera)
 			nRight = m_dwScreenWidth - 1;
 			nBottom = m_dwScreenHeight - nTop - 1;
 
+#ifdef BLOOD2SRC_MODERN
+			// B-3: the retail view of the cutscenes at each FieldOfView
+			fFOVx = DEG2RAD(FOV_NORMAL);
+#else
 			fFOVx = DEG2RAD(m_DefFovX);
+#endif
 			fFOVy = fFOVx * 0.55f;
 		}
 		else
@@ -3293,8 +3428,14 @@ void CBloodClientShell::SetCameraStuff(HLOCALOBJ hPlayerObj, HLOCALOBJ hCamera)
 			nRight = m_dwScreenWidth - 1;
 			nBottom = m_dwScreenHeight - 1;
 
+#ifdef BLOOD2SRC_MODERN
+			// B-3: the retail view of the cutscenes at each FieldOfView
+			fFOVx = DEG2RAD(FOV_NORMAL);
+			fFOVy = fFOVx * B3_RETAIL_YSCALE;
+#else
 			fFOVx = m_fovX;
 			fFOVy = m_fovY;
+#endif
 		}
 		if (!m_pExternalCamera->GetPlayerMovement())
 			cdata.byFlags &= ~CDATA_CANMOVE;
@@ -6042,11 +6183,21 @@ void CBloodClientShell::UpdateUnderWaterFX(DBOOL bUpdate)
 			fFovY -= fSpeed;
 			fFovX += fSpeed;
 
+#ifdef BLOOD2SRC_MODERN
+			// B-3: the lower limit of a 4:3 screen of this width (the
+			// screen's own height squashes the view on a wide screen)
+			if (fFovY < (m_fovX * B3_Height43(m_dwScreenWidth) - 40) / m_dwScreenWidth)
+			{
+				fFovY = (m_fovX * B3_Height43(m_dwScreenWidth) - 40) / m_dwScreenWidth;
+				m_fFovXFXDir = -m_fFovXFXDir;
+			}
+#else
 			if (fFovY < (m_fovX * m_dwScreenHeight - 40) / m_dwScreenWidth)
 			{
 				fFovY = (m_fovX * m_dwScreenHeight - 40) / m_dwScreenWidth;
 				m_fFovXFXDir = -m_fFovXFXDir;
 			}
+#endif
 		}
 	}
 
@@ -6104,11 +6255,20 @@ void CBloodClientShell::UpdateWonkyVision(DBOOL bUpdate)
 		fovY += m_fOffsetY;
 		fovX += m_fOffsetX;
 
+#ifdef BLOOD2SRC_MODERN
+		// B-3: the lower limit of a 4:3 screen of this width
+		if (fovY < (fovX * B3_Height43(m_dwScreenWidth) - 120) / m_dwScreenWidth)
+		{
+			fovY = (fovX * B3_Height43(m_dwScreenWidth) - 120) / m_dwScreenWidth;
+			m_fFovXFXDir = -m_fFovXFXDir;
+		}
+#else
 		if (fovY < (fovX * m_dwScreenHeight - 120) / m_dwScreenWidth)
 		{
 			fovY = (fovX * m_dwScreenHeight - 120) / m_dwScreenWidth;
 			m_fFovXFXDir = -m_fFovXFXDir;
 		}
+#endif
 	}
 
 	// ROTATION
@@ -6531,7 +6691,26 @@ void CBloodClientShell::DrawLoadingScreen()
 		}
 
 		// Scale the bitmap to the loading screen and dump the temp surface
+#ifdef BLOOD2SRC_MODERN
+		// B-3: the picture with its own shape, black beside it
+		{
+			DDWORD dwB3Width = 0, dwB3Height = 0;
+			pClientDE->GetSurfaceDims(hTemp, &dwB3Width, &dwB3Height);
+
+			DRect rcB3Screen;
+			rcB3Screen.left = 0;
+			rcB3Screen.top = 0;
+			rcB3Screen.right = (int)screenWidth;
+			rcB3Screen.bottom = (int)screenHeight;
+			pClientDE->FillRect(m_hLoadingScreen, &rcB3Screen, pClientDE->SetupColor1(0.0f, 0.0f, 0.0f, DFALSE));
+
+			DRect rcB3Dst;
+			B3_FitRect(&rcB3Dst, screenWidth, screenHeight, dwB3Width, dwB3Height);
+			pClientDE->ScaleSurfaceToSurface(m_hLoadingScreen, hTemp, &rcB3Dst, DNULL);
+		}
+#else
 		pClientDE->ScaleSurfaceToSurface(m_hLoadingScreen, hTemp, DNULL, DNULL);
+#endif
 		pClientDE->DeleteSurface(hTemp);
 		hTemp = DNULL;
 	}
@@ -6588,7 +6767,16 @@ void CBloodClientShell::DrawLoadingScreen()
 	{
 		HSTRING			hStr;
 		LoadScreenData	*lsd = &(g_LoadScreenData[m_nLoadScreenID]);
+#ifdef BLOOD2SRC_MODERN
+		// B-3: the text over the picture, which is in the middle of a
+		// wide screen with its own shape (above)
+		DRect			rcB3Pic;
+		B3_FitRect(&rcB3Pic, screenWidth, screenHeight, 640, 480);
+		DFLOAT			ratioX = (float)(rcB3Pic.right - rcB3Pic.left) / 640.0f;
+		DFLOAT			fB3Left = (float)rcB3Pic.left;
+#else
 		DFLOAT			ratioX = (float)screenWidth / 640.0f;
+#endif
 		DFLOAT			ratioY = (float)screenHeight / 480.0f;
 		short			newX, newY;
 
@@ -6597,7 +6785,11 @@ void CBloodClientShell::DrawLoadingScreen()
 		m_hLoadCursor->SetJustify(CF_JUSTIFY_CENTER);
 
 		// Find the scaled location for the title and draw it center justified
+#ifdef BLOOD2SRC_MODERN
+		newX = (short)(fB3Left + lsd->nTitleX * ratioX);
+#else
 		newX = (short)(lsd->nTitleX * ratioX);
+#endif
 		newY = (short)(lsd->nTitleY * ratioY);
 
 		// Draw the title of the level
@@ -6614,7 +6806,11 @@ void CBloodClientShell::DrawLoadingScreen()
 		if(m_nGameType != GAMETYPE_ACTION && screenWidth >= 512 && screenHeight >= 384)
 		{
 			// Find the scaled location for the text and draw it in formatted mode
+#ifdef BLOOD2SRC_MODERN
+			newX = (short)(fB3Left + lsd->nTextX * ratioX);
+#else
 			newX = (short)(lsd->nTextX * ratioX);
+#endif
 			newY = (short)(lsd->nTextY * ratioY);
 
 			m_hLoadCursor->SetFont(m_hLoadTextFont);
@@ -6954,6 +7150,22 @@ void CBloodClientShell::CalculateCameraRotation()
 			else if (pClientDE->IsCommandOn(COMMAND_RIGHT))
 				newYaw += rotateSpeed * GetKeyboardTurnRate();
 		}
+#ifdef BLOOD2SRC_MODERN
+
+		// B-5: the right stick of the pad (a turn rate; up and down also
+		// when mouse look is off)
+		{
+			DFLOAT fB5Yaw, fB5Pitch;
+			B5Pad_GetLook(pClientDE, &fB5Yaw, &fB5Pitch);
+			if (m_bZoomView)
+			{
+				fB5Yaw /= 4.0f;
+				fB5Pitch /= 4.0f;
+			}
+			newYaw += fB5Yaw;
+			newPitch += fB5Pitch;
+		}
+#endif
 
 		// Turn around
 		if (pClientDE->IsCommandOn(COMMAND_TURNAROUND) && m_SpinAmount == 0)

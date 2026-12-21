@@ -52,6 +52,12 @@ public:
 
 	// Removes all keys assignments
 	void		RemoveKeys()										{ m_keyBindings.SetSize(0); }
+#ifdef BLOOD2SRC_MODERN
+
+	// B-5: TRUE if the box takes the key (the pad's A gives "yes" in a
+	// yes/no box, Enter in the others)
+	DBOOL		HasKey(int nVKeyCode)								{ for (DDWORD i=0; i < m_keyBindings.GetSize(); i++) if (m_keyBindings[i].m_nVKeyCode == nVKeyCode) return DTRUE; return DFALSE; }
+#endif
 
 	// Height/Width
 	int			GetWidth();

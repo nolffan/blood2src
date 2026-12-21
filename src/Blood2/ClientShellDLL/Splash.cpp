@@ -16,6 +16,9 @@
 #include "Splash.h"
 #include "BloodClientShell.h"
 #include "VkDefs.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\cshell\b3_widescreen.h"
+#endif
 
 
 // Externs...
@@ -175,6 +178,12 @@ void Splash_Update()
 	rcSrc.top    = 0;
 	rcSrc.right  = nWidth;
 	rcSrc.bottom = nHeight;
+#ifdef BLOOD2SRC_MODERN
+
+	// B-3: the picture with its own shape, black beside it
+	B3_FitRect(&rcDst, rcDst.right, rcDst.bottom, nWidth, nHeight);
+	s_pClientDE->ClearScreen(DNULL, CLEARSCREEN_SCREEN);
+#endif
 
 	s_pClientDE->Start3D();
 	s_pClientDE->StartOptimized2D();
@@ -265,6 +274,11 @@ HSURFACE Splash_Display(CClientDE* pClientDE, char* sScreen, DBOOL bStretch)
 		rcSrc.top    = 0;
 		rcSrc.right  = nWidth;
 		rcSrc.bottom = nHeight;
+#ifdef BLOOD2SRC_MODERN
+
+		// B-3: the picture with its own shape (the screen is cleared below)
+		B3_FitRect(&rcDst, rcDst.right, rcDst.bottom, nWidth, nHeight);
+#endif
 
 		pClientDE->ClearScreen(DNULL, CLEARSCREEN_SCREEN);
 		pClientDE->Start3D();
