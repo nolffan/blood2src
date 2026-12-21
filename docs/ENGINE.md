@@ -428,7 +428,7 @@ The findings:
   0.48). It is for the package engine-d3d-changed.
 * The large rows with no partner: 0x1000cae0 (6,096; now written, see
   "The staging files"), 0x1000e680
-  (5,312), and D3D-N4: 0x10037b60 (7,588) and 0x10039904 (5,900; one
+  (5,312; now written), and D3D-N4: 0x10037b60 (7,588) and 0x10039904 (5,900; one
   function with 0x10037b60, now written),
   0x1003b0a0 (4,944), 0x1003c3f0 (5,696) (both now written). D3D-N4 is in the link place
   of Shogo's `lmsurfaces.cpp`, `lmworld.cpp` and `lmclip.cpp`.
@@ -465,6 +465,7 @@ this directory. Each file includes shogosrc's d3d headers by name (put
 | File | Range | Written | Identical (bytes) | Evidence |
 |---|---|---|---|---|
 | `lmsurfaces.cpp` | 0x1000c650..0x1000e2b0 | 8 of 8 | 8 (7,263) | `d3d_XFormClipView` (0x1000c840) is identical to shogosrc's `lmsurfaces.cpp`. 0x1000cb80 is the changed `d3d_QueueLightmapPoly`, and it is the only caller of the others (Shogo's `lmsurfaces.cpp` inline functions and loops). |
+| `lmworld_new.cpp` | 0x1000e2b0..0x1000fb40 | 2 of 2 | 1 (5,312) | 0x1000fb40 is identical to shogosrc's `lmworld.cpp` `d3d_FlushLMTexGroups`. 0x1000e2b0 is the changed `d3d_DrawLMTexGroups` (near), and it is the only caller of 0x1000e680, the static `d3d_DrawLMTexGroup` (register entry). Merge with the changed `lmworld.cpp` at the import. |
 | `drawlightmaps_new.cpp` | 0x10037760..0x1003c3f0 | 5 of 5 | 5 (18,944) | `d3d_DrawMultiPassPolies` (0x1003da30, `drawlightmaps.cpp`) is the only caller of the large drawers. 0x10037b60 is the changed `d3d_DrawLMPoly` (Shogo's `lmworld.cpp`), 13,488 bytes. 0x1003b0a0 is the changed `d3d_DrawLMOnlyPoly` (Shogo's `lmclip.cpp`). Merge with the changed `drawlightmaps.cpp` at the import. |
 | `drawpanlmpoly_new.cpp` | 0x1003c3f0..0x1003da30 | 1 of 1 | 1 (5,696) | 0x1003c3f0 is the changed `d3d_DrawPanLMPoly` (Shogo's `drawlightmaps.cpp`). It is separate only for its inline option. Merge with `drawlightmaps_new.cpp` at the import. |
 | `lightlmpoly_new.cpp` | 0x100378d0..0x10037b60 | 1 of 1 | 1 (656) | 0x100378d0 is Shogo's `drawlightmaps.cpp` inline `d3d_LightLMPoly`. In retail it is in the file of `drawlightmaps_new.cpp`. It is separate only for its size option. Merge with `drawlightmaps_new.cpp` at the import. |
@@ -551,7 +552,8 @@ shogosrc's `d3d_DrawPanLMPoly` and `d3d_DrawMultiPassPolies` (near in
 scores the rows with `ext/tools/fndiff.py` at the retail address. To
 compile, use `icl-3.0` with `/O1 /Qip /D B2_D3D_STAGING` and the
 per-file flags of the script: `lmsurfaces.cpp`
-`-mIPOPT_inline_max_total_stats=2700`, `drawlightmaps_new.cpp`
+`-mIPOPT_inline_max_total_stats=2700`, `lmworld_new.cpp`
+`-mIPOPT_inline_max_total_stats=2500` (2,300 to 2,600), `drawlightmaps_new.cpp`
 `-mIPOPT_inline_max_total_stats=2500` (2,500 to 2,600 give the same
 code), `drawpanlmpoly_new.cpp` `-mIPOPT_inline_max_total_stats=2000`
 (1,700 to 2,000), `lightlmpoly_new.cpp` and `drawgouraud_new.cpp`
@@ -565,7 +567,19 @@ Also, 0x10037b60 and 0x10039904 are one function of 13,488 bytes, the
 changed `d3d_DrawLMPoly`. 0x10039904 is in an instruction of its second
 copy of the inline clippers.
 
-Not written: 0x1000e680 (5,312).
+0x1000e680 is the static `d3d_DrawLMTexGroup` of `lmworld.cpp`. Blood II
+uses `ClipVert verts[80]`, `d3d_GetPolyVertices` and the inline
+`d3d_XFormClipTL` of `b2_lmclip.h`. The inline `d3d_SetTLVertUV` must
+write u first and v second in the source: icl then writes v first, as
+retail does. `d3d_DrawLMTexGroups` (0x1000e2b0) is near: the code has
+the same shape, but pNext is not in a register. Shogo's copy is also a
+near.
+
+`SharedTexture` is now in `b2_lmclip.h` for all the staging files
+(`m_pRenderData` at +0x08, the group table at +0x18, `m_bTranslucent`
+at +0x30).
+
+All the large Blood II-only rows are written.
 
 ### `CLIENT.EXE`: no new code
 

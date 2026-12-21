@@ -70,6 +70,23 @@ struct ViewParams
 	float		m_fProjOffsetZ;			// +0x230
 };
 
+struct TextureData;
+struct PolyGroup;
+
+// The texture of the engine (only the fields that the staging files
+// use). Shogo has one group pointer at +0x18 (m_pGroup). Blood II has a
+// table of groups at +0x18: 0x1000c650 reads "mov 0x18(%ebp,%edx,4),%ebx"
+// with the group index in edx.
+struct SharedTexture
+{
+	BYTE			m_Pad00[0x08];
+	TextureData		*m_pRenderData;			// +0x08: the render data of each stage
+	BYTE			m_Pad0C[0x18 - 0x0c];
+	PolyGroup		*m_pGroups[1];			// +0x18 (the size is not known)
+	BYTE			m_Pad1C[0x30 - 0x1c];
+	char			m_bTranslucent;			// +0x30 (?): draw in the second pass
+};
+
 // Shogo's inline functions that icl did not expand (out-of-line copies
 // with callers in many files; the names are not known).
 void	d3d_TransformToView(TLVec *pVec, ViewParams *pParams);				// 0x1003b010 (drawlightmaps_new.cpp)

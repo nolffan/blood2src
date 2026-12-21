@@ -63,15 +63,6 @@ inline void* sb_AllocateInline(StructBank *pBank)
 
 struct PolyGroup;
 
-// The render data of a texture. Shogo has one group pointer at +0x18.
-// Blood II has a table of groups at +0x18: 0x1000c650 reads
-// "mov 0x18(%ebp,%edx,4),%ebx" with the group index in edx.
-struct SharedTexture
-{
-	BYTE			m_Pad00[0x18];
-	PolyGroup		*m_pGroups[1];			// +0x18 (the size is not known)
-};
-
 // A surface of the world.
 struct WorldSurface
 {

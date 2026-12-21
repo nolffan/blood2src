@@ -15,3 +15,5 @@ address,size,file,symbol,status
 0x1003b010,144,drawlightmaps_new.cpp,d3d_TransformToView,identical
 0x1003b0a0,4944,drawlightmaps_new.cpp,d3d_DrawLMOnlyPoly,identical
 0x1003c3f0,5696,drawpanlmpoly_new.cpp,d3d_DrawPanLMPoly,identical
+0x1000e2b0,976,lmworld_new.cpp,d3d_DrawLMTexGroups,near
+0x1000e680,5312,lmworld_new.cpp,d3d_DrawLMTexGroup@,identical

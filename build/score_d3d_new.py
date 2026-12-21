@@ -11,6 +11,7 @@ Compile the files first, with icl-3.0 and the flags /O1 /Qip
 /D B2_D3D_STAGING and these per-file flags (out/scratch/engine-d3d/
 d3dcc.sh does this in the build image; icl-3.0 is in ext/toolchains):
   lmsurfaces.cpp: -mIPOPT_inline_max_total_stats=2700
+  lmworld_new.cpp: -mIPOPT_inline_max_total_stats=2500
   drawlightmaps_new.cpp: -mIPOPT_inline_max_total_stats=2500
   drawpanlmpoly_new.cpp: -mIPOPT_inline_max_total_stats=2000
   lightlmpoly_new.cpp, drawgouraud_new.cpp:

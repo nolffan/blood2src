@@ -30,19 +30,12 @@ struct TextureData
 	DWORD			m_MemoryUse;			// +0x10
 	WORD			m_FrameCode;			// +0x14
 	WORD			m_Unknown16;			// +0x16
-	void			*m_pSharedTexture;		// +0x18
+	SharedTexture	*m_pSharedTexture;		// +0x18
 	DLink			m_Link;					// +0x1c (in g_TextureList)
 	BYTE			m_Unknown28[0x31 - 0x28];
 	BYTE			m_Stage;				// +0x31
 	BYTE			m_Unknown32[0x38 - 0x32];
 	TextureData		*m_pNext;				// +0x38 (the data of the other stages)
-};
-
-// The texture of the engine (only the fields that this file uses).
-struct SharedTexture
-{
-	BYTE			m_Pad00[0x08];
-	TextureData		*m_pRenderData;			// +0x08
 };
 
 // An object of the engine (de_objects.h): a dynamic light.
