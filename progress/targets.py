@@ -94,11 +94,13 @@ TARGETS = [
     dict(label="SERVER.DLL", what="the engine's server", kind="image",
          shipped=REFERENCE + "/SERVER.DLL", stem="SERVER",
          built="src/engine-blood2/projects/Server/Release/server.DLL", optional=True,
-         # provisional: libcmt.lib from sqrt.obj (0x1002c2a0); a second run
-         # from strupr.obj (0x100406e0). What is between the two runs
-         # (0x1003d3b0..0x100406e0) is not identified: runtime members with
-         # no unique hit, or code of the DLL's linked after them.
-         app=[(0x10001000, 0x1002c2a0)]),
+         # provisional: libcmt.lib from 87ctriga.obj (0x1002c280: _CIsin
+         # and _CIcos, `mov edx, table; jmp`), then sqrt.obj (0x1002c2a0);
+         # a second run from strupr.obj (0x100406e0). What is between the
+         # two runs is RezMgr and Lith (0x1003d3b0..0x100406d0; the link
+         # order is StdLith libcmt Lith RezMgr, Server.dsp), then the
+         # import thunk of one KERNEL32 function (0x100406d0).
+         app=[(0x10001000, 0x1002c280), (0x1003d3b0, 0x100406d0)]),
     dict(label="D3D.REN", what="the Direct3D renderer", kind="image",
          shipped=REFERENCE + "/D3D.REN", stem="D3D",
          built="src/engine-blood2/projects/D3DRen/Release/D3D.REN", optional=True,
