@@ -284,6 +284,12 @@ in `#ifdef BLOOD2` blocks (`src/engine-blood2/README.md`). All seven
 binaries link. `docs/ENGINE.md` ("The import") gives the score of each
 binary and the open work.
 
+Synchronized (2026-12-21) with shogosrc dced115 (`docs/ENGINE.md`, "The
+synchronizations"): `CLIENT.EXE` 1,848 identical (55.0% of bytes),
+`SERVER.DLL` 1,222 (64.1%), `D3D.REN` 246 (29.6%), `SOFT.REN` 219
+(22.7%), `IMA.DLL` 69 (86.2%). 12 functions became near (ties and register
+choices); the table of `docs/ENGINE.md` gives each one.
+
 `build/all.sh` ships our `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`,
 `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL` and `LAUNCH.DLL`. No engine binary
 is INTERIM. `make test` passes with them (both games reach a level,

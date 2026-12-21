@@ -694,7 +694,11 @@ in headers that our projects give with `/FI`
 | Where | Difference | Kind |
 |---|---|---|
 | `moveobject.cpp` | `HasWorldModel` gives a `DBOOL` (char), not a `BOOL`. The AvP2 engine has the same form (`LTBOOL`). | Source |
-| `moveobject.cpp` | `MoveObject` compares `fabs(delta.x)` (and y, z) with `0.001f`, not `0.001`: retail `SERVER.DLL` has a float constant (`ext/tools/fpconst.py`). | Source |
+| `moveobject.cpp` | `MoveObject` compares `fabs(delta.x)` (and y, z) with `0.001f`, not `0.001`: retail `SERVER.DLL` has a float constant (`ext/tools/fpconst.py`). shogosrc has the same form since 9562dce: no `BLOOD2` block now. | Source |
+| `soundinstance.cpp` | `CSoundStream::ReadData` reads `m_pSoundBuffer->m_dwDataEnd` three times. shogosrc 8c4df4e uses a local for Shogo; Blood II's 0x45ebb0 is identical only with the older form. | Source |
+| `s_concommand.cpp` | In `CLIENT.EXE`, `sm_InitConsoleCommands` (0x449960) gives the console state `operator new` (0x41c720) and `operator delete` (0x417bf0), as `consolecommands.cpp` does. The image has no `sm_ConsoleAlloc` and `sm_ConsoleFree`. `SERVER.DLL` has them (0x1001d5e3, 0x1001d5ee). | Source |
+| `lib/RezMgr/rezmgr.cpp` | The TRACE of `CRezDir::Load` is on (a comment in shogosrc). It is the reference that makes the linker take Lith's `dprintf.obj`, after `basehash.obj`. shogosrc puts a TRACE in `CRezMgr::OpenAdditional` for Shogo's order. | Source |
+| `shared/collision_b2.h` | 1 declaration before the includes: `DoesBoxIntersectBSP` (Client 0x413000, server 0x10002706). | Tie |
 | `localdriver.cpp` | `#pragma optimize("", on)` at the end of the file: the template functions are optimized and not expanded. `CLocalDriver::GetPacket` calls `CMoArray<DBYTE>::GetArray`. This is the `LocalDriver::GetPacket` candidate of "Structures": it is not a structure change. | Source |
 | `impl_common.cpp` | `ic_ReadCompPos` has no test of the world (`if (!pWorld)`). With shogosrc's `DLERP` form (shogosrc 1c5c483, after the import), it is identical in both binaries. | Source |
 | `tcpdriver.cpp` | The message "gethostbyname() returned NULL in tcp_BuildSockaddrFromString" ends in a newline. | Source |
@@ -742,15 +746,53 @@ that Blood II changed (near).
 `LAUNCH.DLL` after Blood II's form (2026-12-21, "`LAUNCH.DLL`"
 below): 28 identical of 28, 100%. The game ships it.
 
+### The synchronizations
+
+The engine follows shogosrc. One synchronization applies shogosrc's
+`git diff <last> <new> -- src/engine src/lithshared` with `git apply
+--3way` (`src/engine-blood2/README.md` gives the steps).
+
+| Date | shogosrc | Note |
+|---|---|---|
+| 2026-12-21 | c06bfde | The import. |
+| 2026-12-21 | 8c4df4e, then dced115 | 49 + 7 files. No file added, removed or renamed. Two conflicts with Blood II blocks (`impl_common.cpp`, `moveobject.cpp`): shogosrc now has those forms itself. |
+
+The scores after the synchronization to dced115 (2026-12-21), with the
+changes of "Tested at the synchronization to dced115" (below):
+
+| Binary | Identical | Near | Unwritten | Unplaced | Identical bytes |
+|---|--:|--:|--:|--:|--:|
+| `CLIENT.EXE` | 1,848 (was 1,823) | 316 | 23 | 16 | 55.0% (was 51.5%) |
+| `SERVER.DLL` | 1,222 (was 1,205) | 148 | 6 | 20 | 64.1% (was 62.8%) |
+| `D3D.REN` | 246 (was 245) | 71 | 41 | 13 | 29.6% (was 29.1%) |
+| `SOFT.REN` | 219 (was 216) | 66 | 18 | 6 | 22.7% |
+| `SOFTSND.DLL` | 42 | 21 | 0 | 11 | 23.5% |
+| `IMA.DLL` | 69 (was 67) | 4 | 0 | 0 | 86.2% (was 80.1%) |
+| `LAUNCH.DLL` | 28 | 0 | 0 | 0 | 100% |
+
+The synchronization gave 60 functions and lost 12 that were identical
+before. All 12 are ties or register choices, not source differences:
+
+| Function | Why it is near now |
+|---|---|
+| `CClientObjectIO::WriteObject` (Client 0x411d60) | shogosrc calls `DoWriteType` here (Shogo's inline order). In the expanded `CMoArray::Insert`, three addresses have base and index in the other order. |
+| `DoesSegmentIntersectBSP` (Client 0x412c90, server 0x10002393) | A declaration-count tie (x87 operand order). No count from 0 to 7 corrects it. |
+| `gr_GetPerpendicularVector` (Client 0x428540) | A tie (x87 order). It is identical without shogosrc's new header declarations. |
+| `LMessageImpl::ReadFloatFL`, `ReadVectorFL`, `ReadRotationFL`, `WriteWord`, `WriteDWord` (Client 0x433b50, 0x433e10, 0x434050, 0x4344d0, 0x434630) | In the expanded `ReadType` and `WriteType`, `m_Pos` and `m_DataLen` load in the other order, or base and index change places. Ties: other declaration counts change which of them are identical. |
+| The out-of-line `GetSpaceLeft` (Client 0x446210, now `CalcSpaceLeft`) | Registers (2 bytes longer). |
+| `SMoveAbstract::MoveAttachments` (Client 0x45d660) | A tie (the order of one load and one fadd operand). |
+| `w_NodeForIndex` (server 0x10006d0e) | Registers (2 bytes longer). |
+
+Without the inline wrappers of `packet.h` (a test), 10 of the 12 come
+back, but 28 functions that the wrappers make identical are lost (for
+example 0x449ac0, 3,690 bytes). Thus the wrappers stay. The scoreboard
+also has 5 more unplaced functions of ours: four static initializers
+(`_$E`) of `s_client.obj`, `game_serialize.obj` and `dprintf.obj` in
+`SERVER.DLL`, and `d3d_EnvMapVert` in `D3D.REN` (shogosrc's
+`drawmodel.cpp` changed around it). No retail function lost its code.
+
 ### Open work after the import
 
-* `CLIENT.EXE` and `SERVER.DLL` link Lith's `dprintf.obj` in retail (the
-  strings `DPRINTF`, `FILEAPPEND`, `STDOUT`). Some Blood II engine code
-  calls `dprintf`. We did not find the caller (`progress/data-known.txt`).
-* Retail `CLIENT.EXE` has the engine's own `operator new` (0x41c720,
-  it calls `dalloc`) and `operator delete` (0x417bf0, it calls `dfree`;
-  the deleting destructors call it). They are two functions in
-  different places, not folded. Our link takes them from LIBCMT.
 * `LAUNCH.DLL`: the code is complete. The image is not the same: our
   link is not incremental ("`LAUNCH.DLL`", below).
 * For a near function that is also in LithTech 3.x (`nolf2src`), try
@@ -771,44 +813,70 @@ below): 28 identical of 28, 100%. The game ships it.
 * `d3d_DrawLMTexGroups` (0x1000e2b0, `src/engine-blood2/d3d/lmworld.cpp`)
   is near (registers).
 
-#### For the next synchronization with shogosrc
+#### Tested at the synchronization to dced115
 
-The import is shogosrc c06bfde. These shogosrc changes came after it
-(2026-12-21). Test each of them on Blood II's binaries at the next
-synchronization:
+The import was shogosrc c06bfde. These shogosrc changes came after it.
+Each one was tested on Blood II's binaries at the synchronization to
+dced115 (2026-12-21):
 
-* 9562dce: `MoveObject` compares with `0.001f`. Then our `BLOOD2` form
-  of it is not necessary. Remove it.
-* 1c5c483: the DLERP form of `ic_ReadCompPos`. With it and with no
-  `if (!pWorld)` test, the function is identical in both binaries.
-* a7aa69c: the inline order of `CPacket` (`inc/packet.h`). The
-  hybrid compiler expands the calls of the caller first, in the order
-  of the source, until the budget is full. Then it expands the calls
-  that come from an expanded inline function, in the reverse order.
-  Thus `ReadType`, `WriteType` and `GetSpaceLeft` are one-line inline
-  functions that call `DoReadType`, `DoWriteType` and `CalcSpaceLeft`.
-  Examine whether `msvc-5.00-7303` agrees (for example
-  `LMessageImpl::WriteByte` 0x434380 and `si_SetObjectFilenames`
-  0x454a60, which are near).
-* c3f7dff: one class `CBaseService` (`inc/netmgr.h`, `m_pDriver` at
-  +4) in place of three views of it (`netmgr.cpp`, `dplaydriver.cpp`,
-  `tcpdriver.cpp`). Shogo's retail has one vtable and one deleting
-  destructor for it. shogosrc expects that the change also corrects
-  Blood II's 0x41f700.
-* shogosrc's link folds an external function only with an external
-  function, never a static one with an external one.
-  `sm_ConsoleAlloc` and `sm_ConsoleFree` (`s_concommand.cpp`) are now
-  external in shogosrc, so they fold with the engine's own `operator
-  new` and `operator delete` (`s_client.cpp`, `LT_CLIENT_BUILD`). Blood
-  II's retail does not fold them: possibly they are static in Blood II.
-* shogosrc did not find the caller of `dprintf` either: Shogo's retail
-  also links `dprintf.obj` (Client.exe 0x47a000..0x47a350). If we find
-  it, we tell shogosrc.
-* To tell shogosrc: Blood II's form of `src/engine/launch/` ("`LAUNCH.DLL`",
-  below). The `LAUNCH_*` names of `launch.h`, the `BLOOD2` blocks, and
+* 9562dce, `MoveObject` compares with `0.001f`: shogosrc's form is
+  Blood II's. The `BLOOD2` define `MO_DELTA_MIN` is removed.
+* 1c5c483, the `DLERP` form of `ic_ReadCompPos`: shogosrc has it now.
+  The `#ifndef BLOOD2` around the world test stays (Blood II has no
+  test). The function stays identical in both binaries.
+* a7aa69c, the inline order of `CPacket` (the wrappers `ReadType`,
+  `WriteType`, `GetSpaceLeft` of `DoReadType`, `DoWriteType`,
+  `CalcSpaceLeft`): `msvc-5.00-7303` agrees for most callers. With
+  them, 28 functions are identical that are near without them (for
+  example `CLIENT.EXE` 0x449ac0, 3,690 bytes). The new declarations move
+  some ties (see "The synchronizations"). `LMessageImpl::WriteByte`
+  (0x434380) and `si_SetObjectFilenames` (0x454a60) stay near with and
+  without the wrappers. 16b6f83 (`DoReadType` reads through a pointer
+  local): without the local, 6 functions are gained and 8 lost. Thus
+  the local stays.
+* c3f7dff, one `CBaseService`: `CLIENT.EXE` 0x41f700 (the deleting
+  destructor) and 0x41f730 were already identical, and they stay
+  identical.
+* The fold rule of `sm_ConsoleAlloc` and `sm_ConsoleFree`: Blood II's
+  `CLIENT.EXE` has no copy of them. Its `sm_InitConsoleCommands`
+  (0x449960) gives the console state `operator new` (0x41c720) and
+  `operator delete` (0x417bf0) directly. `SERVER.DLL` has the two
+  helpers. The Client build now has this form (`BLOOD2` and
+  `LT_CLIENT_BUILD`). The operators of shogosrc's `s_client.cpp` make
+  0x41c720 and 0x417bf0 identical. In Blood II they are not folded and
+  they are in other places (after `de_memory.cpp`, and in
+  `consolecommands.cpp` before `con_InitConsoleCommands`): the source
+  file of each is not known.
+* The `dprintf` caller: no retail function calls `dprintf`. A TRACE in
+  RezMgr makes the linker take Lith's `dprintf.obj`, and the linker
+  takes the Lith members in the order of the first reference (shogosrc
+  dd29834). Blood II's order is `basehash`, `dprintf`, `baselist`,
+  `virtlist`: the TRACE of `CRezDir::Load` (a comment in shogosrc)
+  gives it. Our `rezmgr.cpp` has this TRACE with `BLOOD2`, and the
+  `DPRINTF`, `FILEAPPEND` and `STDOUT` entries of
+  `progress/data-known.txt` are gone.
+* 676eac1, `CDPrintfFilter::Parse` calls `atol`: Blood II's `SOFTSND.DLL`
+  calls `atol` (0x1000dd50) from the two sites in `Parse` too. The
+  score of `SOFTSND.DLL` does not change.
+* c978002 and 2622c7e (`CIMAMgr::AddSong`, `CIMAMgr::Init`): both are
+  identical in `IMA.DLL` too.
+* The per-file inline budgets of shogosrc's `d3d.dsp` and `soft.dsp`
+  (`drawpsys_tri.cpp`, `drawsky.cpp`, `drawworldmodel.cpp`) are in
+  `D3DRen.dsp` and `SoftRen.dsp`.
+
+To tell shogosrc:
+
+* Blood II's form of `src/engine/launch/` ("`LAUNCH.DLL`", below). The
+  `LAUNCH_*` names of `launch.h`, the `BLOOD2` blocks, and
   `REGMGR_DELETE_TRUE` in `lithshared/RegMgr/regmgr.cpp` do not change
-  Shogo's build. The frame rule of a Debug build (`progress/COMPILERS.md`)
-  can help shogosrc's Debug binaries too.
+  Shogo's build. The frame rule of a Debug build
+  (`progress/COMPILERS.md`) can help shogosrc's Debug binaries too.
+* Blood II's `CLIENT.EXE` confirms that the console state of
+  `s_concommand.cpp` and of `consolecommands.cpp` gets the memory
+  operators (no fold is necessary in Blood II).
+* The `BLOOD2` blocks of `rezmgr.cpp`, `soundinstance.cpp` and
+  `s_concommand.cpp` use `#line`: Shogo's build gets the same line
+  numbers.
 
 ### `LAUNCH.DLL`
 

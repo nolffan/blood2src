@@ -1,8 +1,18 @@
 # The Blood II side of the shared engine
 
 The engine source is shogosrc's (`src/engine/`, imported as it is:
-`docs/PLAN.md`, package 5). This directory holds what Blood II's build
-adds to it. Do not copy shogosrc's files into this directory.
+`docs/PLAN.md`, package 5). The last synchronization is shogosrc
+dced115 (2026-12-21; `docs/ENGINE.md`, "The synchronizations"). This
+directory holds what Blood II's build adds to it. Do not copy
+shogosrc's files into this directory.
+
+To synchronize again: apply shogosrc's `git diff <last> <new> --
+src/engine src/lithshared` with `git apply --3way`, keep the Blood II
+blocks of the table below, and compare the line count of each changed
+file with shogosrc's (only `launch/` and `localdriver.cpp` are
+different). Then build, score, and look at each lost function: a new
+declaration in a shared header moves the declaration-count ties of
+VC5 (`progress/COMPILERS.md`).
 
 ## The layout
 
@@ -51,9 +61,12 @@ The changes that are in the build now:
 | Change | Where | Effect (`docs/ENGINE.md`, "The Blood II changes found") |
 |---|---|---|
 | `HasWorldModel` gives a `DBOOL`, not a `BOOL` | `src/engine/shared/moveobject.cpp`, `#ifdef BLOOD2` | `CLIENT.EXE`: 4 functions; `SERVER.DLL`: 3 |
-| `MoveObject` compares the delta with `0.001f` (`MO_DELTA_MIN`) | `src/engine/shared/moveobject.cpp`, `#ifdef BLOOD2` | The float constant of `SERVER.DLL`'s `MoveObject` |
 | `#pragma optimize("", on)` at the end of the file | `src/engine/shared/localdriver.cpp`, `#ifdef BLOOD2` | `CLocalDriver::GetPacket` in both binaries |
-| `ic_ReadCompPos` has no test of the world (and shogosrc's `DLERP` form, shogosrc 1c5c483) | `src/engine/shared/impl_common.cpp`, `#ifndef BLOOD2` | `ic_ReadCompPos` in both binaries |
+| `ic_ReadCompPos` has no test of the world (the `DLERP` form is shogosrc's own since 1c5c483) | `src/engine/shared/impl_common.cpp`, `#ifndef BLOOD2` | `ic_ReadCompPos` in both binaries |
+| `CSoundStream::ReadData` reads `m_pSoundBuffer->m_dwDataEnd` three times (the form before shogosrc 8c4df4e) | `src/engine/client/soundinstance.cpp`, `#ifdef BLOOD2` and `#line` | `CLIENT.EXE` 0x45ebb0 |
+| The Client's console state uses `operator new` and `operator delete`; no `sm_ConsoleAlloc` and `sm_ConsoleFree` in the Client | `src/engine/shared/s_concommand.cpp`, `BLOOD2` and `LT_CLIENT_BUILD`, `#line` | `CLIENT.EXE` 0x449960 (its references) |
+| The TRACE of `CRezDir::Load` is on, the TRACE of `CRezMgr::OpenAdditional` is off: `dprintf.obj` comes after `basehash.obj` | `src/engine/lib/RezMgr/rezmgr.cpp`, `BLOOD2` and `#line` (`build/build.mk` sets `CL=/DBLOOD2` for this library) | The place of Lith's `dprintf.obj` in `CLIENT.EXE` and `SERVER.DLL` |
+| 1 declaration before the includes | `shared/collision_b2.h`, `/FI` in `Client` and `Server` | `DoesBoxIntersectBSP` (Client 0x413000, server 0x10002706) |
 | The `gethostbyname` message ends in a newline (`TCP_GHBN_NL`) | `src/engine/shared/tcpdriver.cpp`, `#ifdef BLOOD2` | The text of both binaries |
 | `__FILE__` is on `C:` | `src/lithshared/DSndMgr/dsndmgr.cpp`, `#ifdef BLOOD2` (`build/build.mk` sets `CL=/DBLOOD2` for this library) | The text of `SOFTSND.DLL` |
 | 18 declarations before the includes | `shared/de_objects_b2.h`, `/FI` in `Client` and `Server` | `MatMul` (Client 0x41d2d0) |
@@ -63,6 +76,13 @@ The changes that are in the build now:
 | Blood II's names (`LAUNCH_*`) and Blood II's forms of the launch functions, with `FindCdRomDrive` | `src/engine/launch/launch.h`, `cdcheck.cpp`, `launch.cpp`, `RezFind.cpp`, `#ifdef BLOOD2` and `#line` | All 28 functions of `LAUNCH.DLL` |
 | `DeleteApp`, `DeleteSubKey`, `DeleteUnderSubKey` return `TRUE` (`REGMGR_DELETE_TRUE`) | `src/lithshared/RegMgr/regmgr.cpp`; `src/engine/launch/regmgr.cpp` defines it for `BLOOD2` | Three functions of `LAUNCH.DLL` |
 
-The two tie counts came from shogosrc's files of 2026-12-20. If
-shogosrc changes a host file, do the test again
-(`progress/COMPILERS.md`, "Ties").
+shogosrc 9562dce has the `0.001f` of `MoveObject`: the `BLOOD2` define
+`MO_DELTA_MIN` is gone (2026-12-21).
+
+The tie counts of `de_objects_b2.h` and `impl_common_b2.h` came from
+shogosrc's files of 2026-12-20, `collision_b2.h` from dced115. If
+shogosrc changes a host file or a shared header, do the test again
+(`progress/COMPILERS.md`, "Ties"). After the synchronization to dced115,
+`MatMul` (Client 0x41d2d0) is still near with `de_objects_b2.h`, and
+`ic_UncompressSuperRotation` (server 0x10010095) is identical with
+`impl_common_b2.h`.
