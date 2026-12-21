@@ -150,12 +150,27 @@ Not fixed yet: the engine staging files are not in the build.
 ### A world polygon with more than 64 vertices overflows the stack in the multi-pass lightmaps
 
 Both games: D3D.REN 0x1003b0a0 (`d3d_DrawLMOnlyPoly`,
-src/engine-blood2/d3d/drawlightmaps_new.cpp; our function is
-byte-identical). The function writes all the vertices of the polygon
-into a local array of 64 vertices (32 bytes each). It does not examine
-the vertex count. A polygon with more than 64 vertices writes past the
-array and damages the stack. Shogo has the same mistake (its
-`d3d_DrawLMOnlyPoly`, `lmclip.cpp`). The function must limit the count
-to the size of the array.
+src/engine-blood2/d3d/drawlightmaps_new.cpp) and 0x1003c3f0
+(`d3d_DrawPanLMPoly`, src/engine-blood2/d3d/drawpanlmpoly_new.cpp);
+our functions are byte-identical. Each function writes all the
+vertices of the polygon into a local array of 64 vertices (32 bytes in
+`d3d_DrawLMOnlyPoly`, 36 bytes in `d3d_DrawPanLMPoly`). It does not
+examine the vertex count. A polygon with more than 64 vertices writes
+past the array and damages the stack. Shogo has the same mistake (its
+`d3d_DrawLMOnlyPoly`, `lmclip.cpp`, and `d3d_DrawPanLMPoly`,
+`drawlightmaps.cpp`). The functions must limit the count to the size
+of the array.
+
+Not fixed yet: the engine staging files are not in the build.
+
+### The renderer writes a console line for each polygon of a pan texture surface
+
+Both games: D3D.REN 0x1003c3f0 (`d3d_DrawPanLMPoly`,
+src/engine-blood2/d3d/drawpanlmpoly_new.cpp; our function is
+byte-identical). For each polygon that it draws, the function calls
+`g_pStruct->ConsolePrint` with "X: %.3f, Y: %.3f, SX: %.7f, SY: %.7f"
+and the four pan texture values. This is probably debug code. A level
+with many pan texture polygons fills the console and makes the frame
+slower. The function must not print the values.
 
 Not fixed yet: the engine staging files are not in the build.

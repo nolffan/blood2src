@@ -36,10 +36,12 @@
 //	file header). The source differs from Shogo's inline function: the
 //	colors are read in the order r, g, b, the sign test is a "?:", the
 //	vertex loop tests "i > 0" (jbe) and the colors are written in the
-//	order r, g, b.
+//	order r, g, b. Its only caller, d3d_DrawPanLMPoly (0x1003c3f0),
+//	pushes three arguments: the third is the vertex count. The function
+//	does not use it (the loop reads m_nVertices).
 // ----------------------------------------------------------------------- //
 
-void d3d_LightLMPoly(LMWorldPoly *pPoly, LMVert *pVerts)
+void d3d_LightLMPoly(LMWorldPoly *pPoly, LMVert *pVerts, int nVerts)
 {
 	LMVert *pOut;
 	DWORD i;

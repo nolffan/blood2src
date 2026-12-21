@@ -82,7 +82,10 @@ struct LMPolyVert
 	float			*m_pVec;				// +0x00 (x, y, z)
 	float			m_TexU, m_TexV;			// +0x04: the texture coordinates
 	float			m_LMU, m_LMV;			// +0x0c: the lightmap coordinates
-	DWORD			m_Color;				// +0x14
+	BYTE			m_ColorB;				// +0x14: the vertex color
+	BYTE			m_ColorG;				// +0x15
+	BYTE			m_ColorR;				// +0x16
+	BYTE			m_ColorA;				// +0x17
 };
 
 struct LMWorldPoly
@@ -127,5 +130,13 @@ struct WorldPoly;
 int		d3d_UpdateLightmap(LMWorldPoly *pPoly);			// 0x100220d0
 void	d3d_DeferPoly(WorldPoly *pPoly);					// 0x100169e0
 BOOL	d3d_SetPolyLMTexture(WorldPoly *pPoly);			// 0x1000c6c0 (lmsurfaces.cpp)
+void	d3d_LightLMPoly(LMWorldPoly *pPoly, LMVert *pVerts, int nVerts);	// 0x100378d0 (lightlmpoly_new.cpp)
+
+// The pan texture (drawoverlays.cpp). Blood II has the same order as
+// Shogo (0x100466a4 .. 0x100466b0).
+extern float	g_fPanScaleX;			// 0x100522e4
+extern float	g_fPanScaleZ;			// 0x100522e8
+extern float	g_fPanOffsetX;			// 0x100522ec
+extern float	g_fPanOffsetZ;			// 0x100522f0
 
 #endif
