@@ -39,7 +39,15 @@
 #                 autoexec.cfg.retail. No binary.
 #   2. third-party runtime  Smacker, Miles and the Interactive Music
 #                 Architecture runtime, from the retail game: licensed
-#                 middleware with no source.
+#                 middleware with no source. The modern build
+#                 (BLOOD2SRC_MODERN) takes only the Interactive Music
+#                 Architecture runtime from the retail game; build/ext.sh
+#                 (step 0) builds the open replacements of the others
+#                 (OpenMiles for Miles, our Smacker player on FFmpeg:
+#                 out/ext/), and `retailextract.py openruntime` installs
+#                 them (EXT in MANIFEST.txt). It also puts the three movies
+#                 (MOVIES/*.SMK) in the game directory, where the game
+#                 finds them without the CD (docs/MODERN.md, M-13, M-14).
 #   3. compile    every binary that has source, by build/build.mk
 #                 (build/compile.sh; for a variant, the one in its tree): both
 #                 games' CShell.dll, Object.lto, CRes.dll and SRes.dll, both
@@ -134,6 +142,14 @@ if [ -n "$VARIANT" ] && [ -z "${BLOOD2SRC_CFLAGS:-}" ]; then
 fi
 T0=$(date +%s)
 step() { echo; echo "######## $* ($(( $(date +%s) - T0 ))s)"; }
+# the modern build (build/variant.sh modern, modern-debug)
+MODERN=
+case " ${BLOOD2SRC_CFLAGS:-} " in *"/D BLOOD2SRC_MODERN"*) MODERN=1 ;; esac
+
+if [ -n "$MODERN" ]; then
+    step "0. open middleware: build/ext.sh (OpenMiles, FFmpeg, our Smacker player)"
+    bash build/ext.sh
+fi
 
 if [ -n "$NODISCS" ]; then
     mkdir -p "$OUT"
@@ -146,14 +162,42 @@ TXT
     step "1. resources: no game data (NODISCS=1), only its MANIFEST.txt rows -> $OUT"
     python3 build/nodiscs.py resources "$RELEASE" "$OUT"
 
-    step "2. third-party runtime: none (NODISCS=1), only its MANIFEST.txt rows"
-    python3 build/nodiscs.py thirdparty "$RELEASE" "$OUT"
+    if [ -z "$MODERN" ]; then
+        step "2. third-party runtime: none (NODISCS=1), only its MANIFEST.txt rows"
+        python3 build/nodiscs.py thirdparty "$RELEASE" "$OUT"
+    fi
 else
     step "1. resources -> $OUT"
     python3 ext/tools/retailextract.py resources "$RETAIL" "$OUT"
 
-    step "2. third-party runtime"
-    python3 ext/tools/retailextract.py thirdparty "$RETAIL" "$OUT"
+    if [ -z "$MODERN" ]; then
+        step "2. third-party runtime"
+        python3 ext/tools/retailextract.py thirdparty "$RETAIL" "$OUT"
+    fi
+fi
+if [ -n "$MODERN" ]; then
+    step "2. open runtime: OpenMiles and our Smacker player (build/ext.sh); the IMA runtime${NODISCS:+ (NODISCS=1: only its MANIFEST.txt rows)}; the movies"
+    # what an earlier build took from the retail game: Miles (its 16-bit
+    # parts and its 3D providers too) and Smacker go; the MANIFEST.txt rows
+    # of the retail runtime and the movies are written again below
+    [ ! -f "$OUT/MANIFEST.txt" ] || sed -i -e '/^THIRD-PARTY /d' -e '/^data [^:]*:MOVIES\//d' "$OUT/MANIFEST.txt"
+    for f in "$OUT"/*; do
+        case "$(basename "$f" | tr '[:upper:]' '[:lower:]')" in
+            smackw32.dll|mss32.dll|mss16.dll|mssb16.tsk|*.m3d) rm -f "$f"; echo "   (removed $(basename "$f"))" ;;
+        esac
+    done
+    # (build/retail.py: no Miles or Smacker in THIRD_PARTY_NAMES)
+    if [ -n "$NODISCS" ]; then
+        BLOOD2SRC_MIDDLEWARE=open python3 build/nodiscs.py thirdparty "$RELEASE" "$OUT"
+    else
+        BLOOD2SRC_MIDDLEWARE=open python3 ext/tools/retailextract.py thirdparty "$RETAIL" "$OUT"
+    fi
+    python3 ext/tools/retailextract.py openruntime "${BLOOD2SRC_EXT_OUT:-out/ext}" "$OUT"
+    # the movies (build/retail.py MOVIES), which the game plays from the
+    # folder MOVIES of its own directory; else it looks for the CD
+    # (CBloodClientShell::PlayMovie). Hard links where they can be: they
+    # are the retail files. (NODISCS=1: only their MANIFEST.txt rows.)
+    python3 build/movies.py "$RETAIL" "$OUT" "$RELEASE"
 fi
 
 step "3. compile${VARIANT:+ ($VARIANT)}"
@@ -184,9 +228,7 @@ mv "$OUT/DE_MSG.DLL.part" "$OUT/DE_MSG.DLL"
 # (BLOOD2SRC_MODERN, build/variant.sh) has Blood2.exe, Blood2NM.exe and
 # Blood2Launcher.exe in place of BLOOD2.EXE and AUTORUN.EXE (above;
 # docs/MODERN.md, B-1). The names of the other build are removed from the
-# game directory and from its MANIFEST.txt.
-MODERN=
-case " ${BLOOD2SRC_CFLAGS:-} " in *"/D BLOOD2SRC_MODERN"*) MODERN=1 ;; esac
+# game directory and from its MANIFEST.txt. (MODERN: above, step 0.)
 if [ -n "$MODERN" ]; then
     PROGRAMS=(Blood2.exe=src/Blood2/Launcher/Release/BLOOD2.EXE
               Blood2NM.exe=src/Blood2/Launcher/Release/Blood2NM.exe

@@ -100,10 +100,12 @@ The table of retail files in docs/INSTALL.md ("Manual install") comes from
 the same data. This script compares it with the blocks between the
 `<!-- retail-files <name> -->` and `<!-- end retail-files <name> -->`
 lines, and stops if they are not the same. --write-doc writes them. The
-blocks are `game` (the `data` and `INTERIM` rows), `runtime` (the
-`THIRD-PARTY` rows of both builds) and `legacy` (the `THIRD-PARTY` rows
-that the modern build replaces with open-source programs: build/retail.py's
-OPEN_RUNTIME; none yet).
+blocks are `game` (the `data` and `INTERIM` rows), `movies` (the `data`
+rows of the movies, which only the modern build takes: build/retail.py's
+MOVIES), `runtime` (the `THIRD-PARTY` rows of both builds) and `legacy`
+(the `THIRD-PARTY` rows that only the legacy build takes: the modern build
+replaces Smacker and Miles with open-source programs, build/retail.py's
+OPEN_RUNTIME and THIRD_PARTY_LEGACY).
 
 The form is cjacksrc's (one game directory). avp2src's is the same with
 two game directories and an optional disc; Blood II and The Nightmare
@@ -327,6 +329,10 @@ def main():
     ns = layout()
     tag, sets, sectors = ns["INSTALL_TAG"], ns["INSTALL_SETS"], ns["INSTALL_SECTORS"]
     open_runtime = {name.lower() for name, _why in ns["OPEN_RUNTIME"]}
+    # the retail files only the legacy build takes, and the movies only the
+    # modern build takes (build/retail.py)
+    legacy_only = open_runtime | set(ns.get("THIRD_PARTY_LEGACY", ()))
+    movies = set(ns.get("MOVIES", ()))
     live = set(SETTINGS.values())
     marker = f"__{tag}_INSTALL_DATA__"
     game, outdir = args[0].rstrip("/"), args[1]
@@ -382,7 +388,7 @@ def main():
     # Each file of ours: the retail file as it is; the archives --prepare
     # zeroes; the settings it makes.
     records, preps, sums, written = [], [], [], []
-    rows = {"game": [], "runtime": [], "legacy": []}    # INSTALL.md's tables
+    rows = {"game": [], "movies": [], "runtime": [], "legacy": []}    # INSTALL.md's tables
     crosschecked = 0
     for rel in sorted(wanted, key=str.lower):
         rp = wanted[rel]
@@ -431,9 +437,11 @@ def main():
         if rel in SETTINGS:
             records.append(f"O {SETTINGS[rel]} {rel}")
             written.append(SETTINGS[rel])
-        if origin[rel] in ("data", "INTERIM"):
+        if rp in movies:
+            block = "movies"
+        elif origin[rel] in ("data", "INTERIM"):
             block = "game"
-        elif os.path.basename(rel).lower() in open_runtime:
+        elif os.path.basename(rel).lower() in legacy_only:
             block = "legacy"
         else:
             block = "runtime"

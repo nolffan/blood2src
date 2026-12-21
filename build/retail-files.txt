@@ -1,5 +1,6 @@
 ## The retail game the build takes its data from: Blood II: The Chosen
-## (Europe), as its setup installs it ("Normal Install"), with its expansion
+## (Europe), as its setup installs it ("Normal Install", and the movies of a
+## "Custom" install in MOVIES/), with its expansion
 ## The Nightmare Levels (Europe) installed over it. This list holds no game
 ## data. It tells build/discs.py (`make retail`) which bytes of which disc
 ## image make each file, and what each file must be (its size and SHA-256).
@@ -97,6 +98,12 @@ F	LITH.URL	46	e497382f973da5a0624b176c16513558a8078d125d94cb4c345078dde0b15ef3
 W	copy	nm:406640640:46
 F	LITHTECH.URL	50	3f61bb3648df90a47432f29b018c4161270d112c2cb0b3afef27400c28948f61
 W	copy	nm:406642688:50
+F	MOVIES/GTI.SMK	3883696	766a2ec913f2c98ba6bc6c0fa362f5c3991790fbbe0494c163abf120bc686f8f
+W	copy	b2:487622656:3883696
+F	MOVIES/INTRO.SMK	26745764	184d541e20727e46ba2f3662774409d4ddc0c78a904a019e5588e29e3f126021
+W	copy	b2:491507712:26745764
+F	MOVIES/MONOLITH.SMK	4916360	d098fe360c5724014a896db9e21cf1582e69f74371499e1c4d9fe41f2c9fb36c
+W	copy	b2:518254592:4916360
 F	MSS16.DLL	276992	4fd4ffbf1da141c9f1c9517d3a005fff42ccc28c1437fa8fe877653f1a736027
 W	copy	nm:406644736:276992
 F	MSS32.DLL	319488	bf9b9e297e5d29b8db1e28b275849f280c1232b2d92393f82a5af785ff27a23e

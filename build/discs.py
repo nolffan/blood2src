@@ -39,7 +39,11 @@ the disc; ~/src/rez's README tells the same):
   Blood II          "Normal Install": the disc's GAME folder (with its MUSIC
                     and PLAYERS folders) and DATA folder (BLOOD2.REZ), into
                     the install directory. The intro movies (MOVIES) are
-                    installed only by a "Custom" install; they are not here.
+                    installed only by a "Custom" install, as the folder
+                    MOVIES of the install directory. The list has them
+                    there too (MOVIES/*.SMK), because the modern build
+                    plays them from the game directory (docs/MODERN.md,
+                    M-13). The legacy game directory does not take them.
   Nightmare Levels  its GAME and DATA folders, into Blood II's directory.
                     Its files replace those of Blood II with the same name
                     (BLOOD2.EXE, CLIENT.EXE, BLOOD2.REZ, ...). Blood II's
@@ -511,15 +515,19 @@ class Iso:
 
 
 # Each disc: (its id, its redump name, its volume label, the folders its
-# setup copies into the install directory, subfolders and all)
+# setup copies into the install directory, subfolders and all, and the
+# folders a "Custom" install copies into a folder of the same name: the
+# movies)
 SETUPS = [
-    ("b2", "Blood II - The Chosen (Europe)", "BLOOD2", ["GAME", "DATA"]),
-    ("nm", "Blood II - The Chosen - The Nightmare Levels (Europe)", "B2NIGHTMARES", ["GAME", "DATA"]),
+    ("b2", "Blood II - The Chosen (Europe)", "BLOOD2", ["GAME", "DATA"], ["MOVIES"]),
+    ("nm", "Blood II - The Chosen - The Nightmare Levels (Europe)", "B2NIGHTMARES", ["GAME", "DATA"],
+     []),
 ]
 
 HEAD = """\
 ## The retail game the build takes its data from: Blood II: The Chosen
-## (Europe), as its setup installs it ("Normal Install"), with its expansion
+## (Europe), as its setup installs it ("Normal Install", and the movies of a
+## "Custom" install in MOVIES/), with its expansion
 ## The Nightmare Levels (Europe) installed over it. This list holds no game
 ## data. It tells build/discs.py (`make retail`) which bytes of which disc
 ## image make each file, and what each file must be (its size and SHA-256).
@@ -542,7 +550,7 @@ HEAD = """\
 
 def scan(args):
     """Write build/retail-files.txt again from the two disc images."""
-    want = {i: (label, None, name) for i, name, label, _f in SETUPS}
+    want = {i: (label, None, name) for i, name, label, _f, _k in SETUPS}
     found = {}
     for p in candidates(args):
         try:
@@ -550,7 +558,7 @@ def scan(args):
             vol = img.volume()
         except (OSError, ValueError, EOFError, KeyError, zipfile.BadZipFile):
             continue
-        for i, name, label, _f in SETUPS:
+        for i, name, label, _f, _k in SETUPS:
             if i not in found and vol and vol[0] == label:
                 print(f"   {os.path.basename(p)}: {name}")
                 found[i] = (img, vol[1])
@@ -562,12 +570,14 @@ def scan(args):
     # the file of the same name (Windows names: case does not matter), which
     # keeps the name it had
     files = {}                              # lower-case path -> [path, id, extent, size]
-    for i, _name, _label, folders in SETUPS:
+    for i, _name, _label, folders, kept in SETUPS:
         img, _blocks = found[i]
         iso = Iso(img)
         for path, (ext, size) in sorted(iso.files.items()):
             top, _, rest = path.partition("/")
-            if top.upper() not in folders or not rest:
+            if top.upper() in kept and rest:
+                rest = path                 # (into a folder of the same name)
+            elif top.upper() not in folders or not rest:
                 continue
             key = rest.lower()
             if key in files:
@@ -575,7 +585,7 @@ def scan(args):
             else:
                 files[key] = [rest, i, ext, size]
     lines = [HEAD]
-    for i, name, label, _f in SETUPS:
+    for i, name, label, _f, _k in SETUPS:
         img, blocks = found[i]
         h = hashlib.sha256()
         for b in img.chunks(0, blocks * SECTOR):

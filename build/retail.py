@@ -26,10 +26,23 @@ RETAIL_COPIES = [("AUTOEXEC.CFG", "autoexec.cfg.retail"), ("DEFAULTS.CFG", "DEFA
 # Architecture runtime that IMA.DLL drives (IMUSIC25.DLL, MSYNTH25.DLL,
 # AM18.DLL, IMRT*.DLL): licensed middleware with no source. Every binary of
 # Monolith's links the C runtime statically.
-THIRD_PARTY_NAMES = {"smackw32.dll", "mss32.dll", "mss16.dll", "mssb16.tsk", "mssa3d.m3d",
-                     "mssds3dh.m3d", "mssds3ds.m3d", "msseax.m3d", "mssfast.m3d",
-                     "imusic25.dll", "msynth25.dll", "am18.dll", "imrt25.dll", "imrt3225.dll",
-                     "imrt1625.dll"}
+THIRD_PARTY_SMACKER = {"smackw32.dll"}
+THIRD_PARTY_MILES = {"mss32.dll", "mss16.dll", "mssb16.tsk", "mssa3d.m3d", "mssds3dh.m3d",
+                     "mssds3ds.m3d", "msseax.m3d", "mssfast.m3d"}
+THIRD_PARTY_IMA = {"imusic25.dll", "msynth25.dll", "am18.dll", "imrt25.dll", "imrt3225.dll",
+                   "imrt1625.dll"}
+THIRD_PARTY_NAMES = THIRD_PARTY_SMACKER | THIRD_PARTY_MILES | THIRD_PARTY_IMA
+# The modern build (build/all.sh sets BLOOD2SRC_MIDDLEWARE=open) takes only
+# the IMA runtime from the retail game: OpenMiles and our Smacker player
+# (OPEN_RUNTIME, build/ext.sh) take the place of Miles and Smacker. It takes
+# no 16-bit Miles (MSS16.DLL, MSSB16.TSK, for Windows 9x only) and no Miles
+# 3D provider (*.M3D): OpenMiles has its own (docs/MODERN.md, M-13, M-14,
+# M-X1). THIRD_PARTY_LEGACY: the retail files that only the legacy build
+# takes (build/mkinstall.py: the block "legacy" of docs/INSTALL.md).
+THIRD_PARTY_LEGACY = THIRD_PARTY_SMACKER | THIRD_PARTY_MILES
+import os as _os
+if _os.environ.get("BLOOD2SRC_MIDDLEWARE") == "open":
+    THIRD_PARTY_NAMES = THIRD_PARTY_IMA
 
 # The engine's binaries, ours to build: the engine (CLIENT.EXE), its server,
 # the Direct3D and software renderers, the message strings, the launcher's
@@ -54,8 +67,18 @@ REFERENCE_GAME = [("CSHELL.dll", "CShell.dll", "BLOOD2P2.REZ"),
                   ("CRES.dll", "NMCRes.dll", "BLOOD2NM.REZ"),
                   ("SRES.dll", "NMSRes.dll", "BLOOD2NM.REZ")]
 
-# The modern build's replacements (none yet: docs/MODERN.md).
-OPEN_RUNTIME = []
+# The modern build's replacements (build/ext.sh, into out/ext/), and where
+# each comes from (`retailextract.py openruntime`; EXT in MANIFEST.txt).
+OPEN_RUNTIME = [
+    ("smackw32.dll", "src/modern/smackw32 + ext/ffmpeg: our Smacker player"),
+    ("mss32.dll", "ext/openmiles: OpenMiles (Miles 5.0f exports)"),
+]
+
+# The movies, which the modern build puts in the game directory (from a
+# "Custom" install's MOVIES folder, build/retail-files.txt), where the game
+# finds them without the CD (docs/MODERN.md, M-13). The legacy game
+# directory does not take them, as a "Normal Install" has none.
+MOVIES = ["MOVIES/MONOLITH.SMK", "MOVIES/GTI.SMK", "MOVIES/INTRO.SMK"]
 
 # --- the public archive's install scripts (build/mkinstall.py) ------------
 # The game's data is copied out of the player's own images of the two discs,

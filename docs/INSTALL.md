@@ -536,8 +536,22 @@ The files of the game, from the directory of the installed game:
 | `SOUND.REZ` | `SOUND.REZ` |  |
 <!-- end retail-files game -->
 
-The third-party runtime (Smacker, Miles and the Interactive Music
-Architecture runtime), from the same directory:
+The installer of a modern archive also needs the three movies, which the
+modern build plays from the game directory. They are on the *Blood II*
+disc (folder `MOVIES`). Only a "Custom" install of the game copies them,
+into the folder `MOVIES` of the installed game. If your installed game
+does not have them, copy them from the disc:
+
+<!-- retail-files movies -->
+| Retail file (in the installed game) | Copy it to | Note |
+|---|---|---|
+| `MOVIES/GTI.SMK` | `MOVIES/GTI.SMK` |  |
+| `MOVIES/INTRO.SMK` | `MOVIES/INTRO.SMK` |  |
+| `MOVIES/MONOLITH.SMK` | `MOVIES/MONOLITH.SMK` |  |
+<!-- end retail-files movies -->
+
+The third-party runtime (the Interactive Music Architecture runtime), from
+the directory of the installed game:
 
 <!-- retail-files runtime -->
 | Retail file (in the installed game) | Copy it to | Note |
@@ -547,6 +561,16 @@ Architecture runtime), from the same directory:
 | `IMRT25.DLL` | `IMRT25.DLL` |  |
 | `IMRT3225.DLL` | `IMRT3225.DLL` |  |
 | `IMUSIC25.DLL` | `IMUSIC25.DLL` |  |
+| `MSYNTH25.DLL` | `MSYNTH25.DLL` |  |
+<!-- end retail-files runtime -->
+
+The installer of a legacy archive also needs RAD's Smacker and Miles (the
+modern build replaces them with open-source programs, and it does not use
+the 16-bit Miles files or the Miles 3D providers):
+
+<!-- retail-files legacy -->
+| Retail file (in the installed game) | Copy it to | Note |
+|---|---|---|
 | `MSS16.DLL` | `MSS16.DLL` |  |
 | `MSS32.DLL` | `MSS32.DLL` |  |
 | `MSSA3D.M3D` | `MSSA3D.M3D` |  |
@@ -555,9 +579,8 @@ Architecture runtime), from the same directory:
 | `MSSDS3DS.M3D` | `MSSDS3DS.M3D` |  |
 | `MSSEAX.M3D` | `MSSEAX.M3D` |  |
 | `MSSFAST.M3D` | `MSSFAST.M3D` |  |
-| `MSYNTH25.DLL` | `MSYNTH25.DLL` |  |
 | `SMACKW32.DLL` | `SMACKW32.DLL` |  |
-<!-- end retail-files runtime -->
+<!-- end retail-files legacy -->
 
 `build/mkinstall.py` makes these tables from the same data as
 `RETAIL.sha256`. Each build of the public archive compares them with this
