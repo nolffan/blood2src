@@ -159,9 +159,8 @@ same `build/all.sh` then makes the game directory. The outputs of the
 release build are never changed. The header of `build/variant.sh` gives
 the flags.
 
-Known problem (2026-12-21): `make debug` stops at the link of `D3D.REN`:
-`lmsurfaces.obj` (`src/engine-blood2/d3d/`) has an unresolved external,
-`sb_Allocate`. The release build links.
+To test a variant, give its game directory to the test: `make test
+GAME=out/blood2-debug`.
 
 There is no modern build yet: no code is in `BLOOD2SRC_MODERN` blocks, so
 `make modern` builds the legacy game with other flags.

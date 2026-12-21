@@ -532,7 +532,11 @@ retail set (3000 is too large). Also, the out-of-line
 (0x10008ec0), but the inline copy expands it. Thus the file
 has `sb_Allocate` as a function and `sb_AllocateInline` as the inline
 function. Both results agree with profile feedback: `icl` expanded the
-hot path (no clip planes) and not the cold path (clip planes).
+hot path (no clip planes) and not the cold path (clip planes). The link
+takes `sb_Allocate` from the out-of-line copy in `drawoverlays.obj`. With
+the debug flags (`/Z7 /Oy-`), `icl` expands all the calls in that file
+and writes no copy. Thus in the debug variants (`BLOOD2SRC_DEBUG`),
+`b2_lmsurfaces.h` makes `sb_Allocate` a name for `sb_AllocateInline`.
 
 `d3d_DrawLMOnlyPoly` (0x1003b0a0, `drawlightmaps_new.cpp`) expands the
 same inline `d3d_XFormClipTL`, but it calls the array constructor of

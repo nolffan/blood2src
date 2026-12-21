@@ -42,7 +42,15 @@ typedef struct StructBank_t
 
 int sb_AllocateNewStructPage(StructBank *pBank, unsigned long nAllocations);	// 0x10041150 (StdLith)
 
+#ifdef BLOOD2SRC_DEBUG
+// With /Z7 /Oy-, icl expands all the sb_Allocate calls in
+// drawoverlays.obj and does not write the out-of-line copy. Then the link
+// of D3D.REN cannot find sb_Allocate. The debug variants use the inline
+// function here. This changes no byte of the release build.
+#define sb_Allocate sb_AllocateInline
+#else
 void* sb_Allocate(StructBank *pBank);									// 0x10008ec0
+#endif
 
 inline void* sb_AllocateInline(StructBank *pBank)
 {
