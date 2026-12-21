@@ -705,7 +705,14 @@ in headers that our projects give with `/FI`
 | `ftserv.cpp` | `fts_ProcessPacket` (`CLIENT.EXE` 0x423c50) has the older form: the `CTS_DATARECEIVED` arm returns `TRUE` after its test, and `return FALSE` is after the chain. shogosrc a2843da writes one if/else chain in which each arm returns (for Shogo's `server.dll`). Blood II's `SERVER.DLL` copy (0x1000b2f2) is identical with shogosrc's form. Thus `BLOOD2` and `LT_CLIENT_BUILD`. | Source |
 | `de_mainworld.cpp` | In `SERVER.DLL`, `w_TransformWorldModel` (0x10007b5d) has no parentheses around `m_Dist` in `planePt`. shogosrc 398c6e3 adds them (Shogo's x87 order). Blood II's `CLIENT.EXE` copy keeps shogosrc's form. Thus `BLOOD2` and `LT_SERVER_BUILD`. | Source |
 | `shared/s_client_b2.h` | 6 declarations before the includes, Client build only: `sm_TellClientToPreloadStuff` (Client 0x445df0) and the out-of-line `GetSpaceLeft` (Client 0x446210). | Tie |
-| `shared/serverde_impl_b2.h` | 2 declarations before the includes, server build only: `si_AnyPointBehind` (server 0x1002379f) and `si_AnyPointInFront` (server 0x10023756). | Tie |
+| `shared/serverde_impl_b2.h` | 8 declarations before the includes, server build only (2 before the synchronization to 619bae6): `si_AnyPointBehind` (server 0x1002379f) and `si_AnyPointInFront` (server 0x10023756). | Tie |
+| `shared/shellnet_b2.h` | 9 declarations before the includes, Client build only: `OnMessageGroupPacket` (Client 0x459440). | Tie |
+| `shared/ftserv_b2.h` | 8 declarations before the includes, server build only: `fts_ProcessPacket` (server 0x1000b2f2). | Tie |
+| `shared/s_net_b2.h` | 10 declarations before the includes, server build only: `OnSoundUpdatePacket` (server 0x1001e98d). | Tie |
+| `clientde_impl.cpp` | 5 unused declarations before `cis_Backup` (Client 0x40de60). A count before the includes cannot keep `cis_Backup` and `ci_SetListener` (0x4086f0) identical together. | Tie |
+| `clientde_impl.cpp` | `ci_CreateColor` has the form before shogosrc 24d83a2 (one expression, no `SETRGB`). Only with it is `ci_DrawSurfaceSolidColor` (Client 0x40bfe0) identical. | Source |
+| `soundmgr.cpp` | `CSoundMgr::SetListener` (Client 0x463150) gets the up vector with `VEC_CROSS`. shogosrc d5336bd writes the cross product in parts (Shogo's x87 order). | Source |
+| `c_util.cpp` | `cm_TagUsedTextures` (Client 0x402190) uses the unsigned `i` for the loop of the global pans: the compare is `jb`, not `jl`. | Source |
 | `lithshared/DSndMgr/dsndmgr.cpp` | `__FILE__` is `C:\proj\DSndMgr\DSNDMGR.CPP`, not `D:\...`. `build/build.mk` gives `BLOOD2` to this library through the `CL` environment variable. | Source |
 | `shared/de_objects_b2.h` | 18 declarations before the includes: `MatMul` (Client 0x41d2d0). | Tie |
 | `shared/impl_common_b2.h` | 11 declarations before the includes, server build only: `ic_UncompressSuperRotation` (server 0x10010095). | Tie |
@@ -761,6 +768,7 @@ The engine follows shogosrc. One synchronization applies shogosrc's
 | 2026-12-21 | c06bfde | The import. |
 | 2026-12-21 | 8c4df4e, then dced115 | 49 + 7 files. No file added, removed or renamed. Two conflicts with Blood II blocks (`impl_common.cpp`, `moveobject.cpp`): shogosrc now has those forms itself. |
 | 2026-12-21 | 25dcd08 | 40 files. No file added, removed or renamed. One conflict with a Blood II block (`tcpdriver.cpp`): shogosrc now has that form itself. The `#line` numbers of `soundinstance.cpp` changed (shogosrc removed two comment lines above the block). |
+| 2026-12-21 | 619bae6 | 15 files. No file added, removed or renamed. No conflict with a Blood II block. |
 
 The scores after the synchronization to dced115 (2026-12-21), with the
 changes of "Tested at the synchronization to dced115" (below):
@@ -837,6 +845,47 @@ The 12 functions lost at the synchronization to dced115, tested again:
 | `gr_GetPerpendicularVector` (Client 0x428540) | Near: now 22 bytes longer, not a tie (no count from 0 to 16, 24, 32 or 48 corrects it). |
 | `SMoveAbstract::MoveAttachments` (Client 0x45d660) | Near with each count from 0 to 16, 24, 32, 48. |
 | `w_NodeForIndex` (server 0x10006d0e) | Near (registers). Not tested again. |
+
+The scores after the synchronization to 619bae6 (2026-12-21), with the
+changes of "Tested at the synchronization to 619bae6" (below). The
+"was" values are the scores after the update of `ext/tools` (tools
+647c777) and before the synchronization:
+
+| Binary | Identical | Near | Unwritten | Unplaced | Identical bytes |
+|---|--:|--:|--:|--:|--:|
+| `CLIENT.EXE` | 1,881 (was 1,875) | 286 | 17 (was 22) | 11 (was 13) | 58.1% (was 57.7%) |
+| `SERVER.DLL` | 1,342 (was 1,242) | 130 | 6 | 9 (was 19) | 70.5% (was 68.4%) |
+| `D3D.REN` | 246 | 71 | 41 | 13 | 29.7% |
+| `SOFT.REN` | 223 | 62 | 18 | 6 | 22.9% |
+| `SOFTSND.DLL` | 42 | 21 | 0 | 11 | 23.6% |
+| `IMA.DLL` | 69 | 4 | 0 | 0 | 86.3% |
+| `LAUNCH.DLL` | 28 | 0 | 0 | 0 | 100% |
+
+`SERVER.DLL` gets 100 functions because the scoreboard now counts the
+code of RezMgr and Lith (0x1003d3b0..0x100406d0, `progress/targets.py`).
+`CLIENT.EXE` counts the same code already. 28 rows of the function list
+of `CLIENT.EXE` are not functions ("Tested at the synchronization to
+619bae6", below): they are not in the counts now.
+
+No function that was identical is lost. The plain synchronization gave
+5 functions and lost 7. Each of the 7 is identical again:
+
+| Function | Cause | Correction |
+|---|---|---|
+| `CSoundMgr::SetListener` (Client 0x463150) | shogosrc d5336bd: the cross product in parts (x87 order) | `VEC_CROSS` in `soundmgr.cpp` (`BLOOD2`, `#line`) |
+| `ci_DrawSurfaceSolidColor` (Client 0x40bfe0) | shogosrc 24d83a2: `ci_CreateColor` with three locals and `SETRGB`. No count from 0 to 48 before the includes corrects it. | The older `ci_CreateColor` in `clientde_impl.cpp` (`BLOOD2`, `#line`). `ci_CreateColor` (0x40b9b0) is near with each form. |
+| `cis_Backup` (Client 0x40de60) | A declaration-count tie (the operands of a multiply) | 5 declarations before `cis_Backup` (`BLOOD2`, `#line`). They keep `ci_SetListener` (0x4086f0) identical. |
+| `OnMessageGroupPacket` (Client 0x459440) | A tie (`m_Pos` and `m_DataLen` load in the other order) | `shared/shellnet_b2.h`, 9 declarations (7 to 12 work) |
+| `fts_ProcessPacket` (server 0x1000b2f2) | A tie | `shared/ftserv_b2.h`, 8 declarations (5 to 12 work) |
+| `OnSoundUpdatePacket` (server 0x1001e98d) | A tie | `shared/s_net_b2.h`, 10 declarations (7 to 14 work) |
+| `si_AnyPointBehind` (server 0x1002379f) | The tie moved again | `shared/serverde_impl_b2.h`, now 8 declarations (0, 7, 8, 15 and 16 work) |
+
+The probable cause of the moved ties is the new `GetGuid` of `netmgr.h`
+and the new inline `ReadObjectSubPacket` of `shellnet.cpp`. The gains
+are `ci_FitPolyGrid` (Client 0x40a8e0), `CClientShell::CreateServerMgr`
+(0x410780), `CMoArray<LTRecord>::Init` (0x411900),
+`CPacketRef::operator=` (0x45cd70), `CompareSoundInstances` (0x462a70),
+and `cm_TagUsedTextures` (0x402190, with its `BLOOD2` block).
 
 ### Open work after the import
 
@@ -1006,6 +1055,89 @@ To tell shogosrc:
   `w_InitLightTable` (Client) are identical in Blood II too: the forms
   are confirmed by a second game.
 * Blood II's `SERVER.DLL` has Shogo's import order.
+
+#### Tested at the synchronization to 619bae6
+
+These shogosrc changes came after 25dcd08. Each one was tested on Blood
+II's binaries at the synchronization to 619bae6 (2026-12-21):
+
+* 910d82c, the zero initializers of `render.cpp` (the retail order of
+  `.bss`): `cm_TagUsedTextures` (Client 0x402190) is not identical with
+  them in Blood II. It is identical only when the loop of the global
+  pans uses the unsigned `i` (`jb`, not `jl`): `c_util.cpp` has this
+  form for `BLOOD2`. The data check of `CLIENT.EXE` does not change.
+* 08c4d19, `CompareSoundInstances`: identical in Blood II's
+  `CLIENT.EXE` (0x462a70). shogosrc gives it as 1 byte different for
+  Shogo.
+* d5336bd, `CSoundMgr::SetListener` with the cross product in parts:
+  Blood II's copy (0x463150) is identical only with `VEC_CROSS`.
+  `soundmgr.cpp` keeps that form for `BLOOD2`.
+* a4ac88d, `CSoundMgr::PlaySound`: near in Blood II (0x462bd0, 544
+  bytes against 526). Our copy has two more return blocks.
+* a92ebac, `CClientMgr::SendUpdate`: near in Blood II (0x401600, 569
+  bytes against 541).
+* 870667c, `CClientShell::CreateServerMgr` (the 3.x `GetAppGuid` form):
+  identical in Blood II (0x410780).
+* 97dcc50 and 24d83a2, the inline `ReadObjectSubPacket` of
+  `shellnet.cpp`, the new `GetGuid` of `netmgr.h`, and the new
+  `ci_CreateColor`: these moved four ties and changed
+  `ci_DrawSurfaceSolidColor` ("The synchronizations", above).
+* 6101a78 and the other NEAR notes: comments only. They change no line
+  number.
+* a39b47a, the library order of the link lines. The import directories
+  and the order of the library code in `.text` of the retail images
+  were compared:
+  * `CLIENT.EXE` imports `MSS32`, `WINMM`, `DPLAYX`, `DINPUT`,
+    `KERNEL32`, `USER32`, `GDI32`, `OLE32`, `WSOCK32` in this order, as
+    Shogo's. `Client.dsp` now names Miles' import libraries first and
+    the system libraries in this order. Then 160 of 221 IAT slots are
+    different (214 before). Blood II's code has the runtime after Lith
+    (`malloc.obj` at 0x46c340), so `Client.dsp` does not name
+    `libcmt.lib`. With shogosrc's `StdLith libcmt Lith RezMgr`, 138 slots
+    are different, but the runtime comes before RezMgr.
+  * In `SERVER.DLL`, the runtime follows StdLith (from 0x1002c280) and
+    comes before RezMgr (0x1003d3b0), as with shogosrc's order.
+    `Server.dsp` now names `StdLith libcmt Lith RezMgr`. Then 2 of 113
+    IAT slots are different (49 before): `GetTempFileNameA` and
+    `GetTempPathA` change places.
+  * No identical function changes. One false pairing goes: the import
+    thunk of `DPLAYX` at `SERVER.DLL` 0x1002bc5c was "near" to
+    `vis_DefaultFilter` and is now "todo".
+* 7ed986c, the rows from the locale tables of the C runtime: Blood II's
+  `CLIENT.EXE` has the same 28 rows (the address is the text, so the
+  addresses are Shogo's). The text is in `.data` at
+  0x48e27c..0x48e93c. No call, jump or other reference goes to the
+  addresses. `progress/CLIENT-screen-exclude.csv` gives each row with
+  the function that holds it.
+
+`make test` passes (both games reach a level, both dedicated servers
+host). `build/playtest.sh` with `build/playtest-newgame.txt` starts a
+new game from the menu: the first level of Blood II draws.
+
+Found at this synchronization:
+
+* 11 more rows of the function list of `CLIENT.EXE` come from the ends
+  of strings in `.data`, not from the locale tables. For example,
+  0x444553 is "SED" of "WSAECONNREFUSED", and 0x46544e is "NTF" of
+  "DPRINTF". The other 9 are 0x444554, 0x444955, 0x444c52, 0x444e45,
+  0x444e55, 0x45444f, 0x454c49, 0x455a49 and 0x474e4f. They are not
+  in `progress/CLIENT-screen-exclude.csv` yet.
+* An `/FI` header with no declarations moves the declaration count by
+  one (`src/engine-blood2/README.md`).
+* Each build makes `Blood2.ico`, `LTGUIMgr.lib` and `BareList.lib`
+  again and links the game DLLs again, also when no source changed.
+
+To tell shogosrc:
+
+* Blood II's `CLIENT.EXE` has `VEC_CROSS` in `CSoundMgr::SetListener`
+  and the older `ci_CreateColor`. Both forms are in `BLOOD2` blocks.
+* `CompareSoundInstances` is identical in Blood II.
+* `cm_TagUsedTextures` in Blood II uses an unsigned index for the
+  global pans. Shogo's 1-byte difference can have the same cause.
+* The 28 locale rows are the same in both games. The 11 string-end
+  rows above can be in Shogo's function list too.
+* Blood II's `SERVER.DLL` agrees with `StdLith libcmt Lith RezMgr`.
+  Blood II's `CLIENT.EXE` has the runtime after Lith.
 
 ### `LAUNCH.DLL`
 

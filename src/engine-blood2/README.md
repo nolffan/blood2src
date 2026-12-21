@@ -2,7 +2,7 @@
 
 The engine source is shogosrc's (`src/engine/`, imported as it is:
 `docs/PLAN.md`, package 5). The last synchronization is shogosrc
-25dcd08 (2026-12-21; `docs/ENGINE.md`, "The synchronizations"). This
+619bae6 (2026-12-21; `docs/ENGINE.md`, "The synchronizations"). This
 directory holds what Blood II's build adds to it. Do not copy
 shogosrc's files into this directory.
 
@@ -68,7 +68,14 @@ The changes that are in the build now:
 | The TRACE of `CRezDir::Load` is on, the TRACE of `CRezMgr::OpenAdditional` is off: `dprintf.obj` comes after `basehash.obj` | `src/engine/lib/RezMgr/rezmgr.cpp`, `BLOOD2` and `#line` (`build/build.mk` sets `CL=/DBLOOD2` for this library) | The place of Lith's `dprintf.obj` in `CLIENT.EXE` and `SERVER.DLL` |
 | 36 declarations before the includes | `shared/collision_b2.h`, `/FI` in `Client` and `Server` | `DoesBoxIntersectBSP` (Client 0x413000, server 0x10002706), `DoesSegmentIntersectBSP` (Client 0x412c90, server 0x10002393), `ReallyClassifyPointsGeneric` (Client 0x412440, server 0x10001d5c) |
 | 6 declarations before the includes, Client only | `shared/s_client_b2.h`, `/FI` in `Client` | `sm_TellClientToPreloadStuff` (Client 0x445df0), `GetSpaceLeft` (Client 0x446210) |
-| 2 declarations before the includes, server only | `shared/serverde_impl_b2.h`, `/FI` in `Server` | `si_AnyPointBehind` (server 0x1002379f), `si_AnyPointInFront` (server 0x10023756) |
+| 8 declarations before the includes, server only | `shared/serverde_impl_b2.h`, `/FI` in `Server` | `si_AnyPointBehind` (server 0x1002379f), `si_AnyPointInFront` (server 0x10023756) |
+| 9 declarations before the includes, Client only | `shared/shellnet_b2.h`, `/FI` in `Client` | `OnMessageGroupPacket` (Client 0x459440) |
+| 8 declarations before the includes, server only | `shared/ftserv_b2.h`, `/FI` in `Server` | `fts_ProcessPacket` (server 0x1000b2f2) |
+| 10 declarations before the includes, server only | `shared/s_net_b2.h`, `/FI` in `Server` | `OnSoundUpdatePacket` (server 0x1001e98d) |
+| 5 declarations before `cis_Backup` | `src/engine/client/clientde_impl.cpp`, `#ifdef BLOOD2` and `#line` | `cis_Backup` (Client 0x40de60) |
+| `ci_CreateColor` in the form before shogosrc 24d83a2 | `src/engine/client/clientde_impl.cpp`, `#ifdef BLOOD2` and `#line` | `ci_DrawSurfaceSolidColor` (Client 0x40bfe0) |
+| `CSoundMgr::SetListener` gets the up vector with `VEC_CROSS` (the form before shogosrc d5336bd) | `src/engine/client/soundmgr.cpp`, `#ifdef BLOOD2` and `#line` | `CLIENT.EXE` 0x463150 |
+| `cm_TagUsedTextures` uses the unsigned `i` for the global pans (`jb`, not `jl`) | `src/engine/client/c_util.cpp`, `BLOOD2` and `#line` | `CLIENT.EXE` 0x402190 |
 | `fts_ProcessPacket` in the older form (the `CTS_DATARECEIVED` arm returns after its test) | `src/engine/shared/ftserv.cpp`, `BLOOD2` and `LT_CLIENT_BUILD`, `#line` | `CLIENT.EXE` 0x423c50 |
 | `w_TransformWorldModel` without the parentheses around `m_Dist` | `src/engine/shared/de_mainworld.cpp`, `BLOOD2` and `LT_SERVER_BUILD`, `#line` | `SERVER.DLL` 0x10007b5d |
 | `__FILE__` is on `C:` | `src/lithshared/DSndMgr/dsndmgr.cpp`, `#ifdef BLOOD2` (`build/build.mk` sets `CL=/DBLOOD2` for this library) | The text of `SOFTSND.DLL` |
@@ -86,12 +93,21 @@ gone (2026-12-21, the synchronization to 25dcd08).
 
 The tie counts of `de_objects_b2.h` and `impl_common_b2.h` came from
 shogosrc's files of 2026-12-20, those of `collision_b2.h`,
-`s_client_b2.h` and `serverde_impl_b2.h` from 25dcd08. If shogosrc
-changes a host file or a shared header, do the test again
-(`progress/COMPILERS.md`, "Ties"). After the synchronization to 25dcd08,
-`MatMul` (Client 0x41d2d0) is still near with `de_objects_b2.h`, and
-`ic_UncompressSuperRotation` (server 0x10010095) is identical with
-`impl_common_b2.h`.
+`s_client_b2.h` from 25dcd08, those of `serverde_impl_b2.h`,
+`shellnet_b2.h`, `ftserv_b2.h`, `s_net_b2.h` and of the declarations
+before `cis_Backup` from 619bae6. If shogosrc changes a host file or a
+shared header, do the test again (`progress/COMPILERS.md`, "Ties"). An
+`/FI` header with no declarations also moves the count by one: a count
+found without `/FI` is one more than the count of a new header. After
+the synchronization to 619bae6, `MatMul` (Client 0x41d2d0) is still
+near with `de_objects_b2.h`, and `ic_UncompressSuperRotation` (server
+0x10010095) is identical with `impl_common_b2.h`.
+
+The link lines of `Client.dsp` and `Server.dsp` name the libraries in
+the order of the retail images (as shogosrc 619bae6 does for Shogo).
+`CLIENT.EXE` has the runtime after Lith, so `Client.dsp` does not name
+`libcmt.lib`. `SERVER.DLL` has it after StdLith, so `Server.dsp` names
+`StdLith libcmt Lith RezMgr`.
 
 A header of `shared/` is a dependency of the file that gets it with
 `/FI` (`ext/tools/mkdeps.py`). After a change to the header, the build

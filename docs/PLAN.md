@@ -298,6 +298,16 @@ synchronization made near are identical again (two Blood II forms in
 at dced115 are identical again (`docs/ENGINE.md`, "The
 synchronizations").
 
+Synchronized (2026-12-21) with shogosrc 619bae6: `CLIENT.EXE` 1,881
+identical (58.1% of bytes), `SERVER.DLL` 1,342 (70.5%). No function is
+lost: the 7 that the synchronization made near are identical again (two
+Blood II forms in `BLOOD2` blocks, four tie headers or tie
+declarations). The link lines of `Client.dsp` and `Server.dsp` name the
+libraries in the order of the retail images. The scoreboard now counts
+the RezMgr and Lith code of `SERVER.DLL` (100 functions), and 28 rows of
+`CLIENT.EXE` from the locale tables of the C runtime are not functions
+(`progress/CLIENT-screen-exclude.csv`).
+
 `build/all.sh` ships our `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`,
 `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL` and `LAUNCH.DLL`. No engine binary
 is INTERIM. `make test` passes with them (both games reach a level,
