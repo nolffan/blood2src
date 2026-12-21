@@ -54,6 +54,7 @@ import os
 REFERENCE = "out/reference"     # build/reference.sh writes it
 OUT = "out/progress"            # each run's functions.csv and summary.json
 DATA = "progress"               # the recorded baseline and the evidence
+README = "progress/README.md"   # the file holding the progress table (ratchet.py)
 # The drives the build's tools see (build/env.sh, MKDEPS_DRIVES): a link
 # response file names build.mk's XLIBS_ libraries on S:.
 DRIVES = {"s": "src", "t": "ext/toolchains"}
