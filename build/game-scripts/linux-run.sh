@@ -33,10 +33,10 @@
 # engine's options. The legacy launcher is the retail one: it wants a disc
 # in a CD-ROM drive (Blood II's, or The Nightmare Levels' when its
 # "Nightmares" box is on), which this script does not give it. Thus the
-# script starts the engine itself. (In the modern build the launcher is to
-# be Blood2Launcher.exe, and Blood2.exe is to start the game directly, as
-# Launch would, with no disc and no registry: docs/MODERN.md. Until that
-# rename, the modern build's names are the legacy ones.)
+# script starts the engine itself. In the modern build the launcher is
+# Blood2Launcher.exe, with no disc check and no registry; there Blood2.exe
+# and Blood2NM.exe start Blood II and The Nightmare Levels directly, as
+# Launch would, and wait for the game (docs/MODERN.md, B-1).
 #
 # Environment:
 #   WINEPREFIX   the Wine prefix to use (default: $HOME/.wine-blood2, created

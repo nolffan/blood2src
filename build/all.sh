@@ -44,7 +44,9 @@
 #                 (build/compile.sh; for a variant, the one in its tree): both
 #                 games' CShell.dll, Object.lto, CRes.dll and SRes.dll, both
 #                 dedicated servers, the launcher (BLOOD2.EXE), DE_MSG.DLL
-#                 and AUTORUN.EXE.
+#                 and AUTORUN.EXE. The modern build also links the launcher's
+#                 objects into Blood2Launcher.exe and Blood2NM.exe
+#                 (docs/MODERN.md, B-1).
 #   4. assemble   each game's DLLs into the archive that is last in its rez
 #                 stack (ext/tools/rezpack.py). The launcher (BLOOD2.EXE,
 #                 0x4054c0) gives the engine BLOOD2.REZ, SOUND.REZ, the
@@ -57,7 +59,13 @@
 #                 theirs from BLOOD2NM2.REZ. The dedicated servers go into
 #                 the root, and so do our launcher (BLOOD2.EXE), DE_MSG.DLL
 #                 (the engine's messages) and AUTORUN.EXE (the disc's menu,
-#                 which setup copies too).
+#                 which setup copies too). The modern build has three
+#                 launcher programs in its place (docs/MODERN.md, B-1):
+#                 Blood2.exe starts Blood II directly, Blood2NM.exe starts
+#                 The Nightmare Levels directly, and Blood2Launcher.exe is
+#                 the launcher. It has no AUTORUN.EXE: the disc's menu finds
+#                 the game through the retail setup's registry value, and
+#                 the modern build has no setup and no registry.
 #                 The engine (CLIENT.EXE, SERVER.DLL, the renderers, the
 #                 sound and music drivers, LAUNCH.DLL) is built from
 #                 shogosrc's source (src/engine/, docs/PLAN.md package 5).
@@ -170,12 +178,30 @@ cp "$B/Blood2Serv/Release/Blood2Sv.exe" "$OUT/BLOOD2SV.EXE.part"
 mv "$OUT/BLOOD2SV.EXE.part" "$OUT/BLOOD2SV.EXE"
 cp "$B/Blood2Serv/ReleaseAddOn/B2NmSrv.exe" "$OUT/B2NMSRV.EXE.part"
 mv "$OUT/B2NMSRV.EXE.part" "$OUT/B2NMSRV.EXE"
-cp "$B/Launcher/Release/BLOOD2.EXE" "$OUT/BLOOD2.EXE.part"
-mv "$OUT/BLOOD2.EXE.part" "$OUT/BLOOD2.EXE"
 cp "$TREE/src/DE_Msg/Release/DE_Msg.dll" "$OUT/DE_MSG.DLL.part"
 mv "$OUT/DE_MSG.DLL.part" "$OUT/DE_MSG.DLL"
-cp "$TREE/src/AutoRun/Release/AutoRun.exe" "$OUT/AUTORUN.EXE.part"
-mv "$OUT/AUTORUN.EXE.part" "$OUT/AUTORUN.EXE"
+# The launcher programs: <name in the game>=<built file>. The modern build
+# (BLOOD2SRC_MODERN, build/variant.sh) has Blood2.exe, Blood2NM.exe and
+# Blood2Launcher.exe in place of BLOOD2.EXE and AUTORUN.EXE (above;
+# docs/MODERN.md, B-1). The names of the other build are removed from the
+# game directory and from its MANIFEST.txt.
+MODERN=
+case " ${BLOOD2SRC_CFLAGS:-} " in *"/D BLOOD2SRC_MODERN"*) MODERN=1 ;; esac
+if [ -n "$MODERN" ]; then
+    PROGRAMS=(Blood2.exe=src/Blood2/Launcher/Release/BLOOD2.EXE
+              Blood2NM.exe=src/Blood2/Launcher/Release/Blood2NM.exe
+              Blood2Launcher.exe=src/Blood2/Launcher/Release/Blood2Launcher.exe)
+    REMOVED=(BLOOD2.EXE AUTORUN.EXE)
+else
+    PROGRAMS=(BLOOD2.EXE=src/Blood2/Launcher/Release/BLOOD2.EXE
+              AUTORUN.EXE=src/AutoRun/Release/AutoRun.exe)
+    REMOVED=(Blood2.exe Blood2NM.exe Blood2Launcher.exe)
+fi
+for f in "${REMOVED[@]}"; do rm -f "$OUT/$f"; done
+for e in "${PROGRAMS[@]}"; do
+    f="${e%%=*}"
+    cp "$TREE/${e#*=}" "$OUT/$f.part" && mv "$OUT/$f.part" "$OUT/$f"
+done
 # The engine (src/engine/, Blood II's projects in src/engine-blood2/projects/):
 # <name in the game>=<built file>. A binary that does not run yet stays the
 # retail one (INTERIM, below; docs/PLAN.md, package 5, says why).
@@ -185,7 +211,7 @@ ENGINE=(CLIENT.EXE="$EP/Client/Release/CLIENT.EXE" SERVER.DLL="$EP/Server/Releas
         SOFTSND.DLL="$EP/SoftSnd/Release/SoftSnd.dll" IMA.DLL="$EP/IMA/Release/ima.dll"
         LAUNCH.DLL="$EP/Launch/Debug/Launch.dll")
 INTERIM=()   # none: every engine binary, LAUNCH.DLL too, runs from source
-SHIPPED=()
+SHIPPED=("${PROGRAMS[@]}")
 for e in "${ENGINE[@]}"; do
     f="${e%%=*}"
     if [[ " ${INTERIM[*]} " == *" $f "* ]]; then continue; fi
@@ -215,17 +241,17 @@ mkdir -p "$OUT/custom"
 # one template (build/game-scripts/linux-server.sh). The legacy build's
 # launcher reads the retail setups' registry values, which the Linux
 # scripts write; the modern build's programs need none, so its copies are
-# marked modern. (In the modern build the launcher is to be
-# Blood2Launcher.exe: docs/MODERN.md.)
-MODERN=
-case " ${BLOOD2SRC_CFLAGS:-} " in *"/D BLOOD2SRC_MODERN"*) MODERN=1 ;; esac
+# marked modern. Their --launcher starts BLOOD2.EXE, or in the modern build
+# Blood2Launcher.exe (docs/MODERN.md, B-1).
+LAUNCHER=BLOOD2.EXE
+[ -z "$MODERN" ] || LAUNCHER=Blood2Launcher.exe
 runscript() {   # <script> <game> <title> <launcher>
     sed -e "s|@SCRIPT@|$1|g" -e "s|@GAME@|$2|g" -e "s|@TITLE@|$3|g" \
         -e "s|@LAUNCHER@|$4|g" -e "s|@MODERN@|${MODERN:-0}|g" build/game-scripts/linux-run.sh > "$OUT/$1"
     chmod +x "$OUT/$1"
 }
-runscript linux-run-blood2.sh blood2 "Blood II: The Chosen" BLOOD2.EXE
-runscript linux-run-nm.sh nm "Blood II: The Nightmare Levels" BLOOD2.EXE
+runscript linux-run-blood2.sh blood2 "Blood II: The Chosen" "$LAUNCHER"
+runscript linux-run-nm.sh nm "Blood II: The Nightmare Levels" "$LAUNCHER"
 sed 's/$/\r/' build/game-scripts/windows-run.bat > "$OUT/windows-run.bat"     # (CRLF)
 serverscript() {   # <script> <game> <title> <server program> <its configuration>
     sed -e "s|@SCRIPT@|$1|g" -e "s|@GAME@|$2|g" -e "s|@TITLE@|$3|g" -e "s|@EXE@|$4|g" \
@@ -234,15 +260,19 @@ serverscript() {   # <script> <game> <title> <server program> <its configuration
 }
 serverscript linux-server-blood2.sh blood2 "Blood II" BLOOD2SV.EXE Blood2Sv
 serverscript linux-server-nm.sh nm "Blood II: The Nightmare Levels" B2NMSRV.EXE B2NmSrv
-python3 - "$OUT" "$RELEASE" "${VARIANT:-legacy}" "${SHIPPED[@]}" -- "${INTERIM[@]}" <<'PY'
+python3 - "$OUT" "$RELEASE" "${VARIANT:-legacy}" "${SHIPPED[@]}" -- "${INTERIM[@]}" -- "${REMOVED[@]}" <<'PY'
 import sys
 sys.path.insert(0, "ext/tools")
 from retailextract import Manifest
 out, release, variant = sys.argv[1], sys.argv[2], sys.argv[3]
 rest = sys.argv[4:]
 cut = rest.index("--")
-shipped, interim = rest[:cut], rest[cut + 1:]
+shipped, rest = rest[:cut], rest[cut + 1:]
+cut = rest.index("--")
+interim, removed = rest[:cut], rest[cut + 1:]
 man = Manifest(out)
+for f in removed:
+    man.rows.pop(f, None)
 for s in shipped:
     name, path = s.split("=", 1)
     man.add(name, f"built ({variant}) {path}")
@@ -250,9 +280,7 @@ man.add("BLOOD2L.REZ", f"built ({variant}) src/Blood2/: CShell.dll, Object.lto, 
 man.add("BLOOD2NM2.REZ", f"built ({variant}) src/Blood2Nm/: CShell.dll, Object.lto, CRes.dll, SRes.dll")
 man.add("BLOOD2SV.EXE", f"built ({variant}) src/Blood2/Blood2Serv/Release/Blood2Sv.exe")
 man.add("B2NMSRV.EXE", f"built ({variant}) src/Blood2/Blood2Serv/ReleaseAddOn/B2NmSrv.exe")
-man.add("BLOOD2.EXE", f"built ({variant}) src/Blood2/Launcher/Release/BLOOD2.EXE")
 man.add("DE_MSG.DLL", f"built ({variant}) src/DE_Msg/Release/DE_Msg.dll")
-man.add("AUTORUN.EXE", f"built ({variant}) src/AutoRun/Release/AutoRun.exe")
 for f in interim:
     man.add(f, f"INTERIM {release}:{f} (does not run from source yet)")
 # (also without the retail game: the public archive is the same, and

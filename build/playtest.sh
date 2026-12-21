@@ -25,7 +25,13 @@
 # SOUND.REZ, the custom directory, BLOOD2P.REZ, BLOOD2P2.REZ and BLOOD2L.REZ
 # (our game DLLs); for The Nightmare Levels (PLAYTEST_GAME=nm) the title
 # "Blood2: Nightmares" and also Blood2Nm.rez and Blood2Nm2.rez (their game
-# DLLs). Then the renderer (D3D.REN) and a 640x480x16 screen mode. It runs
+# DLLs). Then the renderer (D3D.REN) and a 640x480x16 screen mode. In a
+# modern game directory (it has Blood2Launcher.exe) the test starts
+# Blood2.exe, or Blood2NM.exe for The Nightmare Levels, instead: it starts
+# the game directly, with the same command line, and waits for it
+# (docs/MODERN.md, B-1). It gets only the arguments after the rez stack.
+# The test then is ALIVE only while Blood2.exe or Blood2NM.exe waits for
+# the game. (PLAYTEST_EXE=CLIENT.EXE starts the engine itself.) It runs
 # under Xvfb in its own directory out/play/<name>/ (<name>: $PLAYTEST_NAME,
 # or the game directory's name and the game). The binaries and small files
 # are copied there, the archives and directories linked, so the game
@@ -54,7 +60,9 @@
 #                      in the run directory)
 #
 # Settings: PLAYTEST_ARGS="..." more engine arguments;
-# PLAYTEST_RENDERER=SOFT.REN the software renderer.
+# PLAYTEST_RENDERER=SOFT.REN the software renderer; PLAYTEST_EXE=<program>
+# the program to start (default: CLIENT.EXE, or in a modern game directory
+# Blood2.exe or Blood2NM.exe).
 set -u
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 for t in wine xvfb-run xdotool import; do
@@ -98,18 +106,30 @@ else
     cp "$GAME/autoexec.cfg" "$RUN/autoexec.cfg" 2>/dev/null || cp "$GAME/autoexec.cfg.retail" "$RUN/autoexec.cfg"
 fi
 
-# the launcher's command line (BLOOD2.EXE, 0x4054c0)
-ARGV=(-windowtitle "$TITLE")
-have() { [ -e "$RUN/$1" ]; }
-for r in BLOOD2.REZ SOUND.REZ; do have $r && ARGV+=(-rez $r); done
-ARGV+=(-rez custom)
-REZS=(BLOOD2P.REZ BLOOD2P2.REZ BLOOD2L.REZ)
-[ "$GAMEKIND" = nm ] && REZS+=(BLOOD2NM.REZ BLOOD2NM2.REZ)
-for r in "${REZS[@]}"; do
-    # the archives are on a case-sensitive file system here: find each by name
-    f="$(ls -d -- "$RUN"/* 2>/dev/null | xargs -n1 basename | grep -ix -- "$r" | head -1)"
-    [ -n "$f" ] && ARGV+=(-rez "$f")
-done
+EXE="${PLAYTEST_EXE:-}"
+if [ -z "$EXE" ]; then
+    if [ -f "$GAME/Blood2Launcher.exe" ]; then
+        if [ "$GAMEKIND" = nm ]; then EXE=Blood2NM.exe; else EXE=Blood2.exe; fi
+    else
+        EXE=CLIENT.EXE
+    fi
+fi
+[ -f "$RUN/$EXE" ] || { echo "$GAME/$EXE missing"; exit 2; }
+ARGV=()
+if [ "$EXE" = CLIENT.EXE ]; then
+    # the launcher's command line (BLOOD2.EXE, 0x4054c0)
+    ARGV=(-windowtitle "$TITLE")
+    have() { [ -e "$RUN/$1" ]; }
+    for r in BLOOD2.REZ SOUND.REZ; do have $r && ARGV+=(-rez $r); done
+    ARGV+=(-rez custom)
+    REZS=(BLOOD2P.REZ BLOOD2P2.REZ BLOOD2L.REZ)
+    [ "$GAMEKIND" = nm ] && REZS+=(BLOOD2NM.REZ BLOOD2NM2.REZ)
+    for r in "${REZS[@]}"; do
+        # the archives are on a case-sensitive file system here: find each by name
+        f="$(ls -d -- "$RUN"/* 2>/dev/null | xargs -n1 basename | grep -ix -- "$r" | head -1)"
+        [ -n "$f" ] && ARGV+=(-rez "$f")
+    done
+fi
 ARGV+=(++RenderDll "${PLAYTEST_RENDERER:-D3D.REN}" ++screenwidth 640 ++screenheight 480
        ++screendepth 16 +DisableMovies 1)
 [ "$WORLD" != - ] && ARGV+=(+runworld "$WORLD")
@@ -117,13 +137,14 @@ ARGV+=(++RenderDll "${PLAYTEST_RENDERER:-D3D.REN}" ++screenwidth 640 ++screenhei
 [ -n "${PLAYTEST_ARGS:-}" ] && ARGV+=($PLAYTEST_ARGS)
 printf '%s\n' "${ARGV[@]}" > "$RUN/argv.txt"
 printf '%s\n' "$TITLE" > "$RUN/title.txt"
+echo "$EXE" > "$RUN/exe.txt"
 
 cat > "$RUN/runner.sh" <<'RUNNER'
 #!/bin/bash
 SECS=$1
 TITLE="$(cat title.txt)"
 mapfile -t ARGV < argv.txt
-wine CLIENT.EXE "${ARGV[@]}" > wine.log 2>&1 &
+wine "$(cat exe.txt)" "${ARGV[@]}" > wine.log 2>&1 &
 PID=$!
 alive() { kill -0 $PID 2>/dev/null; }
 WIN=""
@@ -176,7 +197,7 @@ fi
 cd "$RUN"
 printf '</usr/share/alsa/alsa.conf>\npcm.!default { type null }\n' > asound.conf
 export ALSA_CONFIG_PATH="$RUN/asound.conf"
-echo "== $NAME: CLIENT.EXE $(tr '\n' ' ' < argv.txt)"
+echo "== $NAME: $EXE $(tr '\n' ' ' < argv.txt)"
 xvfb-run -a -s "-screen 0 640x480x24" bash runner.sh "$SECS"
 cat result.txt
 grep -q '^ALIVE' result.txt

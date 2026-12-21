@@ -586,7 +586,7 @@ if (-not (Invoke-Verify)) { Fail 'the retail files are not correct' }
 # values. The legacy build only: the modern build's programs need nothing
 # in the registry and write nothing there (docs/MODERN.md). The modern
 # build is recognised by its launcher, Blood2Launcher.exe (in the modern
-# build Blood2.exe starts the game directly; that rename is not done yet).
+# build Blood2.exe and Blood2NM.exe start the games directly: B-1).
 $modern = Test-Path -LiteralPath (Join-Path $here 'Blood2Launcher.exe')
 $key = 'Monolith Productions\Blood2\1.0'
 function Set-GameKeys($base, $prefix) {
@@ -628,6 +628,7 @@ Write-Host 'done.' -ForegroundColor Green
 Write-Host 'Start Blood II with windows-run.bat, or The Nightmare Levels with windows-run.bat nm:'
 Write-Host 'they start the engine, CLIENT.EXE, as the launcher would.'
 if ($modern) {
+    Write-Host 'Blood2.exe starts Blood II, and Blood2NM.exe The Nightmare Levels, as the launcher would.'
     Write-Host 'The launcher is Blood2Launcher.exe.'
     Write-Host 'Nothing was written to the registry: the game needs nothing there.'
 } else {

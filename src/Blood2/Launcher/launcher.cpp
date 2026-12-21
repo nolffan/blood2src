@@ -69,6 +69,9 @@
 #include "preview.h"
 #include "dlgdisplay.h"
 #include "dlgsound.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\launcher\b1_launch.h"
+#endif
 
 // dib.h defines DWORD, WORD and BYTE as macros, thus dibmgr.h comes after
 // the other headers.
@@ -141,6 +144,17 @@ int				g_bRestoreDefaults;					// 0x430d6c
 int				g_bUseAddOn;						// 0x430d70
 
 int				g_bActive;							// 0x430d74
+#ifdef BLOOD2SRC_MODERN
+
+// B-1: which program this is (B1_LAUNCHER, B1_BLOOD2 or B1_NIGHTMARES:
+// b1_launch.h), the game selection that launcher.ini keeps, and the
+// game's exit code, which Blood2.exe and Blood2NM.exe return. dib.h
+// defines DWORD as "unsigned int"; GetExitCodeProcess takes the DWORD of
+// windef.h ("unsigned long").
+static int				s_nDirect = B1_LAUNCHER;
+static int				s_bStoredUseAddOn = 1;
+static unsigned long	s_nGameExitCode = ERROR_GEN_FAILURE;
+#endif
 
 
 // Prototypes...
@@ -184,8 +198,24 @@ void	OnUseAddOn(HWND hWnd);
 //
 // ----------------------------------------------------------------------- //
 
+#ifdef BLOOD2SRC_MODERN
+// B-1: the body of the three modern programs. src/modern/launcher/
+// b1_entry.cpp has their WinMain: Blood2Launcher.exe (nDirect B1_LAUNCHER),
+// Blood2.exe (B1_BLOOD2, as if "Launch Blood2" had been clicked) and
+// Blood2NM.exe (B1_NIGHTMARES, as if "Launch Nightmares" had been clicked).
+int ModernLauncherMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow, int nDirect)
+#else
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
+#endif
 {
+#ifdef BLOOD2SRC_MODERN
+	s_nDirect = nDirect;
+
+	// B-1: the game directory is the directory of the program, also when
+	// a shortcut or Steam starts it from another directory. launcher.ini,
+	// the archives and autoexec.cfg are found there.
+	if (!B1SetProgramDir()) return(ERROR_PATH_NOT_FOUND);
+#endif
 	theApp.m_hInstance = hInstance;
 
 	AfxWinInit(hInstance, NULL, lpCmdLine, 0);
@@ -193,11 +223,26 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	// Make sure we aren't already running...
 
+#ifndef BLOOD2SRC_MODERN
 	char sModule[128];
 	char sName[128];
 	char sExt[32];
 	char sExePath[128];
+#endif
 
+#ifdef BLOOD2SRC_MODERN
+	// B-B10: the name of this program (Blood2Launcher.exe, Blood2.exe or
+	// Blood2NM.exe) from its full path in a buffer of MAX_PATH (retail
+	// reads at most 125 characters of the path, and a longer path gives
+	// no name)
+	char sProgram[MAX_PATH];
+	char* pProgramName;
+
+	if (!B1ProgramPath(sProgram, sizeof(sProgram), &pProgramName) || ExistProcess(pProgramName, 2, NULL))
+	{
+		return(FALSE);
+	}
+#else
 	GetModuleFileName(NULL, sModule, 125);
 	_splitpath(sModule, NULL, NULL, sName, sExt);
 	sprintf(sExePath, "%s%s", sName, sExt);
@@ -206,6 +251,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	{
 		return(FALSE);
 	}
+#endif
 
 	g_hInst = hInstance;
 	AfxGetModuleState()->m_hCurrentResourceHandle = hInstance;
@@ -237,6 +283,24 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	// Make sure the game itself isn't running...
 
+#ifdef BLOOD2SRC_MODERN
+	// B-B10: the full path of CLIENT.EXE beside the program, in a buffer
+	// of MAX_PATH (retail writes the current directory and "CLIENT.EXE"
+	// into 128 bytes)
+	char sClientPath[MAX_PATH];
+	char* pClientName;
+
+	if (B1ProgramPath(sClientPath, sizeof(sClientPath) - 16, &pClientName))
+	{
+		strcpy(pClientName, "CLIENT.EXE");
+
+		if (ExistProcess(sClientPath, 1, NULL))
+		{
+			ErrorMsg(NULL, 64, g_csCaption, MB_ICONASTERISK);
+			return(FALSE);
+		}
+	}
+#else
 	char sClient[128] = "";
 
 	GetCurrentDirectory(125, sClient);
@@ -249,6 +313,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		ErrorMsg(NULL, 64, g_csCaption, MB_ICONASTERISK);
 		return(FALSE);
 	}
+#endif
 
 
 	// Init the registry manager...
@@ -289,6 +354,16 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	LoadSoundSettings(g_pRegMgr);
 
 	g_bUseAddOn        = g_pRegMgr->Get("UseAddOn", 1);
+#ifdef BLOOD2SRC_MODERN
+
+	// B-1: Blood2.exe starts Blood II, and Blood2NM.exe starts The
+	// Nightmare Levels. They do not change the selection that the
+	// launcher keeps in launcher.ini. (-GOADDON and -GOREG, below, can
+	// still change the game, as in retail.)
+	s_bStoredUseAddOn = g_bUseAddOn;
+	if (s_nDirect == B1_BLOOD2) g_bUseAddOn = FALSE;
+	if (s_nDirect == B1_NIGHTMARES) g_bUseAddOn = TRUE;
+#endif
 
 
 	// Load the cursors...
@@ -313,11 +388,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	// Check the command line...
 
 	char sCmdLine[256];
+#ifdef BLOOD2SRC_MODERN
+	B1CopyLimited(sCmdLine, sizeof(sCmdLine), lpCmdLine);	// B-B10 (retail: strcpy)
+#else
 	strcpy(sCmdLine, lpCmdLine);
+#endif
 	strupr(sCmdLine);							// OLDNAMES: see dlgcustom.cpp
 
 	BOOL bGoMulti = FALSE;
 	BOOL bGoGame  = FALSE;
+#ifdef BLOOD2SRC_MODERN
+	bGoGame = (s_nDirect != B1_LAUNCHER);		// B-1
+#endif
 
 	if (strstr(sCmdLine, "-GOMULTI")) bGoMulti = TRUE;
 	if (strstr(sCmdLine, "-GOGAME")) bGoGame = TRUE;
@@ -390,6 +472,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 			case 1:
 			{
+#ifdef BLOOD2SRC_MODERN
+				// B-1 (shogosrc M-2): no disc check
+				if (LaunchGame(lpCmdLine, FALSE)) goto Done;
+#else
 				if (g_bUseAddOn)
 				{
 					if (!CheckAddOnCd(NULL)) break;
@@ -400,6 +486,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 				}
 
 				if (LaunchGame(lpCmdLine, FALSE)) goto Done;
+#endif
 				break;
 			}
 
@@ -408,6 +495,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 				goto Done;
 			}
 		}
+#ifdef BLOOD2SRC_MODERN
+		// B-1: a direct start that fails shows its error and stops. It
+		// does not open the launcher.
+		if (s_nDirect != B1_LAUNCHER) goto Done;
+#endif
 	}
 
 Done:
@@ -435,7 +527,12 @@ Done:
 	g_pRegMgr->Set("Enable MipSharp", g_bEnableMipSharp);
 	g_pRegMgr->Set("Enable PixDub", g_bEnablePixDub);
 	g_pRegMgr->Set("Enable MultiTex", g_bEnableMultiTex);
+#ifdef BLOOD2SRC_MODERN
+	// B-1: Blood2.exe and Blood2NM.exe keep the launcher's selection
+	g_pRegMgr->Set("UseAddOn", s_nDirect == B1_LAUNCHER ? g_bUseAddOn : s_bStoredUseAddOn);
+#else
 	g_pRegMgr->Set("UseAddOn", g_bUseAddOn);
+#endif
 
 
 	// Clean up...
@@ -473,6 +570,9 @@ Done:
 	g_pDib = NULL;
 	g_pPal = NULL;
 
+#ifdef BLOOD2SRC_MODERN
+	if (s_nDirect != B1_LAUNCHER) return((int)s_nGameExitCode);	// B-1
+#endif
 	return(TRUE);
 }
 
@@ -1034,7 +1134,15 @@ BOOL LaunchGame(char* sCmdLine, BOOL bMultiplayer)
 
 	if (g_nNumRunsCfg <= 0 || g_nNumRuns <= 0 || g_bRestoreDefaults)
 	{
+#ifdef BLOOD2SRC_MODERN
+		// B-1: Blood2.exe and Blood2NM.exe keep the detail settings of
+		// autoexec.cfg. The launcher still shows the DETAIL dialog.
+		// B-B05: the launcher does not start the game when the dialog
+		// fails (-1) or ends with 0.
+		if (s_nDirect == B1_LAUNCHER && DoDetailDialog(NULL) <= 0) return(FALSE);
+#else
 		DoDetailDialog(NULL);
+#endif
 	}
 
 
@@ -1160,6 +1268,32 @@ BOOL LaunchGame(char* sCmdLine, BOOL bMultiplayer)
 
 	// Start the game...
 
+#ifdef BLOOD2SRC_MODERN
+	// B-1: CLIENT.EXE by its full path beside the launcher, from a clean
+	// STARTUPINFO (the launcher's own one has what Explorer, a shortcut
+	// or Steam started it with). Then stay until the game stops: Steam's
+	// overlay and Remote Play think that the game stopped when the
+	// program that Steam started stops.
+	// B-B10: the command line stays in csCmd's own buffer (retail copies
+	// it into 1024 bytes on the stack, with no length test).
+	STARTUPINFO si;
+	PROCESS_INFORMATION pi;
+
+	BOOL bStarted = B1StartGame(csCmd.GetBuffer(csCmd.GetLength() + 1), &si, &pi);
+	csCmd.ReleaseBuffer();
+
+	if (!bStarted)
+	{
+		ErrorMsg(NULL, 6, g_csCaption, MB_ICONEXCLAMATION);
+		return(FALSE);
+	}
+
+	// the launcher's sound stops when the game starts, as in retail,
+	// where the launcher stopped
+	PlaySound(NULL, NULL, 0);
+
+	B1WaitForGame(&pi, s_nDirect != B1_LAUNCHER ? &s_nGameExitCode : NULL);
+#else
 	STARTUPINFO si;
 	GetStartupInfo(&si);
 
@@ -1173,6 +1307,7 @@ BOOL LaunchGame(char* sCmdLine, BOOL bMultiplayer)
 		ErrorMsg(NULL, 6, g_csCaption, MB_ICONEXCLAMATION);
 		return(FALSE);
 	}
+#endif
 
 	return(TRUE);
 }

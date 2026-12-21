@@ -13,10 +13,10 @@ rem built from source -- and, for nm, also BLOOD2NM.REZ and BLOOD2NM2.REZ)
 rem and your arguments. The launcher, BLOOD2.EXE, is the other way in; it
 rem needs the registry values windows-install.bat writes, and the disc of
 rem the game (or of The Nightmare Levels) in a CD-ROM drive. In the modern
-rem build Blood2.exe is to start the game directly, as the launcher's
-rem Launch would, with no disc and no registry, and the launcher is to be
-rem Blood2Launcher.exe (docs/MODERN.md; until that rename, the modern
-rem build's names are the legacy ones).
+rem build the launcher is Blood2Launcher.exe, with no disc check and no
+rem registry, and Blood2.exe and Blood2NM.exe start Blood II and The
+rem Nightmare Levels directly, as the launcher's Launch would, and wait for
+rem the game (docs/MODERN.md, B-1).
 rem
 rem The game starts as it was last left (autoexec.cfg). The window options
 rem set it for this run and the later ones:

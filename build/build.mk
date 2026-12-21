@@ -63,6 +63,9 @@ q = $(foreach w,$(1),'$(subst ','\'',$(w))')
 BLOOD2SRC_CFLAGS  ?=
 BLOOD2SRC_LDFLAGS ?=
 BLOOD2SRC_RCFLAGS ?=
+# The modern build (build/variant.sh modern, modern-debug): its own
+# objects and programs (the launchers, below; docs/MODERN.md)
+MODERN := $(if $(findstring BLOOD2SRC_MODERN,$(BLOOD2SRC_CFLAGS)),1)
 
 # The workspaces: <dsw>:<configuration, _ for a space>:<projects>.
 #   build/Blood2.dsw    Blood II: CShell.dll, Object.lto, CRes.dll
@@ -285,6 +288,18 @@ ENV_Launcher  := WINEPREFIX=$(PFX) WINEPATH='$(call ws,$(V5))\BIN' \
 # build/variant.sh)
 LAUNCHER_ART  := assets/art/launcher
 
+# B-1 (docs/MODERN.md): in the modern build the launcher's objects make
+# three programs. The project's output, BLOOD2.EXE (Blood2.exe in the game
+# directory), starts Blood II directly, as if "Launch Blood2" had been
+# clicked; Blood2NM.exe (below) starts The Nightmare Levels directly; and
+# Blood2Launcher.exe (below) is the launcher. src/modern/launcher/
+# b1_entry.cpp, compiled three times (B1_DIRECT 1, 2 and 0), has the
+# WinMain of each. The legacy build links none of these objects. (As
+# shogosrc's M-1, which has two programs.)
+B1_CL := /nologo /MT /W3 /GX /O2 /D WIN32 /D NDEBUG /D _WINDOWS
+b1_obj = $(LAUNCHER_DIR)/Release/b1_$(1).obj
+XLIBS_Launcher := $(if $(MODERN),$(call b1_obj,blood2))
+
 # ---------------------------------------------------------------------------
 # The engine (build/Engine.dsw, build/EngineDebug.dsw; docs/ENGINE.md)
 #
@@ -364,6 +379,20 @@ $(eval $(call tool,$(LAUNCHER_DIR)/res/art.stamp,$(sort $(wildcard $(LAUNCHER_AR
     cp $(LAUNCHER_ART)/* $(LAUNCHER_DIR)/res/ && touch $(LAUNCHER_DIR)/res/art.stamp))
 $(LAUNCHER_DIR)/Release/Blood2.res: $(LAUNCHER_DIR)/res/art.stamp
 $(LAUNCHER_DIR)/Release/BLOOD2.EXE: $(LAUNCHER_LIB)/mss32.lib $(LAUNCHER_LIB)/mss32dec.lib $(LITHSHARED_LIBS)
+
+# B-1: the modern build's launcher programs (above). Blood2Launcher.exe and
+# Blood2NM.exe have the link line and the inputs of BLOOD2.EXE, with their
+# own entry object in place of the direct start of Blood II.
+ifneq ($(MODERN),)
+$(foreach d,blood2:1 nightmares:2 launcher:0,$(eval $(call compile,$(call b1_obj,$(word 1,$(subst :, ,$(d)))),$(LAUNCHER_DIR),..\..\modern\launcher\b1_entry.cpp,$(ENV_Launcher),$(CL),$(B1_CL) /D B1_DIRECT=$(word 2,$(subst :, ,$(d))) /FoRelease\b1_$(word 1,$(subst :, ,$(d))).obj /c,wine-drives)))
+B1_LIBS := kernel32.lib user32.lib gdi32.lib winspool.lib comdlg32.lib advapi32.lib shell32.lib nafxcw.lib libcmt.lib comctl32.lib winmm.lib mss32dec.lib mss32.lib /nologo /subsystem:windows /machine:I386
+B1_INPUTS = $(P_Launcher_OBJS) $(LAUNCHER_DIR)/Release/Blood2.res $(LITHSHARED_LIBS) $(call b1_obj,$(1))
+B1_WINPUTS = $(subst /,\,$(patsubst $(LAUNCHER_DIR)/%,%,$(P_Launcher_OBJS) $(LAUNCHER_DIR)/Release/Blood2.res)) $(subst /,\,$(patsubst src/%,../../%,$(LITHSHARED_LIBS))) Release\b1_$(1).obj
+$(eval $(call binary,$(LAUNCHER_DIR)/Release/Blood2Launcher.exe,$(LAUNCHER_DIR),$(B1_LIBS) /out:Release/Blood2Launcher.exe,$(call B1_INPUTS,launcher),$(call B1_WINPUTS,launcher),,$(ENV_Launcher),$(LINK)))
+$(eval $(call binary,$(LAUNCHER_DIR)/Release/Blood2NM.exe,$(LAUNCHER_DIR),$(B1_LIBS) /out:Release/Blood2NM.exe,$(call B1_INPUTS,nightmares),$(call B1_WINPUTS,nightmares),,$(ENV_Launcher),$(LINK)))
+$(LAUNCHER_DIR)/Release/Blood2Launcher.exe $(LAUNCHER_DIR)/Release/Blood2NM.exe: $(LAUNCHER_LIB)/mss32.lib $(LAUNCHER_LIB)/mss32dec.lib
+Launcher: $(LAUNCHER_DIR)/Release/Blood2Launcher.exe $(LAUNCHER_DIR)/Release/Blood2NM.exe
+endif
 
 # The engine's inputs that are not in git (above)
 $(eval $(call tool,$(ENGINE_LIB)/mss32old.lib,ext/tools/mkimplib.py,\
