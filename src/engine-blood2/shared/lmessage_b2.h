@@ -20,7 +20,7 @@
 //              ReadDWordFL (0x433aa0) and ReadStringFL (0x433c00)
 //              identical. ReadByteFL (0x433940) is then near (4
 //              instructions with other operands); it is identical with
-//              0 to 4 and 13 to 19, but these counts lose 2 to 4 of the
+//              0 to 4 and 13 to 20, but these counts lose 2 to 4 of the
 //              others. No count makes all seven identical.
 //              SERVER.DLL: 6 to 13 or 22 to 24 make lmsg_AfterRead
 //              (0x10012a8e) identical again.

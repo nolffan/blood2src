@@ -2,7 +2,7 @@
 
 The engine source is shogosrc's (`src/engine/`, imported as it is:
 `docs/PLAN.md`, package 5). The last synchronization is shogosrc
-619bae6 (2026-12-21; `docs/ENGINE.md`, "The synchronizations"). This
+b6bb2d1 (2026-12-21; `docs/ENGINE.md`, "The synchronizations"). This
 directory holds what Blood II's build adds to it. Do not copy
 shogosrc's files into this directory.
 
@@ -10,9 +10,11 @@ To synchronize again: apply shogosrc's `git diff <last> <new> --
 src/engine src/lithshared` with `git apply --3way`, keep the Blood II
 blocks of the table below, and compare the line count of each changed
 file with shogosrc's (only `launch/` and `localdriver.cpp` are
-different). Then build, score, and look at each lost function: a new
-declaration in a shared header moves the declaration-count ties of
-VC5 (`progress/COMPILERS.md`).
+different). If shogosrc added or removed lines above a `BLOOD2` block
+that has `#line`, give the `#line` numbers shogosrc's new numbers.
+Then build, score, and look at each lost function: a new declaration
+in a shared header moves the declaration-count ties of VC5
+(`progress/COMPILERS.md`).
 
 ## The layout
 
@@ -67,20 +69,23 @@ The changes that are in the build now:
 | The Client's console state uses `operator new` and `operator delete`; no `sm_ConsoleAlloc` and `sm_ConsoleFree` in the Client | `src/engine/shared/s_concommand.cpp`, `BLOOD2` and `LT_CLIENT_BUILD`, `#line` | `CLIENT.EXE` 0x449960 (its references) |
 | The TRACE of `CRezDir::Load` is on, the TRACE of `CRezMgr::OpenAdditional` is off: `dprintf.obj` comes after `basehash.obj` | `src/engine/lib/RezMgr/rezmgr.cpp`, `BLOOD2` and `#line` (`build/build.mk` sets `CL=/DBLOOD2` for this library) | The place of Lith's `dprintf.obj` in `CLIENT.EXE` and `SERVER.DLL` |
 | 36 declarations before the includes | `shared/collision_b2.h`, `/FI` in `Client` and `Server` | `DoesBoxIntersectBSP` (Client 0x413000, server 0x10002706), `DoesSegmentIntersectBSP` (Client 0x412c90, server 0x10002393), `ReallyClassifyPointsGeneric` (Client 0x412440, server 0x10001d5c) |
-| 6 declarations before the includes, Client only | `shared/s_client_b2.h`, `/FI` in `Client` | `sm_TellClientToPreloadStuff` (Client 0x445df0), `GetSpaceLeft` (Client 0x446210) |
-| 8 declarations before the includes, server only | `shared/serverde_impl_b2.h`, `/FI` in `Server` | `si_AnyPointBehind` (server 0x1002379f), `si_AnyPointInFront` (server 0x10023756) |
+| 2 declarations before the includes, Client only | `shared/s_client_b2.h`, `/FI` in `Client` | `sm_TellClientToPreloadStuff` (Client 0x445df0), `GetSpaceLeft` (Client 0x446210) |
+| 4 declarations before the includes, server only | `shared/serverde_impl_b2.h`, `/FI` in `Server` | `si_AnyPointBehind` (server 0x1002379f), `si_AnyPointInFront` (server 0x10023756) |
 | 9 declarations before the includes, Client only | `shared/shellnet_b2.h`, `/FI` in `Client` | `OnMessageGroupPacket` (Client 0x459440) |
 | 8 declarations before the includes, server only | `shared/ftserv_b2.h`, `/FI` in `Server` | `fts_ProcessPacket` (server 0x1000b2f2) |
 | 10 declarations before the includes, server only | `shared/s_net_b2.h`, `/FI` in `Server` | `OnSoundUpdatePacket` (server 0x1001e98d) |
-| 5 declarations before `cis_Backup` | `src/engine/client/clientde_impl.cpp`, `#ifdef BLOOD2` and `#line` | `cis_Backup` (Client 0x40de60) |
-| `ci_CreateColor` in the form before shogosrc 24d83a2 | `src/engine/client/clientde_impl.cpp`, `#ifdef BLOOD2` and `#line` | `ci_DrawSurfaceSolidColor` (Client 0x40bfe0) |
+| 2 declarations before `cis_Backup` | `src/engine/client/clientde_impl.cpp`, `#ifdef BLOOD2` and `#line` | `cis_Backup` (Client 0x40de60) |
+| 12 declarations before the includes (Client), 10 (server) | `shared/lmessage_b2.h`, `/FI` in `Client` and `Server` | `LMessageImpl::ReadRawFL`, `ReadObjectFL`, `ReadCompVectorFL`, `ReadCompRotationFL` (Client 0x433d90, 0x433dd0, 0x433fb0, 0x434260), `lmsg_AfterRead` (server 0x10012a8e) |
+| 10 declarations before the includes, Client only | `shared/packet_b2.h`, `/FI` in `Client` | `CPacket::AddPacket` (Client 0x442950) |
+| 14 declarations before the includes, server only | `shared/de_mainworld_b2.h`, `/FI` in `Server` | `w_InitLightTable` (server 0x1000723c), `w_InitLightGrid` (server 0x10007152) |
 | `CSoundMgr::SetListener` gets the up vector with `VEC_CROSS` (the form before shogosrc d5336bd) | `src/engine/client/soundmgr.cpp`, `#ifdef BLOOD2` and `#line` | `CLIENT.EXE` 0x463150 |
 | `cm_TagUsedTextures` uses the unsigned `i` for the global pans (`jb`, not `jl`) | `src/engine/client/c_util.cpp`, `BLOOD2` and `#line` | `CLIENT.EXE` 0x402190 |
 | `fts_ProcessPacket` in the older form (the `CTS_DATARECEIVED` arm returns after its test) | `src/engine/shared/ftserv.cpp`, `BLOOD2` and `LT_CLIENT_BUILD`, `#line` | `CLIENT.EXE` 0x423c50 |
-| `w_TransformWorldModel` without the parentheses around `m_Dist` | `src/engine/shared/de_mainworld.cpp`, `BLOOD2` and `LT_SERVER_BUILD`, `#line` | `SERVER.DLL` 0x10007b5d |
+| `w_TransformWorldModel` without the parentheses around `m_Dist` | `src/engine/shared/de_mainworld.cpp`, `BLOOD2` and `LT_SERVER_BUILD`, `#line` | `SERVER.DLL` 0x10007b5d: identical from 25dcd08 to 619bae6. Near since b6bb2d1 (`GetMsg` of `packet.h`), with each form (`docs/ENGINE.md`) |
 | `__FILE__` is on `C:` | `src/lithshared/DSndMgr/dsndmgr.cpp`, `#ifdef BLOOD2` (`build/build.mk` sets `CL=/DBLOOD2` for this library) | The text of `SOFTSND.DLL` |
 | 18 declarations before the includes | `shared/de_objects_b2.h`, `/FI` in `Client` and `Server` | `MatMul` (Client 0x41d2d0) |
-| 11 declarations before the includes, server only | `shared/impl_common_b2.h`, `/FI` in `Server` | `ic_UncompressSuperRotation` (server 0x10010095) |
+| 12 declarations before the includes (Client), 4 (server) | `shared/impl_common_b2.h`, `/FI` in `Client` and `Server` | `quat_ConvertFromMatrix` (Client 0x429970, server 0x1000f670), `ci_EulerRotateX` (Client 0x429ad0), `PhysicsLT::GetStandingOn` (server 0x1000ee88), `gr_GetPerpendicularVector` (server 0x1000efec) |
+| 2 declarations before `ic_UncompressSuperRotation`, 4 before `ic_GetFileList`, server only | `src/engine/shared/impl_common.cpp`, `BLOOD2` and `LT_SERVER_BUILD`, `#line` | `ic_UncompressSuperRotation` (server 0x10010095), `ic_GetFileList` (server 0x100108d9) |
 | `d3d_LightLMPoly` and `d3d_DrawPanLMPoly` come from `d3d/` | `src/engine/d3d/drawlightmaps.cpp`, `#ifndef BLOOD2` | `D3D.REN` 0x100378d0, 0x1003c3f0 |
 | `d3d_DrawGouraudPoly` calls the function `d3d_LightGouraudPoly` of `d3d/drawgouraud_new.cpp` | `src/engine/d3d/drawgouraud.cpp`, `#ifdef BLOOD2` | `D3D.REN` 0x10009000 |
 | Blood II's names (`LAUNCH_*`) and Blood II's forms of the launch functions, with `FindCdRomDrive` | `src/engine/launch/launch.h`, `cdcheck.cpp`, `launch.cpp`, `RezFind.cpp`, `#ifdef BLOOD2` and `#line` | All 28 functions of `LAUNCH.DLL` |
@@ -91,17 +96,27 @@ shogosrc 9562dce has the `0.001f` of `MoveObject`: the `BLOOD2` define
 of the `gethostbyname` message: the `BLOOD2` define `TCP_GHBN_NL` is
 gone (2026-12-21, the synchronization to 25dcd08).
 
-The tie counts of `de_objects_b2.h` and `impl_common_b2.h` came from
-shogosrc's files of 2026-12-20, those of `collision_b2.h`,
-`s_client_b2.h` from 25dcd08, those of `serverde_impl_b2.h`,
-`shellnet_b2.h`, `ftserv_b2.h`, `s_net_b2.h` and of the declarations
-before `cis_Backup` from 619bae6. If shogosrc changes a host file or a
-shared header, do the test again (`progress/COMPILERS.md`, "Ties"). An
-`/FI` header with no declarations also moves the count by one: a count
-found without `/FI` is one more than the count of a new header. After
-the synchronization to 619bae6, `MatMul` (Client 0x41d2d0) is still
-near with `de_objects_b2.h`, and `ic_UncompressSuperRotation` (server
-0x10010095) is identical with `impl_common_b2.h`.
+The tie counts of `de_objects_b2.h` came from shogosrc's files of
+2026-12-20, those of `collision_b2.h` from 25dcd08, those of
+`shellnet_b2.h`, `ftserv_b2.h` and `s_net_b2.h` from 619bae6, and
+those of `s_client_b2.h`, `serverde_impl_b2.h`, `impl_common_b2.h`,
+`lmessage_b2.h`, `packet_b2.h`, `de_mainworld_b2.h` and of the
+declarations in `clientde_impl.cpp` and `impl_common.cpp` from
+b6bb2d1. If shogosrc changes a host file or a shared header, do the
+test again (`progress/COMPILERS.md`, "Ties"). An `/FI` header with no
+declarations also moves the count by one: a count found without `/FI`
+is one more than the count of a new header. The names of the
+declarations are also part of the tie: the second block of
+`impl_common.cpp` repeats the names of the first block
+(`blood2src_mid0` ...), because only this form was tested. After the
+synchronization to b6bb2d1, `MatMul` (Client 0x41d2d0) is still near
+with `de_objects_b2.h`.
+
+To find a count, compile the one file again with each count and
+compare its functions with `ext/tools/fndiff.py`. Compare each
+function that the scoreboard gives as identical in the object, not
+only the lost ones. Run one compile at a time: two compiles in one
+Wine prefix use the same temporary files.
 
 The link lines of `Client.dsp` and `Server.dsp` name the libraries in
 the order of the retail images (as shogosrc 619bae6 does for Shogo).

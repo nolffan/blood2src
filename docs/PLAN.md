@@ -308,6 +308,15 @@ the RezMgr and Lith code of `SERVER.DLL` (100 functions), and 28 rows of
 `CLIENT.EXE` from the locale tables of the C runtime are not functions
 (`progress/CLIENT-screen-exclude.csv`).
 
+Synchronized (2026-12-21) with shogosrc b6bb2d1: `CLIENT.EXE` 1,892
+identical (59.9% of bytes), `SERVER.DLL` 1,345 (71.0%). The other
+binaries do not change. The new inline `CPacket::GetMsg` of `packet.h`
+moved 16 ties: 15 are identical again (new counts, and the new tie
+headers `lmessage_b2.h`, `packet_b2.h`, `de_mainworld_b2.h`). One is
+lost: `w_TransformWorldModel` (`SERVER.DLL` 0x10007b5d), for 15 new
+functions (`docs/ENGINE.md`, "The synchronizations"). shogosrc's new
+`ci_CreateColor` is good for Blood II: its `BLOOD2` block is removed.
+
 `build/all.sh` ships our `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`,
 `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL` and `LAUNCH.DLL`. No engine binary
 is INTERIM. `make test` passes with them (both games reach a level,

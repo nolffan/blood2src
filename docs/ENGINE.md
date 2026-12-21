@@ -703,19 +703,22 @@ in headers that our projects give with `/FI`
 | `impl_common.cpp` | `ic_ReadCompPos` has no test of the world (`if (!pWorld)`). With shogosrc's `DLERP` form (shogosrc 1c5c483, after the import), it is identical in both binaries. | Source |
 | `tcpdriver.cpp` | The message "gethostbyname() returned NULL in tcp_BuildSockaddrFromString" ends in a newline. shogosrc has the same form since 25dcd08: no `BLOOD2` block now. | Source |
 | `ftserv.cpp` | `fts_ProcessPacket` (`CLIENT.EXE` 0x423c50) has the older form: the `CTS_DATARECEIVED` arm returns `TRUE` after its test, and `return FALSE` is after the chain. shogosrc a2843da writes one if/else chain in which each arm returns (for Shogo's `server.dll`). Blood II's `SERVER.DLL` copy (0x1000b2f2) is identical with shogosrc's form. Thus `BLOOD2` and `LT_CLIENT_BUILD`. | Source |
-| `de_mainworld.cpp` | In `SERVER.DLL`, `w_TransformWorldModel` (0x10007b5d) has no parentheses around `m_Dist` in `planePt`. shogosrc 398c6e3 adds them (Shogo's x87 order). Blood II's `CLIENT.EXE` copy keeps shogosrc's form. Thus `BLOOD2` and `LT_SERVER_BUILD`. | Source |
-| `shared/s_client_b2.h` | 6 declarations before the includes, Client build only: `sm_TellClientToPreloadStuff` (Client 0x445df0) and the out-of-line `GetSpaceLeft` (Client 0x446210). | Tie |
-| `shared/serverde_impl_b2.h` | 8 declarations before the includes, server build only (2 before the synchronization to 619bae6): `si_AnyPointBehind` (server 0x1002379f) and `si_AnyPointInFront` (server 0x10023756). | Tie |
+| `de_mainworld.cpp` | In `SERVER.DLL`, `w_TransformWorldModel` (0x10007b5d) has no parentheses around `m_Dist` in `planePt`. shogosrc 398c6e3 adds them (Shogo's x87 order). Blood II's `CLIENT.EXE` copy keeps shogosrc's form. Thus `BLOOD2` and `LT_SERVER_BUILD`. Since shogosrc b6bb2d1 (`GetMsg` of `packet.h`) the server copy is near with each form. | Source |
+| `shared/s_client_b2.h` | 2 declarations before the includes, Client build only (6 before the synchronization to b6bb2d1): `sm_TellClientToPreloadStuff` (Client 0x445df0) and the out-of-line `GetSpaceLeft` (Client 0x446210). | Tie |
+| `shared/serverde_impl_b2.h` | 4 declarations before the includes, server build only (2 before the synchronization to 619bae6, 8 before b6bb2d1): `si_AnyPointBehind` (server 0x1002379f) and `si_AnyPointInFront` (server 0x10023756). | Tie |
+| `shared/lmessage_b2.h` | 12 declarations before the includes in the Client build, 10 in the server build (since b6bb2d1): `LMessageImpl::ReadRawFL`, `ReadObjectFL`, `ReadCompVectorFL`, `ReadCompRotationFL` (Client 0x433d90, 0x433dd0, 0x433fb0, 0x434260), `lmsg_AfterRead` (server 0x10012a8e). | Tie |
+| `shared/packet_b2.h` | 10 declarations before the includes, Client build only (since b6bb2d1): `CPacket::AddPacket` (Client 0x442950). | Tie |
+| `shared/de_mainworld_b2.h` | 14 declarations before the includes, server build only (since b6bb2d1): `w_InitLightTable` (server 0x1000723c), `w_InitLightGrid` (server 0x10007152). | Tie |
 | `shared/shellnet_b2.h` | 9 declarations before the includes, Client build only: `OnMessageGroupPacket` (Client 0x459440). | Tie |
 | `shared/ftserv_b2.h` | 8 declarations before the includes, server build only: `fts_ProcessPacket` (server 0x1000b2f2). | Tie |
 | `shared/s_net_b2.h` | 10 declarations before the includes, server build only: `OnSoundUpdatePacket` (server 0x1001e98d). | Tie |
-| `clientde_impl.cpp` | 5 unused declarations before `cis_Backup` (Client 0x40de60). A count before the includes cannot keep `cis_Backup` and `ci_SetListener` (0x4086f0) identical together. | Tie |
-| `clientde_impl.cpp` | `ci_CreateColor` has the form before shogosrc 24d83a2 (one expression, no `SETRGB`). Only with it is `ci_DrawSurfaceSolidColor` (Client 0x40bfe0) identical. | Source |
+| `clientde_impl.cpp` | 2 unused declarations before `cis_Backup` (Client 0x40de60; 5 before the synchronization to b6bb2d1). A count before the includes cannot keep `cis_Backup` and `ci_SetListener` (0x4086f0) identical together. | Tie |
+| `clientde_impl.cpp` | `ci_CreateColor` had the form before shogosrc 24d83a2 (one expression, no `SETRGB`): only with it was `ci_DrawSurfaceSolidColor` (Client 0x40bfe0) identical. shogosrc f61aecf (the three ftol results in an array) also gives it: no `BLOOD2` block since b6bb2d1. | Source |
 | `soundmgr.cpp` | `CSoundMgr::SetListener` (Client 0x463150) gets the up vector with `VEC_CROSS`. shogosrc d5336bd writes the cross product in parts (Shogo's x87 order). | Source |
 | `c_util.cpp` | `cm_TagUsedTextures` (Client 0x402190) uses the unsigned `i` for the loop of the global pans: the compare is `jb`, not `jl`. | Source |
 | `lithshared/DSndMgr/dsndmgr.cpp` | `__FILE__` is `C:\proj\DSndMgr\DSNDMGR.CPP`, not `D:\...`. `build/build.mk` gives `BLOOD2` to this library through the `CL` environment variable. | Source |
 | `shared/de_objects_b2.h` | 18 declarations before the includes: `MatMul` (Client 0x41d2d0). | Tie |
-| `shared/impl_common_b2.h` | 11 declarations before the includes, server build only: `ic_UncompressSuperRotation` (server 0x10010095). | Tie |
+| `shared/impl_common_b2.h` | Before the includes: 12 declarations in the Client build, 4 in the server build (11, server only, before the synchronization to b6bb2d1). In `impl_common.cpp` (server build only): 2 declarations before `ic_UncompressSuperRotation` and 4 before `ic_GetFileList`. `quat_ConvertFromMatrix` (Client 0x429970, server 0x1000f670), `ci_EulerRotateX` (Client 0x429ad0), `PhysicsLT::GetStandingOn` (server 0x1000ee88), `gr_GetPerpendicularVector` (server 0x1000efec), `ic_UncompressSuperRotation` (server 0x10010095), `ic_GetFileList` (server 0x100108d9). | Tie |
 | `launch/launch.h`, `RezFind.cpp`, `cdcheck.cpp` | `LAUNCH.DLL` has Blood II's names: `blood2.rez`, `blood2`, `%c:\data\blood2.rez`, `%c:\GAME\BLOOD2.EXE`, the title `Blood2`, the registry key `Blood2` (the `LAUNCH_*` names of `launch.h`). | Source |
 | `launch/cdcheck.cpp` | `FindCd` gives `chCdRom != 0`. `ExistFile` keeps the result of `OpenFile` in a local. `FindCdRomDrive` is Blood II-only ("`LAUNCH.DLL`", below). `FindCdRom` looks at the drives with a `while` loop, and has a file buffer in each block. | Source |
 | `launch/launch.cpp` | Blood II's `GetLithTechCommandLine` is an older form: no `CheckCd`, the rez files are not inside the tests, `nCount` for `nArgs`. `ReadSettings` keeps the "Save Commands" flag in a local. | Source |
@@ -769,6 +772,7 @@ The engine follows shogosrc. One synchronization applies shogosrc's
 | 2026-12-21 | 8c4df4e, then dced115 | 49 + 7 files. No file added, removed or renamed. Two conflicts with Blood II blocks (`impl_common.cpp`, `moveobject.cpp`): shogosrc now has those forms itself. |
 | 2026-12-21 | 25dcd08 | 40 files. No file added, removed or renamed. One conflict with a Blood II block (`tcpdriver.cpp`): shogosrc now has that form itself. The `#line` numbers of `soundinstance.cpp` changed (shogosrc removed two comment lines above the block). |
 | 2026-12-21 | 619bae6 | 15 files. No file added, removed or renamed. No conflict with a Blood II block. |
+| 2026-12-21 | b6bb2d1 | 20 files. No file added, removed or renamed. Two conflicts: the comment of `ic_ReadCompPos` (`impl_common.cpp`), and `ci_CreateColor` (`clientde_impl.cpp`): shogosrc's new form is good for Blood II, the `BLOOD2` block is removed. shogosrc moved the lines above three `BLOOD2` blocks: their `#line` numbers changed. |
 
 The scores after the synchronization to dced115 (2026-12-21), with the
 changes of "Tested at the synchronization to dced115" (below):
@@ -886,6 +890,74 @@ are `ci_FitPolyGrid` (Client 0x40a8e0), `CClientShell::CreateServerMgr`
 (0x410780), `CMoArray<LTRecord>::Init` (0x411900),
 `CPacketRef::operator=` (0x45cd70), `CompareSoundInstances` (0x462a70),
 and `cm_TagUsedTextures` (0x402190, with its `BLOOD2` block).
+
+The scores after the synchronization to b6bb2d1 (2026-12-21), with the
+changes of "Tested at the synchronization to b6bb2d1" (below):
+
+| Binary | Identical | Near | Unwritten | Unplaced | Identical bytes |
+|---|--:|--:|--:|--:|--:|
+| `CLIENT.EXE` | 1,892 (was 1,881) | 275 | 16 (was 17) | 11 | 59.9% (was 58.1%) |
+| `SERVER.DLL` | 1,345 (was 1,342) | 127 | 6 | 9 | 71.0% (was 70.5%) |
+| `D3D.REN` | 246 | 71 | 41 | 13 | 29.7% |
+| `SOFT.REN` | 223 | 62 | 18 | 6 | 22.9% |
+| `SOFTSND.DLL` | 42 | 21 | 0 | 11 | 23.6% |
+| `IMA.DLL` | 69 | 4 | 0 | 0 | 86.3% |
+| `LAUNCH.DLL` | 28 | 0 | 0 | 0 | 100% |
+
+The plain synchronization gave 13 functions and lost 16. All 16 are
+ties of the declaration count. The probable cause is the new inline
+`CPacket::GetMsg` of `packet.h`: without it, `w_TransformWorldModel`
+is identical again (a test). 15 of the 16 are identical again:
+
+| Function | Correction |
+|---|---|
+| `cis_Backup` (Client 0x40de60) | 2 declarations before `cis_Backup`, not 5 (1, 2, 9 and 10 work) |
+| `sm_TellClientToPreloadStuff` (Client 0x445df0) | `shared/s_client_b2.h`, 2 declarations, not 6 (0 to 4 and 15 to 20 work) |
+| `si_AnyPointBehind`, `si_AnyPointInFront` (server 0x1002379f, 0x10023756) | `shared/serverde_impl_b2.h`, 4 declarations, not 8 (only 4 and 5 work) |
+| `quat_ConvertFromMatrix`, `ci_EulerRotateX` (Client 0x429970, 0x429ad0) | `shared/impl_common_b2.h`, now also in `Client.dsp`: 12 declarations (12 and 13 work) |
+| `PhysicsLT::GetStandingOn`, `gr_GetPerpendicularVector`, `ic_UncompressSuperRotation` (server 0x1000ee88, 0x1000efec, 0x10010095) | `shared/impl_common_b2.h`: 4 declarations, not 11, and 2 declarations before `ic_UncompressSuperRotation` in `impl_common.cpp`. No count before the includes alone gives all three. |
+| `LMessageImpl::ReadRawFL`, `ReadObjectFL`, `ReadCompVectorFL`, `ReadCompRotationFL` (Client 0x433d90, 0x433dd0, 0x433fb0, 0x434260) | `shared/lmessage_b2.h` (new), 12 declarations in the Client build |
+| `lmsg_AfterRead` (server 0x10012a8e) | `shared/lmessage_b2.h`, 10 declarations in the server build (6 to 13 work) |
+| `CPacket::AddPacket` (Client 0x442950) | `shared/packet_b2.h` (new), 10 declarations (7 to 14 work) |
+
+The one loss is `w_TransformWorldModel` (server 0x10007b5d, 338
+bytes): 2 bytes longer, the address of the plane in the last dot
+product is computed in another way. No count of 0 to 24, 32, 40, 48,
+64, 96 or 128 before the includes, no count of 1 to 16 before the
+function, shogosrc's parentheses around `m_Dist`, and three other
+forms of the last statement (the operands of `VEC_DOT` in the other
+order, a `DPlane` pointer, the dot product written out) correct it.
+The pointer form is the nearest (338 bytes, 9 instructions different).
+`GetMsg` gives `CLTClient::StartHMessageWrite` and
+`CLTServer::StartHMessageWrite` (Client 0x406570, 0x44f2e0), thus it
+stays.
+
+Three more functions became identical with the new counts:
+`ic_GetFileList` (server 0x100108d9; 4 declarations before it in
+`impl_common.cpp`), and `w_InitLightTable` and `w_InitLightGrid`
+(server 0x1000723c, 0x10007152; `shared/de_mainworld_b2.h`, new, 14
+declarations: 11 to 24 and 48 work). `LMessageImpl::ReadByteFL`
+(Client 0x433940) was identical after the plain synchronization, but
+not with 12 declarations in `lmessage.cpp`. No count makes all seven
+functions of the table above and `ReadByteFL` identical.
+
+Without `lmessage_b2.h`, the scoreboard paired the two 63-byte
+functions `ReadCompVectorFL` and `ReadCompRotationFL` the wrong way
+round: with the other tie, each one has the bytes of the other. The
+vtable check of `LMessageImpl` then failed (2 slots). With
+`lmessage_b2.h` the pairs are correct again.
+
+The gains of this synchronization (15): `CLTClient::StartHMessageWrite`
+(Client 0x406570), `clienthack_InheritModel` (0x4116e0),
+`sm_RestoreNextObject` (Client 0x426d60, server 0x1000dedc),
+`ic_UncompressRotation` (Client 0x42b1e0, 1,642 bytes),
+`OnMessagePacket` of `s_net.cpp` (Client 0x44bf40),
+`CLTServer::StartHMessageWrite` (Client 0x44f2e0), `LoadModel`
+(0x458b10), `UnpackObjectChange` (0x459a40), `ReadPlaySound`
+(0x45a900), `ReadNewSoundInfo` (0x45ae20), `OnMessagePacket` of
+`shellnet.cpp` (0x45b780), `w_InitLightGrid` (server 0x10007152),
+`w_InitLightTable` (server 0x1000723c) and `ic_GetFileList` (server
+0x100108d9).
 
 ### Open work after the import
 
@@ -1138,6 +1210,118 @@ To tell shogosrc:
   rows above can be in Shogo's function list too.
 * Blood II's `SERVER.DLL` agrees with `StdLith libcmt Lith RezMgr`.
   Blood II's `CLIENT.EXE` has the runtime after Lith.
+
+#### Tested at the synchronization to b6bb2d1
+
+These shogosrc changes came after 619bae6 (the work of cs-near-7,
+srv-near-4 and srv-near-5). Each one was tested on Blood
+II's binaries at the synchronization to b6bb2d1 (2026-12-21):
+
+* df84cf2 and 32a87a6, `OnMessagePacket` with NOLF's
+  `ReadByteFromEnd` form: identical in Blood II, both copies of
+  `CLIENT.EXE` (`shellnet.cpp` 0x45b780, `s_net.cpp` 0x44bf40).
+* f61aecf, `ci_CreateColor` with the three ftol results in an array:
+  `ci_DrawSurfaceSolidColor` (Client 0x40bfe0) stays identical with
+  it. The `BLOOD2` block with the form before 24d83a2 is removed.
+  `ci_CreateColor` itself (0x40b9b0) stays near: 6 instructions, the
+  shift is on `esi` in retail and on `eax` in ours.
+* f06ddb9 and d7a421a, `LoadModel` with the first insert written out,
+  and `clienthack_InheritModel`: identical in Blood II (0x458b10,
+  0x4116e0).
+* acd50f2, `w_DoLightLookup` with the cell indexes in an array: near
+  in both binaries (Client 0x405650: 1,288 bytes against 1,276; server
+  0x1002121d: 919 against 906).
+* `w_InitLightTable` of `SERVER.DLL` (0x1000723c), near at 619bae6 (the
+  multiplies of the sizes in other registers): identical with 11 to 24
+  or 48 declarations before the includes of `de_mainworld.cpp`
+  (`shared/de_mainworld_b2.h`). Thus it was a tie.
+* 6ca25fa, `sav_RestoreObjects`: near in both Blood II binaries.
+  Server (0x1000d4b2): 1,000 bytes against 1,001, one block (retail
+  loads the first object into a register before the push). Client
+  (0x426080): 1,144 bytes against 1,153.
+* dc44511, `sm_RestoreNextObject`: identical in both Blood II binaries
+  (Client 0x426d60, server 0x1000dedc).
+* 57b322f, `CollideBoxWithTree` with the `vPush` local: near in both
+  Blood II binaries (server 0x10002ee8: 1,155 bytes against 1,161;
+  Client 0x413c00: 2,263 against 2,296).
+* 6af73eb, `StairStep` with `VEC_DOT` of the plane normal in place of
+  `DIST_TO_PLANE`: near in both (Client 0x414780, server 0x100037b0).
+  `DoInterObjectCollisionResponse` (server 0x10003c19) stays near (6
+  instructions, the x87 operand order); `DoesSegmentIntersectBSP` and
+  `DoesBoxIntersectBSP` stay identical in both binaries with
+  `collision_b2.h`.
+* 567ef0d and 29a4747, `UnpackObjectChange`, `ReadPlaySound`,
+  `ReadNewSoundInfo`: identical in Blood II (0x459a40, 0x45a900,
+  0x45ae20).
+* 001f9d4 and c2b92f6, `StartHMessageWrite` with the inline
+  `CPacket::GetMsg`: identical in Blood II (`CLTClient` 0x406570,
+  `CLTServer` 0x44f2e0). The new inline function of `packet.h` moved
+  16 ties ("The synchronizations", above).
+* 4f3406d, `ic_ReadCompPos` with the three values in an array: stays
+  identical in both binaries (Client 0x42a6c0, server 0x1000fea7).
+* c842134, `ic_GetFileList` with NOLF's `nType`: identical in
+  `SERVER.DLL` (0x100108d9) with 4 declarations before it. Near in
+  `CLIENT.EXE` (0x42c0d0).
+* 7baffb7, `sm_SetObjectSpecialEffectMessage`: near in both Blood II
+  binaries (Client 0x44ce50, server 0x1001f79d).
+* 9073be2, 608fa9b, edbe740, 0154692, d21eda0 (`RelightWorld`,
+  `OnLightGridPacket`, `CSoundMgr::Update`, `cf_CopyText`,
+  `sm_SaveObjectData`): near in `CLIENT.EXE` (0x45c0d0, 0x45be40,
+  0x4621a0, 0x467630, 0x425a20). `sm_SaveObjectData` stays identical
+  in `SERVER.DLL` (0x1000ced6).
+* The NEAR notes and comments of the other commits change no code.
+* Our `BLOOD2` forms, tested again with shogosrc's forms in their
+  place: `CSoundMgr::SetListener` (Client 0x463150),
+  `cm_TagUsedTextures` (0x402190), `fts_ProcessPacket` (Client
+  0x423c50) are near with shogosrc's forms. The `BLOOD2` blocks stay.
+  `w_TransformWorldModel` (server 0x10007b5d) is near with both forms
+  ("The synchronizations", above). The `BLOOD2` block stays, because
+  it was the form that was identical.
+* The tie headers: `collision_b2.h`, `de_objects_b2.h`,
+  `shellnet_b2.h`, `ftserv_b2.h` and `s_net_b2.h` keep their counts.
+  The counts of `s_client_b2.h`, `serverde_impl_b2.h`,
+  `impl_common_b2.h` and of the declarations before `cis_Backup`
+  changed; `lmessage_b2.h`, `packet_b2.h` and `de_mainworld_b2.h` are
+  new.
+
+Found at this synchronization:
+
+* The names of the unused declarations are part of the tie. In
+  `impl_common.cpp`, 4 declarations before `ic_GetFileList` with the
+  names `blood2src_mid0` to `blood2src_mid3` (the names of the block
+  before `ic_UncompressSuperRotation`, repeated) make it identical; 4
+  declarations with the names `blood2src_mid2` to `blood2src_mid5` do
+  not.
+* `lmessage.cpp` has two 63-byte functions, `ReadCompVectorFL` and
+  `ReadCompRotationFL`, that are the same except for the function that
+  they call. When the tie gives each one the bytes of the other, the
+  scoreboard pairs them the wrong way round, and the vtable check
+  fails. The scoreboard can look at the call target before it pairs
+  two functions of the same size (`ext/tools/progress.py`).
+* Two compiles in one Wine prefix at the same time can fail with
+  "Cannot open compiler intermediate file" or C1001: they use the same
+  temporary files.
+
+To tell shogosrc:
+
+* The inline `CPacket::GetMsg` of `packet.h` moved 16 ties of Blood II
+  (`CLIENT.EXE` and `SERVER.DLL`). Blood II now has tie headers for
+  `lmessage.cpp`, `packet.cpp` and `de_mainworld.cpp` too. It can be
+  useful to look at Shogo's functions of these files again.
+* `w_TransformWorldModel` (Blood II `SERVER.DLL` 0x10007b5d) is near
+  since `GetMsg`, with and without the parentheses around `m_Dist`.
+  A `DPlane` pointer for the last dot product gives 338 bytes (the
+  retail size) with 9 instructions different.
+* `OnMessagePacket` (both copies), `LoadModel`,
+  `clienthack_InheritModel`, `sm_RestoreNextObject` (both binaries),
+  `UnpackObjectChange`, `ReadPlaySound`, `ReadNewSoundInfo`,
+  `StartHMessageWrite` (both classes), `ic_ReadCompPos` and
+  `ic_GetFileList` (server) are identical in Blood II too.
+* shogosrc's `ci_CreateColor` also gives Blood II's
+  `ci_DrawSurfaceSolidColor`. Blood II has no `BLOOD2` block for it
+  now.
+* `w_InitLightTable` (server) is a tie in Blood II: a declaration count
+  makes it identical.
 
 ### `LAUNCH.DLL`
 
