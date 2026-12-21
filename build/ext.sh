@@ -12,6 +12,10 @@
 #                         shogosrc) on FFmpeg's Smacker demuxer and decoders
 #                         (ext/ffmpeg, static, only what Smacker needs), in
 #                         place of RAD's Smacker (M-13)
+#   out/ext/dslite.dll    our forwarder of DirectSoundCreate to dsound.dll
+#                         (src/modern/dslite/, from shogosrc), which
+#                         Microsoft's Interactive Music Architecture needs
+#                         on Windows NT and later and under Wine (M-15)
 #
 # This is shogosrc's build/ext.sh (the same engine, the same middleware),
 # which is the reference projects' (avp2src, tron20src) with Smacker in
@@ -147,4 +151,17 @@ else
         -lwinmm -lbcrypt
     rm -f "$OUT/smackw32.lib" "$OUT/smackw32.pdb"
     stamp smackw32 ext/ffmpeg build/ext.sh "$S/m13_smackw32.c" "$S/m13_smackw32.def"
+fi
+
+# --- the IMA runtime's dslite.dll -> out/ext/dslite.dll ----------------------
+# One forwarded export and no C runtime (src/modern/dslite/, M-15).
+D=src/modern/dslite
+if fresh dslite build/ext.sh "$D/m15_dslite.c" "$D/m15_dslite.def"; then
+    echo "== dslite.dll: up to date ($OUT/dslite.dll)"
+else
+    echo "== dslite.dll: $D/ -> $OUT/dslite.dll"
+    zig cc -target $TARGET -O2 -s -shared -nostdlib -Wl,--entry=DllMainCRTStartup \
+        -o "$OUT/dslite.dll" "$D/m15_dslite.c" "$D/m15_dslite.def"
+    rm -f "$OUT/dslite.lib" "$OUT/dslite.pdb"
+    stamp dslite build/ext.sh "$D/m15_dslite.c" "$D/m15_dslite.def"
 fi

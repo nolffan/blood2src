@@ -44,7 +44,9 @@
 #                 Architecture runtime from the retail game; build/ext.sh
 #                 (step 0) builds the open replacements of the others
 #                 (OpenMiles for Miles, our Smacker player on FFmpeg:
-#                 out/ext/), and `retailextract.py openruntime` installs
+#                 out/ext/) and dslite.dll, without which the IMA runtime
+#                 is silent on Windows NT and Wine (M-15), and
+#                 `retailextract.py openruntime` installs
 #                 them (EXT in MANIFEST.txt). It also puts the three movies
 #                 (MOVIES/*.SMK) in the game directory, where the game
 #                 finds them without the CD (docs/MODERN.md, M-13, M-14).
@@ -147,7 +149,7 @@ MODERN=
 case " ${BLOOD2SRC_CFLAGS:-} " in *"/D BLOOD2SRC_MODERN"*) MODERN=1 ;; esac
 
 if [ -n "$MODERN" ]; then
-    step "0. open middleware: build/ext.sh (OpenMiles, FFmpeg, our Smacker player)"
+    step "0. open middleware: build/ext.sh (OpenMiles, FFmpeg, our Smacker player, dslite.dll)"
     bash build/ext.sh
 fi
 
@@ -176,7 +178,7 @@ else
     fi
 fi
 if [ -n "$MODERN" ]; then
-    step "2. open runtime: OpenMiles and our Smacker player (build/ext.sh); the IMA runtime${NODISCS:+ (NODISCS=1: only its MANIFEST.txt rows)}; the movies"
+    step "2. open runtime: OpenMiles, our Smacker player and dslite.dll (build/ext.sh); the IMA runtime${NODISCS:+ (NODISCS=1: only its MANIFEST.txt rows)}; the movies"
     # what an earlier build took from the retail game: Miles (its 16-bit
     # parts and its 3D providers too) and Smacker go; the MANIFEST.txt rows
     # of the retail runtime and the movies are written again below

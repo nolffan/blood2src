@@ -37,7 +37,9 @@ THIRD_PARTY_NAMES = THIRD_PARTY_SMACKER | THIRD_PARTY_MILES | THIRD_PARTY_IMA
 # (OPEN_RUNTIME, build/ext.sh) take the place of Miles and Smacker. It takes
 # no 16-bit Miles (MSS16.DLL, MSSB16.TSK, for Windows 9x only) and no Miles
 # 3D provider (*.M3D): OpenMiles has its own (docs/MODERN.md, M-13, M-14,
-# M-X1). THIRD_PARTY_LEGACY: the retail files that only the legacy build
+# M-X1). The IMA runtime gets our dslite.dll (OPEN_RUNTIME, M-15), without
+# which it is silent on Windows NT and later and under Wine.
+# THIRD_PARTY_LEGACY: the retail files that only the legacy build
 # takes (build/mkinstall.py: the block "legacy" of docs/INSTALL.md).
 THIRD_PARTY_LEGACY = THIRD_PARTY_SMACKER | THIRD_PARTY_MILES
 import os as _os
@@ -72,6 +74,7 @@ REFERENCE_GAME = [("CSHELL.dll", "CShell.dll", "BLOOD2P2.REZ"),
 OPEN_RUNTIME = [
     ("smackw32.dll", "src/modern/smackw32 + ext/ffmpeg: our Smacker player"),
     ("mss32.dll", "ext/openmiles: OpenMiles (Miles 5.0f exports)"),
+    ("dslite.dll", "src/modern/dslite: DirectSoundCreate for the IMA runtime (M-15)"),
 ]
 
 # The movies, which the modern build puts in the game directory (from a
