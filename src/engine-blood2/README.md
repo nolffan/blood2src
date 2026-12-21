@@ -93,7 +93,6 @@ changes a host file or a shared header, do the test again
 `ic_UncompressSuperRotation` (server 0x10010095) is identical with
 `impl_common_b2.h`.
 
-The build does not see a header of `shared/` as a dependency of the
-file that gets it with `/FI`. After a change to the header, delete the
-objects of that file (in `projects/<Project>/Release/` and in
-`out/release-tree/`), then build.
+A header of `shared/` is a dependency of the file that gets it with
+`/FI` (`ext/tools/mkdeps.py`). After a change to the header, the build
+compiles that file again.

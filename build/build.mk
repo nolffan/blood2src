@@ -7,8 +7,9 @@
 # gives it, one source per compile, every library and link. `make -j` then
 # runs the compiles of every binary at once, and a rebuild redoes only what
 # changed: an object is rebuilt when its source, a header it includes
-# (ext/tools/mkdeps.py finds them), or its command line changes (the line
-# is kept in <object>.cmd), a binary when any of its inputs does.
+# (ext/tools/mkdeps.py finds them, also a header that the compile gives
+# with /FI), or its command line changes (the line is kept in
+# <object>.cmd), a binary when any of its inputs does.
 #
 # The release has no workspace, only its four projects. build/Blood2.dsw
 # and build/Blood2Nm.dsw are ours: the same four project files, built in

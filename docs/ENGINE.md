@@ -992,9 +992,9 @@ new game from the menu: the first level of Blood II draws.
 
 Found at this synchronization:
 
-* The build does not compile a file again when only its `/FI` header
-  changes: `build/build.mk` does not see the header as a dependency.
-  Delete the objects of the file before the build.
+* The build did not compile a file again when only its `/FI` header
+  changed: `ext/tools/mkdeps.py` did not see the header as a
+  dependency. Corrected after this synchronization (tools 647c777).
 
 To tell shogosrc:
 
