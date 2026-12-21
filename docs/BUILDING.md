@@ -1,14 +1,17 @@
 # Building
 
-This file tells what the build needs and what `make retail` does.
+This file tells what the build needs, what `make` does, and how to play
+what it builds.
 
 ## What you need
 
 * **Linux with Docker.** Each step runs in a container (`docker/Dockerfile`).
   The host needs nothing else.
 * **The submodules**: `git submodule update --init`.
-  * `ext/toolchains/`, the compilers (`progress/COMPILERS.md` tells which).
-  * `ext/tools/`, the reconstruction tools.
+  * `ext/toolchains/`, the compilers (`progress/COMPILERS.md` tells which;
+    `make check-toolchain` tells you if one is missing).
+  * `ext/tools/`, the build's helpers, the reconstruction tools and their
+    guides.
 * **Your own images of the two discs.** This repository does not supply
   them. Put them in `isos/` at the root of the checkout, or set
   `BLOOD2SRC_ISOS=<directory>` (make mounts that directory read-only in
@@ -43,7 +46,11 @@ This file tells what the build needs and what `make retail` does.
   `.zip` files in `isos/` (none if they are hard links), 0.6 GB for the
   installed game in `out/retail/`, and the Wine prefix.
 
-## `make retail`
+## What `make` does
+
+`make` runs `make retail` first, then `build/all.sh` in the container.
+
+### The retail game: `make retail`
 
 `make retail` installs the retail game into `out/retail/blood2-nm-eu/`. It
 does this one time; later runs only check the files.
@@ -57,8 +64,6 @@ gives them, and checks the size and SHA-256 of each file.
 `build/retail-files.txt` holds no game data. `make retail-list`
 (`build/discs.py scan`) writes it again from the discs: it reads the ISO
 9660 file system of each disc.
-
-### What the setups install
 
 Both setups are InstallShield 5 scripts that copy whole folders of the
 disc into the install directory.
@@ -75,32 +80,126 @@ registry (`WorkingDirectory` and `Nightmares` under
 
 The install has 272 files, 627 MB.
 
-## `make`
+### The game: `build/all.sh`
 
-`make` builds the game from `src/` (`build/all.sh`, `build/build.mk`):
-both games' `CShell.dll`, `Object.lto`, `CRes.dll` and `SRes.dll`, into
-`src/Blood2/` (Blood II) and `src/Blood2Nm/` (The Nightmare Levels), and
-both dedicated servers, into `src/Blood2/Blood2Serv/Release/` and
-`ReleaseAddOn/`. It does not need the retail game.
+`build/all.sh` makes the game directory `out/blood2-legacy-release/`. The
+header of the script gives each step.
 
-The compilers run under Wine in the container. They are Visual C++ 5.0
-with Visual Studio 97 SP3 and its MFC (`msvc-5.00-7303`), the DirectX 6.0
-SDK (`dxsdk-6.0`) and the resource compiler of `msvc-6.00-9782`
-(`progress/COMPILERS.md`). `make check-toolchain` tells you if one is
-missing.
+| Step | What it does |
+|---|---|
+| 1. resources | the game's data from the retail game: the `.rez` archives, with each binary in them set to zeros, the music, the multiplayer characters and the settings files. No binary |
+| 2. third-party runtime | Smacker, Miles and the Interactive Music Architecture runtime, from the retail game: licensed middleware with no source |
+| 3. compile | each binary that has source, by `build/build.mk` (`build/compile.sh`): both games' `CShell.dll`, `Object.lto`, `CRes.dll` and `SRes.dll`, both dedicated servers, the launcher `BLOOD2.EXE`, `DE_MSG.DLL`, `AUTORUN.EXE`, and the engine (`CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`, `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`, `LAUNCH.DLL`) |
+| 4. assemble | the game DLLs of Blood II into `BLOOD2L.REZ`, and those of The Nightmare Levels into `BLOOD2NM2.REZ`: the last archive of the rez stack of each game, which the retail game does not ship. The other binaries go into the game directory |
+| 5. audit | each PE file in the game directory, with its origin (`MANIFEST.txt`). The build fails if a file is not accounted for, or if a retail archive still holds a binary |
+
+The compilers run under Wine in the container: Visual C++ 5.0 with
+Visual Studio 97 SP3 and its MFC (`msvc-5.00-7303`), Intel C/C++ 3.0 for
+`D3D.REN` and `SOFT.REN` (`icl-3.0`), the DirectX 6.0 SDK (`dxsdk-6.0`)
+and the resource compiler of `msvc-6.00-9782` (`progress/COMPILERS.md`).
+The art of the launcher comes from the retail `BLOOD2.EXE` in
+`out/reference/` at build time (`ext/tools/rsrc2rc.py`), and is not in
+git.
 
 The build compiles a copy of `src/` in `out/release-tree/`, without the
-`BLOOD2SRC_MODERN` and `BLOOD2SRC_DEBUG` blocks, and copies the outputs
-back. `make debug`, `make modern` and `make modern-debug` build in
-`out/build-<variant>/` and never change `src/`.
+`BLOOD2SRC_MODERN` and `BLOOD2SRC_DEBUG` blocks
+(`ext/tools/releasesrc.py`), and copies the outputs back. `make compile`
+only compiles and links (`TARGETS=<projects>`: some of them).
 
-## The scoreboard
+## Other targets
 
-`make reference` copies the scored binaries into `out/reference/`
-(`build/reference.sh`): the engine, the launcher, the dedicated servers
-and the autorun menu from the game directory, and the two sets of game
-DLLs out of `BLOOD2P2.REZ` (Blood II) and `BLOOD2NM.REZ` (The Nightmare
-Levels).
+```sh
+make test         # both games on their first level, and both dedicated
+                  #   servers hosting a level, under Xvfb (build/test.sh);
+                  #   GAME=<dir>: another game directory
+make compile      # only compile and link
+make retail       # install the retail game from your disc images (once), and check it
+make retail-list  # build/retail-files.txt again, from the disc images
+make reference    # the retail binaries and their function tables, in out/reference/
+make progress     # score the build against the retail binaries, function by
+                  #   function; fails if a function recorded as byte-identical
+                  #   in progress/identical.txt no longer is
+make progress-update   # record the score in progress/ (the table in
+                  #   progress/README.md), and the hashes that make
+                  #   progress-ci checks in progress/hashes/
+make progress-ci  # the check without the retail game, against progress/hashes/
+make check-toolchain   # check that ext/toolchains/ has the compilers
+make shell        # a shell in the build container, at /repo
+make image        # (re)build the docker image
+make clean        # remove out/ and each build output in the source tree
+make distclean    # clean, and remove the docker image
+```
 
-`make progress` scores our build against them (`progress/README.md`). It
-copies them into `out/reference/` the first time.
+`make progress` scores what the last `make` built (it compiles nothing).
+The first time, it copies the retail images that it compares against into
+`out/reference/`. `progress/README.md` describes the scoring.
+
+`make test` runs four tests, one after the other (`build/test.sh`):
+`build/playtest.sh` starts each game on its first level, and
+`build/servertest.sh` starts each dedicated server, which hosts a level.
+Each run writes its log and screenshots in `out/play/<name>/`.
+`build/playtest.sh` also takes an input script
+(`PLAYTEST_SCRIPT=build/playtest-newgame.txt`: a new game from the main
+menu); its header gives the commands.
+
+For the loop of reconstruction, one object at a time, `build/env.sh`
+gives `run_cl`, `run_link`, `run_lib` and `run_rc` (the tools and the
+environment of the build; `ext/tools/guides/`).
+
+## Variant builds: debug and modern
+
+`make` builds the legacy release game, the only build that `make
+progress` scores. `make debug` (`BLOOD2SRC_DEBUG`: symbols and logging),
+`make modern` (`BLOOD2SRC_MODERN`: the fixes and features of the modern
+build) and `make modern-debug` (both) build the same source with those
+defines into `out/blood2-debug/`, `out/blood2-modern/` and
+`out/blood2-modern-debug/`. Each is `build/variant.sh <variant>`: the
+source is copied into `out/build-<variant>/` and built there, and the
+same `build/all.sh` then makes the game directory. The outputs of the
+release build are never changed. The header of `build/variant.sh` gives
+the flags.
+
+Known problem (2026-12-21): `make debug` stops at the link of `D3D.REN`:
+`lmsurfaces.obj` (`src/engine-blood2/d3d/`) has an unresolved external,
+`sb_Allocate`. The release build links.
+
+There is no modern build yet: no code is in `BLOOD2SRC_MODERN` blocks, so
+`make modern` builds the legacy game with other flags.
+[`MODERN.md`](MODERN.md) gives what is planned, and
+[`RETAIL_BUGS.md`](RETAIL_BUGS.md) the retail bugs that the modern build
+is to fix.
+
+## Playing your build
+
+The game directory, `out/blood2-legacy-release/` (or a variant's), is a
+complete game. Our launcher, `BLOOD2.EXE`, is the retail one rebuilt: it
+asks for the disc of *The Nightmare Levels*, as retail does
+(`docs/PLAN.md`, "Open questions"). To start the engine as the launcher
+starts it, without the launcher, use this command in the game directory:
+
+```sh
+wine CLIENT.EXE -windowtitle "Blood2: The Chosen" -rez BLOOD2.REZ -rez SOUND.REZ \
+  -rez custom -rez BLOOD2P.REZ -rez BLOOD2P2.REZ -rez BLOOD2L.REZ
+```
+
+For *The Nightmare Levels*, use the title `"Blood2: Nightmares"` and add
+`-rez BLOOD2NM.REZ -rez BLOOD2NM2.REZ` at the end. `build/playtest.sh`
+starts the game in this way; its header gives the details.
+
+There are no archives and no install scripts yet (`docs/PLAN.md`,
+package 10). [`INSTALL.md`](INSTALL.md) tells what there is now.
+
+## Without the retail game: the CI build
+
+This does not exist yet. The build needs the retail game: `make`
+installs it first, and the launcher's art comes from the retail
+`BLOOD2.EXE`. There is no `NODISCS=1`, no `make ci` and no CI workflow.
+They are planned for the release package (`docs/PLAN.md`, package 10),
+as in the other projects: the retail art committed in `assets/art/`, a
+build without the retail game into `out/<name>-nodiscs/`, and a CI that
+builds the four variants and runs `make progress-ci`.
+
+What exists now: `make progress-ci` checks a build against the hashes
+that `make progress-update` records in `progress/hashes/`, without the
+retail binaries (`progress/README.md`, "The check without the retail
+game"). It needs a build that was made with the retail game.
