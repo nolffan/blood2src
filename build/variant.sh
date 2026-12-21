@@ -22,6 +22,12 @@
 #            scripts + /d BLOOD2SRC_MODERN.
 #   modern-debug   both.
 #
+# Each variant also sets LITHTECH_DEBUG / LITHTECH_MODERN with
+# BLOOD2SRC_DEBUG / BLOOD2SRC_MODERN. The engine source (src/engine,
+# src/lithshared, the engine parts of src/modern) comes from shogosrc,
+# and its shared files test only the LITHTECH_* names. Code that is
+# only in Blood II tests the BLOOD2SRC_* names.
+#
 # The flags reach every compile and link through build/env.sh's
 # BLOOD2SRC_CFLAGS / BLOOD2SRC_LDFLAGS / BLOOD2SRC_RCFLAGS, which are empty
 # for every release command -- and which build/env.sh refuses outside the
@@ -42,15 +48,15 @@ cd "$REPO"
 
 VARIANT="${1:-}"
 case "$VARIANT" in
-    debug)        CFLAGS="/Z7 /Oy- /D BLOOD2SRC_DEBUG"
+    debug)        CFLAGS="/Z7 /Oy- /D BLOOD2SRC_DEBUG /D LITHTECH_DEBUG"
                   LDFLAGS="/DEBUG /OPT:REF /INCREMENTAL:NO"
-                  RCFLAGS="/d BLOOD2SRC_DEBUG" ;;
-    modern)       CFLAGS="/D BLOOD2SRC_MODERN"
+                  RCFLAGS="/d BLOOD2SRC_DEBUG /d LITHTECH_DEBUG" ;;
+    modern)       CFLAGS="/D BLOOD2SRC_MODERN /D LITHTECH_MODERN"
                   LDFLAGS=""
-                  RCFLAGS="/d BLOOD2SRC_MODERN" ;;
-    modern-debug) CFLAGS="/Z7 /Oy- /D BLOOD2SRC_DEBUG /D BLOOD2SRC_MODERN"
+                  RCFLAGS="/d BLOOD2SRC_MODERN /d LITHTECH_MODERN" ;;
+    modern-debug) CFLAGS="/Z7 /Oy- /D BLOOD2SRC_DEBUG /D LITHTECH_DEBUG /D BLOOD2SRC_MODERN /D LITHTECH_MODERN"
                   LDFLAGS="/DEBUG /OPT:REF /INCREMENTAL:NO"
-                  RCFLAGS="/d BLOOD2SRC_DEBUG /d BLOOD2SRC_MODERN" ;;
+                  RCFLAGS="/d BLOOD2SRC_DEBUG /d LITHTECH_DEBUG /d BLOOD2SRC_MODERN /d LITHTECH_MODERN" ;;
     *) echo "usage: build/variant.sh debug|modern|modern-debug" >&2; exit 2 ;;
 esac
 
