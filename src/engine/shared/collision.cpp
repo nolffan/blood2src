@@ -170,7 +170,10 @@ float g_BoxPlaneSigns[6] = {1.0f, -1.0f, 1.0f, -1.0f, 1.0f, -1.0f};	// server 0x
 // Clips the polygon with the box (g_BoxPlanes). TRUE if some of it is
 // in the box. Client 0x4111f0, server 0x10001a2f.
 // NEAR: register and frame allocation (server same size, 24 blocks;
-// Client 740 against 701 bytes).
+// Client 740 against 701 bytes). Client retail has one "return FALSE"
+// epilogue that the two early returns jump to; ours has three. Tried: a
+// bRet local (no change), nested ifs with one return at the end (683
+// bytes, one epilogue, but the tests are inverted).
 int ClipPolyIntoBox(WorldPoly *pPoly)
 {
 	DVector newPoints[200];
@@ -560,6 +563,8 @@ static void StairStep(D_WORD iNode, CollideInfo *pInfo);
 // The physics of an object with FLAG_POINTCOLLIDE: a segment, not a box.
 // Client 0x4127e0, server 0x10002770.
 // NEAR: the x87 operand order in the clip of the move (4 to 7 blocks).
+// Retail sums the dot product y, x, z; ours z, y, x. Tried:
+// VEC_DOT(pRequest->m_OriginalPos, pPlane->m_Normal) (no change).
 static void DoPointCollision(CollideRequest *pRequest, CollideInfo *pInfo)
 {
 	LineQuery query;
@@ -624,7 +629,10 @@ static void DoPointCollision(CollideRequest *pRequest, CollideInfo *pInfo)
 
 // Client 0x4129b0, server 0x1000290e.
 // NEAR: server frame slots only (pOldRequest/pOldInfo swapped, x and y
-// in the parameter slots). Client: the error path shares the epilogue.
+// in the parameter slots). Client: same size; the frame is 4 bytes
+// larger, the order of the zero stores to pInfo and of two loads
+// differs. The error path has its own restore and return (retail
+// Client 0x412d8c has a second epilogue).
 // In both images retail puts x and y in the slots of oldP0 (their live
 // ranges do not overlap). Tried: the order of the declarations, oldP0
 // in the stair step block, x, y and z in the else block.
@@ -730,6 +738,9 @@ void CollideWithWorld(CollideRequest *pRequest, CollideInfo *pInfo)
 		else
 		{
 			dsi_PrintToConsole("World %s doesn't have PBlocks!", pWorld->m_WorldName);
+			g_pRequest = pOldRequest;
+			g_pInfo = pOldInfo;
+			return;
 		}
 
 		g_pRequest = pOldRequest;
@@ -764,6 +775,8 @@ static void SetupStairStepBox(DVector *pMin, DVector *pMax)
 // plane after each move, 10 moves at most.
 // Client 0x413b20, server 0x100034e9.
 // NEAR: same size; the operand order of one product and the frame slots.
+// At the end retail loads g_P1 first in "g_P1 += move"; ours loads move
+// first. VEC_ADD for "pts[j] += move" is worse.
 inline void PushOutOfPlanes()
 {
 	DVector center, move;
@@ -932,7 +945,13 @@ inline int HandleHit(Node *pNode, CollideInfo *pInfo, ClassifyPoints *pClassify)
 
 // Walks the PBlock tree of the world with the moving box.
 // Client 0x413270, server 0x10002eb8.
-// NEAR: the operand order of two fadd groups and a few frame slots.
+// The classify setup is in the 3.x order (points, the chained
+// m_bCalcMinMax, spheres): the server stores are then as retail.
+// NEAR: in the push-back loop retail adds g_P1 to pos (pos loaded
+// first); ours loads g_P1 first ("VEC_ADD(g_P1, pos, g_P1)" and
+// parentheses do not change it). Client: also the x87 order of the
+// move/dot product in the inline SlideBack/PushBack (retail keeps
+// move.z in st).
 static int CollideBoxWithTree(D_WORD iNode, CollideInfo *pInfo, int bPushBack)
 {
 	D_WORD nodeStack[1000];
@@ -950,11 +969,10 @@ static int CollideBoxWithTree(D_WORD iNode, CollideInfo *pInfo, int bPushBack)
 
 	VEC_ADD(pos, g_P0, g_Offset);
 	classify[0].m_pPoints = g_MovePts[0];
-	classify[0].m_pSphere = &g_StartSphere;
-	classify[0].m_bCalcMinMax = &bCalcMinMax;
 	classify[1].m_pPoints = g_MovePts[1];
+	classify[0].m_bCalcMinMax = classify[1].m_bCalcMinMax = &bCalcMinMax;
+	classify[0].m_pSphere = &g_StartSphere;
 	classify[1].m_pSphere = &g_EndSphere;
-	classify[1].m_bCalcMinMax = &bCalcMinMax;
 
 	VEC_SUB(classify[0].m_MinPos, pos, g_pRequest->m_Dims);
 	VEC_ADD(classify[0].m_MaxPos, pos, g_pRequest->m_Dims);
@@ -1163,7 +1181,9 @@ static void StairStep(D_WORD iNode, CollideInfo *pInfo)
 // VEC_MULSCALAR(temp, pPlane->m_Normal, -0.05f) makes the server copy
 // identical, but then the Client copy in DoObjectCollisionResponse is
 // near (the order of the fadd operands). Tried also: an initialized
-// local, temp *= -0.05f, operator+=, VEC_ADDSCALED; none fits both.
+// local, temp *= -0.05f, operator+=, VEC_ADDSCALED, a second local
+// (frictionZone, the 3.x name) with each of these, VEC_ADD with the
+// operands swapped, the full 3.x form; none fits both.
 inline int CalculateCollisionResponse(LTObject *pObj, DVector *pVel, DPlane *pPlane,
 	DVector *pVelOffset, DVector *pForce)
 {
@@ -1217,49 +1237,49 @@ void DoObjectCollisionResponse(CollisionInfo *pCollisionInfo, CollideInfo *pInfo
 // plane (if its blocking priority is not higher), and each one with
 // FLAG_TOUCH_NOTIFY gets the force.
 // Client 0x414220, server 0x10003c2e.
-// NEAR: frame slots only (dot1/dot2 go to parameter slots; retail frame
-// is 8 bytes larger).
+// The dot products and the velocity changes are arrays (the 3.x form):
+// with two scalar locals the compiler puts them in parameter slots.
 void DoInterObjectCollisionResponse(MoveAbstract *pAbstract, LTObject *pObj1,
 	LTObject *pObj2, DVector *pPlane, float fPlaneDist)
 {
 	CollisionInfo *pCollisionInfo;
-	float forceMagSqr, forceMag, dot1, dot2;
-	DVector velOffset1, velOffset2, diff, temp;
+	float vDotN[2], forceMagSqr, forceMag;
+	DVector velOffset[2], diff, temp;
 
 	pCollisionInfo = pAbstract->GetCollisionInfo();
 
-	dot1 = VEC_DOT(pObj1->m_Velocity, *pPlane);
-	VEC_MULSCALAR(velOffset1, *pPlane, -dot1);
+	vDotN[0] = VEC_DOT(pObj1->m_Velocity, *pPlane);
+	VEC_MULSCALAR(velOffset[0], *pPlane, -vDotN[0]);
 
 	VEC_NEGATE(temp, *pPlane);
-	dot2 = VEC_DOT(temp, pObj2->m_Velocity);
-	VEC_MULSCALAR(velOffset2, temp, -dot2);
+	vDotN[1] = VEC_DOT(temp, pObj2->m_Velocity);
+	VEC_MULSCALAR(velOffset[1], temp, -vDotN[1]);
 
 	VEC_COPY(pCollisionInfo->m_Plane.m_Normal, *pPlane);
 	pCollisionInfo->m_Plane.m_Dist = fPlaneDist;
 	pCollisionInfo->m_hPoly = 0;
 
 	// The force of the hit.
-	VEC_SUB(diff, velOffset1, velOffset2);
+	VEC_SUB(diff, velOffset[0], velOffset[1]);
 	VEC_MULSCALAR(temp, diff, (pObj1->m_Mass + pObj2->m_Mass) * IMPULSE_TIME_CONSTANT);
 	forceMagSqr = VEC_MAGSQR(temp);
 	forceMag = (float)sqrt(forceMagSqr);
 
 	if((pObj1->m_Flags & FLAG_TOUCH_NOTIFY) && forceMagSqr >= pObj1->m_ForceIgnoreLimitSqr)
-		pAbstract->DoTouchNotify(pObj1, pObj2, velOffset1, forceMag);
+		pAbstract->DoTouchNotify(pObj1, pObj2, velOffset[0], forceMag);
 
 	if((pObj2->m_Flags & FLAG_TOUCH_NOTIFY) && forceMagSqr >= pObj2->m_ForceIgnoreLimitSqr)
-		pAbstract->DoTouchNotify(pObj2, pObj1, velOffset2, -forceMag);
+		pAbstract->DoTouchNotify(pObj2, pObj1, velOffset[1], -forceMag);
 
-	if(dot1 < 0.0f && pObj1->m_BPriority <= pObj2->m_BPriority)
+	if(vDotN[0] < 0.0f && pObj1->m_BPriority <= pObj2->m_BPriority)
 	{
-		VEC_ADD(pObj1->m_Velocity, pObj1->m_Velocity, velOffset1);
+		VEC_ADD(pObj1->m_Velocity, pObj1->m_Velocity, velOffset[0]);
 		pObj1->m_InternalFlags |= IFLAG_APPLYPHYSICS;
 	}
 
-	if(dot2 < 0.0f && pObj2->m_BPriority <= pObj1->m_BPriority)
+	if(vDotN[1] < 0.0f && pObj2->m_BPriority <= pObj1->m_BPriority)
 	{
-		VEC_ADD(pObj2->m_Velocity, pObj2->m_Velocity, velOffset2);
+		VEC_ADD(pObj2->m_Velocity, pObj2->m_Velocity, velOffset[1]);
 		pObj2->m_InternalFlags |= IFLAG_APPLYPHYSICS;
 	}
 }

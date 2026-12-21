@@ -501,7 +501,7 @@ static float		g_ConeRadius2;			// server 0x1004e534
 // NEAR: the same size and the same instructions in the two binaries.
 // Only the stack slots are different: retail keeps iy and iz in locals,
 // ours puts them in the dead parameter slots (NOLF has the same
-// difference).
+// difference). Tried: ix, iy, iz declared first.
 static void w_DoLightLookup(LightTable *pTable, DVector *pPos, DBYTE *pRGB)
 {
 	DVector vSample[8];
@@ -2061,13 +2061,18 @@ ObjectProp* si_FindProp(char *pPropName);
 static void si_ConeFindRecurse(ObjectTreeNode *pNode);
 
 // Server 0x10023030, Client 0x44d9b0.
-// NEAR: 830 of 897 bytes (server), 890 of 966 (Client). The code that
-// makes the cone points has a different FPU register use. The retail code
-// keeps the temporary values in the parameter slots.
+// NEAR: 917 of 897 bytes (server), 982 of 966 (Client). The frame, the
+// two loops and the center are as retail (the sum goes directly into
+// g_ConeCenter; each corner pair is two VEC_ADD/VEC_SUB from vEnd, which
+// puts the common sums in the dead parameter slots as retail does).
+// Remaining: retail multiplies the sides as `fld st(0); fmul [v]` (t
+// first), ours as `fld [v]; fmul st(1)` (tried t*v, v*t, parentheses,
+// double t, tan() written at each use), and retail keeps the x sum of
+// each corner pair in a register.
 ObjectList* si_FindObjectsTouchingCone(DVector *pPos, DVector *pDir, float angle, float dist)
 {
 	DVector vRight, vNewUp, vForward, vUp;
-	DVector vEnd, vSide1, vSide2, vSum, vTemp;
+	DVector vEnd, vSide1, vSide2;
 	float t, distSqr;
 	int i;
 
@@ -2094,37 +2099,31 @@ ObjectList* si_FindObjectsTouchingCone(DVector *pPos, DVector *pDir, float angle
 	// and not vRight. Thus two corners are in front of the end point,
 	// two corners are behind it, and the points are on a line.
 	t = (float)tan(angle) * dist;
-	vSide1.x = t * vForward.x;
-	vSide1.y = t * vForward.y;
-	vSide1.z = t * vForward.z;
-	vSide2.x = t * vNewUp.x;
-	vSide2.y = t * vNewUp.y;
-	vSide2.z = t * vNewUp.z;
+	VEC_MULSCALAR(vSide1, vForward, t);
+	VEC_MULSCALAR(vSide2, vNewUp, t);
 	VEC_MULSCALAR(vEnd, g_ConeDir, dist);
 	VEC_ADD(vEnd, vEnd, *pPos);
 
 	VEC_COPY(g_ConePoints[0], *pPos);
 
-	VEC_ADD(vTemp, vEnd, vSide1);
-	VEC_COPY(g_ConePoints[1], vTemp);
-	VEC_COPY(g_ConePoints[2], vTemp);
+	VEC_ADD(g_ConePoints[1], vEnd, vSide1);
+	VEC_ADD(g_ConePoints[2], vEnd, vSide1);
 	VEC_ADD(g_ConePoints[1], g_ConePoints[1], vSide2);
 	VEC_SUB(g_ConePoints[2], g_ConePoints[2], vSide2);
 
-	VEC_SUB(vTemp, vEnd, vSide1);
-	VEC_COPY(g_ConePoints[3], vTemp);
-	VEC_COPY(g_ConePoints[4], vTemp);
+	VEC_SUB(g_ConePoints[3], vEnd, vSide1);
+	VEC_SUB(g_ConePoints[4], vEnd, vSide1);
 	VEC_SUB(g_ConePoints[3], g_ConePoints[3], vSide2);
 	VEC_ADD(g_ConePoints[4], g_ConePoints[4], vSide2);
 
 	// The center and the radius of a sphere around the points.
-	VEC_INIT(vSum);
+	VEC_INIT(g_ConeCenter);
 	for (i=0; i < 5; i++)
 	{
-		VEC_ADD(vSum, vSum, g_ConePoints[i]);
+		VEC_ADD(g_ConeCenter, g_ConeCenter, g_ConePoints[i]);
 	}
 
-	VEC_MULSCALAR(g_ConeCenter, vSum, 0.2f);
+	VEC_MULSCALAR(g_ConeCenter, g_ConeCenter, 0.2f);
 
 	g_ConeRadius = 0.0f;
 	for (i=0; i < 5; i++)
@@ -2149,6 +2148,9 @@ static inline BOOL si_AnyPointBehind(DVector *pPoints, DDWORD nPoints, DPlane *p
 
 // NEAR: the same size in the two binaries. The operand order of the dot
 // products is different (server: x, z, y; Client: the inline point tests).
+// Tried: VEC_DOT with the operands swapped, the terms in other orders,
+// parentheses on each operand (they change the order, not to retail's),
+// and DVector::Dot (it copies the vector).
 static void si_ConeFindRecurse(ObjectTreeNode *pNode)
 {
 	DLink *pCur;
@@ -2649,54 +2651,63 @@ DRESULT si_CacheFile(DDWORD fileType, char *pFilename)
 
 // Server 0x10023caa, Client 0x44e960. The high word of an HPOLY is the
 // world model (0xFFFF: the main world), the low word the node.
-// NEAR: server.dll only. The tail merge of the three error returns
-// has its `pop eax` at the first return (server 0x10023ce5), ours at
-// the last (DE_FINISHED); 3 bytes longer in retail. Client.exe is the same.
+// One if/else chain in which each arm returns, also the inner tests:
+// server.dll then merges the three error returns at the first one
+// (server 0x10023ce5), as retail.
 DRESULT si_GetNextPoly(HPOLY *hPoly)
 {
 	MainWorld *pWorld;
 	DDWORD iWorld, iPoly;
 
 	if (!hPoly)
-		RETURN_ERROR(1, ServerDE::GetNextPoly, DE_INVALIDPARAMS);
-
-	pWorld = g_pServerMgr->m_pWorldData;
-	if (!pWorld)
-		RETURN_ERROR(1, ServerDE::GetNextPoly, LT_NOTINITIALIZED);
-
-	if (*hPoly == INVALID_HPOLY)
 	{
-		*hPoly = 0xFFFF0000;
+		RETURN_ERROR(1, ServerDE::GetNextPoly, DE_INVALIDPARAMS);
 	}
 	else
 	{
-		iWorld = *hPoly >> 16;
-		iPoly = (*hPoly & 0xFFFF) + 1;
-
-		if (iWorld == 0xFFFF)
+		pWorld = g_pServerMgr->m_pWorldData;
+		if (!pWorld)
 		{
-			if (iPoly >= pWorld->m_pWorldBsp->m_nNodes)
-			{
-				iWorld = 0;
-				iPoly = 0;
-			}
+			RETURN_ERROR(1, ServerDE::GetNextPoly, LT_NOTINITIALIZED);
+		}
+		else if (*hPoly == INVALID_HPOLY)
+		{
+			*hPoly = 0xFFFF0000;
+			return DE_OK;
 		}
 		else
 		{
-			if (iPoly >= pWorld->m_WorldModels[iWorld]->m_pOriginalBsp->m_nNodes)
+			iWorld = *hPoly >> 16;
+			iPoly = (*hPoly & 0xFFFF) + 1;
+
+			if (iWorld == 0xFFFF)
 			{
-				iWorld++;
-				iPoly = 0;
+				if (iPoly >= pWorld->m_pWorldBsp->m_nNodes)
+				{
+					iWorld = 0;
+					iPoly = 0;
+				}
+			}
+			else
+			{
+				if (iPoly >= pWorld->m_WorldModels[iWorld]->m_pOriginalBsp->m_nNodes)
+				{
+					iWorld++;
+					iPoly = 0;
+				}
+			}
+
+			if (iWorld != 0xFFFF && iWorld >= pWorld->m_nWorldModels)
+			{
+				return DE_FINISHED;
+			}
+			else
+			{
+				*hPoly = (iWorld << 16) | (iPoly & 0xFFFF);
+				return DE_OK;
 			}
 		}
-
-		if (iWorld != 0xFFFF && iWorld >= pWorld->m_nWorldModels)
-			return DE_FINISHED;
-
-		*hPoly = (iWorld << 16) | (iPoly & 0xFFFF);
 	}
-
-	return DE_OK;
 }
 
 
@@ -3323,12 +3334,10 @@ DRESULT si_FindAttachment(HOBJECT hParent, HOBJECT hChild, HATTACHMENT *hAttachm
 }
 
 
-// Server 0x100247fc, Client 0x44f8a0.
-// NEAR: server: same size; the scheduler puts the two argument pushes
-// of the next quat_ConvertToMatrix call one FPU instruction later.
-// Client: 1633 bytes, retail 2218. Retail expands quat_ConvertToMatrix
-// and quat_ConvertFromMatrix here (they are inline functions in a
-// header, as in ltquatbase.cpp) and does not expand MatMul.
+// Server 0x100247fc, Client 0x44f8a0. The child's offset is added with
+// VEC_ADDSCALED, as the attachment's offset: with it, Client.exe expands
+// one more quat_ConvertToMatrix (the inline budget grows with the
+// statements of the function) and server.dll gets the retail order.
 DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *pChildNodeName, DVector *pPos, DRotation *pRot)
 {
 	Attachment *pAttach;
@@ -3390,9 +3399,9 @@ DRESULT si_GetAttachedModelNodeTransform(HATTACHMENT hAttachment, char *pChildNo
 	ci_SetupRotationFromMatrix(&rChildRot, &mChild);
 
 	gr_GetRotationVectors(pRot, &vRight, &vUp, &vForward);
-	pPos->x += vChildPos.x*vRight.x + vChildPos.y*vUp.x + vChildPos.z*vForward.x;
-	pPos->y += vChildPos.x*vRight.y + vChildPos.y*vUp.y + vChildPos.z*vForward.y;
-	pPos->z += vChildPos.x*vRight.z + vChildPos.y*vUp.z + vChildPos.z*vForward.z;
+	VEC_ADDSCALED(*pPos, *pPos, vRight, vChildPos.x);
+	VEC_ADDSCALED(*pPos, *pPos, vUp, vChildPos.y);
+	VEC_ADDSCALED(*pPos, *pPos, vForward, vChildPos.z);
 
 	quat_ConvertToMatrix((float*)&rChildRot, mOffset.m);
 	MatMul(&mParent, &mOffset, &mFull);
@@ -3836,7 +3845,8 @@ void si_SetBlockingPriority(HOBJECT hObj, DBYTE pri)
 // object so that it is in the plane.
 // NEAR: Client.exe (/O2) only: 334 bytes, retail 320. Retail adds the
 // squares of the magnitude in a different order (it keeps y*y + z*z
-// for the next component). server.dll is the same as retail.
+// for the next component). server.dll is the same as retail. Tried:
+// DVector::Mag and a grouped (y*y + z*z): both change the server copy.
 void si_TiltToPlane(HOBJECT hObj, DVector *pNormal)
 {
 	DVector vAxis, vNew;
@@ -3866,7 +3876,7 @@ void si_GetLightColor(HOBJECT hObj, float *r, float *g, float *b)
 void si_SetLightColor(HOBJECT hObj, float r, float g, float b)
 {
 	if (hObj)
-		si_SetObjectColor(hObj, r, g, b, hObj->m_ColorA * (1.0f / 255.0f));
+		si_SetObjectColor(hObj, r, g, b, hObj->m_ColorA / 255.0f);
 }
 
 
@@ -4036,9 +4046,9 @@ DBOOL si_GetModelFilenames(HOBJECT hObj, char *pFilename, int fileBufLen, char *
 
 
 // Inline wrappers for si_SetObjectFilenames (see there).
-inline BOOL si_FindNode(Model *pModel, char *pName, DDWORD *pIndex)
+inline BOOL si_FindNode(Model *pNewModel, Model *pOldModel, DDWORD iNode, DDWORD *pIndex)
 {
-	return model_FindNode(pModel, pName, pIndex);
+	return model_FindNode(pNewModel, pOldModel->m_FlatNodeList[iNode]->m_pName, pIndex);
 }
 
 
@@ -4054,12 +4064,10 @@ inline void si_SendToClient(Client *pClient, DBYTE packetID, CPacket *pPacket, D
 // (si_SendToClient, si_FindNode; names ours). In Client.exe the calls
 // out of them take part of the inline budget, so the first two
 // CPacket::WriteType are calls (Client 0x4222a0) and the third is
-// expanded, as retail.
-// NEAR: server 594 bytes, retail 591: ours keeps the constant 1 in ebx
-// and 0 in edi; retail keeps 0 in ebx and uses the immediate 1. Client
-// 806 bytes, retail 807: the registers of the client loop differ
-// (retail keeps the list head in ebx and loads g_pServerMgr in the
-// loop).
+// expanded, as retail. si_FindNode gets the node name itself, so the
+// arguments of model_FindNode are pushed in the order of a plain call.
+// The object type is read from hObj at each test, and the client loop
+// keeps the list head in a local (the 3.x form, server_iltcommon.cpp).
 DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName)
 {
 	CPacketRef packet;
@@ -4072,14 +4080,14 @@ DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName)
 	DRESULT dResult;
 	DDWORD index;
 	D_WORD fileID;
-	char type;
+	DLink *pListHead;
 
 	// The debug level of this error is 0: it always goes to the console.
-	if (!hObj || ((type = hObj->m_ObjectType) != OT_MODEL && type != OT_SPRITE) || !pFilename)
+	if (!hObj || (hObj->m_ObjectType != OT_MODEL && hObj->m_ObjectType != OT_SPRITE) || !pFilename)
 		RETURN_ERROR(0, SetObjectFilenames, DE_INVALIDPARAMS);
 
 	pOldModel = DNULL;
-	if (type == OT_MODEL)
+	if (hObj->m_ObjectType == OT_MODEL)
 		pOldModel = ((ModelInstance*)hObj)->m_AnimTracker.m_pModel;
 
 	packet = packet_Get();
@@ -4098,14 +4106,14 @@ DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName)
 	}
 
 	// Tell the clients.
-	packet->m_Pos = 1;
-	packet->m_DataLen = 1;
+	packet->Reset();
 	packet->WriteType(hObj->m_ObjectID);
 	packet->WriteType((D_WORD)SD_MODELFILE(hObj)->m_FileID);
 	fileID = SD_SKINFILE(hObj) ? (D_WORD)SD_SKINFILE(hObj)->m_FileID : (D_WORD)0xFFFF;
 	packet->WriteType(fileID);
 
-	for (pCur = g_pServerMgr->m_Clients.m_Head.m_pNext; pCur != &g_pServerMgr->m_Clients.m_Head; pCur = pCur->m_pNext)
+	pListHead = &g_pServerMgr->m_Clients.m_Head;
+	for (pCur = pListHead->m_pNext; pCur != pListHead; pCur = pCur->m_pNext)
 	{
 		pClient = (Client*)pCur->m_pData;
 		if (pClient->m_ObjInfos[hObj->m_ObjectID].m_ChangeFlags & 0x1000)
@@ -4120,7 +4128,7 @@ DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName)
 		{
 			if (pAttachment->m_iSocket != (DDWORD)-1 && pAttachment->m_iSocket < pOldModel->m_nNodes)
 			{
-				if (si_FindNode(pNewModel, pOldModel->m_FlatNodeList[pAttachment->m_iSocket]->m_pName, &index))
+				if (si_FindNode(pNewModel, pOldModel, pAttachment->m_iSocket, &index))
 					pAttachment->m_iSocket = index;
 			}
 		}
@@ -4238,7 +4246,8 @@ DDWORD si_GetPointContainers(DVector *pPoint, HOBJECT *pList, DDWORD maxListSize
 // pPoint->x before m_Normal.x. Tried: the operand order, parentheses,
 // z-y-x order, VEC_DOT and DIST_TO_PLANE with and without the pPlane
 // local (without it the server copy changes the order, not the Client
-// copy).
+// copy), a named loop test (bLeaf), and parentheses on each operand of
+// the x term and on the x product.
 DDWORD sm_GetPointContainers(ObjectTreeNode *pNode, DVector *pPoint, HOBJECT *pList, DDWORD maxListSize)
 {
 	DLink *pCur;

@@ -149,7 +149,27 @@
 	DRESULT		dsi_SetupMessage(char *pMsg, int maxMsgLen, DRESULT dResult, va_list marker);
 
 	// s_client.cpp: the leaf of a point (name ours). Server 0x1001ce6f.
-	Leaf*		FindLeaf(Node *pRoot, DVector *pPos);
+	// It is inline: Client.exe has no copy of it (each caller has it in
+	// line); server.dll calls the copy of s_client.cpp. The same body is
+	// in s_client.cpp (to a header at integration).
+	inline Leaf* FindLeaf(Node *pRoot, DVector *pPos)
+	{
+		Leaf *pRet;
+
+		pRet = DNULL;
+		while (TRUE)
+		{
+			if (pRoot->m_Flags & (NF_IN|NF_OUT))
+				break;
+
+			if (pRoot->m_pLeaf)
+				pRet = pRoot->m_pLeaf;
+
+			pRoot = pRoot->m_Sides[DIST_TO_PLANE(*pPos, *pRoot->m_pPlane) >= -0.0001f];
+		}
+
+		return pRet;
+	}
 
 	// visit_pvs.cpp: VisitPVSRequest (visit_pvs.h).
 
@@ -390,8 +410,10 @@ static char *g_CompressTableNames[2] =		// server 0x10048eac
 };
 
 // Client 0x451fd0, server 0x10025c89.
-// NEAR: (Client) the same size; /O2 puts two stores of 0 after the
-// other three. The server copy is identical.
+// The integer stores of 0 come after the sky box, and the frame code and
+// the time steps among the times, in member order: the Client copy
+// (/O2) keeps this order. The server copy (/O1) moves them up between
+// its fld/fstp pairs.
 BOOL CServerMgr::Init()
 {
 	DDWORD i;
@@ -462,21 +484,21 @@ BOOL CServerMgr::Init()
 	m_Unknown_0x43c = 0;
 
 	VEC_SET(m_SkyDef.m_Min, -10.0f, -10.0f, -10.0f);
-	m_Unknown_0x1a0 = 0;
-	m_Unknown_0x1a4 = 0;
 	VEC_SET(m_SkyDef.m_Max, 10.0f, 10.0f, 10.0f);
-	m_pUnknownStream = DNULL;
-	m_nTargetTimeSteps = 0;
-	m_FrameCode = 0;
 	VEC_INIT(m_SkyDef.m_ViewMin);
 	VEC_INIT(m_SkyDef.m_ViewMax);
+	m_Unknown_0x1a0 = 0;
+	m_Unknown_0x1a4 = 0;
+	m_pUnknownStream = DNULL;
 
 	m_FrameTime = 0.0f;
 	m_LastServerFPS = 0.0f;
 	m_TargetTimeBase = 0.0f;
 	m_TargetTime = 0.0f;
+	m_nTargetTimeSteps = 0;
 	m_GameTimeBase = 0.0f;
 	m_GameTime = 0.0f;
+	m_FrameCode = 0;
 	m_TrueFrameTime = 0.0f;
 	m_TrueLastTime = 0.0f;
 	m_TimeOffset = 0.0f;
@@ -674,8 +696,8 @@ void CServerMgr::Term()
 // RETAIL BUG: the loop reads the head of the list each time. When
 // bRemoveStatic is FALSE and the first object is CF_STATIC, the object
 // stays in the list and the loop does not stop.
-// NEAR: (Client) the same size; retail puts the CF_STATIC test in a
-// different block order. The server copy is identical.
+// The call is in each branch: Client.exe then merges the two calls
+// after the push, as retail.
 void sm_RemoveAllObjectsFromWorld(CServerMgr *pServerMgr, BOOL bRemoveStatic)
 {
 	DLink *pCur;
@@ -688,7 +710,9 @@ void sm_RemoveAllObjectsFromWorld(CServerMgr *pServerMgr, BOOL bRemoveStatic)
 	while (pCur != &pServerMgr->m_Objects.m_Head)
 	{
 		sd = ((LTObject*)pCur->m_pData)->sd;
-		if (bRemoveStatic || !(sd->m_pClass->m_ClassFlags & CF_STATIC))
+		if (bRemoveStatic)
+			sm_RemoveObjectFromWorld(pServerMgr, sd->m_pObject);
+		else if (!(sd->m_pClass->m_ClassFlags & CF_STATIC))
 			sm_RemoveObjectFromWorld(pServerMgr, sd->m_pObject);
 
 		pCur = pServerMgr->m_Objects.m_Head.m_pNext;
@@ -739,8 +763,9 @@ BOOL CServerMgr::Listen(char *pDriverInfo, char *pListenInfo)
 
 // Moves a net driver from its net manager to this one. Client 0x4527e0.
 // Not in server.dll (not used: the linker removed it).
-// NEAR: retail calls the out of line CMoArray::Insert (Client
-// 0x426900) for Append; our compiler expands it (201 bytes more).
+// The 3.x form: the main driver is set with the inline
+// CNetMgr::SetMainDriver. With that call Client.exe calls the out of
+// line CMoArray::Insert (Client 0x426900) for Append, as retail.
 BOOL CServerMgr::TransferNetDriver(CBaseDriver *pDriver)
 {
 	DDWORD index;
@@ -750,7 +775,7 @@ BOOL CServerMgr::TransferNetDriver(CBaseDriver *pDriver)
 		pDriver->m_pNetMgr->m_Drivers.Remove(index);
 
 	m_NetMgr.m_Drivers.Append(pDriver);
-	m_NetMgr.m_pMainDriver = pDriver;
+	m_NetMgr.SetMainDriver(pDriver);
 	pDriver->m_pNetMgr = &m_NetMgr;
 	return TRUE;
 }
@@ -1161,8 +1186,8 @@ void CServerMgr::RemoveSounds()
 
 // Runs one server frame: the network, the time steps, the objects.
 // FALSE if the network fails. Client 0x452ef0, server 0x100269b7.
-// NEAR: (Client) the same size; one instruction is different in the
-// FP code. The server copy is identical.
+// The counter resets and the time base stores are in the order of the
+// Client.exe stores.
 BOOL CServerMgr::Update(long flags, float curTime)
 {
 	int nSteps, nUpdates, i;
@@ -1197,10 +1222,10 @@ BOOL CServerMgr::Update(long flags, float curTime)
 
 	// Reset the counters.
 	g_Ticks_MoveObject = 0;
-	g_SphereFindTime = 0.0f;
 	g_nMoveObjectCalls = 0;
-	g_Ticks_Intersect = 0;
 	g_nIntersectCalls = 0;
+	g_Ticks_Intersect = 0;
+	g_SphereFindTime = 0.0f;
 	g_SphereFindTicks = 0;
 	g_SphereFindCount = 0;
 
@@ -1222,9 +1247,9 @@ BOOL CServerMgr::Update(long flags, float curTime)
 			// Do the game time steps.
 			if (g_ServerFPS != m_LastServerFPS)
 			{
-				m_nTargetTimeSteps = 0;
 				m_GameTimeBase = m_GameTime;
 				m_TargetTimeBase = m_TargetTime;
+				m_nTargetTimeSteps = 0;
 				m_FrameCode = 0;
 			}
 
@@ -1424,9 +1449,8 @@ void CServerMgr::ResizeUpdateInfos(DDWORD nAllocatedIDs)
 
 // Makes and sets up the SObjData of an object. Client 0x4534e0,
 // server 0x10026ec1.
-// NEAR: (server) retail stores m_hName = 0 after the test of the first
-// character of the name; ours stores it before the test. (Client) the
-// same, and the Client order of two other stores is different.
+// The class is stored after the two file pointers: Client.exe then
+// stores them in the retail order.
 DRESULT sm_CreateServerData(CServerMgr *pServerMgr, ObjectCreateStruct *pStruct, ClassDef *pClass,
 	LTObject *pObject, LPBASECLASS pBaseClass, SObjData **ppData)
 {
@@ -1442,9 +1466,9 @@ DRESULT sm_CreateServerData(CServerMgr *pServerMgr, ObjectCreateStruct *pStruct,
 
 	// Init all the data.
 	pRet->m_pObject = DNULL;
-	pRet->m_pClass = pClass;
 	pRet->m_pSkinFile = DNULL;
 	pRet->m_pModelFile = DNULL;
+	pRet->m_pClass = pClass;
 	pRet->m_pClient = DNULL;
 	pRet->m_NextUpdate = pStruct->m_NextUpdate;
 	pRet->m_DeactivationTime = pStruct->m_fDeactivationTime;
@@ -1458,9 +1482,16 @@ DRESULT sm_CreateServerData(CServerMgr *pServerMgr, ObjectCreateStruct *pStruct,
 	pObject->m_Radius = 1.0f;
 
 	// Add its name to the hash table.
-	pRet->m_hName = DNULL;
-	if (pStruct->m_Name[0] != 0)
+	if (pStruct->m_Name[0] == 0)
 	{
+		// Most objects have no name.
+		pRet->m_hName = DNULL;
+	}
+	else
+	{
+		// (The NULL store in both branches gives retail's merged store
+		// before the test, server 0x10026ec1.)
+		pRet->m_hName = DNULL;
 		pRet->m_hName = hs_AddElement(pServerMgr->m_hNameTable, pStruct->m_Name, strlen(pStruct->m_Name)+1);
 		hs_SetElementUserData((HHashElement*)pRet->m_hName, pObject);
 	}
@@ -1819,9 +1850,6 @@ typedef DBYTE ClientCommands[MAX_CLIENT_COMMANDS];
 #define CLIENT_CURCOMMANDS(pClient)	(*(int*)((char*)(pClient) + 0x2a0))	// the current set (server 0x100279ef)
 
 // Loads the world and its objects. Client 0x453e10, server 0x100275ae.
-// NEAR: (both) retail puts the DE_MISSINGWORLDFILE error block
-// directly after the test; ours puts it at the end of the function
-// (8 bytes more). Four forms of the test gave the same result.
 DRESULT CServerMgr::DoStartWorld(char *pWorldName, DDWORD flags, float curTime)
 {
 	char worldName[256];
@@ -1863,9 +1891,9 @@ DRESULT CServerMgr::DoStartWorld(char *pWorldName, DDWORD flags, float curTime)
 	// Reset the sky.
 	memset(m_SkyObjects, 0xFF, sizeof(m_SkyObjects));
 
+	m_GameTime = 0.0f;
 	m_ChangedObjectHead = DNULL;
 	m_Unknown_0x450 = 0;
-	m_GameTime = 0.0f;
 
 	// Tie this off in case they remove some objects.
 	dl_TieOff(&m_RemovedObjectHead);
@@ -1873,7 +1901,13 @@ DRESULT CServerMgr::DoStartWorld(char *pWorldName, DDWORD flags, float curTime)
 	// See if the world exists.
 	sprintf(worldName, "%s.dat", pWorldName);
 	pStream = sfm_OpenFile(&m_FileMgr, worldName);
-	if (!pStream || !sfm_AddUsedFile(&m_FileMgr, worldName, 1, (UsedFile**)&m_Unknown_0x1a4))
+	if (!pStream)
+	{
+		sm_SetupError(this, DE_MISSINGWORLDFILE, pWorldName);
+		RETURN_ERROR_PARAM(1, CServerMgr::DoStartWorld, DE_MISSINGWORLDFILE, pWorldName);
+	}
+
+	if (sfm_AddUsedFile(&m_FileMgr, worldName, 1, (UsedFile**)&m_Unknown_0x1a4) == 0)
 	{
 		sm_SetupError(this, DE_MISSINGWORLDFILE, pWorldName);
 		RETURN_ERROR_PARAM(1, CServerMgr::DoStartWorld, DE_MISSINGWORLDFILE, pWorldName);
@@ -1970,8 +2004,8 @@ DRESULT CServerMgr::DoRunWorld()
 
 
 // Client 0x454160, server 0x100278ae.
-// NEAR: (Client) the same size; the register allocation of the
-// first loop is different. The server copy is identical.
+// The first loop uses the list head of the clients directly (no
+// local): Client.exe then computes it again at each test, as retail.
 void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
 {
 	DLink *pListHead, *pCur;
@@ -1983,8 +2017,7 @@ void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
 	m_Unknown_0x1a0 = FALSE;
 
 	// Empty the packets of each client.
-	pListHead = &m_Clients.m_Head;
-	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
+	for (pCur=m_Clients.m_Head.m_pNext; pCur != &m_Clients.m_Head; pCur=pCur->m_pNext)
 	{
 		pClient = (Client*)pCur->m_pData;
 		for (i=0; i < 2; i++)
@@ -2007,6 +2040,7 @@ void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
 
 	// All clients wait to enter the world. This comes before the world
 	// goes, so the local client can get its objects out of the world.
+	pListHead = &m_Clients.m_Head;
 	for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 		sm_SetClientState(this, (Client*)pCur->m_pData, CLIENT_WAITINGTOENTERWORLD);
 
@@ -2104,9 +2138,6 @@ CBaseDriver* CServerMgr::GetLocalDriver()
 // ----------------------------------------------------------------------- //
 
 // Plays a sound for the game. Client 0x454390, server 0x10027a45.
-// NEAR: (server) the same size; retail goes to one shared "return
-// FALSE" exit, ours puts one exit in line. (Client) retail puts each
-// "return FALSE" in line; ours goes to a shared exit.
 DBOOL CServerMgr::PlaySound(PlaySoundInfo *pPlaySoundInfo)
 {
 	UsedFile *pFile;
@@ -2116,7 +2147,11 @@ DBOOL CServerMgr::PlaySound(PlaySoundInfo *pPlaySoundInfo)
 
 	pSoundData = DNULL;
 
-	if (!pPlaySoundInfo || !g_pServerMgr->m_pWorldData)
+	if (!pPlaySoundInfo)
+		return FALSE;
+
+	// A world is needed to compress the positions.
+	if (!g_pServerMgr->m_pWorldData)
 		return FALSE;
 
 	// An attached sound needs its object.
@@ -2650,10 +2685,8 @@ static void sm_SendToClientCB(LTObject *pObject, void *pUser)
 
 
 // ServerDE::CacheFile. Client 0x455200, server 0x1002838b.
-// NEAR: (server) retail puts the LT_ERROR block directly after the
-// test; ours puts it at the end (5 bytes more). This is the same
-// difference as in DoStartWorld. (Client) the same size; the block
-// order is different.
+// NEAR: Client: the case FT_TEXTURE call of sfm_AddUsedFile uses eax
+// and ecx where retail uses ecx and edx (server identical).
 DRESULT sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilename)
 {
 	UsedFile *pFile;
@@ -2665,21 +2698,32 @@ DRESULT sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilename)
 	if (!g_CV_CacheFiles)
 		return DE_OK;
 
-	if (!pFilename || (pServerMgr->m_InternalFlags & SIF_BUILDINGCACHELIST) == 0)
+	if (!pFilename)
+	{
+		RETURN_ERROR(1, ServerDE::CacheFile, LT_ERROR);
+	}
+
+	if ((pServerMgr->m_InternalFlags & SIF_BUILDINGCACHELIST) == 0)
 	{
 		RETURN_ERROR(1, ServerDE::CacheFile, LT_ERROR);
 	}
 
 	switch (fileType)
 	{
-		case FT_SOUND:
+		case FT_MODEL:
 		{
-			if (!sfm_AddUsedFile(&pServerMgr->m_FileMgr, pFilename, 0, &pFile))
+			if (sm_GetModel(pServerMgr, pFilename, &pModel) == DE_OK)
+			{
+				MODEL_FLAGS(pModel) |= MODELFLAG_CACHED;
+#ifndef LT_SERVER_BUILD
+				// The client shows the progress of the load.
+				cm_LoadWorldHook(1);
+#endif
+			}
+			else
+			{
 				goto NotFound;
-
-			pSoundData = pServerMgr->GetSoundData(pFile);
-			if (pSoundData)
-				pSoundData->m_dwFlags |= SOUNDDATAFLAG_TOUCHED;
+			}
 		}
 		break;
 
@@ -2713,12 +2757,14 @@ DRESULT sm_CacheFile(CServerMgr *pServerMgr, DDWORD fileType, char *pFilename)
 		}
 		break;
 
-		case FT_MODEL:
+		case FT_SOUND:
 		{
-			if (sm_GetModel(pServerMgr, pFilename, &pModel) != DE_OK)
+			if (!sfm_AddUsedFile(&pServerMgr->m_FileMgr, pFilename, 0, &pFile))
 				goto NotFound;
 
-			MODEL_FLAGS(pModel) |= MODELFLAG_CACHED;
+			pSoundData = pServerMgr->GetSoundData(pFile);
+			if (pSoundData)
+				pSoundData->m_dwFlags |= SOUNDDATAFLAG_TOUCHED;
 		}
 		break;
 	}

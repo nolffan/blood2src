@@ -56,8 +56,6 @@ CSoundStream::CSoundStream()
 
 // Makes the two stream buffers. Returns 0, or 1 on an error.
 // Client 0x45b530.
-// NEAR: the arguments of AIL_minimum_sample_buffer_size (in the inline
-//       GetStreamBufferSize) load in a different register order.
 DRESULT CSoundStream::Init(CStreamingSoundBuffer *pSoundBuffer, CSoundInstance *pInstance)
 {
 	Term();
@@ -99,16 +97,16 @@ void CSoundStream::Term()
 DDWORD CSoundStream::ReadData(DBYTE *pDest, DDWORD dwSize)
 {
 #ifdef BLOOD2	// Blood II: the older form, identical (Client 0x45ebb0; blood2src)
-#line 101
+#line 99
 	DDWORD dwPos;
 
-#line 104
+#line 102
 	if (m_dwFilePos + dwSize > m_pSoundBuffer->m_dwDataEnd)
 	{
 		if (m_dwFilePos < m_pSoundBuffer->m_dwDataEnd)
 			dwSize = m_pSoundBuffer->m_dwDataEnd - m_dwFilePos;
 #else
-#line 101
+#line 99
 	DDWORD dwPos, dwEnd;
 
 	dwEnd = m_pSoundBuffer->m_dwDataEnd;
@@ -117,7 +115,7 @@ DDWORD CSoundStream::ReadData(DBYTE *pDest, DDWORD dwSize)
 		if (m_dwFilePos < dwEnd)
 			dwSize = dwEnd - m_dwFilePos;
 #endif
-#line 108
+#line 106
 		else
 			return 0;
 	}
@@ -407,7 +405,6 @@ DRESULT CSoundInstance::Resume()
 
 // Moves the timer. Returns FALSE when the sound is done. Client
 // 0x45bb60.
-// NEAR: esi/edi register swap.
 BOOL CSoundInstance::UpdateTimer(DDWORD dwFrameTime)
 {
 	DDWORD dwCurTime, dwDuration;
@@ -454,10 +451,9 @@ BOOL CSoundInstance::UpdateTimer(DDWORD dwFrameTime)
 		// A looped sound stays in the loop period.
 		if (m_dwPlaySoundFlags & PLAYSOUND_LOOP)
 		{
-			if (m_dwTimer + dwDuration <= dwFrameTime)
-				m_dwTimer = dwDuration - (dwFrameTime - m_dwTimer) % dwDuration;
-			else
-				m_dwTimer = m_dwTimer - dwFrameTime + dwDuration;
+			m_dwTimer = (m_dwTimer + dwDuration <= dwFrameTime) ?
+				dwDuration - (dwFrameTime - m_dwTimer) % dwDuration :
+				m_dwTimer - dwFrameTime + dwDuration;
 		}
 		else
 		{
@@ -921,8 +917,9 @@ DRESULT CAmbientSoundInstance::Preupdate(DVector *pListenerPos)
 }
 
 
-// Client 0x45c6a0.
-// NEAR: in the 2D distance, retail adds the parts in the order x, z, y.
+// Client 0x45c6a0. The two distances are VEC_DISTSQR written out: the
+// parentheses around one part give the retail order of the additions
+// (x, z, y in the first, x, y, z in the second).
 DRESULT CAmbientSoundInstance::UpdateOutput(DDWORD dwFrameTime)
 {
 	ReverbProperties reverbProperties;
@@ -939,7 +936,9 @@ DRESULT CAmbientSoundInstance::UpdateOutput(DDWORD dwFrameTime)
 		if (m_hSample)
 		{
 			// The distance from the listener to the sound.
-			fDistSqrd = VEC_DISTSQR(GetSoundMgr()->GetListenerPosition(), m_vPosition);
+			fDistSqrd = (GetSoundMgr()->GetListenerPosition().x - m_vPosition.x) * (GetSoundMgr()->GetListenerPosition().x - m_vPosition.x) +
+				(GetSoundMgr()->GetListenerPosition().y - m_vPosition.y) * (GetSoundMgr()->GetListenerPosition().y - m_vPosition.y) +
+				((GetSoundMgr()->GetListenerPosition().z - m_vPosition.z) * (GetSoundMgr()->GetListenerPosition().z - m_vPosition.z));
 
 			// The volume scale from the distance.
 			if (fDistSqrd <= m_fInnerRadius * m_fInnerRadius)
@@ -973,7 +972,9 @@ DRESULT CAmbientSoundInstance::UpdateOutput(DDWORD dwFrameTime)
 		}
 		else
 		{
-			fDist = VEC_DIST(GetSoundMgr()->GetListenerPosition(), m_vPosition);
+			fDist = (float)sqrt((GetSoundMgr()->GetListenerPosition().x - m_vPosition.x) * (GetSoundMgr()->GetListenerPosition().x - m_vPosition.x) +
+				((GetSoundMgr()->GetListenerPosition().y - m_vPosition.y) * (GetSoundMgr()->GetListenerPosition().y - m_vPosition.y)) +
+				(GetSoundMgr()->GetListenerPosition().z - m_vPosition.z) * (GetSoundMgr()->GetListenerPosition().z - m_vPosition.z));
 
 			// Put the sound in front of the listener, at the distance.
 			// The position is relative to the listener.
@@ -1080,8 +1081,10 @@ DRESULT C3DSoundInstance::Preupdate(DVector *pListenerPos)
 }
 
 
-// Client 0x45cb00.
-// NEAR: retail gets the three distance factor values before it pushes the arguments; fDistSqrd stack slot use is different.
+// Client 0x45cb00. The distance factor comes from the inline
+// GetDistanceFactor (the 3.x name): retail gets the three values before
+// it pushes the arguments. fScale starts as a copy of fDistSqrd (retail
+// copies the stack slot).
 DRESULT C3DSoundInstance::UpdateOutput(DDWORD dwFrameTime)
 {
 	ReverbProperties reverbProperties;
@@ -1117,12 +1120,13 @@ DRESULT C3DSoundInstance::UpdateOutput(DDWORD dwFrameTime)
 		if (m_hSample)
 		{
 			// The volume scale from the distance.
-			if (fDistSqrd <= m_fInnerRadius * m_fInnerRadius)
+			fScale = fDistSqrd;
+			if (fScale <= (m_fInnerRadius * m_fInnerRadius))
 				fScale = 1.0f;
-			else if (fDistSqrd >= m_fOuterRadius * m_fOuterRadius)
+			else if (fScale >= m_fOuterRadius * m_fOuterRadius)
 				fScale = 0.0f;
 			else
-				fScale = 1.0f - ((float)sqrt(fDistSqrd) - m_fInnerRadius) / (m_fOuterRadius - m_fInnerRadius);
+				fScale = 1.0f - ((float)sqrt(fScale) - m_fInnerRadius) / (m_fOuterRadius - m_fInnerRadius);
 
 			// A sound behind the listener is quieter, by at most 25%.
 			fFrontScale = VEC_DOT(vNormRelPos, GetSoundMgr()->GetListenerForward());
@@ -1177,9 +1181,9 @@ DRESULT C3DSoundInstance::UpdateOutput(DDWORD dwFrameTime)
 			if (VEC_DISTSQR(vTemp, vVelocity) > 0.5f)
 			{
 				AIL_set_3D_velocity_vector(m_h3DSample,
-					vVelocity.x * GetSoundMgr()->m_fDistanceFactor,
-					vVelocity.y * GetSoundMgr()->m_fDistanceFactor,
-					vVelocity.z * GetSoundMgr()->m_fDistanceFactor);
+					vVelocity.x * GetSoundMgr()->GetDistanceFactor(),
+					vVelocity.y * GetSoundMgr()->GetDistanceFactor(),
+					vVelocity.z * GetSoundMgr()->GetDistanceFactor());
 			}
 			AIL_unlock();
 		}

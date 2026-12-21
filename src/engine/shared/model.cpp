@@ -218,10 +218,10 @@ Model* model_Load(DStream *pStream)
 
 
 // Client 0x4343e0, server 0x10013763.
-// NEAR: in both images the radius store comes after the arguments of
-// the next model_FindChunk call (ours stores it first). In Client.exe
-// three scale-1 lea instructions also have base and index swapped (the
-// m_Anims[i] address). This is register allocation.
+// VEC_MAG (not (float)sqrt(VEC_MAGSQR)) gives the late radius store.
+// NEAR: three scale-1 lea instructions have base and index swapped (the
+// m_Anims[i].m_vDims and m_Verts[i] addresses) in both images. Tried:
+// (p + i)->, i[p], an int index.
 BOOL model_LoadFile(Model *pModel, DStream *pStream)
 {
 	char fileType[100];
@@ -289,9 +289,9 @@ BOOL model_LoadFile(Model *pModel, DStream *pStream)
 	}
 
 	if(VEC_MAGSQR(pModel->m_vMin) > VEC_MAGSQR(pModel->m_vMax))
-		pModel->m_Radius = (float)sqrt(VEC_MAGSQR(pModel->m_vMin));
+		pModel->m_Radius = VEC_MAG(pModel->m_vMin);
 	else
-		pModel->m_Radius = (float)sqrt(VEC_MAGSQR(pModel->m_vMax));
+		pModel->m_Radius = VEC_MAG(pModel->m_vMax);
 
 	// The dimensions of the animations.
 	if(model_FindChunk(pStream, "AnimDims"))
@@ -337,11 +337,13 @@ BOOL model_LoadFile(Model *pModel, DStream *pStream)
 // the triangles from their position in one key frame: the front
 // triangles (as seen down the Z axis) go to the left half of the
 // texture, the back triangles to the right half.
-// NEAR: the shipped code keeps two of the four edge values on the FPU
-// stack after the cross product and pops them (fstp st(0)). Ours does
-// not load them. The loops and the stores are the same. Retail
-// server.dll sets bFront in an if/else (jbe; mov 1; jmp; and 0); the
-// Client copy sets TRUE before the test, as this code.
+// The full VEC_CROSS gives the shipped x87 code: the compiler keeps the
+// four x and y edge values on the FPU stack and pops them after the
+// z part (fstp st(0)). DVector pts[3] gives the order of the inline
+// MatVMul products. Client: identical.
+// NEAR (server): pTri is in a stack slot and the index pointers of the
+// inner loops are in ebx; the shipped code has the opposite (register
+// allocation). Tried: the order of the declarations.
 void model_CalcTriUVs(Model *pModel, DDWORD iAnim, DDWORD iKey)
 {
 	ModelAnim *pAnim;
@@ -349,9 +351,9 @@ void model_CalcTriUVs(Model *pModel, DDWORD iAnim, DDWORD iKey)
 	ModelTri *pTri, *pEnd;
 	ModelVert *pVert;
 	UVPair *pUV;
-	float pts[3][3];
+	DVector pts[3];
 	BOOL bFront;
-	float e1x, e1y, e2x, e2y;
+	DVector e1, e2, normal;
 	float u, v;
 	DDWORD i;
 
@@ -366,22 +368,22 @@ void model_CalcTriUVs(Model *pModel, DDWORD iAnim, DDWORD iKey)
 		for(i=0; i < 3; i++)
 		{
 			pVert = &pModel->m_Verts[pTri->m_Indices[i]];
-			MatVMul((DVector*)pts[i], &pModel->m_Transforms[pVert->m_iNode], &pVert->m_Vec);
+			MatVMul(&pts[i], &pModel->m_Transforms[pVert->m_iNode], &pVert->m_Vec);
 		}
 
-		e1x = pts[2][0] - pts[0][0];
-		e1y = pts[2][1] - pts[0][1];
-		e2x = pts[1][0] - pts[0][0];
-		e2y = pts[1][1] - pts[0][1];
+		VEC_SUB(e1, pts[2], pts[0]);
+		VEC_SUB(e2, pts[1], pts[0]);
+		VEC_CROSS(normal, e1, e2);
 
-		bFront = TRUE;
-		if((e2x * e1y - e2y * e1x) <= 0.0f)
+		if(normal.z > 0.0f)
+			bFront = TRUE;
+		else
 			bFront = FALSE;
 
 		for(i=0; i < 3; i++)
 		{
-			v = (pts[i][1] - pFrame->m_vMin.y) / (pFrame->m_vMax.y - pFrame->m_vMin.y);
-			u = (pts[i][0] - pFrame->m_vMin.x) / (pFrame->m_vMax.x - pFrame->m_vMin.x) * 0.5f;
+			v = (pts[i].y - pFrame->m_vMin.y) / (pFrame->m_vMax.y - pFrame->m_vMin.y);
+			u = (pts[i].x - pFrame->m_vMin.x) / (pFrame->m_vMax.x - pFrame->m_vMin.x) * 0.5f;
 			if(!bFront)
 				u += 0.5f;
 
@@ -394,13 +396,18 @@ void model_CalcTriUVs(Model *pModel, DDWORD iAnim, DDWORD iKey)
 
 
 // Client 0x434ad0, server 0x10013d26. The Geometry chunk.
-// NEAR: register allocation of the m_Tris / m_nTris loads before the
-// triangle loop (Client.exe), and the order of the operands of the
-// texture coordinate clamps (server.dll). DCLAMP, two if statements,
-// if / else and the reverse operand order do not give the shipped code.
+// The count of the last loop is a local (the shipped code loads it one
+// time and counts down), and pTri is set before pUV.
+// NEAR (Client): two vtable loads in the first inner loop use eax and
+// edx the other way around (register allocation).
+// NEAR (server): the v clamp: the shipped code loads pUV->v and
+// compares it with the constant kept on the FPU stack (fld; fcomp
+// st(1)); ours compares the constant with memory (fcom). DCLAMP, two if
+// statements, if / else if and the reverse operand order do not give
+// the shipped code.
 void model_LoadGeometry(Model *pModel, DStream *pStream)
 {
-	DDWORD i, j, size;
+	DDWORD i, j, size, nTris;
 	ModelTri *pTri;
 	UVPair *pUV;
 	ModelVert *pVert;
@@ -419,8 +426,8 @@ void model_LoadGeometry(Model *pModel, DStream *pStream)
 	// m_TriUVs. The memory statistics of the model are too small.
 	pModel->m_TriUVs = (ModelTriUVs*)dalloc(pModel->m_nTris * sizeof(ModelTriUVs));
 
-	pUV = (UVPair*)pModel->m_TriUVs;
 	pTri = pModel->m_Tris;
+	pUV = (UVPair*)pModel->m_TriUVs;
 	for(i=0; i < pModel->m_nTris; i++)
 	{
 		for(j=0; j < 3; j++)
@@ -462,8 +469,9 @@ void model_LoadGeometry(Model *pModel, DStream *pStream)
 	}
 
 	// Each triangle is in the node of its first vertex.
+	nTris = pModel->m_nTris;
 	pTri = pModel->m_Tris;
-	for(i=0; i < pModel->m_nTris; i++)
+	for(i=0; i < nTris; i++)
 	{
 		pTri->m_iNode = pModel->m_Verts[pTri->m_Indices[0]].m_iNode;
 		pTri++;
@@ -507,9 +515,7 @@ void model_LoadNode(Model *pModel, ModelNode *pNode, DStream *pStream)
 
 // Client 0x434ef0, server 0x100140a0. An animation (the Animation
 // chunk).
-// NEAR: as model_LoadFile, the radius store is late in server.dll.
-// In Client.exe two loads (pAnim->m_nKeyFrames and a stack slot) use
-// edi / edx the other way round.
+// VEC_MAG gives the late radius store, as in model_LoadFile.
 void model_LoadAnim(Model *pModel, ModelAnim *pAnim, DStream *pStream)
 {
 	char str[501];
@@ -523,9 +529,9 @@ void model_LoadAnim(Model *pModel, ModelAnim *pAnim, DStream *pStream)
 	pStream->Read(&pAnim->m_vMax, sizeof(DVector));
 
 	if(VEC_MAGSQR(pAnim->m_vMin) > VEC_MAGSQR(pAnim->m_vMax))
-		pAnim->m_Radius = (float)sqrt(VEC_MAGSQR(pAnim->m_vMin));
+		pAnim->m_Radius = VEC_MAG(pAnim->m_vMin);
 	else
-		pAnim->m_Radius = (float)sqrt(VEC_MAGSQR(pAnim->m_vMax));
+		pAnim->m_Radius = VEC_MAG(pAnim->m_vMax);
 
 	// The key frames.
 	pStream->Read(&pAnim->m_nKeyFrames, 4);

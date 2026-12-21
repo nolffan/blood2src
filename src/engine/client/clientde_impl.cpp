@@ -449,26 +449,22 @@ DRESULT CLTPhysicsClient::MoveObject(HOBJECT hObj, DVector *pPos, DDWORD flags)
 
 
 // Client 0x404d00.
-// NEAR: ours is 10 bytes larger; the blocks are in a different order.
 DRESULT CLTPhysicsClient::UpdateMovement(MoveInfo *pInfo)
 {
 	MotionInfo *pMotion;
-	LTObject *pObj;
-	CClientMgr *pMgr;
 
-	CHECK_PARAMS(pInfo && pInfo->m_hObject, CPhysicsLT::UpdateMovement);
+	if (!pInfo || !pInfo->m_hObject)
+		RETURN_ERROR(2, CPhysicsLT::UpdateMovement, DE_INVALIDPARAMS);
 
-	pMgr = m_pClientMgr;
-	pMgr->m_MotionInfo.m_pObject = pInfo->m_hObject;
-	pMotion = &pMgr->m_MotionInfo;
+	pMotion = &m_pClientMgr->m_MotionInfo;
+
+	pMotion->m_pObject = pInfo->m_hObject;
 	MOTION_DT(pMotion) = pInfo->m_dt;
+	MOTION_VELOCITY(pMotion) = &pMotion->m_pObject->m_Velocity;
+	MOTION_ACCELERATION(pMotion) = &pMotion->m_pObject->m_Acceleration;
+	MOTION_FLAGS(pMotion) = pMotion->m_pObject->m_Flags;
 
-	pObj = pMotion->m_pObject;
-	MOTION_VELOCITY(pMotion) = &pObj->m_Velocity;
-	MOTION_ACCELERATION(pMotion) = &pObj->m_Acceleration;
-	MOTION_FLAGS(pMotion) = pObj->m_Flags;
-
-	if (!(pObj->m_InternalFlags & IFLAG_APPLYPHYSICS))
+	if (!(pMotion->m_pObject->m_InternalFlags & IFLAG_APPLYPHYSICS))
 	{
 		// RETAIL BUG: pInfo->m_Offset is not set here. The caller
 		// keeps its own old value.
@@ -823,52 +819,59 @@ DRESULT CLTClient::OpenFile(char *pFilename, DStream **pStream)
 }
 
 
+// Adds a particle to the system (the 3.x inline of particlesystem.h).
+inline PSParticle* ps_AddParticle(LTParticleSystem *pSystem, DVector *pPos, DVector *pVelocity, DVector *pColor, float lifeTime)
+{
+	PSParticle *pParticle;
+
+	pParticle = (PSParticle*)sb_Allocate(pSystem->m_pParticleBank);
+	if (!pParticle)
+		return DNULL;
+
+	if (pPos->x < pSystem->m_MinPos.x)
+		pSystem->m_MinPos.x = pPos->x;
+	if (pPos->y < pSystem->m_MinPos.y)
+		pSystem->m_MinPos.y = pPos->y;
+	if (pPos->z < pSystem->m_MinPos.z)
+		pSystem->m_MinPos.z = pPos->z;
+
+	if (pPos->x > pSystem->m_MaxPos.x)
+		pSystem->m_MaxPos.x = pPos->x;
+	if (pPos->y > pSystem->m_MaxPos.y)
+		pSystem->m_MaxPos.y = pPos->y;
+	if (pPos->z > pSystem->m_MaxPos.z)
+		pSystem->m_MaxPos.z = pPos->z;
+
+	VEC_COPY(pParticle->m_Pos, *pPos);
+	VEC_COPY(pParticle->m_Color, *pColor);
+	VEC_COPY(pParticle->m_Velocity, *pVelocity);
+	pParticle->m_Unknown_0x28 = lifeTime;
+
+	pParticle->m_pPrev = pSystem->m_ParticleHead.m_pPrev;
+	pParticle->m_pNext = &pSystem->m_ParticleHead;
+	pParticle->m_pNext->m_pPrev = pParticle;
+	pParticle->m_pPrev->m_pNext = pParticle;
+
+	++pSystem->m_nParticles;
+	++pSystem->m_nChangedParticles;
+	return pParticle;
+}
+
+
 // Client 0x405a90.
-// NEAR: retail saves edi after the type test, and the return for a
-// failed allocation does not share the exit of the type test.
 DEParticle* CLTClient::AddParticle(HLOCALOBJ hObj, DVector *pPos, DVector *pVelocity, DVector *pColor, float lifeTime)
 {
 	LTParticleSystem *pSystem;
-	PSParticle *pParticle;
 
-	if (hObj && hObj->m_ObjectType == OT_PARTICLESYSTEM)
+	pSystem = (LTParticleSystem*)hObj;
+	if (pSystem && pSystem->m_ObjectType == OT_PARTICLESYSTEM)
 	{
-		pSystem = (LTParticleSystem*)hObj;
-
-		pParticle = (PSParticle*)sb_Allocate(pSystem->m_pParticleBank);
-		if (!pParticle)
-			return DNULL;
-
-		if (pPos->x < pSystem->m_MinPos.x)
-			pSystem->m_MinPos.x = pPos->x;
-		if (pPos->y < pSystem->m_MinPos.y)
-			pSystem->m_MinPos.y = pPos->y;
-		if (pPos->z < pSystem->m_MinPos.z)
-			pSystem->m_MinPos.z = pPos->z;
-
-		if (pPos->x > pSystem->m_MaxPos.x)
-			pSystem->m_MaxPos.x = pPos->x;
-		if (pPos->y > pSystem->m_MaxPos.y)
-			pSystem->m_MaxPos.y = pPos->y;
-		if (pPos->z > pSystem->m_MaxPos.z)
-			pSystem->m_MaxPos.z = pPos->z;
-
-		VEC_COPY(pParticle->m_Pos, *pPos);
-		VEC_COPY(pParticle->m_Color, *pColor);
-		VEC_COPY(pParticle->m_Velocity, *pVelocity);
-		pParticle->m_Unknown_0x28 = lifeTime;
-
-		pParticle->m_pPrev = pSystem->m_ParticleHead.m_pPrev;
-		pParticle->m_pNext = &pSystem->m_ParticleHead;
-		pParticle->m_pNext->m_pPrev = pParticle;
-		pParticle->m_pPrev->m_pNext = pParticle;
-
-		++pSystem->m_nParticles;
-		++pSystem->m_nChangedParticles;
-		return (DEParticle*)pParticle;
+		return (DEParticle*)ps_AddParticle(pSystem, pPos, pVelocity, pColor, lifeTime);
 	}
-
-	return DNULL;
+	else
+	{
+		return DNULL;
+	}
 }
 
 
@@ -1118,7 +1121,12 @@ DRESULT CLTClient::EndMessage(HMESSAGEWRITE hMessage)
 
 // Client 0x4063d0.
 // NEAR: ours inlines CMoArray::SetSize; retail calls Client 0x40ab90
-// and 0x43edf0.
+// and 0x43edf0. Retail expands only the SetSize of the first Term();
+// ours also expands the last SetSize and both _DeleteAndDestroyArray
+// calls, as the out-of-line CPacket::Init (Client 0x43fe10) does. Tried:
+// a declaration with the call, the Init body written in the caller, an
+// inline wrapper of AllocPacket, one comma expression, an inline helper
+// that does the Init and the return. None changes the expansion.
 HMESSAGEWRITE CLTClient::StartHMessageWrite()
 {
 	CPacket *pPacket;
@@ -3690,9 +3698,8 @@ DRESULT ci_GetPolyGridInfo(HLOCALOBJ hObj, char **pBytes, DDWORD *pWidth, DDWORD
 }
 
 
-// Client 0x40a550.
-// NEAR: the x87 order of the scale (retail divides z before it
-// stores x).
+// Client 0x40a550. The half height and the two differences are locals,
+// z before x (the NOLF form). VEC_COPY to pPos keeps center.x in st.
 DRESULT ci_FitPolyGrid(HLOCALOBJ hObj, DVector *pMin, DVector *pMax, DVector *pPos, DVector *pScale)
 {
 	LTPolyGrid *pGrid;
@@ -3707,12 +3714,16 @@ DRESULT ci_FitPolyGrid(HLOCALOBJ hObj, DVector *pMin, DVector *pMax, DVector *pP
 	VEC_ADD(center, center, *pMin);
 
 	if (pPos)
-		*pPos = center;
+		VEC_COPY(*pPos, center);
 
 	if (pScale)
 	{
-		pScale->x = (pMax->x - center.x) / ((float)pGrid->m_Width * 0.5f);
-		pScale->z = (pMax->z - center.z) / ((float)pGrid->m_Height * 0.5f);
+		float halfHeight = (float)pGrid->m_Height * 0.5f;
+		float dz = pMax->z - center.z;
+		float dx = pMax->x - center.x;
+
+		pScale->x = dx / ((float)pGrid->m_Width * 0.5f);
+		pScale->z = dz / halfHeight;
 		pScale->y = (pMax->y - center.y) * (1.0f / 127.0f);
 	}
 
@@ -3771,9 +3782,9 @@ DBOOL ci_GetContainerCode(HLOCALOBJ hObj, D_WORD *pCode)
 
 
 // Finds the containers that hold the point (ClientDE::GetPointContainers).
-// Client 0x40a7c0.
-// NEAR: the head of the loop is in a different block order, and
-// the x term of the plane distance has its operands swapped.
+// Client 0x40a7c0. The named loop test (bLeaf) stops the loop rotation;
+// the parentheses of the x term of the plane distance load the normal
+// first.
 static DDWORD ci_FindPointContainers(ObjectTreeNode *pNode, DVector *pPoint, HLOCALOBJ *pList, DDWORD maxListSize)
 {
 	DDWORD nFound;
@@ -3783,11 +3794,14 @@ static DDWORD ci_FindPointContainers(ObjectTreeNode *pNode, DVector *pPoint, HLO
 	DVector vTransformed;
 	float radius, w;
 	DMatrix *pMat;
+	DPlane *pPlane;
+	DDWORD bLeaf;
 
 	nFound = 0;
-	for (;;)
+	while (TRUE)
 	{
-		if (pNode->m_pNode->m_Flags & (NF_IN|NF_OUT))
+		bLeaf = pNode->m_pNode->m_Flags & (NF_IN|NF_OUT);
+		if (bLeaf)
 			break;
 
 		for (pCur=pNode->m_Objects.m_pPrev; pCur != &pNode->m_Objects; pCur=pCur->m_pPrev)
@@ -3823,7 +3837,8 @@ static DDWORD ci_FindPointContainers(ObjectTreeNode *pNode, DVector *pPoint, HLO
 			}
 		}
 
-		pNode = pNode->m_Sides[DIST_TO_PLANE(*pPoint, *pNode->m_pNode->m_pPlane) > 0.0f];
+		pPlane = pNode->m_pNode->m_pPlane;
+		pNode = pNode->m_Sides[(pPoint->x * (pPlane->m_Normal.x) + pPlane->m_Normal.y*pPoint->y + pPlane->m_Normal.z*pPoint->z - pPlane->m_Dist) > 0.0f];
 	}
 
 	return nFound;
@@ -3984,7 +3999,7 @@ DRESULT			cis_DrawSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DRect *p
 					DRESULT (*fn)(D_WORD*, D_WORD*, DDWORD, DDWORD, DRect*, struct CisPoint*));
 DRESULT			cis_ScaleSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DRect *pDestRect, DRect *pSrcRect, int mode, HDECOLOR hTransColor, HDECOLOR hFillColor);
 DRESULT			cis_WarpSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DWarpPt *pCoords, int nCoords, WarpFn fn);
-DRESULT			cis_TransformSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DFloatPt *pOrigin, int destX, int destY, float angle, float scaleX, float scaleY, DBOOL bTransparent, HDECOLOR hColor);
+DRESULT			cis_TransformSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DFloatPt *pOrigin, int destX, int destY, float angle, float scaleX, float scaleY, BOOL bTransparent, HDECOLOR hColor);
 BOOL			cis_Restore(CisSurface *pSurface);
 BOOL			cis_Backup(CisSurface *pSurface);
 void			cis_FreeAll();
@@ -4254,7 +4269,10 @@ void cis_FreeBackup(CisSurface *pSurface)
 
 
 // Client 0x40b130.
-// NEAR: the register of the pixel (2 bytes).
+// NEAR: the register of the pixel (2 bytes): retail copies the pixel to
+// ecx and puts g in eax; ours swaps them. Tried: r before g, the
+// declaration order, int and D_WORD types, a b local, a DDWORD pixel,
+// casts, the OR operands swapped, the full expression in each branch.
 // The green part uses only its 5 high bits (the gamma table has 32
 // entries).
 DRESULT ci_GetPixel(HSURFACE hSurface, DDWORD x, DDWORD y, HDECOLOR *color)
@@ -5114,15 +5132,18 @@ DRESULT ci_TransformSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DFloatPt *pO
 }
 
 
-// Client 0x40ce90.
-// NEAR: the x87 order of the corner calculation (retail is 57 bytes
-// larger).
-DRESULT cis_TransformSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DFloatPt *pOrigin, int destX, int destY, float angle, float scaleX, float scaleY, DBOOL bTransparent, HDECOLOR hColor)
+// Client 0x40ce90. The NOLF form (fLeft, fTop, and the center from
+// them); bTransparent is a 32-bit BOOL (retail compares it as a dword).
+// NEAR: only the stack slots of origin and of the two integer-to-float
+// temporaries are exchanged (same size and instructions). The order of
+// the declarations and a component copy of *pOrigin do not change it.
+DRESULT cis_TransformSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DFloatPt *pOrigin, int destX, int destY, float angle, float scaleX, float scaleY, BOOL bTransparent, HDECOLOR hColor)
 {
 	DFloatPt origin;
 	DFloatPt corners[4];
 	DWarpPt coords[4];
-	float cosA, sinA, x, y;
+	float fDestX, fDestY, fLeft, fTop;
+	float cosA, sinA, centerX, centerY;
 	int i;
 
 	if (!pSrc || !pDest)
@@ -5138,31 +5159,42 @@ DRESULT cis_TransformSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DFloa
 		origin.y = (float)pSrc->m_Height * 0.5f + destY;
 	}
 
-	corners[0].x = (float)destX - origin.x;
-	corners[0].y = (float)destY - origin.y;
-	corners[1].x = corners[0].x + (float)pSrc->m_Width;
-	corners[1].y = corners[0].y;
-	corners[2].x = corners[1].x;
-	corners[2].y = corners[0].y + (float)pSrc->m_Height;
-	corners[3].x = corners[0].x;
-	corners[3].y = corners[2].y;
+	// The corners, with the origin at (0,0).
+	fDestX = (float)destX;
+	fLeft = fDestX - origin.x;
+	fDestY = (float)destY;
+	fTop = fDestY - origin.y;
 
+	corners[0].x = fLeft;
+	corners[0].y = fTop;
+	corners[1].x = fLeft + (float)pSrc->m_Width;
+	corners[1].y = fTop;
+	corners[2].x = fLeft + (float)pSrc->m_Width;
+	corners[2].y = fTop + (float)pSrc->m_Height;
+	corners[3].x = fLeft;
+	corners[3].y = fTop + (float)pSrc->m_Height;
+
+	// Scale, rotate, and move them back.
 	cosA = (float)cos(angle);
 	sinA = (float)sin(angle);
+
+	centerX = fDestX - fLeft;
+	centerY = fDestY - fTop;
+
 	for (i=0; i < 4; i++)
 	{
 		corners[i].x *= scaleX;
 		corners[i].y *= scaleY;
-		x = corners[i].x;
-		y = corners[i].y;
-		coords[i].dest_x = cosA * x - y * sinA;
-		coords[i].dest_y = y * cosA + sinA * x;
-		coords[i].dest_x += origin.x;
-		coords[i].dest_y += origin.y;
+
+		coords[i].dest_x = cosA * corners[i].x - corners[i].y * sinA;
+		coords[i].dest_y = corners[i].y * cosA + sinA * corners[i].x;
+
+		coords[i].dest_x += centerX;
+		coords[i].dest_y += centerY;
 	}
 
-	coords[0].source_x = 0.0f;
 	coords[0].source_y = 0.0f;
+	coords[0].source_x = 0.0f;
 	coords[1].source_x = (float)(pSrc->m_Width - 1);
 	coords[1].source_y = 0.0f;
 	coords[2].source_x = (float)(pSrc->m_Width - 1);
@@ -5312,29 +5344,35 @@ void cis_FreeAll()
 }
 
 
-// The renderer starts. Client 0x40d530.
-// NEAR: retail keeps the constant 3 in eax for three stores.
+// The renderer starts. Client 0x40d530. Each branch sets all six shifts;
+// the compiler merges the common stores (retail keeps 3 in eax).
 BOOL cis_Init(RenderStruct *pStruct)
 {
 	g_pCisRender = pStruct;
 	g_ScreenSurface.m_Width = pStruct->m_Data34;
 	g_ScreenSurface.m_Height = pStruct->m_Data38;
 
-	g_RedRShift = 3;
 	if (pStruct->GetScreenFormat() == 0)
 	{
+		// 5-6-5.
+		g_RedRShift = 3;
 		g_RedLShift = 11;
 		g_GreenRShift = 2;
+		g_GreenLShift = 5;
+		g_BlueRShift = 3;
+		g_BlueLShift = 0;
 	}
 	else
 	{
+		// 5-5-5.
+		g_RedRShift = 3;
 		g_RedLShift = 10;
 		g_GreenRShift = 3;
+		g_GreenLShift = 5;
+		g_BlueRShift = 3;
+		g_BlueLShift = 0;
 	}
 
-	g_GreenLShift = 5;
-	g_BlueRShift = 3;
-	g_BlueLShift = 0;
 	return cis_RestoreAll();
 }
 

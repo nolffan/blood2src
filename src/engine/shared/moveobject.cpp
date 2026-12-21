@@ -141,6 +141,12 @@ inline BOOL HasWorldModel(LTObject *pObj)
 // The physics of one frame.
 // ------------------------------------------------------------------ //
 
+// NEAR (both copies): the Client copy has the retail block order and
+// differs in registers only. In the server copy, retail keeps pDr in a
+// stack slot (ours folds it to pInfo+0x34) and puts the AddGravity
+// block at the end. An if block for the first goto and a do/while(0)
+// with break for the second give the server block order (238 against
+// 368 masked lines) but make the Client copy worse: not kept.
 // Client 0x436b50, server 0x100151a5. The 3.x motion.cpp. The
 // displacement goes to the MotionInfo (MOTION_OFFSET).
 BOOL CalcMotion(MotionInfo *pInfo)
@@ -1249,6 +1255,11 @@ static void FindObjectsInBox(MoveState *pState, ObjectTreeNode *pNode,
 }
 
 
+// NEAR (Client): retail calls DVector::operator- (Client 0x43bca0) for
+// the last m_vDeltaPos; ours expands it and calls the DVector(x,y,z)
+// constructor instead (the inline budget, 12 bytes more stack). The
+// server copy is identical. .Mag() for one or both VEC_MAGs (the 3.x
+// form) spends the budget too early and loses the server copy.
 // Client 0x4383a0, server 0x100164a2. Collides the object that moves
 // with the other objects.
 static void DetectAndProcessCollisions(MoveState *pState, DVector *pStartPos, DVector *pDestPos)
@@ -1634,8 +1645,19 @@ BOOL ChangeObjectDimensions(MoveState *pState, DVector *pNewDims, BOOL bCollide,
 // The rotation of world models.
 // ------------------------------------------------------------------ //
 
+// The world model of an object (the 3.x form, objectmgr.h).
+inline WorldModelInstance* ToWorldModel(LTObject *pObject)
+{
+	return (WorldModelInstance*)pObject;
+}
+
 // Client 0x43b540, server 0x10017e5c. The world model of pState
 // rotated: push pTestObj out of it.
+// ToWorldModel in the first DoesSegmentIntersectBSP gives the retail
+// load order (the server copy is identical).
+// NEAR (Client): same size. Two stores of the expanded code at Client
+// 0x43b8b8 are in the other order, and one DVector local is 4 bytes
+// from its retail stack slot (0x43b987).
 static void MaybeCollideWorldModel(MoveState *pState, LTObject *pTestObj)
 {
 	DVector pos1, pos2;
@@ -1655,7 +1677,7 @@ static void MaybeCollideWorldModel(MoveState *pState, LTObject *pTestObj)
 		&pTestObj->m_MinBox, &pTestObj->m_MaxBox, 0.01f))
 		return;
 
-	if (!DoesSegmentIntersectBSP(((WorldModelInstance*)pState->m_pObj)->m_pWorldData->m_pOriginalBsp->m_RootNode,
+	if (!DoesSegmentIntersectBSP(ToWorldModel(pState->m_pObj)->m_pWorldData->m_pOriginalBsp->m_RootNode,
 		&pTestObj->m_MinBox, &pTestObj->m_MaxBox))
 		return;
 
@@ -1782,7 +1804,8 @@ static void CollideWorldModelTree(MoveState *pState, ObjectTreeNode *pNode)
 
 // NEAR (Client): one instruction longer. Retail uses esi for the head
 // of m_ObjectsStandingOn (add esi,0xc4); ours uses lea ecx. The server
-// copy is identical.
+// copy is identical. A pHead local, or pState->m_pObj in the loop,
+// makes the server copy 5 bytes larger.
 // Client 0x43ad80, server 0x10017b47. Rotates the world model and moves
 // the objects out of the way.
 void RotateWorldModel(MoveState *pState, DRotation *pNewRot)

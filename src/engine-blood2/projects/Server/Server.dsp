@@ -36,7 +36,7 @@ RSC=rc.exe
 # ADD CPP /nologo /MT /W3 /O1 /G5 /I "..\..\..\engine\inc" /I "..\..\..\engine\shared" /I "..\..\..\Blood2\AppHeaders" /I "..\..\..\engine\lib\StdLith" /I "..\..\..\engine\lib\RezMgr" /I "..\..\..\engine\lib\Lith" /I "..\..\..\Blood2\Misc" /D "WIN32" /D "NDEBUG" /D "_WINDOWS" /D "LT_SERVER_BUILD" /D "BLOOD2" /c
 # ADD RSC /l 0x409 /d "NDEBUG"
 LINK32=link.exe
-# ADD LINK32 kernel32.lib user32.lib winmm.lib ole32.lib wsock32.lib dplayx.lib dxguid.lib /nologo /subsystem:windows /dll /machine:I386 /out:"Release/server.DLL"
+# ADD LINK32 winmm.lib dplayx.lib kernel32.lib user32.lib ole32.lib wsock32.lib dxguid.lib /nologo /subsystem:windows /dll /machine:I386 /out:"Release/server.DLL"
 
 !ENDIF
 

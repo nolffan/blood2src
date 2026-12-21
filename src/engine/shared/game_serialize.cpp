@@ -271,10 +271,26 @@ void sav_SaveObjects(CServerMgr *pServerMgr, DStream *pStream, ObjectList *pList
 }
 
 
+// The file name of a used file of the server (LithTech 3.x has the
+// member form, server_filemgr->GetUsedFilename). As an inline function
+// it uses the inline budget of the caller (sm_SaveObjectData).
+inline char* gs_GetUsedFilename(CServerMgr *pServerMgr, void *pFile)
+{
+	return sfm_GetUsedFilename(&pServerMgr->m_FileMgr, (UsedFile*)pFile);
+}
+
+
 // Saves one object: two offsets (the end of the data and the start
 // of the game data), the class name, the engine data, then the data
 // of the object (MID_SAVEOBJECT) with its size and checksum.
 // Client 0x4246d0, server 0x1000ce29.
+// NEAR: (Client) retail expands CPacket::Init but calls each
+// CMoArray::SetSize and _InitArray (0x4269e0). Here _InitArray is
+// expanded. With gs_GetUsedFilename the first SetSize is a call, as in
+// retail. Tried with no change: inline wrappers around hs_GetElementKey,
+// net_Checksum and CPacket::Init; GetPos into dummy (other code). The
+// server copy is identical.
+
 static void sm_SaveObjectData(CServerMgr *pServerMgr, LTObject *pObj, DStream *pStream, DDWORD dwParam)
 {
 	CPacket *pPacket;
@@ -323,11 +339,11 @@ static void sm_SaveObjectData(CServerMgr *pServerMgr, LTObject *pObj, DStream *p
 	}
 	else
 	{
-		pStr = sfm_GetUsedFilename(&pServerMgr->m_FileMgr, (UsedFile*)pObj->sd->m_pModelFile);
+		pStr = gs_GetUsedFilename(pServerMgr, pObj->sd->m_pModelFile);
 		pStream->WriteString(pStr);
 	}
 
-	pStr = sfm_GetUsedFilename(&pServerMgr->m_FileMgr, (UsedFile*)pObj->sd->m_pSkinFile);
+	pStr = gs_GetUsedFilename(pServerMgr, pObj->sd->m_pSkinFile);
 	pStream->WriteString(pStr);
 
 	if (pObj->m_ObjectType == OT_LIGHT)
@@ -522,6 +538,11 @@ static void sm_SaveInterlinks(CServerMgr *pServerMgr, LTObject *pObj, DStream *p
 // the objects (sm_CreateNextObject), then it gives the game data to
 // each object (sm_RestoreNextObject), then it makes the attachments
 // and the links. Client 0x424d20, server 0x1000d406.
+// The named loop test (bMore) stops the rotation of the loop of the
+// console variables, as in retail.
+// NEAR: server: retail loads pObjects before it pushes dwParam for the
+// first sm_RestoreNextObject call (one block). Client: the order of the
+// loads for the RestoreAttachments/RestoreInterlinks calls (size-exact).
 DRESULT sav_RestoreObjects(CServerMgr *pServerMgr, DStream *pStream, DDWORD dwParam, DDWORD flags)
 {
 	DDWORD version, nPortals, iPortal, streamPos;
@@ -530,7 +551,7 @@ DRESULT sav_RestoreObjects(CServerMgr *pServerMgr, DStream *pStream, DDWORD dwPa
 	WorldBsp *pBsp;
 	LTObject **pObjects, **ppCur;
 	DRESULT dResult;
-	char bAnyMore;
+	char bAnyMore, bMore;
 	char varName[201], varValue[201];
 	char command[500];
 
@@ -585,10 +606,11 @@ DRESULT sav_RestoreObjects(CServerMgr *pServerMgr, DStream *pStream, DDWORD dwPa
 	sm_CheckObjectIntegrity(pServerMgr);
 
 	// The console variables.
-	for (;;)
+	while (TRUE)
 	{
 		pStream->Read(&bAnyMore, 1);
-		if (!bAnyMore)
+		bMore = bAnyMore;
+		if (!bMore)
 			break;
 
 		pStream->ReadString(varName, sizeof(varName));
@@ -668,25 +690,29 @@ DRESULT sav_RestoreObjects(CServerMgr *pServerMgr, DStream *pStream, DDWORD dwPa
 
 // Makes the next object of the stream (the engine data only) and
 // goes to the next object. SAV_DONE at the end of the list.
-// Client 0x4251b0, server 0x1000d7ec.
+// Client 0x4251b0..0x4259d9, server 0x1000d7ec. (The Client function
+// list has three false rows in it: 0x425246, 0x425345 and 0x425450 are
+// text in the C runtime's language table; see
+// progress/Client-screen-exclude.csv.)
 static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTObject **ppObj, DDWORD dwParam)
 {
-	CPacketRef cUnused;
-	ObjectCreateStruct theStruct;
+	// The saved fields are read into a temporary object and a temporary
+	// server part, as in LithTech 1.5 (savrest.cpp). The destructor of
+	// sData's packet reference runs at each return (Client 0x4251df).
+	SObjData sData;
+	LTObject tempObject;
+	MoveState moveState;
+	ObjectCreateStruct createStruct;
 	ClassDef *pClass;
 	LPBASECLASS pBaseClass;
 	LTObject *pObj;
 	ModelInstance *pModel;
 	ClientRef *pRef;
-	MoveState moveState;
 	DRESULT dResult;
-	DDWORD nextObjectPos, dataPos, flags, userFlags, internalFlags, clientFlags;
+	DDWORD nextObjectPos, dataPos, internalFlags, clientFlags;
 	DDWORD animIndex, animTime;
 	D_WORD skyIndex, specialEffectLen;
-	DVector pos, scale;
-	DRotation rotation;
-	float lightRadius, nextUpdate;
-	char objectType;
+	float lightRadius;
 	DBYTE bHasSpecialEffect, bHasClient;
 	char className[201];
 	char clientName[301];
@@ -697,49 +723,54 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 
 	pStream->Read(&dataPos, 4);
 
-	INIT_OBJECTCREATESTRUCT(theStruct);
+	INIT_OBJECTCREATESTRUCT(createStruct);
 
 	pStream->ReadString(className, sizeof(className));
 	pClass = cb_FindClass(pServerMgr->m_ClassMgr.m_pClassModule, className);
 	if (!pClass)
-		goto CantRestore;
+	{
+		sm_SetupError(pServerMgr, DE_CANTRESTOREOBJECT, className);
+		RETURN_ERROR_PARAM(1, sm_CreateNextObject, DE_CANTRESTOREOBJECT, className);
+	}
 
-	pStream->Read(&objectType, 1);
-	pStream->Read(&flags, 4);
-	pStream->Read(&pos, sizeof(DVector));
-	pStream->Read(&scale, sizeof(DVector));
-	pStream->Read(&rotation, sizeof(DRotation));
-	pStream->Read(&userFlags, 4);
+	pStream->Read(&tempObject.m_ObjectType, 1);
+	pStream->Read(&tempObject.m_Flags, 4);
+	pStream->Read(&tempObject.m_Pos, sizeof(DVector));
+	pStream->Read(&tempObject.m_Scale, sizeof(DVector));
+	pStream->Read(&tempObject.m_Rotation, sizeof(DRotation));
+	pStream->Read(&tempObject.m_UserFlags, 4);
 
-	theStruct.m_ObjectType = objectType;
-	theStruct.m_Flags = flags;
-	theStruct.m_Pos = pos;
-	theStruct.m_Scale = scale;
-	theStruct.m_Rotation = rotation;
+	createStruct.m_ObjectType = tempObject.m_ObjectType;
+	createStruct.m_Flags = tempObject.m_Flags;
+	// Copies of each component: the server copy moves ten dwords
+	// (server 0x1000d916). A struct copy gives movsd.
+	VEC_COPY(createStruct.m_Pos, tempObject.m_Pos);
+	VEC_COPY(createStruct.m_Scale, tempObject.m_Scale);
+	ROT_COPY(createStruct.m_Rotation, tempObject.m_Rotation);
 
-	pStream->ReadString(theStruct.m_Name, MAX_CS_FILENAME_LEN);
-	pStream->ReadString(theStruct.m_Filename, MAX_CS_FILENAME_LEN);
-	pStream->ReadString(theStruct.m_SkinName, MAX_CS_FILENAME_LEN);
+	pStream->ReadString(createStruct.m_Name, MAX_CS_FILENAME_LEN);
+	pStream->ReadString(createStruct.m_Filename, MAX_CS_FILENAME_LEN);
+	pStream->ReadString(createStruct.m_SkinName, MAX_CS_FILENAME_LEN);
 
-	if (objectType == OT_LIGHT)
+	if (tempObject.m_ObjectType == OT_LIGHT)
 		pStream->Read(&lightRadius, 4);
 
-	if (objectType == OT_CONTAINER)
-		pStream->Read(&theStruct.m_ContainerCode, 2);
+	if (tempObject.m_ObjectType == OT_CONTAINER)
+		pStream->Read(&createStruct.m_ContainerCode, 2);
 
-	pStream->Read(&nextUpdate, 4);
-	theStruct.m_NextUpdate = nextUpdate;
+	pStream->Read(&sData.m_NextUpdate, 4);
+	createStruct.m_NextUpdate = sData.m_NextUpdate;
 
 	// Make the object.
 	pBaseClass = sm_AllocateObjectOfClass(pServerMgr, pClass);
-	pClass->m_EngineMessageFn(pBaseClass, MID_PRECREATE, &theStruct, PRECREATE_SAVEGAME);
+	pClass->m_EngineMessageFn(pBaseClass, MID_PRECREATE, &createStruct, PRECREATE_SAVEGAME);
 
-	dResult = sm_AddObjectToWorld(g_pServerMgr, pBaseClass, pClass, &theStruct,
+	dResult = sm_AddObjectToWorld(g_pServerMgr, pBaseClass, pClass, &createStruct,
 		INVALID_OBJECTID, INITIALUPDATE_SAVEGAME, &pObj);
 	if (dResult != LT_OK)
 		return dResult;
 
-	pObj->m_UserFlags = userFlags;
+	pObj->m_UserFlags = tempObject.m_UserFlags;
 	if (pObj->m_ObjectType == OT_LIGHT)
 		((DynamicLight*)pObj)->m_LightRadius = lightRadius;
 
@@ -776,7 +807,10 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 	{
 		pStream->Read(&skyIndex, 2);
 		if (skyIndex >= MAX_SKYOBJECTS)
-			goto CantRestore;
+		{
+			sm_SetupError(pServerMgr, DE_CANTRESTOREOBJECT, className);
+			RETURN_ERROR_PARAM(1, sm_CreateNextObject, DE_CANTRESTOREOBJECT, className);
+		}
 	}
 
 	// The animation of a model.
@@ -803,7 +837,7 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 	sm_SetObjectStateFlags(pServerMgr, pObj, internalFlags & IFLAG_INACTIVE_MASK);
 	pObj->m_InternalFlags = internalFlags;
 
-	FullMoveObject(pServerMgr, pObj, &theStruct.m_Pos, 10);
+	FullMoveObject(pServerMgr, pObj, &createStruct.m_Pos, 10);
 
 	if (internalFlags & IFLAG_INSKY)
 	{
@@ -830,16 +864,14 @@ static DRESULT sm_CreateNextObject(CServerMgr *pServerMgr, DStream *pStream, LTO
 	*ppObj = pObj;
 	pStream->SeekTo(nextObjectPos);
 	return LT_OK;
-
-CantRestore:
-	sm_SetupError(pServerMgr, DE_CANTRESTOREOBJECT, className);
-	RETURN_ERROR_PARAM(1, sm_CreateNextObject, DE_CANTRESTOREOBJECT, className);
 }
 
 
 // Gives the game data of the next object to the object
 // (MID_LOADOBJECT). The checksum and the size of the data must be
 // correct. Client 0x4259e0, server 0x1000de25.
+// NEAR (Client): the store of m_Unknown3a comes before the store of
+// m_Flags in retail (the server copy is identical).
 static DRESULT sm_RestoreNextObject(CServerMgr *pServerMgr, DStream *pStream, LTObject *pObj, DDWORD dwParam)
 {
 	CPacketRef cPacket;
@@ -865,19 +897,16 @@ static DRESULT sm_RestoreNextObject(CServerMgr *pServerMgr, DStream *pStream, LT
 	pStream->Read(cPacket->m_Data.GetArray(), cPacket->m_DataLen);
 
 	pStream->Read(&checksum, 2);
-	if (checksum == (D_WORD)gs_Checksum(cPacket->m_Data.GetArray(), cPacket->m_DataLen))
-	{
-		pObj->sd->m_pClass->m_EngineMessageFn(pObj->sd->m_pObject, MID_LOADOBJECT,
-			&cPacket->m_Msg, (float)dwParam);
+	if (checksum != (D_WORD)gs_Checksum(cPacket->m_Data.GetArray(), cPacket->m_DataLen))
+		RETURN_ERROR(1, sm_RestoreNextObject, LT_INVALIDFILE);
 
-		// The object must read all of its data.
-		if (cPacket->BytesLeft() == 0)
-			goto Restored;
-	}
+	pObj->sd->m_pClass->m_EngineMessageFn(pObj->sd->m_pObject, MID_LOADOBJECT,
+		&cPacket->m_Msg, (float)dwParam);
 
-	RETURN_ERROR(1, sm_RestoreNextObject, LT_INVALIDFILE);
+	// The object must read all of its data.
+	if (cPacket->BytesLeft() != 0)
+		RETURN_ERROR(1, sm_RestoreNextObject, LT_INVALIDFILE);
 
-Restored:
 	sm_CheckObjectIntegrity(pServerMgr);
 	pStream->SeekTo(nextObjectPos);
 	return LT_OK;

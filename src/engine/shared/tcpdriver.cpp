@@ -17,8 +17,12 @@
 //              reconstruction (server/tcpdriver.cpp). Other names are
 //              ours.
 //
-//              winsock2.h first: dllimport calls, as retail (winsock.h
-//              has none). wsock32.dll by ordinal: link wsock32.lib.
+//              winsock2.h comes first: its functions are dllimport
+//              (`call [__imp_x]`, as retail). winsock.h, which
+//              windows.h includes, declares them without dllimport.
+//              The functions are in wsock32.dll by ordinal: the
+//              projects link wsock32.lib.
+//
 //------------------------------------------------------------------
 
 // Includes....
@@ -26,11 +30,7 @@
 #include "bdefs.h"
 #include "netmgr.h"
 
-#ifdef BLOOD2	// the message ends in a newline (blood2src; same line numbers)
-#define TCP_GHBN_NL "\n"
-#else
-#define TCP_GHBN_NL
-#endif
+
 // Defined in other files (to headers at integration)
 
 	// engine_vars.cpp.
@@ -259,21 +259,15 @@ char* tcp_GetLastErrorString();
 
 // Client 0x460eb0, server 0x10029650. Makes an address from
 // "address[:port]". The address is a dotted number or a host name.
-// NEAR (both): the shipped byte loop keeps the index and the shift in
-// two registers and compares the shift with 32. Our compile makes the
-// index a pointer walk with a down counter; the other registers then
-// move (the server keeps port in a register, retail in the dead
-// parameter slot). Tried: one index with `24 - i*8`, `(3 - i) * 8`,
-// `i << 3`, two variables (this form, as NOLF), `p[i++]`, `p[i / 8]`,
-// `p[i >> 3]`, int, DDWORD, DBYTE and D_WORD types, an inline helper.
-// NOLF's copy of this function has the same near.
+// The byte loop is the 3.x form (udp_BuildSockaddrFromString): a
+// curPart local, shifted by (3 - i) * 8, then put into the address.
 BOOL tcp_BuildSockaddrFromString(char *pString, sockaddr_in *pAddr)
 {
 	char hostName[256];
 	char *pPort;
 	int port;
-	DDWORD i, shift;
-	unsigned long addr;
+	unsigned long addr, curPart, i;
+	DBYTE *pAddrList;
 	hostent *pEnt;
 
 	pPort = strchr(pString, ':');
@@ -299,14 +293,17 @@ BOOL tcp_BuildSockaddrFromString(char *pString, sockaddr_in *pAddr)
 		pEnt = gethostbyname(hostName);
 		if(!pEnt)
 		{
-			DebugOut("gethostbyname() returned NULL in tcp_BuildSockaddrFromString" TCP_GHBN_NL);
+			DebugOut("gethostbyname() returned NULL in tcp_BuildSockaddrFromString\n");
 			return FALSE;
 		}
 
+		pAddrList = (DBYTE*)pEnt->h_addr_list[0];
 		addr = 0;
-		for(i=0, shift=0; shift < 32; i++, shift += 8)
+		for(i=0; i < 4; i++)
 		{
-			addr |= ((DBYTE*)pEnt->h_addr_list[0])[i] << (24 - shift);
+			curPart = pAddrList[i];
+			curPart <<= (3-i) * 8;
+			addr |= curPart;
 		}
 	}
 
@@ -1281,17 +1278,16 @@ BOOL TCPDriver::SendPacket(void *pData, DDWORD dataLen, DDWORD extraSpace, CBase
 
 // Client 0x462a90, server 0x1002aa6c. The IP address of this computer:
 // the IP console variable, or the first address of the host name.
-// NEAR (both): the byte loop, as tcp_BuildSockaddrFromString. All other
-// code is the same.
+// The byte loop is the 3.x form, as in tcp_BuildSockaddrFromString, with
+// the int i of the device loop as its index.
 DRESULT TCPDriver::GetTcpIpAddress(char *pAddress, DDWORD bufferSize, D_WORD &hostPort)
 {
 	sockaddr_in localAddr;
 	char hostName[256];
 	hostent *pEnt;
 	int nDevices, i, ret;
-	DDWORD shift;
-	unsigned long addr;
-	DBYTE *pDevice;
+	unsigned long addr, curPart;
+	DBYTE *pDevice, *pAddrList;
 
 	if(m_bHosting)
 		hostPort = ntohs(m_HostAddr.sin_port);
@@ -1315,7 +1311,7 @@ DRESULT TCPDriver::GetTcpIpAddress(char *pAddress, DDWORD bufferSize, D_WORD &ho
 	pEnt = gethostbyname(hostName);
 	if(!pEnt)
 	{
-		DebugOut("gethostbyname() returned NULL in tcp_BuildSockaddrFromString" TCP_GHBN_NL);
+		DebugOut("gethostbyname() returned NULL in tcp_BuildSockaddrFromString\n");
 		return FALSE;
 	}
 
@@ -1341,10 +1337,13 @@ DRESULT TCPDriver::GetTcpIpAddress(char *pAddress, DDWORD bufferSize, D_WORD &ho
 		}
 	}
 
+	pAddrList = (DBYTE*)pEnt->h_addr_list[0];
 	addr = 0;
-	for(i=0, shift=0; shift < 32; i++, shift += 8)
+	for(i=0; i < 4; i++)
 	{
-		addr |= ((DBYTE*)pEnt->h_addr_list[0])[i] << (24 - shift);
+		curPart = pAddrList[i];
+		curPart <<= (3-i) * 8;
+		addr |= curPart;
 	}
 
 	localAddr.sin_addr.s_addr = htonl(addr);

@@ -207,13 +207,11 @@ void sm_TellClientAboutSky(CServerMgr *pServerMgr, Client *pClient);
 
 
 // Server 0x1001b266, Client 0x442b20.
-// NEAR: server: the register use and the loop variables are different (13 blocks, same size). Client: WriteType and CMoArray::Append are expanded where retail calls them.
 DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
 {
 	CPacketRef packet;
 	WorldBsp *pWorldBsp;
 	DDWORD i;
-	WorldPortal *pPortal;
 	LPBASECLASS pObject;
 	DLink *pCur, *pListHead;
 	ClientRef *pRef;
@@ -232,12 +230,11 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
 			pWorldBsp = pServerMgr->m_pWorldData->m_pWorldBsp;
 			for (i=0; i < pWorldBsp->m_nUnknown_0x60; i++)
 			{
-				pPortal = &((WorldPortal*)pWorldBsp->m_Unknown_0x5c)[i];
-				if (pPortal->m_Flags)
+				if (((WorldPortal*)pWorldBsp->m_Unknown_0x5c)[i].m_Flags)
 				{
 					packet->Reset();
 					packet->WriteType((D_WORD)i);
-					packet->WriteType((DBYTE)pPortal->m_Flags);
+					packet->WriteType((DBYTE)((WorldPortal*)pWorldBsp->m_Unknown_0x5c)[i].m_Flags);
 					sm_SendToClient(pServerMgr, pClient, SMSG_PORTALFLAGS, packet, FALSE, MESSAGE_GUARANTEED);
 				}
 			}
@@ -291,10 +288,11 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
 		}
 
 		// Reset their sent lists.
-		pClient->m_SentLists[1].m_nObjectIDs = pClient->m_SentLists[0].m_nObjectIDs = 0;
+		pClient->m_SentLists[0].m_nObjectIDs = pClient->m_SentLists[1].m_nObjectIDs = 0;
 
 		// Mark all the objects as new.
-		for (pCur=pServerMgr->m_Objects.m_Head.m_pNext; pCur != &pServerMgr->m_Objects.m_Head; pCur=pCur->m_pNext)
+		pListHead = &pServerMgr->m_Objects.m_Head;
+		for (pCur=pListHead->m_pNext; pCur != pListHead; pCur=pCur->m_pNext)
 		{
 			pObj = (LTObject*)pCur->m_pData;
 			pInfo = &pClient->m_ObjInfos[pObj->m_ObjectID];
@@ -306,8 +304,8 @@ DRESULT sm_UpdatePuttingInWorld(CServerMgr *pServerMgr, Client *pClient)
 		{
 			pSoundTrack = (CSoundTrack*)pCur->m_pData;
 			pInfo = &pClient->m_ObjInfos[(DDWORD)pSoundTrack->m_pIDLink->m_pData];
-			pInfo->m_nSoundFlags = 0;
 			pInfo->m_ChangeFlags = 3;
+			pInfo->m_nSoundFlags = 0;
 		}
 
 		pClient->m_State = CLIENT_INWORLD;
@@ -503,16 +501,17 @@ DRESULT sm_TellClientToPreloadStuff(CServerMgr *pServerMgr, Client *pClient)
 
 DStream* sm_FTOpenFn(FTServ *hServ, char *pFilename);
 void sm_FTCloseFn(FTServ *hServ, DStream *pStream);
-int sm_FTCantOpenFileFn(FTServ *hServ, char *pFilename);
+static int sm_FTCantOpenFileFn(FTServ *hServ, char *pFilename);
 
 
 // A new client. Server 0x1001b8b3, Client 0x4434f0.
-// NEAR: server: the loop registers and the ID search are different (15 blocks). Client: the inline expansion of WriteType is different.
 Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *connID, int bIsLocal)
 {
 	CPacketRef packet;
 	Client *pClient;
-	int i, j;
+	DDWORD i;
+	int j;
+	DDWORD flags;
 	ClientPacketSlot *pSlot;
 	FTSInitStruct initStruct;
 	D_WORD testID;
@@ -559,12 +558,16 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *connID, int bIsLoc
 	}
 
 	// Set up their file transfer.
+	flags = 0;
+	if (bIsLocal)
+		flags |= FTSFLAG_LOCAL;
+
 	initStruct.m_OpenFn = sm_FTOpenFn;
 	initStruct.m_CloseFn = sm_FTCloseFn;
 	initStruct.m_CantOpenFileFn = sm_FTCantOpenFileFn;
 	initStruct.m_pNetMgr = &pServerMgr->m_NetMgr;
 	initStruct.m_ConnID = connID;
-	pClient->m_hFTServ = fts_Init(&initStruct, bIsLocal ? FTSFLAG_LOCAL : 0);
+	pClient->m_hFTServ = fts_Init(&initStruct, flags);
 	fts_SetUserData((FTServ*)pClient->m_hFTServ, pServerMgr);
 
 	// Add us to the list of clients.
@@ -573,9 +576,9 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *connID, int bIsLoc
 	pClient->m_ObjInfos = (ObjInfo*)dalloc(sizeof(ObjInfo) * pServerMgr->m_nObjInfos);
 	memset(pClient->m_ObjInfos, 0, sizeof(ObjInfo) * pServerMgr->m_nObjInfos);
 
-	pClient->m_Unknown_0x2ae = 0xFFFF;
 	pClient->m_ConnectionID = connID;
 	pClient->m_pObject = DNULL;
+	pClient->m_Unknown_0x2ae = 0xFFFF;
 	pClient->m_Unknown_0x24 = 35.0f;
 
 	// Find a free ID. The client is in the list already with the ID 0,
@@ -625,21 +628,26 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *connID, int bIsLoc
 		hElement = hs_GetNextElement(hIterator);
 		pUsedFile = (UsedFile*)hs_GetElementUserData(hElement);
 
-		fts_AddFile((FTServ*)pClient->m_hFTServ, (char*)hs_GetElementKey(pUsedFile->m_hElement, DNULL),
+		fts_AddFile((FTServ*)pClient->m_hFTServ, pUsedFile->GetFilename(),
 			pUsedFile->m_FileSize, pUsedFile->m_FileID, (short)(pUsedFile->m_Flags | 2));
 	}
 	fts_FlushAddedFiles((FTServ*)pClient->m_hFTServ);
 
 	sm_SendCompressionTables(pServerMgr, pClient);
 
-	// A local client: a walk of the models that does nothing.
+	// A local client uses the models of the server. In server.dll the
+	// walk does nothing.
 	if (pClient->m_ClientFlags & CFLAG_LOCAL)
 	{
 		hIterator = hs_GetFirstElement(pServerMgr->m_hUnknownTable);
 		while (hIterator)
 		{
 			hElement = hs_GetNextElement(hIterator);
+#ifdef LT_CLIENT_BUILD
+			clienthack_InheritModel((Model*)hs_GetElementUserData(hElement));
+#else
 			hs_GetElementUserData(hElement);
+#endif
 		}
 	}
 
@@ -670,8 +678,11 @@ void sm_FTCloseFn(FTServ *hServ, DStream *pStream)
 	sfm_CloseFile(&pServerMgr->m_FileMgr, pStream);
 }
 
-// Server 0x1001bc71, Client 0x443a80.
-int sm_FTCantOpenFileFn(FTServ *hServ, char *pFilename)
+// Server 0x1001bc71, Client 0x443a80. It is static: both binaries
+// keep this copy. The linker folds a static function only with other
+// static functions, thus it is not one of the external `return 1`
+// functions (Client 0x402940, server 0x10028b14).
+static int sm_FTCantOpenFileFn(FTServ *hServ, char *pFilename)
 {
 	return 1;
 }
@@ -781,10 +792,11 @@ DRESULT sm_AttachClient(CServerMgr *pServerMgr, Client *pParent, Client *pChild)
 
 
 // Server 0x1001bf32, Client 0x443f20.
-// NEAR: Client: ours expands CMoArray::Append; retail calls 0x40fbb0. Server is identical.
+// The packet is a CPacketRef, as in sm_AttachClient: its operator->
+// makes Client.exe read m_Pos back after the store, as retail.
 DRESULT sm_DetachClient(CServerMgr *pServerMgr, Client *pClient)
 {
-	CPacket *pPacket;
+	CPacketRef packet;
 
 	if (pClient->m_pAttachmentParent)
 	{
@@ -794,14 +806,13 @@ DRESULT sm_DetachClient(CServerMgr *pServerMgr, Client *pClient)
 		// Tell the client to use its normal object.
 		if (pClient->m_pObject)
 		{
-			// RETAIL BUG: the packet is never allocated. The writes go to
-			// address 0x34..0x3a and the game crashes when a client that
-			// has an object is detached.
-			pPacket = DNULL;
-			pPacket->m_Pos = 1;
-			pPacket->m_DataLen = 1;
-			pPacket->WriteType((D_WORD)pClient->m_pObject->m_ObjectID);
-			sm_SendToClient(pServerMgr, pClient, SMSG_CLIENTOBJECTID, pPacket, TRUE, MESSAGE_GUARANTEED);
+			// RETAIL BUG: the packet is never allocated (sm_AttachClient
+			// has packet = packet_Get()). The writes go to address
+			// 0x34..0x3a and the game crashes when a client that has an
+			// object is detached.
+			packet->Reset();
+			packet->WriteType((D_WORD)pClient->m_pObject->m_ObjectID);
+			sm_SendToClient(pServerMgr, pClient, SMSG_CLIENTOBJECTID, packet, TRUE, MESSAGE_GUARANTEED);
 		}
 	}
 
@@ -1143,7 +1154,11 @@ inline void sm_MeasurePacket(CPacketMeasure *pMeasure, CPacket *pPacket);
 // Sends the packet if it has less than roomNeeded bytes free (-1: send
 // it now). Returns TRUE if it sent the packet. Server 0x1001c557,
 // Client 0x444840.
-// NEAR: Client: inline expansion (GetSpaceLeft, WriteType). Server is identical.
+// NEAR: Client: retail expands CMoArray::Insert in the WriteType at the
+// end (WriteType, Append, Insert: operator new and the copy loops,
+// Client 0x44498d). Here Insert is a call: the inline budget is spent.
+// Tried with no change: DoWriteType and CalcSpaceLeft called directly.
+// Server is identical.
 BOOL sm_FlushUpdate(UpdateInfo *pInfo, CPacket *pPacket, DBYTE packetID, int roomNeeded)
 {
 	BOOL bCompressed;
@@ -1365,24 +1380,24 @@ void sm_WriteEndUpdateInfo(CServerMgr *pServerMgr, Client *pClient, CPacket *pPa
 // Puts the messages of the client's packet slots into the update
 // packets, or sends them as a packet group if they are too large (name
 // ours). Server 0x1001c925, Client 0x4451b0.
-// NEAR: server: edi and ebx are swapped (same size). Client: WriteType/GetSpaceLeft expansion.
+// Client: the function list has a wrong row at 0x445345 (inside this
+// function; the function runs to 0x4453b6).
 void sm_FlushClientPacketSlots(CServerMgr *pServerMgr, UpdateInfo *pInfo, Client *pClient)
 {
 	DDWORD i, j;
 	ClientPacketSlot *pSlot;
-	CPacket *pPacket, *pSlotPacket;
+	CPacket *pPacket;
 
-	pSlot = &pClient->m_PacketSlots[0][0];
 	for (j=0; j < 2; j++)
 	{
 		pPacket = pInfo->m_pPackets[j];
 
 		for (i=0; i < 2; i++)
 		{
-			pSlotPacket = pSlot->m_pPacket;
-			if ((int)(pSlotPacket->m_DataLen - 1) > 0)
+			pSlot = &pClient->m_PacketSlots[j][i];
+			if ((int)(pSlot->m_pPacket->m_DataLen - 1) > 0)
 			{
-				if ((int)(pSlotPacket->m_DataLen - 1) < pPacket->GetSpaceLeft())
+				if ((int)(pSlot->m_pPacket->m_DataLen - 1) < pPacket->GetSpaceLeft())
 				{
 					pPacket->WriteRaw(&pSlot->m_pPacket->m_Data[1], (D_WORD)(pSlot->m_pPacket->m_DataLen - 1));
 				}
@@ -1393,8 +1408,6 @@ void sm_FlushClientPacketSlots(CServerMgr *pServerMgr, UpdateInfo *pInfo, Client
 
 				pSlot->m_pPacket->Reset();
 			}
-
-			pSlot++;
 		}
 
 		pPacket->WriteType((DBYTE)0);
@@ -1462,7 +1475,12 @@ inline BOOL sm_IsClientInTrouble(Client *pClient);
 void sm_TellClientAboutSky(CServerMgr *pServerMgr, Client *pClient);
 
 // Server 0x1001cab1, Client 0x445660.
-// NEAR: server: two registers are swapped in the sent list loop (same size). Client: the inline expansion is different.
+// NEAR: Client: the destructor of updateInfo at the return for a missing
+// world is expanded less than retail (retail: the vector destructor
+// iterator for m_pPackets and one ~CPacketRef in line); the x term of the
+// FindLeaf plane distance has its operands swapped; the two default
+// callbacks of VisitPVSRequest go through eax (see visit_pvs.h: retail has
+// two different functions that the linker folds).
 void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
 {
 	UpdateInfo updateInfo;
@@ -1471,7 +1489,7 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
 	static CPacketMeasure gMeasure("Net_G.tbl");		// server 0x1004e088
 	static CPacketMeasure ugMeasure("Net_UG.tbl");		// server 0x1004e098
 	Leaf *pLeaf;
-	SentList *pPrevList;
+	SentList *pPrevList, *pCurList;
 	DDWORD i, iSent;
 	LTObject *pViewObject, *pObject;
 	LTObject *forceObjects[MAX_FORCEUPDATE_OBJECTS];
@@ -1512,19 +1530,20 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
 
 	// Swap the sent lists.
 	pPrevList = &pClient->m_SentLists[pClient->m_iPrevSentList];
-	g_pCurSentList = &pClient->m_SentLists[pClient->m_iPrevSentList == 0];
+	pCurList = &pClient->m_SentLists[pClient->m_iPrevSentList == 0];
+	g_pCurSentList = pCurList;
 	for (iSent=0; iSent < pPrevList->m_nObjectIDs; iSent++)
 	{
 		pClient->m_ObjInfos[pPrevList->m_ObjectIDs[iSent]].m_ChangeFlags &= ~CF_SENTINFO;
 	}
-	g_pCurSentList->m_nObjectIDs = 0;
+	pCurList->m_nObjectIDs = 0;
 
 	// The objects that the client can see.
 	if (pLeaf)
 	{
 		request.m_pLeaf = pLeaf;
-		request.m_ObjectCB = sm_VisObjectFn;
 		request.m_ListCB = sm_VisListFn;
+		request.m_ObjectCB = sm_VisObjectFn;
 		request.m_pUser = &updateInfo;
 		sm_IterateVisList(pServerMgr, &request);
 	}
@@ -1580,8 +1599,8 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
 	pCur = pClient->m_Messages.m_Head.m_pNext;
 	while (pCur != &pClient->m_Messages.m_Head)
 	{
-		pMsg = (SMessage*)pCur->m_pData;
 		pNext = pCur->m_pNext;
+		pMsg = (SMessage*)pCur->m_pData;
 
 		sm_FlushUpdate(&updateInfo, updateInfo.m_pGPacket, SMSG_UPDATE, 35);
 		sm_WriteSoundMessage(pServerMgr, pMsg, pClient, updateInfo.m_pGPacket);
@@ -1617,9 +1636,10 @@ void sm_UpdateClientInWorld(CServerMgr *pServerMgr, Client *pClient)
 
 
 // The leaf of a point: the last leaf on the way down the tree (3.x
-// name). Server 0x1001ce6f, Client 0x445d70.
+// name). Server 0x1001ce6f. It is inline: Client.exe has no copy (each
+// caller has it in line; servermgr.cpp has the same body).
 // The loop test is a break at the top: retail does not rotate the loop.
-Leaf* FindLeaf(Node *pRoot, DVector *pPos)
+inline Leaf* FindLeaf(Node *pRoot, DVector *pPos)
 {
 	Leaf *pRet;
 

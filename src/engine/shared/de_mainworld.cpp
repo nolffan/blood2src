@@ -1065,9 +1065,8 @@ void w_InitLightGrid(LightGrid *pGrid, WorldBsp *pBsp)
 
 
 // The light table of the main world. Client 0x41a490, server
-// 0x100071f6.
-// NEAR: the order of the three multiplies of the sizes is different
-// (server: 12 instructions use other registers; Client: 4 bytes).
+// 0x100071f6. The origin is set before the sample count (that order
+// gives the retail multiplies in both copies).
 void w_InitLightTable(LightTable *pTable, WorldBsp *pBsp, DVector *pAmbient)
 {
 	LightSample color;
@@ -1108,8 +1107,8 @@ void w_InitLightTable(LightTable *pTable, WorldBsp *pBsp, DVector *pAmbient)
 	pTable->m_MaxY = pTable->m_Unknown_0xc[0] - 1;
 	pTable->m_MaxZ = pTable->m_Unknown_0xc[1] - 1;
 	pTable->m_ZStride = pTable->m_YStride * pTable->m_Unknown_0xc[0];
-	pTable->m_Unknown_0x4 = pTable->m_YStride * pTable->m_Unknown_0xc[0] * pTable->m_Unknown_0xc[1];
 	VEC_COPY(pTable->m_Origin, vMin);
+	pTable->m_Unknown_0x4 = pTable->m_YStride * pTable->m_Unknown_0xc[0] * pTable->m_Unknown_0xc[1];
 
 	pTable->m_pData = (DBYTE*)dalloc(pTable->m_Unknown_0x4 * sizeof(LightSample));
 	for (i=0; i < pTable->m_Unknown_0x4; i++)
@@ -1207,8 +1206,10 @@ void w_LoadStaticLights(DStream *pStream, WorldBsp *pBsp, LightTable *pTable)
 
 // Adds one light to the light table. Client 0x41aa50, server
 // 0x10007600.
-// NEAR: the "1.0f -" of the scale comes one instruction early, and the
-// server loads pTable before pPos.
+// The parentheses around the quotient of the scale give its shipped
+// x87 order.
+// NEAR: the server loads pTable before pPos (one instruction); the
+// Client masks the red byte one instruction late (scheduling).
 void w_AddStaticLight(DVector *pPos, DVector *pColor, float radius, LightTable *pTable)
 {
 	int ranges[3][2];
@@ -1247,7 +1248,7 @@ void w_AddStaticLight(DVector *pPos, DVector *pColor, float radius, LightTable *
 				distSqr = VEC_DISTSQR(cellPos, *pPos);
 				if (distSqr < radiusSqr)
 				{
-					scale = 1.0f - (float)sqrt(distSqr) / radius;
+					scale = 1.0f - ((float)sqrt(distSqr) / radius);
 
 					pSample = &((LightSample*)pTable->m_pData)[z*pTable->m_ZStride + y*pTable->m_YStride + x];
 					sample = *pSample;
@@ -1580,8 +1581,11 @@ WorldData* w_FindWorldModel(DLink *pListHead, char *pName)
 // Moves the BSP of a world model to its transform. Client 0x41b3a0,
 // server 0x10007b19 (the server calls MatVMul 0x10007c6a and MatVMul_3x3
 // 0x10007cc6; the Client inlines them).
-// NEAR: server: one add has its operands the other way around; Client:
-// the inline matrix multiplies load the operands in a different order.
+// The parentheses around m_Dist give the shipped x87 order of planePt
+// (and, in server.dll, the order of the add of the plane address).
+// NEAR (Client): in the inline matrix multiplies the x term loads its
+// two operands the other way around, and the first loop addresses the
+// source y through [edi+ecx+0x1c] (ours makes a pointer first).
 void w_TransformWorldModel(WorldModelInstance *pInst, DMatrix *pMat)
 {
 	DDWORD i;
@@ -1611,9 +1615,9 @@ void w_TransformWorldModel(WorldModelInstance *pInst, DMatrix *pMat)
 	// The planes.
 	for (i=0; i < pDest->m_nPlanes; i++)
 	{
-		planePt.x = pSrc->m_Planes[i].m_Dist * pSrc->m_Planes[i].m_Normal.x;
-		planePt.y = pSrc->m_Planes[i].m_Dist * pSrc->m_Planes[i].m_Normal.y;
-		planePt.z = pSrc->m_Planes[i].m_Dist * pSrc->m_Planes[i].m_Normal.z;
+		planePt.x = (pSrc->m_Planes[i].m_Dist) * pSrc->m_Planes[i].m_Normal.x;
+		planePt.y = (pSrc->m_Planes[i].m_Dist) * pSrc->m_Planes[i].m_Normal.y;
+		planePt.z = (pSrc->m_Planes[i].m_Dist) * pSrc->m_Planes[i].m_Normal.z;
 		MatVMul_InPlace(pMat, &planePt);
 
 		MatVMul_3x3(&pDest->m_Planes[i].m_Normal, pMat, &pSrc->m_Planes[i].m_Normal);
