@@ -170,7 +170,11 @@ static DBOOL LoadLeakFile(ClientDE *pClientDE, char *pFilename);
 
 void LeakFileFn(int argc, char **argv)
 {
+#ifdef BLOOD2SRC_MODERN
+	if (argc < 1)	// B-B02 (docs/MODERN.md): retail tests argc < 0
+#else
 	if (argc < 0)
+#endif
 	{
 		g_pBloodClientShell->GetClientDE()->CPrint("LeakFile <filename>");
 		return;

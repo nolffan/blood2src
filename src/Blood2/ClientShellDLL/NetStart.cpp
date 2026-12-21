@@ -811,7 +811,11 @@ FinishedDlg:
 		WriteConsoleInt("NetFriendlyFire", s_bNetFriendlyFire);
 		WriteConsoleInt("NetNegTeamFrags", s_bNetNegTeamFrags);
 		WriteConsoleInt("NetOnlyFlagScores", s_bNetOnlyFlagScores);
+#ifdef BLOOD2SRC_MODERN
+		WriteConsoleInt("NetOnlyGoalScores", s_bNetOnlyGoalScores);	// B-B03 (docs/MODERN.md)
+#else
 		WriteConsoleInt("NetOnlyFlagScores", s_bNetOnlyGoalScores);
+#endif
 		WriteConsoleInt("NetUseTeamSize", s_bNetUseTeamSize);
 		WriteConsoleInt("NetFlagValue", s_nNetFlagValue);
 		WriteConsoleInt("NetGoalValue", s_nNetGoalValue);

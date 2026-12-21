@@ -48,6 +48,9 @@ DBOOL CLTGUIFadeItemCtrl::Create ( CClientDE *pClientDE, DDWORD dwCommandID, HSU
 	// Retail bug: bOwnSurfaces is not copied to m_bOwnSurfaces, and the
 	// constructor does not set m_bOwnSurfaces. Destroy() thus reads a value
 	// that is not initialized.
+#ifdef BLOOD2SRC_MODERN
+	m_bOwnSurfaces=bOwnSurfaces;	// B-B01 (docs/MODERN.md)
+#endif
 
 	// Copy the surfaces
 	m_pSurfArray=new HSURFACE[nSurfaces];

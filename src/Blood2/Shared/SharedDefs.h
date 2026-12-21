@@ -495,7 +495,13 @@ enum CheatCodes
 #ifdef _ADD_ON
 	#define CHEAT_LASTWEAPON	CHEAT_FLAYER
 #else
+#ifdef BLOOD2SRC_MODERN
+	// B-B04 (docs/MODERN.md): the knife (CHEAT_KNIFE, weapon 17,
+	// WEAP_MELEE) is a weapon cheat too, as in The Nightmare Levels
+	#define CHEAT_LASTWEAPON	CHEAT_KNIFE
+#else
 	#define CHEAT_LASTWEAPON	CHEAT_LIFELEECH
+#endif
 #endif
 
 // Base surface types for when we hit something.  There can be some subtypes
