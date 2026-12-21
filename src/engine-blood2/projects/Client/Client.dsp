@@ -106,6 +106,7 @@ SOURCE=..\..\..\engine\client\cmoveabstract.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\collision.cpp
+# ADD CPP /FI"..\..\engine-blood2\shared\collision_b2.h"
 # End Source File
 # Begin Source File
 
