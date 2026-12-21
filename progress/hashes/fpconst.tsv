@@ -53,6 +53,12 @@ CLIENT.EXE	clientde_impl.obj	?ci_SetCameraFOV@@YAXPAVLTObject@@MM@Z	133	4	ac461f
 CLIENT.EXE	clientde_impl.obj	?ci_SetSoftwarePSColor@@YAKPAVLTObject@@MMM@Z	21	4	270696d298cc689d8e5bd75897918aa617a25a5030ccae98017053dddd974995
 CLIENT.EXE	clientde_impl.obj	?ci_SetSoftwarePSColor@@YAKPAVLTObject@@MMM@Z	36	4	270696d298cc689d8e5bd75897918aa617a25a5030ccae98017053dddd974995
 CLIENT.EXE	clientde_impl.obj	?ci_SetSoftwarePSColor@@YAKPAVLTObject@@MMM@Z	57	4	270696d298cc689d8e5bd75897918aa617a25a5030ccae98017053dddd974995
+CLIENT.EXE	clientde_impl.obj	?ci_FitPolyGrid@@YAKPAVLTObject@@PAV?$_CVector@M@@111@Z	72	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+CLIENT.EXE	clientde_impl.obj	?ci_FitPolyGrid@@YAKPAVLTObject@@PAV?$_CVector@M@@111@Z	80	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+CLIENT.EXE	clientde_impl.obj	?ci_FitPolyGrid@@YAKPAVLTObject@@PAV?$_CVector@M@@111@Z	88	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+CLIENT.EXE	clientde_impl.obj	?ci_FitPolyGrid@@YAKPAVLTObject@@PAV?$_CVector@M@@111@Z	203	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+CLIENT.EXE	clientde_impl.obj	?ci_FitPolyGrid@@YAKPAVLTObject@@PAV?$_CVector@M@@111@Z	235	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+CLIENT.EXE	clientde_impl.obj	?ci_FitPolyGrid@@YAKPAVLTObject@@PAV?$_CVector@M@@111@Z	275	4	98b9945237670ef9fbb395830200d04e05a4a00a787ec50edac20200ee3cea02
 CLIENT.EXE	clientde_impl.obj	?ci_SetupSurfaceFunctions@@YAXPAVClientDE@@@Z	29	4	270696d298cc689d8e5bd75897918aa617a25a5030ccae98017053dddd974995
 CLIENT.EXE	clientde_impl.obj	?ci_SetupSurfaceFunctions@@YAXPAVClientDE@@@Z	35	4	1bfee50e1588c3d89ffe657689a2d42b4948f027620f279e4368482a1c0ecf6f
 CLIENT.EXE	clientmgr.obj	?PlaySoundA@CClientMgr@@QAEKPAUPlaySoundInfo_t@@PAVFileRef@@M@Z	129	4	00d709fdec706cdb4f4f76866422f556bed75c0f978f132a18bc5edb0408b0ad
@@ -60,6 +66,7 @@ CLIENT.EXE	clientmgr.obj	?PlaySoundA@CClientMgr@@QAEKPAUPlaySoundInfo_t@@PAVFile
 CLIENT.EXE	clientmgr.obj	?SetForce@MotionInfo@@QAEXPBV?$_CVector@M@@@Z	78	4	e6540c5b3269d9a6e3646dd482c2a7fe6b58e101e80007556892bb770099a68c
 CLIENT.EXE	clientshell.obj	??0CClientShell@@QAE@XZ	129	4	270696d298cc689d8e5bd75897918aa617a25a5030ccae98017053dddd974995
 CLIENT.EXE	clientshell.obj	??0CClientShell@@QAE@XZ	135	4	caaaa24cfd5af89f2d9429b2d59d05464d14c47dc57d14f22ca9b44254f765ff
+CLIENT.EXE	clientshell.obj	?SetForce@MotionInfo@@QAEXPBV?$_CVector@M@@@Z	78	4	e6540c5b3269d9a6e3646dd482c2a7fe6b58e101e80007556892bb770099a68c
 CLIENT.EXE	collision.obj	?ClassifyHighX@@YAHPAUClassifyPoints@@@Z	32	4	91317f7286c088a874d1ea50d784216bd378d21f185da0f5066e4ec69c51e607
 CLIENT.EXE	collision.obj	?ClassifyHighX@@YAHPAUClassifyPoints@@@Z	50	4	91317f7286c088a874d1ea50d784216bd378d21f185da0f5066e4ec69c51e607
 CLIENT.EXE	collision.obj	?ClassifyHighX@@YAHPAUClassifyPoints@@@Z	74	4	91317f7286c088a874d1ea50d784216bd378d21f185da0f5066e4ec69c51e607
