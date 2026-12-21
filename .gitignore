@@ -28,5 +28,10 @@ __pycache__/
 .wine/
 /src/*/Release/
 /src/lithshared/*/Release/
+# the engine (build/Engine.dsw, build/EngineDebug.dsw)
+/src/engine/*/Release/
+/src/engine/lib/*/Release/
+/src/engine-blood2/projects/*/Release/
+/src/engine-blood2/projects/*/Debug/
 # the launcher's art, read out of the retail BLOOD2.EXE (build/build.mk)
 /src/Blood2/Launcher/res/

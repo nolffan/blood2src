@@ -1,0 +1,209 @@
+Microsoft Developer Studio Workspace File, Format Version 5.00
+# Written for blood2src (build/build.mk): the engine of Blood II, "Release".
+# The projects are Blood II's (src/engine-blood2/projects/), with the
+# sources of shogosrc's engine (src/engine/). The libraries are shogosrc's
+# projects as they are: StdLith, RezMgr, Lith and IMAMgr of src/engine/lib/,
+# and Monolith's StdLith, Lith and DSndMgr of src/lithshared/.
+
+###############################################################################
+
+Project: "EngineStdLith"=..\src\engine\lib\StdLith\StdLith.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "EngineRezMgr"=..\src\engine\lib\RezMgr\RezMgr.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "EngineLith"=..\src\engine\lib\Lith\Lith.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "IMAMgr"=..\src\engine\lib\IMAMgr\IMAMgr.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "StdLithVC5"=..\src\lithshared\StdLith\StdLith.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "LithVC5"=..\src\lithshared\Lith\Lith.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "DSndMgr"=..\src\lithshared\DSndMgr\DSndMgr.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "Client"=..\src\engine-blood2\projects\Client\Client.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name EngineStdLith
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name EngineRezMgr
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name EngineLith
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "Server"=..\src\engine-blood2\projects\Server\Server.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name EngineStdLith
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name EngineRezMgr
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name EngineLith
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "D3DRen"=..\src\engine-blood2\projects\D3DRen\D3DRen.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Project: "SoftRen"=..\src\engine-blood2\projects\SoftRen\SoftRen.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name StdLithVC5
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "SoftSnd"=..\src\engine-blood2\projects\SoftSnd\SoftSnd.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name StdLithVC5
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name LithVC5
+    End Project Dependency
+    Begin Project Dependency
+    Project_Dep_Name DSndMgr
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Project: "IMA"=..\src\engine-blood2\projects\IMA\IMA.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+    Begin Project Dependency
+    Project_Dep_Name IMAMgr
+    End Project Dependency
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################

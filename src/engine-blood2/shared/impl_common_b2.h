@@ -1,13 +1,13 @@
 //------------------------------------------------------------------
 //
-//	FILE	  : impl_common_b2.cpp
+//	FILE	  : impl_common_b2.h
 //
-//	PURPOSE	  : The Blood II change to impl_common.cpp (../shogosrc,
-//              src/engine/shared/impl_common.cpp). A fragment: splice
-//              it into the host file at the import (see
-//              src/engine-blood2/README.md).
-//
-//	HOST	  : impl_common.cpp, before the first #include.
+//	PURPOSE	  : The Blood II tie of impl_common.cpp
+//              (src/engine/shared/), server build only. Server.dsp
+//              (src/engine-blood2/projects/) gives it to the compile of
+//              impl_common.cpp with /FI, so it comes before the first
+//              #include of the file, and the shared source does not
+//              change.
 //
 //	EVIDENCE  : SERVER.DLL 0x10010095 (194 bytes) is
 //              ic_UncompressSuperRotation. With shogosrc's source it
@@ -19,25 +19,10 @@
 //              no other function of SERVER.DLL.
 //              In CLIENT.EXE each count from 3 to 31 loses
 //              gr_GetPerpendicularVector (0x428540), which is identical
-//              with no declarations. Thus the declarations are only in
-//              the server build.
-//              Result (msvc-5.00-7303): SERVER.DLL 66 identical
-//              functions (65 without); CLIENT.EXE does not change (47).
-//
-//	NOTE	  : The survey gave five functions of this file in
-//              CLIENT.EXE as Blood II-only code. They are shogosrc's
-//              functions (docs/ENGINE.md, "The Blood II-only code"):
-//              0x428540 gr_GetPerpendicularVector (identical),
-//              0x428fe0 ci_SetupRotationFromMatrix (near),
-//              0x42b1e0 ic_UncompressRotation (near: the frame is 4
-//              bytes larger),
-//              0x42ba60 ci_AlignRotation (near),
-//              0x42c380 IC_Matrix::Mul (near).
+//              with no declarations. Thus Client.dsp does not use it.
 //
 //------------------------------------------------------------------
 
-//@ prepend
-#ifdef LT_SERVER_BUILD
 // RETAIL: unused declarations. They give retail's ties in
 // ic_UncompressSuperRotation (server 0x10010095). The Blood II
 // translation unit had more declarations than this source.
@@ -52,4 +37,3 @@ extern int blood2src_pre7;
 extern int blood2src_pre8;
 extern int blood2src_pre9;
 extern int blood2src_pre10;
-#endif

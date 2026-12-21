@@ -1,0 +1,29 @@
+Microsoft Developer Studio Workspace File, Format Version 5.00
+# Written for blood2src (build/build.mk): LAUNCH.DLL, whose retail file is
+# a Debug build (src/engine-blood2/projects/Launch/Launch.dsp).
+
+###############################################################################
+
+Project: "Launch"=..\src\engine-blood2\projects\Launch\Launch.dsp - Package Owner=<4>
+
+Package=<5>
+{{{
+}}}
+
+Package=<4>
+{{{
+}}}
+
+###############################################################################
+
+Global:
+
+Package=<5>
+{{{
+}}}
+
+Package=<3>
+{{{
+}}}
+
+###############################################################################

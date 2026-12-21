@@ -1,54 +1,54 @@
-# The Blood II changes to the shared engine source
+# The Blood II side of the shared engine
 
-This directory holds the Blood II changes to the engine source of
-`../shogosrc` (`src/engine/`). It is a staging directory. At the import
-(`docs/PLAN.md`, package 5), splice each fragment into its host file,
-then remove the fragment.
-
-Do not copy shogosrc's files or headers into this directory. A
-fragment includes nothing: the host file gives the includes.
+The engine source is shogosrc's (`src/engine/`, imported as it is:
+`docs/PLAN.md`, package 5). This directory holds what Blood II's build
+adds to it. Do not copy shogosrc's files into this directory.
 
 ## The layout
 
 | Directory | Content |
 |---|---|
-| `shared/` | Fragments for the files that `CLIENT.EXE` and `SERVER.DLL` both compile (shogosrc's `src/engine/shared/`). |
-| `client/` | Fragments for the files of `CLIENT.EXE` only (shogosrc's `src/engine/client/`). Empty now. |
-| `inc/` | Extra declarations (`b2_*.h`), each with its proof. Empty now. |
+| `projects/` | Blood II's project files of the engine (`build/Engine.dsw`, `build/EngineDebug.dsw`). Each one names its sources in `src/engine/` and gives Blood II's compiler and flags. |
+| `shared/` | Headers that a project gives to one compile of a shared file with `/FI` (a tie of the declaration count). |
+| `d3d/` | Staging files of the Blood II-only functions of `D3D.REN` (`docs/ENGINE.md`, "The staging files"). Not in the build yet: `D3D.REN` has Shogo's form of these functions for now. |
 
-A fragment has the name of its host file and `_b2` (for example
-`moveobject_b2.cpp` for `moveobject.cpp`). Its first comment gives the
-host file, the place in the host file, the retail addresses and the
-evidence.
+## The projects
 
-## The fragment format
+| Project | Binary | Compiler and flags | Sources |
+|---|---|---|---|
+| `Client` | `CLIENT.EXE` | `msvc-5.00-7303`, `/O2 /G5` | `src/engine/client`, `src/engine/shared` |
+| `Server` | `SERVER.DLL` | `msvc-5.00-7303`, `/O1 /G5` | `src/engine/server`, `src/engine/shared` |
+| `D3DRen` | `D3D.REN` | `icl-3.0`, `/O1` and the per-file flags of shogosrc's `d3d.dsp` | `src/engine/d3d` |
+| `SoftRen` | `SOFT.REN` | `icl-3.0`, `/O2` and the per-file flags of `soft.dsp` | `src/engine/soft` |
+| `SoftSnd` | `SOFTSND.DLL` | `msvc-5.00-7303`, `/O2` | `src/engine/softsnd` |
+| `IMA` | `IMA.DLL` | `msvc-5.00-7303`, `/O2` | `src/engine/ima` |
+| `Launch` | `LAUNCH.DLL` | `msvc-5.00-7303`, Debug (`/Od /Z7`, `libcmtd.lib`, an incremental link) | `src/engine/launch` |
 
-After the first comment, a fragment is a list of sections. Each section
-starts with a line `//@ <command>`:
+Each project defines `BLOOD2`. The libraries are shogosrc's projects as
+they are (`src/engine/lib/`, `src/lithshared/`).
 
-| Command | Effect |
-|---|---|
-| `//@ prepend` | Put the text before the first `#include` of the host file. |
-| `//@ append` | Put the text at the end of the host file. |
-| `//@ replace <name>` | Replace the definition of `<name>` in the host file (from its first line to the first `}` at column 0 after it). |
+## How Blood II changes a shared function
 
-The script `splice.py` does this (the scratch scripts of this package,
-`out/scratch/engine-client/`, not in the repository).
+A change for Blood II must not change Shogo's build of the same file:
 
-## The fragments
+* A source change goes in an `#ifdef BLOOD2` block. Put it so that each
+  line of code after it keeps its line number (remove the same count of
+  blank or comment lines): VC5 orders some inline functions by the size
+  of the line-number data (`progress/COMPILERS.md`, "Ties: the line
+  layout"). At the end of a file, no line moves.
+* Declarations before the includes (a tie of the declaration count) go
+  in a header of `shared/`, which the project gives to that one compile
+  with `/FI`. The shared source does not change.
 
-| Fragment | Change | Effect (`msvc-5.00-7303`, against shogosrc's source as it is) |
+The changes that are in the build now:
+
+| Change | Where | Effect (`docs/ENGINE.md`, "The Blood II changes found") |
 |---|---|---|
-| `shared/moveobject_b2.cpp` | `HasWorldModel` gives a `DBOOL`, not a `BOOL`. A source change. | `CLIENT.EXE`: 4 more identical functions (1,098 bytes). `SERVER.DLL`: 3 more (394 bytes). |
-| `shared/localdriver_b2.cpp` | `#pragma optimize("", on)` at the end of the file. | `CLIENT.EXE` and `SERVER.DLL`: `CLocalDriver::GetPacket` identical (204 and 185 bytes). |
-| `shared/de_objects_b2.cpp` | 18 unused declarations before the includes (a tie). | `CLIENT.EXE`: `MatMul` (0x41d2d0, 716 bytes) identical. `SERVER.DLL`: no change. |
-| `shared/impl_common_b2.cpp` | 11 unused declarations before the includes, server build only (a tie). | `SERVER.DLL`: `ic_UncompressSuperRotation` (0x10010095, 194 bytes) identical. `CLIENT.EXE`: no change. |
+| `HasWorldModel` gives a `DBOOL`, not a `BOOL` | `src/engine/shared/moveobject.cpp`, `#ifdef BLOOD2` | `CLIENT.EXE`: 4 functions; `SERVER.DLL`: 3 |
+| `#pragma optimize("", on)` at the end of the file | `src/engine/shared/localdriver.cpp`, `#ifdef BLOOD2` | `CLocalDriver::GetPacket` in both binaries |
+| 18 declarations before the includes | `shared/de_objects_b2.h`, `/FI` in `Client` and `Server` | `MatMul` (Client 0x41d2d0) |
+| 11 declarations before the includes, server only | `shared/impl_common_b2.h`, `/FI` in `Server` | `ic_UncompressSuperRotation` (server 0x10010095) |
 
-No fragment makes a function different that was identical before.
-
-## Before the import
-
-The tie counts (`de_objects_b2.cpp`, `impl_common_b2.cpp`) come from
-shogosrc's files as they are now (2026-12-20). If shogosrc changes a
-host file, the count can become incorrect. Do the test again at the
-import (`progress/COMPILERS.md`, "Ties").
+The two tie counts came from shogosrc's files of 2026-12-20. If
+shogosrc changes a host file, do the test again
+(`progress/COMPILERS.md`, "Ties").

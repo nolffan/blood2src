@@ -124,14 +124,14 @@ static DVector g_PushPlanes[6] =
 	DVector(0.0f, 0.0f, 1.0f),
 	DVector(0.0f, 0.0f, -1.0f)
 };
-
-
 // ------------------------------------------------------------------ //
-// Helpers.
-// ------------------------------------------------------------------ //
-
-// TRUE if the object has a BSP (a world model or a container).
+// Helpers. HasWorldModel: TRUE if the object has a BSP (a world model or a
+// container). Blood II's gives a DBOOL (blood2src; same line numbers).
+#ifdef BLOOD2
+inline DBOOL HasWorldModel(LTObject *pObj)
+#else
 inline BOOL HasWorldModel(LTObject *pObj)
+#endif
 {
 	return pObj->m_ObjectType == OT_WORLDMODEL || pObj->m_ObjectType == OT_CONTAINER;
 }

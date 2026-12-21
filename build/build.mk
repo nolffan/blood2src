@@ -81,11 +81,19 @@ BLOOD2SRC_RCFLAGS ?=
 #   Launcher            the launcher, BLOOD2.EXE (MFC, static; our project,
 #                       src/Blood2/Launcher/), with Monolith's libraries
 #                       that it links (LITHSHARED: src/lithshared/)
+#   build/Engine.dsw    the engine (docs/PLAN.md, package 5): CLIENT.EXE,
+#                       SERVER.DLL, D3D.REN, SOFT.REN, SOFTSND.DLL, IMA.DLL,
+#                       from shogosrc's engine source (src/engine/) with
+#                       Blood II's projects (src/engine-blood2/projects/)
+#   build/EngineDebug.dsw  LAUNCH.DLL, a Debug build as in retail
 OUR_LIBS := LTGUIMgr BareList
 LITHSHARED := RegMgr DibMgr
+ENGINE := Client,Server,D3DRen,SoftRen,SoftSnd,IMA
 WORKSPACES := \
     build/Blood2.dsw:Release:ClientShellDLL,ObjectDLL,ClientRes,CoolServ,DE_Msg$(subst $(space),,$(foreach l,$(OUR_LIBS) $(LITHSHARED),$(comma)$(l))),Launcher,AutoRun \
-    build/Blood2Nm.dsw:Release_AddOn:ClientShellDLL_NM,ObjectDLL_NM,ClientRes_NM,CoolServ_NM
+    build/Blood2Nm.dsw:Release_AddOn:ClientShellDLL_NM,ObjectDLL_NM,ClientRes_NM,CoolServ_NM \
+    build/Engine.dsw:Release:$(ENGINE) \
+    build/EngineDebug.dsw:Debug:Launch
 
 # ---------------------------------------------------------------------------
 # Wine and the toolchains
@@ -265,7 +273,35 @@ ENV_Launcher  := WINEPREFIX=$(PFX) WINEPATH='$(call ws,$(V5))\BIN' \
 B2_RETAIL := $(firstword $(wildcard $(ROOT)/out/reference/BLOOD2.EXE $(ROOT)/../reference/BLOOD2.EXE))
 
 # ---------------------------------------------------------------------------
-# The projects (ext/tools/dsp2mk.py)
+# The engine (build/Engine.dsw, build/EngineDebug.dsw; docs/ENGINE.md)
+#
+# The source is shogosrc's (src/engine/, imported as it is); the projects are
+# Blood II's (src/engine-blood2/projects/). The compilers
+# (progress/COMPILERS.md):
+#  - CLIENT.EXE (/O2 /G5), SERVER.DLL (/O1 /G5), SOFTSND.DLL, IMA.DLL,
+#    LAUNCH.DLL and the libraries they link: VC5 SP3, the default (CL,
+#    ENV_GAME). Shogo's are the hybrid VC6 compiler; Blood II's are not.
+#  - D3D.REN and SOFT.REN: Intel C/C++ 3.0 (icl-3.0), with the per-file flags
+#    of shogosrc's d3d.dsp and soft.dsp. It has no headers of its own: VC5
+#    SP3's, with -Qvc5 from its configuration file (build/icl30.cfg). Its
+#    libm.lib gives floor, ceil and modf. VC5's link.exe links them.
+ICL30 := $(TC)/icl-3.0
+ENV_ICL30 := WINEPREFIX=$(PFX) ICLCFG='$(call ws,$(ROOT)/build/icl30.cfg)' WINEPATH='$(call ws,$(ICL30))\BIN;$(call ws,$(V5))\BIN' \
+    INCLUDE='$(call ws,$(DXSDK))\include;$(call ws,$(V5))\INCLUDE' \
+    LIB='$(call ws,$(DXSDK))\lib;$(call ws,$(ICL30))\LIB;$(call ws,$(V5))\LIB'
+$(foreach p,D3DRen SoftRen,$(eval CL_$(p) := $(ICL30)/BIN/icl.exe)$(eval ENV_$(p) := $(ENV_ICL30)))
+# LAUNCH.DLL: retail is an incremental Debug link (a table of jumps starts
+# .text). dsp2mk.py leaves /debug out of every link; the linker reads it
+# from its LINK environment variable.
+ENV_Launch := LINK=/debug $(ENV_GAME)
+# Miles' import libraries for CLIENT.EXE, as shogosrc links Client.exe (the
+# imports of the two are the same): the launcher's mss32dec.lib (the
+# decorated names) and mss32.lib (the import descriptor), and
+# mss32old.lib: _AIL_set_3D_sample_distances@20, the older decoration of
+# one function.
+ENGINE_LIB := out/build/engine
+XLIBS_Client := $(LAUNCHER_LIB)/mss32dec.lib $(ENGINE_LIB)/mss32old.lib $(LAUNCHER_LIB)/mss32.lib
+ENGINE_PROJ := src/engine-blood2/projects
 
 DEPDIR := $(ROOT)/.build
 $(shell mkdir -p $(DEPDIR))
@@ -305,6 +341,20 @@ $(eval $(call tool,$(LAUNCHER_DIR)/res/Blood2.ico,$(B2_RETAIL),\
     mkdir -p $(LAUNCHER_DIR)/res && cp $(LAUNCHER_LIB)/rc/res/* $(LAUNCHER_DIR)/res/))
 $(LAUNCHER_DIR)/Release/Blood2.res: $(LAUNCHER_DIR)/res/Blood2.ico
 $(LAUNCHER_DIR)/Release/BLOOD2.EXE: $(LAUNCHER_LIB)/mss32.lib $(LAUNCHER_LIB)/mss32dec.lib $(LITHSHARED_LIBS)
+
+# The engine's inputs that are not in git (above)
+$(eval $(call tool,$(ENGINE_LIB)/mss32old.lib,ext/tools/mkimplib.py,\
+    python3 ext/tools/mkimplib.py --keep-decoration $(ENGINE_LIB)/mss32old.lib mss32.dll _AIL_set_3D_sample_distances@20 >/dev/null))
+# IMA.DLL's import libraries (imusic25.dll, msynth25.dll): LIB /DEF gives
+# the hints that retail has, into the project's Release directory.
+IMA_DEFS := src/engine/ima/libs
+$(foreach l,imusic25 msynth25,$(eval $(call tool,$(ENGINE_PROJ)/IMA/Release/$(l).lib,$(IMA_DEFS)/$(l).def | wine-drives,\
+    cd $(IMA_DEFS) && $(ENV_GAME) $(LINK_ENV) $(WINE) $(LIBEXE) /nologo /machine:i386 '/def:$(l).def' \
+    '/out:$(call ws,$(ROOT)/$(ENGINE_PROJ))\IMA\Release\$(l).lib' >/dev/null)))
+$(P_IMA_OUT): $(ENGINE_PROJ)/IMA/Release/imusic25.lib $(ENGINE_PROJ)/IMA/Release/msynth25.lib
+# D3D.REN names the engine's StdLith.lib by its path on the link line (as
+# shogosrc's d3d.dsp does), not as a dependency of the workspace
+$(P_D3DRen_OUT): $(P_EngineStdLith_OUT)
 
 # ---------------------------------------------------------------------------
 # The rules all compiles and tools share

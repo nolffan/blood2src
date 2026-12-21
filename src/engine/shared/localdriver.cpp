@@ -408,3 +408,11 @@ void CLocalDriver::RecvPacket(void *pData, int dataLen)
 
 	m_nWaiting++;
 }
+
+#ifdef BLOOD2
+// Blood II (blood2src, docs/ENGINE.md): the optimizer is on again after
+// the code of this file. The template functions that the compiler makes
+// at the end of the translation unit are optimized, and GetPacket calls
+// CMoArray<DBYTE>::GetArray (Client 0x435dd0, server 0x1001375f).
+#pragma optimize("", on)
+#endif
