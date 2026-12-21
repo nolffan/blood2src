@@ -428,7 +428,8 @@ The findings:
   0.48). It is for the package engine-d3d-changed.
 * The large rows with no partner: 0x1000cae0 (6,096; now written, see
   "The staging files"), 0x1000e680
-  (5,312), and D3D-N4: 0x10037b60 (7,588), 0x10039904 (5,900),
+  (5,312), and D3D-N4: 0x10037b60 (7,588) and 0x10039904 (5,900; one
+  function with 0x10037b60, now written),
   0x1003b0a0 (4,944), 0x1003c3f0 (5,696). D3D-N4 is in the link place
   of Shogo's `lmsurfaces.cpp`, `lmworld.cpp` and `lmclip.cpp`.
 * Many small "new" functions are Shogo inline functions that `icl-3.0`
@@ -464,7 +465,8 @@ this directory. Each file includes shogosrc's d3d headers by name (put
 | File | Range | Written | Identical (bytes) | Evidence |
 |---|---|---|---|---|
 | `lmsurfaces.cpp` | 0x1000c650..0x1000e2b0 | 8 of 8 | 8 (7,263) | `d3d_XFormClipView` (0x1000c840) is identical to shogosrc's `lmsurfaces.cpp`. 0x1000cb80 is the changed `d3d_QueueLightmapPoly`, and it is the only caller of the others (Shogo's `lmsurfaces.cpp` inline functions and loops). |
-| `drawlightmaps_new.cpp` | 0x10037760..0x1003da30 | 4 of 8 | 4 (1,168) | `d3d_DrawMultiPassPolies` (0x1003da30, `drawlightmaps.cpp`) is the only caller of the large drawers. 0x100378d0 is Shogo's `drawlightmaps.cpp` inline `d3d_LightLMPoly`. Merge with the changed `drawlightmaps.cpp` at the import. |
+| `drawlightmaps_new.cpp` | 0x10037760..0x1003da30 | 4 of 6 | 3 (512) | `d3d_DrawMultiPassPolies` (0x1003da30, `drawlightmaps.cpp`) is the only caller of the large drawers. 0x10037b60 is the changed `d3d_DrawLMPoly` (Shogo's `lmworld.cpp`), 13,488 bytes, near (3 instructions). Merge with the changed `drawlightmaps.cpp` at the import. |
+| `lightlmpoly_new.cpp` | 0x100378d0..0x10037b60 | 1 of 1 | 1 (656) | 0x100378d0 is Shogo's `drawlightmaps.cpp` inline `d3d_LightLMPoly`. In retail it is in the file of `drawlightmaps_new.cpp`. It is separate only for its size option. Merge with `drawlightmaps_new.cpp` at the import. |
 | `drawgouraud_new.cpp` | 0x10009000..0x10009290 | 1 of 1 | 1 (656) | 0x10009000 is Shogo's `drawgouraud.cpp` inline `d3d_LightGouraudPoly`. Merge with the changed `drawgouraud.cpp` at the import. |
 
 The size option: `/O1` gives `mcpcom` the option
@@ -473,11 +475,23 @@ in `d3d_LightLMPoly` and `d3d_LightGouraudPoly`, and pushes the
 argument of `sqrt`. Retail has no frame pointer and keeps the argument
 slot in the frame. The value 1 gives the retail code. The value 0
 (`/O2`, `/Ot`) adds alignment padding in the loops, and retail has none.
-Thus `drawlightmaps_new.cpp` and `drawgouraud_new.cpp` use
-`-mGLOB_opt_for_size=1`. The other functions of these files are the
-same with 1 and 100. A possible cause: Blood II compiled `D3D.REN` with
-profile feedback, and the profile made `icl` optimize the hot functions
-for speed (the link order agrees). This is not proved.
+Thus `lightlmpoly_new.cpp` and `drawgouraud_new.cpp` use
+`-mGLOB_opt_for_size=1`. But `d3d_DrawLMPoly`, in the same retail file
+as `d3d_LightLMPoly`, has the ebp frame of the value 100. Thus
+`d3d_LightLMPoly` is in a separate staging file. `#pragma optimize`
+does not change the result. A possible cause: Blood II compiled
+`D3D.REN` with profile feedback, and the profile made `icl` optimize the
+hot functions for speed (the link order agrees). This is not proved.
+
+The register entries: in retail, the calls of extern functions in the
+same file (for example `d3d_TransformToView`, `d3d_LightLMPoly`,
+`d3d_SetPolyLMTexture`) push the arguments. Only the static functions
+have a /Qip register entry. Our `icl` gives a register entry to an
+extern function that has a caller in the same file. The staging files
+prevent this with `STACK_ENTRY_ONLY` (takes the address of a parameter)
+where it does not change the code, or else with a call through a
+constant function pointer (`drawlightmaps_new.cpp`). This also agrees
+with profile feedback, but it is not proved.
 
 The inline option: `d3d_QueueLightmapPoly` (0x1000cb80) expands the
 inline `d3d_XFormClipTL` with its six clippers, `TL_MatVMul_InPlace_H`,
@@ -496,18 +510,22 @@ hot path (no clip planes) and not the cold path (clip planes).
 (address, size, file, symbol, status). `build/score_d3d_new.py <objdir>`
 scores the rows with `ext/tools/fndiff.py` at the retail address. To
 compile, use `icl-3.0` with `/O1 /Qip /D B2_D3D_STAGING` and the
-per-file flags of the script. `B2_D3D_STAGING` adds a stand-in caller
-for the static functions of `drawlightmaps_new.cpp`, whose real callers
-are not written. `-mIPOPT_inline_max_stats=4` stops `icl` from
-expanding them into the stand-in.
+per-file flags of the script: `lmsurfaces.cpp`
+`-mIPOPT_inline_max_total_stats=2700`, `drawlightmaps_new.cpp`
+`-mIPOPT_inline_max_total_stats=3000` (2,500 to 3,500 give the same
+code), `lightlmpoly_new.cpp` and `drawgouraud_new.cpp`
+`-mIPOPT_inline_max_stats=4 -mGLOB_opt_for_size=1`. No staging file
+has a stand-in caller now.
 
 0x1000cae0 is not one function of 6,096 bytes. It is a static function
 of 160 bytes (`d3d_SetTLVertsLMUV`, the same code as 0x1000ca40) and
 the changed `d3d_QueueLightmapPoly` at 0x1000cb80 (5,936 bytes).
+Also, 0x10037b60 and 0x10039904 are one function of 13,488 bytes, the
+changed `d3d_DrawLMPoly`. 0x10039904 is in an instruction of its second
+copy of the inline clippers.
 
-Not written: 0x1000e680 (5,312), 0x10037b60 (7,588, probably the
-changed `d3d_DrawLMPoly`), 0x10039904 (5,900, no direct caller),
-0x1003b0a0 (4,944), 0x1003c3f0 (5,696; it calls `d3d_LightLMPoly`).
+Not written: 0x1000e680 (5,312), 0x1003b0a0 (4,944), 0x1003c3f0
+(5,696; it calls `d3d_LightLMPoly`).
 
 ### `CLIENT.EXE`: no new code
 
@@ -662,7 +680,7 @@ These packages do not need shogosrc's code. Write them in
 | Package | Files | Bytes | Note |
 |---|---|--:|---|
 | engine-client-new | The c functions of `CLIENT.EXE` (the table above) | 0 | Done (2026-12-20). No new code: all c rows are Shogo functions. The package gave four fragments for shogosrc's files (`src/engine-blood2/`). |
-| engine-d3d-new | D3D-N1 to D3D-N5, and the c runs of `D3D.REN` | 86,219 (about 51 KB truly new) | `icl-3.0` `/O1` `/Qip`. The largest part of new code. Started: 3 staging files, 13 functions identical (see "The staging files"). |
+| engine-d3d-new | D3D-N1 to D3D-N5, and the c runs of `D3D.REN` | 86,219 (about 51 KB truly new) | `icl-3.0` `/O1` `/Qip`. The largest part of new code. Started: 4 staging files, 13 functions identical and 1 near (see "The staging files"). |
 | engine-softsnd | `softsnd.cpp` changes | 5,400 | Small; shogosrc has the file. |
 
 ### After the import

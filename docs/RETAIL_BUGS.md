@@ -132,3 +132,17 @@ effect that a player can see. The function must call `CloseHandle(hProcessSnap)`
 before each `return(TRUE)`.
 
 Not fixed yet.
+
+### A lightmapped world polygon with more than 80 vertices overflows the stack
+
+Both games: D3D.REN 0x1000cb80 (`d3d_QueueLightmapPoly`,
+src/engine-blood2/d3d/lmsurfaces.cpp; our function is byte-identical).
+When the view clips the polygon, the function writes the vertices of the
+polygon into a local array of 80 vertices (32 bytes each). It does not
+examine the vertex count. A polygon with more than 80 vertices (with
+the extra vertices that fix the T-junctions) writes past the array and
+damages the stack. Shogo has the same mistake (a 64-entry array in
+`d3d_DrawLMPoly`). The function must limit the count to the size of the
+array, or draw the polygon without the lightmap.
+
+Not fixed yet: the engine staging files are not in the build.

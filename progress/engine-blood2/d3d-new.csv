@@ -10,5 +10,6 @@ address,size,file,symbol,status
 0x1000cb80,5936,lmsurfaces.cpp,d3d_QueueLightmapPoly,identical
 0x10037760,208,drawlightmaps_new.cpp,d3d_SetupLMVerts@,identical
 0x10037830,160,drawlightmaps_new.cpp,d3d_SetLMUVs@,identical
-0x100378d0,656,drawlightmaps_new.cpp,d3d_LightLMPoly,identical
+0x100378d0,656,lightlmpoly_new.cpp,d3d_LightLMPoly,identical
+0x10037b60,13488,drawlightmaps_new.cpp,d3d_DrawLMPoly,near
 0x1003b010,144,drawlightmaps_new.cpp,d3d_TransformToView,identical

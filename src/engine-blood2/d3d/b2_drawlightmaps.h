@@ -32,8 +32,47 @@ struct TLMatrix
 // the fields that this file uses.
 struct ViewParams
 {
-	char		m_Pad00[0x11c];
+	char		m_Pad00[0x88];
+	float		m_NearZ;				// +0x88
+	char		m_Pad8C[0x90 - 0x8c];
+	float		m_FarZ;					// +0x90 (Shogo: +0x8c)
+	char		m_Pad94[0x11c - 0x94];
 	TLMatrix	m_mWorldToCamera;		// +0x11c
+	TLMatrix	m_m15C;					// +0x15c
+	TLMatrix	m_m19C;					// +0x19c
+	TLMatrix	m_mFullTransform;		// +0x1dc
+	float		m_fProjScaleX;			// +0x21c
+	float		m_fProjCenterX;			// +0x220
+	float		m_fProjScaleY;			// +0x224
+	float		m_fProjCenterY;			// +0x228
+	float		m_fProjScaleZ;			// +0x22c
+	float		m_fProjOffsetZ;			// +0x230
+};
+
+// The render data of a texture on one texture stage (d3d_texture.cpp,
+// the same layout as RTexture).
+struct TextureData
+{
+	float			m_UScale;				// +0x00
+	float			m_VScale;				// +0x04
+	LPDIRECT3DTEXTURE2	m_pD3DTexture;		// +0x08
+	DWORD			m_Unknown0C;			// +0x0c
+	DWORD			m_MemoryUse;			// +0x10
+	WORD			m_FrameCode;			// +0x14
+	WORD			m_Unknown16;			// +0x16
+	void			*m_pSharedTexture;		// +0x18
+	DLink			m_Link;					// +0x1c (in g_TextureList)
+	BYTE			m_Unknown28[0x31 - 0x28];
+	BYTE			m_Stage;				// +0x31
+	BYTE			m_Unknown32[0x38 - 0x32];
+	TextureData		*m_pNext;				// +0x38 (the data of the other stages)
+};
+
+// The texture of the engine (only the fields that this file uses).
+struct SharedTexture
+{
+	BYTE			m_Pad00[0x08];
+	TextureData		*m_pRenderData;			// +0x08
 };
 
 // An object of the engine (de_objects.h): a dynamic light.
@@ -62,7 +101,8 @@ struct LMSurface
 	BYTE			m_Pad00[0x24];
 	DVector			m_LMP;					// +0x24: the lightmap U vector
 	DVector			m_LMQ;					// +0x30: the lightmap V vector
-	BYTE			m_Pad3C[0x4c - 0x3c];
+	BYTE			m_Pad3C[0x48 - 0x3c];
+	SharedTexture	*m_pTexture;			// +0x48
 	DPlane			*m_pPlane;				// +0x4c
 };
 
@@ -105,6 +145,18 @@ struct LMVert
 	};									// +0x10
 	float			u1, v1;				// +0x14
 	float			u2, v2;				// +0x1c
+
+	// Blood II has a constructor: the local array of d3d_DrawLMPoly
+	// calls the array constructor (0x100050e0).
+	LMVert() {}
 };
+
+extern LMVert	*g_pLMClipBuffer;		// 0x10054f10: the clip output of the lightmapped polygons
+
+struct WorldPoly;
+int		d3d_UpdateLightmap(LMWorldPoly *pPoly);			// 0x100220d0
+void	d3d_DeferPoly(WorldPoly *pPoly);					// 0x100169e0
+BOOL	d3d_SetPolyLMTexture(WorldPoly *pPoly);			// 0x1000c6c0 (lmsurfaces.cpp)
+void	d3d_TransformToView(TLVec *pVec, ViewParams *pParams);	// 0x1003b010
 
 #endif
