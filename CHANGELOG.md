@@ -10,16 +10,17 @@ describes the retail bugs.
 
 ## Unreleased
 
-There is no release and no modern build yet. No code is behind
-`BLOOD2SRC_MODERN`: `make modern` builds the legacy game with other
-flags. The work is on the legacy build (`docs/PLAN.md`, packages 4 to 8).
+There is no release yet. Little code is behind `BLOOD2SRC_MODERN` yet:
+`make modern` builds the legacy game with the items below that are
+done. The work is on the legacy build (`docs/PLAN.md`, packages 4 to 8).
 The modern build is package 9.
 
 ## The modern build, compared with retail
 
 This is the plan ([`docs/MODERN.md`](docs/MODERN.md), "Planned";
-[`docs/PLAN.md`](docs/PLAN.md), package 9). None of it is done. Each
-item is to be checked against Blood II's code before it is made.
+[`docs/PLAN.md`](docs/PLAN.md), package 9). An item that is done says
+so; the others are not done yet. Each item is to be checked against
+Blood II's code before it is made.
 
 ### Launcher and settings
 
@@ -66,13 +67,28 @@ item is to be checked against Blood II's code before it is made.
 
 ### Multiplayer
 
-- **Internet play through a service such as OpenSpy**, in place of the
-  GameSpy master server, which no longer exists.
+- **Internet play through a master server again (done, B-10).** GameSpy
+  closed its master servers, and OpenSpy, which the other projects use,
+  is gone too. The dedicated servers (`BLOOD2SV.EXE`, `B2NMSRV.EXE`) send
+  their heartbeat to `master.333networks.com`, which knows Blood II, and
+  answer its challenge. The multiplayer TCP/IP join dialog gets the list
+  of Internet servers from the same master and shows the servers that
+  answer, with the local network and the typed addresses. Blood II and
+  The Nightmare Levels share one list. The `MasterServer` setting changes
+  the master (one or more hosts, or `none`): a console variable of the
+  game (`autoexec.cfg`), and of the servers (their configuration file,
+  or `-MasterServer <hosts>` on their command line). Games that a player
+  hosts from the game are not listed (as in retail).
+- **Two GameSpy bugs of the dedicated servers are fixed**: a long
+  "secure" challenge from the network overflowed the server's stack, and
+  the frag limit went to GameSpy as a second time limit.
 
 ### Bug fixes
 
 - **The retail bugs are to be fixed.** [`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md)
-  lists 17 bugs now, none fixed yet: in the launcher (the detail dialog,
+  lists 19 bugs now. Three are fixed in the modern build: `RangeScale`
+  (M-B01) and the two GameSpy bugs of the dedicated servers (B-10). The
+  others are not fixed yet: in the launcher (the detail dialog,
   stack overflows from long rez lists and long `autoexec.cfg` values, a
   process snapshot that it does not close), in `LAUNCH.DLL`, which
   `CLIENT.EXE -launch` uses (the "Disable Fog" setting, Shogo's

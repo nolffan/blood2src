@@ -169,8 +169,9 @@ six commands.
 
 ## 4. Modern-build commands
 
-There is no modern build yet, thus there are no modern-build commands.
-[`MODERN.md`](MODERN.md) lists what is planned.
+The modern build has no new console commands yet. It has new variables
+(`VARIABLES.md`, "Modern build") and one new option of the dedicated
+servers (section 7). [`MODERN.md`](MODERN.md) lists what is planned.
 
 ## 5. Console variables
 
@@ -277,3 +278,14 @@ BLOOD2.EXE -gomulti +Connect <address>        # join a multiplayer game
 difficulty, without the logo movies. `+Connect <address>`, `+ConnectPlr
 <address>` and `+NetHost 1` go to the multiplayer set-up at the start
 (`VARIABLES.md`, section 3).
+
+**Options of the dedicated servers** (`BLOOD2SV.EXE`, `B2NMSRV.EXE`;
+`src/Blood2/Blood2Serv/CoolServ.cpp`, `GameServDlg.cpp`):
+
+| Option | What it does |
+|---|---|
+| `-GO` | Starts the game with the saved settings, without the wizard. Shift at the start does the opposite. |
+| `-CONFIG <file>` | The configuration file (default `Blood2Sv.cfg` or `B2NmSrv.cfg`). |
+| `-EMPTYEXIT` | Stops the server when the last player leaves. |
+| `-DLL <file>` | The engine's server DLL (default `server.dll`). |
+| `-MasterServer <hosts>` | Modern build only (`MODERN.md` B-10): the master servers of the heartbeat (`VARIABLES.md`, "Modern build"). `none`: no heartbeat. |

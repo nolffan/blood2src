@@ -29,7 +29,8 @@ The 2.1 readme lists one known bug ("When jumping across the bridge in
 18_Temple level, it is possible for the player to get stuck in the
 building wall ... a physics bug"). Add it here when its code is found.
 
-**Fixed so far** (in the modern build): none yet.
+**Fixed so far** (in the modern build): the two GameSpy bugs of the
+dedicated servers (B-10), and RangeScale (M-B01, from shogosrc).
 
 ## Format
 
@@ -225,7 +226,8 @@ menus (`CMenuJoystickAxisBase::DoRangeScale`) and the saved
 types shows the bug. The function must accept 6 arguments or more, or
 use 0 for the offset when there are 5. Shogo has the same function.
 
-Not fixed yet.
+Fixed in the modern build: src/engine/client/consolecommands.cpp
+(`LITHTECH_MODERN`: 6 arguments or more), MODERN.md M-B01 (shogosrc).
 
 ### The LeakFile console command never shows its usage
 
@@ -266,3 +268,34 @@ Nightmare Levels, `CHEAT_LASTWEAPON` is `CHEAT_FLAYER`, so the cheat
 gives the knife. In Blood II, `CHEAT_LASTWEAPON` must be `CHEAT_KNIFE`.
 
 Not fixed yet.
+
+### A long GameSpy "secure" challenge overflows the dedicated server's stack
+
+Both dedicated servers: BLOOD2SV.EXE 0x41cb60, B2NMSRV.EXE 0x41cc10
+(`CGameSpyMgr::OnSecureQuery`, from GameSpyMgr.lib, which the release
+ships as a binary only; the bytes at these addresses are the library's
+`GameSpyMgr.obj`). The server gives each UDP packet that starts with a
+backslash and comes to its game port (and each packet to its query port,
+the game port + 166) to `CGameSpyMgr::OnQuery`, when "Communicate with
+GameSpy" is on (the default). For `\secure\<value>`, `OnSecureQuery`
+copies the value with `strcpy` into a buffer of 64 bytes on the stack,
+then encrypts its first 6 bytes. A value of 64 characters or more writes
+past the buffer, onto the saved registers and the return address. Any
+computer that can send a UDP packet to the server can do this. The
+function must copy at most the 6 bytes that it uses.
+
+Fixed in the modern build: src/modern/gamespy/b10_gamespymgr.cpp
+(`CGameSpyMgr::OnQuery`, `OnSecureQuery`), MODERN.md B-10. The modern
+build does not link GameSpyMgr.lib.
+
+### The dedicated server gives its frag limit to GameSpy as a second time limit
+
+Both dedicated servers: BLOOD2SV.EXE 0x404560, B2NMSRV.EXE 0x4045c0
+(`CMyGameSpyMgr::OnRulesQuery`, src/Blood2/Blood2Serv/MyGameSpyMgr.cpp;
+our function is byte-identical). The answer to the `\rules\` query has
+the key `timelimit` two times: first the time limit, then the frag
+limit. A server browser shows one of the two values as the time limit,
+and it shows no frag limit. The second key must be `fraglimit`.
+
+Fixed in the modern build: src/Blood2/Blood2Serv/MyGameSpyMgr.cpp,
+MODERN.md B-10.

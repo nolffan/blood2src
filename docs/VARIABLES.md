@@ -338,5 +338,10 @@ object writes all these variables again each time a level loads.
 
 ## Modern build
 
-There is no modern build yet, thus there are no modern-build variables.
-[`MODERN.md`](MODERN.md) lists what is planned.
+Only the modern build (`make modern`) reads these variables.
+[`MODERN.md`](MODERN.md) lists what is planned and what is done.
+
+| Variable | Where | Default | What it does | MODERN.md |
+|---|---|---|---|---|
+| `MasterServer` | Client | (empty = `master.333networks.com`) | The master servers that the multiplayer TCP/IP join dialog asks for the Internet servers. One host or more, separated by spaces or commas: `host` or `host:port` (the port of the list, default 28900). `none`: no request. The game does not write it; put `"MasterServer" "<hosts>"` in `autoexec.cfg`, or give `++MasterServer <hosts>` on the command line | B-10 |
+| `MasterServer` | Dedicated server | `master.333networks.com` | The master servers that the server sends its heartbeat to, each minute (`host` or `host:port`, the port of the heartbeat, default 27900; up to four). `none`: no heartbeat; the server still answers queries. `-MasterServer <hosts>` on the server's command line sets it. The server writes it to its configuration file (`Blood2Sv.cfg`, `B2NmSrv.cfg` or the `-CONFIG` file). It has an effect only when "Communicate with GameSpy" (`UseGameSpy`) is on | B-10 |
