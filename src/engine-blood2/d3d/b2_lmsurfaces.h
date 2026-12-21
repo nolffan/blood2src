@@ -17,11 +17,47 @@
 #include "common_draw.h"
 
 
-// struct_bank.h: Blood II calls sb_Allocate (0x10008ec0, a stack entry)
-// and does not expand it. Thus it is a function here, not the inline
-// function of ../shogosrc's struct_bank.h.
-typedef struct StructBank_t StructBank;
-void* sb_Allocate(StructBank *pBank);						// 0x10008ec0
+// StdLith struct_bank.h. d3d_QueueTexturePass calls the out-of-line copy
+// of the inline sb_Allocate (0x10008ec0), and d3d_QueueLightmapPoly
+// expands it. Probably profile feedback gave these two results (see
+// docs/ENGINE.md). Here sb_Allocate is a function, and sb_AllocateInline
+// is the inline function with the same code.
+typedef struct StructLink_t
+{
+	struct StructLink_t *m_pSLNext;
+} StructLink;
+
+typedef struct StructBank_t
+{
+	unsigned long	m_StructSize;
+	unsigned long	m_AlignedStructSize;
+	unsigned long	m_CacheSize;
+	unsigned long	m_nPages;
+	unsigned long	m_nTotalObjects;
+	void			*m_PageHead;
+	StructLink		*m_FreeListHead;
+} StructBank;
+
+int sb_AllocateNewStructPage(StructBank *pBank, unsigned long nAllocations);	// 0x10041150 (StdLith)
+
+void* sb_Allocate(StructBank *pBank);									// 0x10008ec0
+
+inline void* sb_AllocateInline(StructBank *pBank)
+{
+	StructLink *pRet;
+
+	pRet = pBank->m_FreeListHead;
+	if (!pRet)
+	{
+		sb_AllocateNewStructPage(pBank, pBank->m_CacheSize);
+		pRet = pBank->m_FreeListHead;
+		if (!pRet)
+			return 0;
+	}
+
+	pBank->m_FreeListHead = pRet->m_pSLNext;
+	return pRet;
+}
 
 
 struct TLVec
@@ -34,6 +70,11 @@ struct TLVec
 // lmsurfaces.cpp: with DVector, d3d_XFormClipView is not identical.
 struct ClipVert
 {
+	// d3d_QueueLightmapPoly calls the array constructor (0x100050e0)
+	// for its ClipVert array. TLVec has no constructor, thus ClipVert
+	// has one.
+	ClipVert() {}
+
 	TLVec			m_vPos;				// +0x00
 	float			m_fRHW;				// +0x0c
 	DWORD			m_Diffuse;			// +0x10
@@ -51,7 +92,11 @@ struct TLMatrix
 // the fields that this file uses.
 struct ViewParams
 {
-	char		m_Pad00[0x11c];
+	char		m_Pad00[0x88];
+	float		m_NearZ;				// +0x88
+	char		m_Pad8C[0x90 - 0x8c];
+	float		m_FarZ;					// +0x90 (Shogo: +0x8c)
+	char		m_Pad94[0x11c - 0x94];
 	TLMatrix	m_mWorldToCamera;		// +0x11c
 	TLMatrix	m_m15C;					// +0x15c
 	TLMatrix	m_m19C;					// +0x19c
@@ -139,9 +184,18 @@ struct PolyGroup
 };
 
 // d3d_draw.cpp
+extern PolyGroup	*g_pPolyGroups;			// 0x10052ff8: the texture groups of the texture pass
 extern StructBank	g_PolyGroupBank;		// 0x10052ffc: the PolyGroup bank
 extern StructBank	g_DeferredPolyBank;		// 0x10053018: the DeferredPoly bank
+extern ClipVert		*g_TLVertPool;			// 0x10053058 (g_nTLVertPool 0x10053050, g_nTLVertPool14 0x10053054)
 
 BOOL	d3d_ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts);	// 0x10009290
+void	d3d_DeferPoly(WorldPoly *pPoly);										// 0x100169e0
+void	d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVerts, DWORD *pnVerts);	// 0x10008f20
+
+// Shogo's inline functions that icl did not expand (out-of-line copies
+// with callers in many files; the names are not known).
+void	d3d_TransformToView(TLVec *pVec, ViewParams *pParams);				// 0x1003b010
+void	d3d_ProjectClipVert(ClipVert *pVert, ViewParams *pParams);			// 0x1000aaf0
 
 #endif

@@ -7,14 +7,15 @@ For each row it runs ext/tools/fndiff.py on <objdir>/<file stem>.obj at
 the retail address, with the size of the row. It prints one line for each
 function and the totals. With -w it writes the status column again.
 
-Compile the files first, with icl-3.0 and the flags
-/O1 /Qip /D B2_D3D_STAGING -mIPOPT_inline_max_stats=4
-and the per-file flags of ../shogosrc's d3d.dsp (out/scratch/engine-d3d/
-d3dcc.sh does this in the build image; icl-3.0 is in ext/toolchains).
-drawlightmaps_new.cpp and drawgouraud_new.cpp also need
--mGLOB_opt_for_size=1 (see the header of drawlightmaps_new.cpp).
-The last flag stops icl from expanding the static helper functions into
-the scoring stand-in callers. The real callers are not written yet.
+Compile the files first, with icl-3.0 and the flags /O1 /Qip
+/D B2_D3D_STAGING and these per-file flags (out/scratch/engine-d3d/
+d3dcc.sh does this in the build image; icl-3.0 is in ext/toolchains):
+  lmsurfaces.cpp: -mIPOPT_inline_max_total_stats=2700
+  drawlightmaps_new.cpp, drawgouraud_new.cpp:
+      -mIPOPT_inline_max_stats=4 -mGLOB_opt_for_size=1
+The header of each file tells why. -mIPOPT_inline_max_stats=4 stops icl
+from expanding the static helper functions into the scoring stand-in
+caller of drawlightmaps_new.cpp. The real callers are not written yet.
 """
 import csv
 import os
