@@ -385,7 +385,6 @@ void d3d_SetDefaultStates()
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_EnumZBufferCallback   [0x10014230]
-//	NEAR: retail saves esi (push esi / add esp,4) without a use of esi.
 //
 //	PURPOSE:	Keeps the first z-buffer format that the device gives.
 // ----------------------------------------------------------------------- //
@@ -835,7 +834,8 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 	ddsd.dwWidth = pInit->m_Mode.m_Width;
 	ddsd.dwHeight = pInit->m_Mode.m_Height;
 	ddsd.ddsCaps.dwCaps = g_SurfaceMemFlag | DDSCAPS_ZBUFFER;
-	ddsd.ddpfPixelFormat = g_ZFormat;
+	// memcpy, not a struct copy: retail copies through a pointer register.
+	memcpy(&ddsd.ddpfPixelFormat, &g_ZFormat, sizeof(ddsd.ddpfPixelFormat));
 	if(IDirectDraw4_CreateSurface(g_pDirectDraw, &ddsd, &g_pZBuffer, NULL) != DD_OK)
 		INITDEVICE_ERROR("Failed to make z-buffer.");
 

@@ -495,6 +495,16 @@ DWORD d3d_GetAlphaBlendEnable();
 //				that line inline; here the inline limit of icl keeps them
 //				as calls. The float compares have the operand order of
 //				d3d_ClipLine.
+//				The inliner trace (-mIPOPT_trace=8, with an inline copy of
+//				d3d_ProjectTLVert in this file) shows: in the copy of
+//				d3d_DrawLine in this function, inline_max_total_stats
+//				stops the two calls (stmt count 2227). The "minimum" pass
+//				puts d3d_ClipLine and its LerpClipVert in line before it
+//				gets to d3d_ProjectTLVert, and a higher limit (2200 to
+//				2700) only puts more LerpClipVert in line. In
+//				d3d_DrawLine itself, the calls stay out of line
+//				(stmt 7 + expr 33 > inline_min_stats 15, no loops), as
+//				retail. Tried also: inline_max_calls, inline_limit.
 // ----------------------------------------------------------------------- //
 
 void d3d_DrawModelBox()
@@ -607,8 +617,10 @@ static void d3d_DrawLine(DVector *pPt1, DVector *pPt2, DWORD color)
 //
 //	NEAR:		3676 bytes from the register entry, retail 3740. The retail
 //				stack frame is 0x60 bytes larger (0x23c, here 0x1dc): retail
-//				has more locals (unknown). The clamp of MaxModelShadows has
-//				another branch shape (7 source forms were tried). The
+//				has more locals (unknown). The clamp of MaxModelShadows is
+//				a minimum and then a clamp (retail tests "> 3" with the
+//				flags of the first compare); retail tests the count for
+//				zero again after the clamp (about 15 forms tried). The
 //				arguments of GetRenderState: retail "lea edx,[esp+N]"
 //				before "add esp,-12", here "mov edx,N; add edx,esp" after.
 //
@@ -632,11 +644,11 @@ void d3d_DrawModelShadows(DMatrix *pMat)
 	float fDist, fRadius, fTemp;
 	int nShadows, nLights, i, iPlane;
 
-	nShadows = g_CV_MaxModelShadows;
+	nShadows = g_CV_MaxModelShadows < 3 ? g_CV_MaxModelShadows : 3;
 	if(nShadows > 3)
 		nShadows = 3;
-	if(nShadows < 0)
-		nShadows = 0;
+	else if(nShadows < 0)
+		return;
 
 	if(!nShadows)
 		return;

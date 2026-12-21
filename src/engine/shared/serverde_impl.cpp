@@ -1107,8 +1107,7 @@ HMESSAGEWRITE CLTServer::StartMessageToObject(LPBASECLASS pSender, HOBJECT hSend
 		return pMsg;
 	}
 
-	GENERATE_ERROR(2, ServerDE::StartMessageToObject, 0, "NULL");
-	return DNULL;
+	RETURN_ERROR(2, ServerDE::StartMessageToObject, NULL);
 }
 
 
@@ -1151,8 +1150,7 @@ HMESSAGEWRITE CLTServer::StartInstantSpecialEffectMessage(DVector *pPos)
 
 	if (!pPos)
 	{
-		GENERATE_ERROR(2, ServerDE::StartInstantSpecialEffectMessage, 0, "NULL");
-		return DNULL;
+		RETURN_ERROR(2, ServerDE::StartInstantSpecialEffectMessage, NULL);
 	}
 
 	pMsg = &m_pServerMgr->CreatePacket()->m_Msg;
@@ -1169,8 +1167,7 @@ HMESSAGEWRITE CLTServer::StartSpecialEffectMessage(LPBASECLASS pObject)
 
 	if (!pObject)
 	{
-		GENERATE_ERROR(2, ServerDE::StartSpecialEffectMessage, 0, "NULL");
-		return DNULL;
+		RETURN_ERROR(2, ServerDE::StartSpecialEffectMessage, NULL);
 	}
 
 	pMsg = &m_pServerMgr->CreatePacket()->m_Msg;
@@ -2918,16 +2915,16 @@ HCLIENTREF si_GetNextClientRef(HCLIENTREF hRef)
 
 
 // Server 0x100240da, Client 0x44ee60.
-// NEAR: retail reads the flags as a byte with a zero extension
-// (server `movzx eax,byte [eax+0xc]`, Client `mov eax,[eax+0xc];
-// and eax,0xff`). Ours reads only the low byte (`mov al,[eax+0xc]`).
-// The value is the same.
+// The 3.x form: CFLAG_LOCAL gives CIF_LOCAL.
 DDWORD si_GetClientRefInfoFlags(HCLIENTREF hClient)
 {
 	if (!hClient)
 		return 0;
 
-	return ((DBYTE)((ClientRef*)hClient)->m_ClientFlags >> 1) & 1;
+	if (((ClientRef*)hClient)->m_ClientFlags & CFLAG_LOCAL)
+		return CIF_LOCAL;
+	else
+		return 0;
 }
 
 
@@ -4038,12 +4035,31 @@ DBOOL si_GetModelFilenames(HOBJECT hObj, char *pFilename, int fileBufLen, char *
 }
 
 
+// Inline wrappers for si_SetObjectFilenames (see there).
+inline BOOL si_FindNode(Model *pModel, char *pName, DDWORD *pIndex)
+{
+	return model_FindNode(pModel, pName, pIndex);
+}
+
+
+inline void si_SendToClient(Client *pClient, DBYTE packetID, CPacket *pPacket, DDWORD flags)
+{
+	sm_SendToClient(g_pServerMgr, pClient, packetID, pPacket, 0, flags);
+}
+
+
 // Server 0x100255d7, Client 0x451760. ServerDE::SetModelFilenames and
 // ServerDE::SetObjectFilenames both point here.
-// NEAR: server 593 bytes, retail 591: ours keeps the constant 1 in ebx
+// The send and the node search go through inline wrappers
+// (si_SendToClient, si_FindNode; names ours). In Client.exe the calls
+// out of them take part of the inline budget, so the first two
+// CPacket::WriteType are calls (Client 0x4222a0) and the third is
+// expanded, as retail.
+// NEAR: server 594 bytes, retail 591: ours keeps the constant 1 in ebx
 // and 0 in edi; retail keeps 0 in ebx and uses the immediate 1. Client
-// 1108 bytes, retail 807: retail expands only the third
-// CPacket::WriteType and calls the first two (Client 0x4222a0).
+// 806 bytes, retail 807: the registers of the client loop differ
+// (retail keeps the list head in ebx and loads g_pServerMgr in the
+// loop).
 DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName)
 {
 	CPacketRef packet;
@@ -4093,7 +4109,7 @@ DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName)
 	{
 		pClient = (Client*)pCur->m_pData;
 		if (pClient->m_ObjInfos[hObj->m_ObjectID].m_ChangeFlags & 0x1000)
-			sm_SendToClient(g_pServerMgr, pClient, SMSG_CHANGEOBJECTFILENAMES, packet, 0, MESSAGE_GUARANTEED);
+			si_SendToClient(pClient, SMSG_CHANGEOBJECTFILENAMES, packet, MESSAGE_GUARANTEED);
 	}
 
 	// Find the node of each attachment in the new model.
@@ -4104,7 +4120,7 @@ DRESULT si_SetObjectFilenames(HOBJECT hObj, char *pFilename, char *pSkinName)
 		{
 			if (pAttachment->m_iSocket != (DDWORD)-1 && pAttachment->m_iSocket < pOldModel->m_nNodes)
 			{
-				if (model_FindNode(pNewModel, pOldModel->m_FlatNodeList[pAttachment->m_iSocket]->m_pName, &index))
+				if (si_FindNode(pNewModel, pOldModel->m_FlatNodeList[pAttachment->m_iSocket]->m_pName, &index))
 					pAttachment->m_iSocket = index;
 			}
 		}
@@ -4216,9 +4232,13 @@ DDWORD si_GetPointContainers(DVector *pPoint, HOBJECT *pList, DDWORD maxListSize
 
 // Server 0x10025943, Client 0x451bb0 (name ours). The containers that
 // hold the point: walk down the object tree on the side of the point.
-// NEAR: server 322 bytes, retail 307; Client 502, retail 499. The
-// floating point code is the same. The registers are different: retail
-// keeps pPoint in edi, pCur in ebx and pNode in memory.
+// The loop test is a break at the top (retail does not rotate the
+// loop), and nFound++ comes before the flag (Client scheduling).
+// NEAR (Client only, 2 bytes): in the plane distance retail loads
+// pPoint->x before m_Normal.x. Tried: the operand order, parentheses,
+// z-y-x order, VEC_DOT and DIST_TO_PLANE with and without the pPlane
+// local (without it the server copy changes the order, not the Client
+// copy).
 DDWORD sm_GetPointContainers(ObjectTreeNode *pNode, DVector *pPoint, HOBJECT *pList, DDWORD maxListSize)
 {
 	DLink *pCur;
@@ -4230,8 +4250,11 @@ DDWORD sm_GetPointContainers(ObjectTreeNode *pNode, DVector *pPoint, HOBJECT *pL
 	DDWORD nFound;
 
 	nFound = 0;
-	while (!(pNode->m_pNode->m_Flags & 3))
+	while (TRUE)
 	{
+		if (pNode->m_pNode->m_Flags & 3)
+			break;
+
 		for (pCur = pNode->m_Objects.m_pNext; pCur != &pNode->m_Objects; pCur = pCur->m_pNext)
 		{
 			pObj = (LTObject*)pCur->m_pData;
@@ -4254,15 +4277,15 @@ DDWORD sm_GetPointContainers(ObjectTreeNode *pNode, DVector *pPoint, HOBJECT *pL
 			if (!w_IsPointInsideBSP(pWorldModel->m_pWorldData->m_pWorldBsp->m_RootNode, &localPt))
 			{
 				pList[nFound] = pObj;
-				pObj->m_Flags |= FLAG_INTERNAL2;
 				nFound++;
+				pObj->m_Flags |= FLAG_INTERNAL2;
 				if (nFound >= maxListSize)
 					return nFound;
 			}
 		}
 
 		pPlane = pNode->m_pNode->m_pPlane;
-		pNode = pNode->m_Sides[(VEC_DOT(pPlane->m_Normal, *pPoint) - pPlane->m_Dist) > 0.0f];
+		pNode = pNode->m_Sides[DIST_TO_PLANE(*pPoint, *pPlane) > 0.0f];
 	}
 
 	return nFound;

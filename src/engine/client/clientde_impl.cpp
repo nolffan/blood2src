@@ -2015,10 +2015,11 @@ void ci_PlayJoystickEffect(char *pEffectName, float x, float y)
 }
 
 
-// Client 0x407c20.
+// Client 0x407c20. Retail tests only the low byte of the result (neg al).
+// The result is TRUE when InitMusic gives DE_OK.
 DBOOL ci_InitMusic(char *szMusicDLL)
 {
-	return g_pClientMgr->InitMusic(szMusicDLL) ? DE_OK : DE_ERROR;
+	return (DBOOL)g_pClientMgr->InitMusic(szMusicDLL) ? DE_OK : DE_ERROR;
 }
 
 
@@ -2239,7 +2240,7 @@ DRESULT ci_GetSound3DProviderLists(Sound3DProvider *&pSound3DProviderList, DBOOL
 	pCur = pSoundMgrList;
 	while (pCur)
 	{
-		pProvider = (Sound3DProvider*)dalloc(sizeof(Sound3DProvider));
+		pProvider = new Sound3DProvider;
 		pProvider->m_pNextProvider = pSound3DProviderList;
 		pSound3DProviderList = pProvider;
 
@@ -2263,7 +2264,7 @@ void ci_ReleaseSound3DProviderList(Sound3DProvider *pSound3DProviderList)
 	while (pSound3DProviderList)
 	{
 		pNext = pSound3DProviderList->m_pNextProvider;
-		dfree(pSound3DProviderList);
+		delete pSound3DProviderList;
 		pSound3DProviderList = pNext;
 	}
 }
@@ -2438,19 +2439,26 @@ void ci_KillSound(HSOUNDDE pSoundHandle)
 }
 
 
-// Client 0x408520.
-// NEAR: retail calls GetSoundMgr() six times before it uses the
-// results.
+// NOLF's form: CSoundMgr::GetLastListenerPos gives a pointer.
+inline DVector* ci_GetLastListenerPos(CSoundMgr *pSoundMgr)
+{
+	return &pSoundMgr->m_vLastListenerPosition;
+}
+
+// Client 0x408520. NOLF's form (sndinst2.cpp): the pointer helper and the
+// local fDistSqr give the six GetSoundMgr() calls before the arithmetic.
 void ci_SetListener(DBOOL bListenerInClient, DVector *pPos, DRotation *pRot)
 {
 	DMatrix mat;
 	DVector vUp, vForward;
 	BOOL bTeleport;
+	float fDistSqr;
 
 	bTeleport = FALSE;
 	if (pPos)
 	{
-		if (VEC_DISTSQR(*pPos, GetSoundMgr()->m_vLastListenerPosition) > 1024.0f * 1024.0f)
+		fDistSqr = VEC_DISTSQR(*pPos, *ci_GetLastListenerPos(GetSoundMgr()));
+		if (fDistSqr > 1024.0f * 1024.0f)
 			bTeleport = TRUE;
 	}
 
@@ -4139,7 +4147,10 @@ CisSurface* cis_CreateSurfaceFromBitmap(LoadedBitmap *pBitmap)
 
 
 // Client 0x40adc0.
-// NEAR: the register allocation of the setup of the loops.
+// NEAR: the register allocation of the setup of the loops (retail
+// loads srcRect.top two times; ours is 2 bytes shorter), the operand
+// order of the lea of pSrcEnd, and the order of two reloads after the
+// inner loop. The loops and the stores are as retail.
 // RETAIL BUG: the result of cr_ClipRect is not tested. When the
 // rectangle is fully clipped, the loops use the output of the clip.
 void cis_DrawBitmapToSurface(CisSurface *pDest, LoadedBitmap *pBitmap, DRect *pSrcRect, int destX, int destY)
@@ -4168,23 +4179,24 @@ void cis_DrawBitmapToSurface(CisSurface *pDest, LoadedBitmap *pBitmap, DRect *pS
 	if (!pDestData)
 		return;
 
-	srcWidth = srcRect.right - srcRect.left;
+	y = srcRect.bottom - srcRect.top;
 	pSrcLine = &pBitmap->m_Data[pBitmap->m_Pitch * srcRect.top + srcRect.left];
+	srcWidth = srcRect.right - srcRect.left;
 	pDestPos = &pDestData[destRect.top * destPitch + destRect.left];
-	for (y=srcRect.bottom - srcRect.top; y != 0; y--)
+	for (; y > 0; y--)
 	{
 		pSrcEnd = pSrcLine + srcWidth;
 		pDestData = pDestPos;
-		for (pSrcPos=pSrcLine; pSrcPos < pSrcEnd; pSrcPos++)
+		for (pSrcPos=pSrcLine; pSrcPos < pSrcEnd; )
 		{
-			pColor = pBitmap->m_Palette[*pSrcPos];
+			pColor = pBitmap->m_Palette[*pSrcPos++];
 			*pDestData++ = (D_WORD)(((D_WORD)(pColor[2] >> g_BlueRShift) << g_BlueLShift) |
 				((D_WORD)(pColor[1] >> g_GreenRShift) << g_GreenLShift) |
 				((D_WORD)(pColor[0] >> g_RedRShift) << g_RedLShift));
 		}
 
-		pSrcLine += pBitmap->m_Pitch;
 		pDestPos += destPitch;
+		pSrcLine += pBitmap->m_Pitch;
 	}
 
 	cis_Unlock(pDest);
@@ -4667,26 +4679,28 @@ DRESULT ci_DrawSurfaceSolidColor(HSURFACE hDest, HSURFACE hSrc, DRect *pSrcRect,
 
 
 // Client 0x40bc70.
-// NEAR: the order of the loads of the rectangle.
 DRESULT cis_BlitSolidColor(D_WORD *pSrc, D_WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, CisPoint *pDestPt)
 {
-	D_WORD *pSrcLine, *pDestLine, *pCur, *pEnd;
+	D_WORD *pSrcLine, *pDestLine, *pCur, *pEnd, *pDestCur;
 	DDWORD width, y;
 
 	width = pSrcRect->right - pSrcRect->left;
+	y = pSrcRect->bottom - pSrcRect->top;
 	pSrcLine = &pSrc[pSrcRect->top * srcPitch + pSrcRect->left];
 	pDestLine = &pDest[pDestPt->y * destPitch + pDestPt->x];
-	for (y=pSrcRect->bottom - pSrcRect->top; y != 0; y--)
+	for (; y > 0; y--)
 	{
 		pEnd = pSrcLine + width;
+		pDestCur = pDestLine;
 		for (pCur=pSrcLine; pCur < pEnd; pCur++)
 		{
 			if (*pCur != g_TransparentColor16)
-				pDestLine[pCur - pSrcLine] = g_FillColor16;
+				*pDestCur = g_FillColor16;
+			pDestCur++;
 		}
 
-		pDestLine += destPitch;
 		pSrcLine += srcPitch;
+		pDestLine += destPitch;
 	}
 
 	return DE_OK;
@@ -4762,21 +4776,22 @@ DRESULT cis_DrawSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DRect *pSr
 }
 
 
-// Client 0x40bff0.
-// NEAR: the order of the loads of the rectangle; retail computes the
-// byte width with a strange shift sequence.
+// Client 0x40bff0. The width is in bytes before the loop: the compiler
+// computes it as (right + left * 0x7fffffff) * 2.
 DRESULT cis_BlitNormal(D_WORD *pSrc, D_WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, CisPoint *pDestPt)
 {
 	D_WORD *pSrcLine, *pDestLine;
-	DDWORD y;
+	DDWORD width, y;
 
+	y = pSrcRect->bottom - pSrcRect->top;
+	width = (pSrcRect->right - pSrcRect->left) * sizeof(D_WORD);
 	pSrcLine = &pSrc[pSrcRect->top * srcPitch + pSrcRect->left];
 	pDestLine = &pDest[pDestPt->y * destPitch + pDestPt->x];
-	for (y=pSrcRect->bottom - pSrcRect->top; y != 0; y--)
+	for (; y > 0; y--)
 	{
-		memcpy(pDestLine, pSrcLine, (pSrcRect->right - pSrcRect->left) * sizeof(D_WORD));
-		pDestLine += destPitch;
+		memcpy(pDestLine, pSrcLine, width);
 		pSrcLine += srcPitch;
+		pDestLine += destPitch;
 	}
 
 	return DE_OK;
@@ -4784,26 +4799,28 @@ DRESULT cis_BlitNormal(D_WORD *pSrc, D_WORD *pDest, DDWORD srcPitch, DDWORD dest
 
 
 // Client 0x40c090.
-// NEAR: the order of the loads of the rectangle.
 DRESULT cis_BlitTransparent(D_WORD *pSrc, D_WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, CisPoint *pDestPt)
 {
-	D_WORD *pSrcLine, *pDestLine, *pCur, *pEnd;
+	D_WORD *pSrcLine, *pDestLine, *pCur, *pEnd, *pDestCur;
 	DDWORD width, y;
 
 	width = pSrcRect->right - pSrcRect->left;
+	y = pSrcRect->bottom - pSrcRect->top;
 	pSrcLine = &pSrc[pSrcRect->top * srcPitch + pSrcRect->left];
 	pDestLine = &pDest[pDestPt->y * destPitch + pDestPt->x];
-	for (y=pSrcRect->bottom - pSrcRect->top; y != 0; y--)
+	for (; y > 0; y--)
 	{
 		pEnd = pSrcLine + width;
+		pDestCur = pDestLine;
 		for (pCur=pSrcLine; pCur < pEnd; pCur++)
 		{
 			if (*pCur != g_TransparentColor16)
-				pDestLine[pCur - pSrcLine] = *pCur;
+				*pDestCur = *pCur;
+			pDestCur++;
 		}
 
-		pDestLine += destPitch;
 		pSrcLine += srcPitch;
+		pDestLine += destPitch;
 	}
 
 	return DE_OK;
@@ -4823,17 +4840,24 @@ DRESULT ci_DrawSurfaceMasked(HSURFACE hDest, HSURFACE hSrc, HSURFACE hMask, DRec
 
 
 // Client 0x40c1e0.
-// NEAR: the register allocation of the loops (retail is 56 bytes
-// larger).
+// NEAR: only the stack slots of y, pDestLine, pMaskLine and the
+// destination offset (the compiler puts them in the argument slots in a
+// different order). The instructions are as retail.
 DRESULT cis_BlitMasked(D_WORD *pSrc, D_WORD *pDest, DDWORD srcPitch, DDWORD destPitch, DRect *pSrcRect, CisPoint *pDestPt)
 {
-	D_WORD *pSrcLine, *pDestLine, *pCur, *pEnd, *pMaskData, *pMaskLine;
+	D_WORD *pSrcLine, *pDestLine, *pCur, *pEnd, *pMaskData, *pMaskLine, *pDestCur;
 	DDWORD width, nLines, y, xMask, yMask, maskPitch, xm;
 
-	nLines = pSrcRect->bottom - pSrcRect->top;
 	width = pSrcRect->right - pSrcRect->left;
+	nLines = pSrcRect->bottom - pSrcRect->top;
 
-	if (!g_pMaskSurface || g_pMaskSurface->m_Width > 256 || g_pMaskSurface->m_Height > 256)
+	if (!g_pMaskSurface)
+		RETURN_ERROR(1, MaskedDraw, DE_INVALIDPARAMS);
+
+	if (g_pMaskSurface->m_Width > 256)
+		RETURN_ERROR(1, MaskedDraw, DE_INVALIDPARAMS);
+
+	if (g_pMaskSurface->m_Height > 256)
 		RETURN_ERROR(1, MaskedDraw, DE_INVALIDPARAMS);
 
 	xMask = g_MaskTable[g_pMaskSurface->m_Width];
@@ -4842,29 +4866,32 @@ DRESULT cis_BlitMasked(D_WORD *pSrc, D_WORD *pDest, DDWORD srcPitch, DDWORD dest
 		RETURN_ERROR(1, MaskedDraw, DE_INVALIDPARAMS);
 
 	pMaskData = cis_Lock(g_pMaskSurface, &maskPitch);
-	if (!pMaskData)
-		return DE_OK;
-
-	pSrcLine = &pSrc[pSrcRect->top * srcPitch + pSrcRect->left];
-	pDestLine = &pDest[pDestPt->y * destPitch + pDestPt->x];
-	for (y=0; y < nLines; y++)
+	if (pMaskData)
 	{
-		pMaskLine = &pMaskData[((pSrcRect->top + y) & yMask) * maskPitch];
-		xm = pSrcRect->left;
-		pEnd = pSrcLine + width;
-		for (pCur=pSrcLine; pCur < pEnd; pCur++)
+		pSrcLine = &pSrc[pSrcRect->top * srcPitch + pSrcRect->left];
+		pDestLine = &pDest[pDestPt->y * destPitch + pDestPt->x];
+		for (y=0; y < nLines; y++)
 		{
-			if (*pCur != g_TransparentColor16)
-				pDestLine[pCur - pSrcLine] = pMaskLine[xm & xMask];
+			pMaskLine = &pMaskData[((pSrcRect->top + y) & yMask) * maskPitch];
+			xm = pSrcRect->left;
+			pEnd = pSrcLine + width;
+			pDestCur = pDestLine;
+			for (pCur=pSrcLine; pCur < pEnd; pCur++)
+			{
+				if (*pCur != g_TransparentColor16)
+					*pDestCur = pMaskLine[xm & xMask];
 
-			xm++;
+				pDestCur++;
+				xm++;
+			}
+
+			pSrcLine += srcPitch;
+			pDestLine += destPitch;
 		}
 
-		pSrcLine += srcPitch;
-		pDestLine += destPitch;
+		cis_Unlock(g_pMaskSurface);
 	}
 
-	cis_Unlock(g_pMaskSurface);
 	return DE_OK;
 }
 
@@ -4906,7 +4933,6 @@ DRESULT ci_ScaleSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DRect *pDestRect
 
 
 // Client 0x40c620.
-// NEAR: only the stack positions of the two rectangles.
 DRESULT cis_ScaleSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DRect *pDestRect, DRect *pSrcRect, int mode, HDECOLOR hTransColor, HDECOLOR hFillColor)
 {
 	DRect destRect, srcRect;
@@ -4957,25 +4983,25 @@ DRESULT cis_ScaleSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DRect *pD
 		}
 	}
 
-	coords[0].source_x = (float)srcRect.left;
-	coords[0].source_y = (float)srcRect.top;
 	coords[0].dest_x = (float)destRect.left;
 	coords[0].dest_y = (float)destRect.top;
+	coords[0].source_x = (float)srcRect.left;
+	coords[0].source_y = (float)srcRect.top;
 
-	coords[1].source_x = (float)srcRect.right;
-	coords[1].source_y = (float)srcRect.top;
 	coords[1].dest_x = (float)destRect.right;
 	coords[1].dest_y = (float)destRect.top;
+	coords[1].source_x = (float)srcRect.right;
+	coords[1].source_y = (float)srcRect.top;
 
-	coords[2].source_x = (float)srcRect.right;
-	coords[2].source_y = (float)srcRect.bottom;
 	coords[2].dest_x = (float)destRect.right;
 	coords[2].dest_y = (float)destRect.bottom;
+	coords[2].source_x = (float)srcRect.right;
+	coords[2].source_y = (float)srcRect.bottom;
 
-	coords[3].source_x = (float)srcRect.left;
-	coords[3].source_y = (float)srcRect.bottom;
 	coords[3].dest_x = (float)destRect.left;
 	coords[3].dest_y = (float)destRect.bottom;
+	coords[3].source_x = (float)srcRect.left;
+	coords[3].source_y = (float)srcRect.bottom;
 
 	if (mode == SCALE_TRANSPARENT)
 		return ci_WarpSurfaceToSurfaceTransparent((HSURFACE)pDest, (HSURFACE)pSrc, coords, 4, hTransColor);
@@ -5022,7 +5048,6 @@ DRESULT ci_WarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords,
 #define MAX_WARP_LINES		1500
 
 // Client 0x40ca60.
-// NEAR: the error block of "nCoords < 3".
 DRESULT cis_WarpSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DWarpPt *pCoords, int nCoords, WarpFn fn)
 {
 	DDWORD leftEdges[MAX_WARP_LINES][2];

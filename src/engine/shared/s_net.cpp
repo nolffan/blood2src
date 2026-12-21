@@ -203,14 +203,31 @@ void CServerMgr::HandleUnknownPacket(CPacket *pPacket, DBYTE senderAddr[4], D_WO
 // The update information.
 // ------------------------------------------------------------------ //
 
+// Inline wrappers of the compressed writes of impl_common.cpp (names
+// ours; 3.x has CLTMessage_Write_Server::WriteCompPos and
+// CLTMessage_Write::WriteCompLTRotation). In Client.exe each call out
+// of an inline function takes one part of the inline budget of the
+// caller (packet.h, the inline order). With these two,
+// sm_WriteObjectChangeInfo calls and expands WriteType at the same sites
+// as retail. The CompPos stays a local of the caller: with a local in
+// the wrapper the frame is 8 bytes smaller than retail.
+inline void sm_WriteCompPos(CPacket *pPacket, CompPos *pCompPos, DVector *pPos, MainWorld *pWorld)
+{
+	ic_CompressPos(pCompPos, pPos, pWorld);
+	ic_WriteCompPos(pPacket, pCompPos);
+}
+
+inline void sm_WriteCompRotation(CPacket *pPacket, DRotation *pRot)
+{
+	ic_WriteCompRotation(pPacket, pRot);
+}
+
+
 // Writes what changed in the object. FALSE if there is nothing to
 // write. Client 0x446ca0, server 0x1001d9d3.
-// NEAR (server, 4 bytes): retail puts compRot at [ebp-18h] and compPos
-//       at [ebp-10h]; ours has the opposite. Tried: the two orders of
-//       declaration, block locals, other names.
-// NEAR (Client): the inline budget. Retail calls the out-of-line
-//       WriteType for the first writes and expands the last ones; our
-//       build expands the first ones (3872 bytes, retail 3650).
+// Both copies are identical with sm_WriteCompPos and
+// sm_WriteCompRotation (see above); the skin test is `p ? id : 0xFFFF`
+// (Client: retail's branch order).
 BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject *pObj, ObjInfo *pInfo, CPacket *pPacket)
 {
 	DDWORD changeFlags;
@@ -318,7 +335,7 @@ BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject 
 		{
 			pPacket->WriteType((D_WORD)((UsedFile*)pObj->sd->m_pModelFile)->m_FileID);
 
-			pPacket->WriteType(!pObj->sd->m_pSkinFile ? (D_WORD)0xFFFF : (D_WORD)((UsedFile*)pObj->sd->m_pSkinFile)->m_FileID);
+			pPacket->WriteType(pObj->sd->m_pSkinFile ? (D_WORD)((UsedFile*)pObj->sd->m_pSkinFile)->m_FileID : (D_WORD)0xFFFF);
 		}
 		else if (pObj->m_ObjectType == OT_SPRITE)
 		{
@@ -396,8 +413,7 @@ BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject 
 		}
 		else
 		{
-			ic_CompressPos(&thePos, &pObj->m_Pos, pServerMgr->m_pWorldData);
-			ic_WriteCompPos(pPacket, &thePos);
+			sm_WriteCompPos(pPacket, &thePos, &pObj->m_Pos, pServerMgr->m_pWorldData);
 		}
 	}
 
@@ -429,7 +445,7 @@ BOOL sm_WriteObjectChangeInfo(CServerMgr *pServerMgr, Client *pClient, LTObject 
 				pPacket->WriteType(pCur->m_OffsetPos.x);
 				pPacket->WriteType(pCur->m_OffsetPos.y);
 				pPacket->WriteType(pCur->m_OffsetPos.z);
-				ic_WriteCompRotation(pPacket, &pCur->m_OffsetRot);
+				sm_WriteCompRotation(pPacket, &pCur->m_OffsetRot);
 			}
 		}
 
@@ -608,9 +624,8 @@ SMessage* sm_AllocateMessage(CServerMgr *pServerMgr, void *pType)
 // Writes what changed in the sound track (3.x:
 // FillSoundTrackPacketFromInfo_Internal). Client 0x447f10, server
 // 0x1001e0fd.
-// NEAR (Client): the inline budget. Retail calls the out-of-line
-//       WriteType for the first writes and expands the 5 last ones;
-//       our build expands the 5 first ones. server.dll is identical.
+// Client: the first writes call the out-of-line WriteType and the 5
+// last ones are expanded (the inline order, packet.h).
 void sm_WriteSoundTrackChangeInfo(CServerMgr *pServerMgr, CSoundTrack *pSoundTrack, ObjInfo *pInfo, Client *pClient, CPacket *pPacket)
 {
 	D_WORD wFlags;
@@ -761,15 +776,14 @@ void sm_WriteSoundMessage(CServerMgr *pServerMgr, SMessage *pMsg, Client *pClien
 
 // Writes a sound for the client (3.x). Client 0x4484f0, server
 // 0x1001e3c9.
-// NEAR (server, 1 byte): retail reads wFlags as a DWORD for the
-//       PLAYSOUND_3D|PLAYSOUND_AMBIENT mask (`mov eax,[ebp+8]`); ours
-//       reads the low byte. Retail also keeps 255 in a register for the
-//       nInner clamp.
-// NEAR (Client): the inline budget, as sm_WriteSoundTrackChangeInfo.
+// As 3.x: the PLAYSOUND_3D|PLAYSOUND_AMBIENT test is written three
+// times (the compiler keeps it in a DWORD temporary), and nInner is a
+// MIN.
+// Client: the inline order of sm_WriteSoundTrackChangeInfo.
 static void FillInPlaysoundMessage(SMessage *pEvent, Client *pClient, CPacket *pPacket)
 {
 	PlaySoundInfo *pPlaySoundInfo;
-	D_WORD wFlags, wPosFlags;
+	D_WORD wFlags;
 	BOOL bLocalOverride;
 	DDWORD nOuter, nInner;
 	FileIDInfo *pFileIDInfo, fileIDInfoCurrent;
@@ -792,8 +806,7 @@ static void FillInPlaysoundMessage(SMessage *pEvent, Client *pClient, CPacket *p
 	}
 
 	// Check if sound is in range.
-	wPosFlags = wFlags & (PLAYSOUND_3D | PLAYSOUND_AMBIENT);
-	if (wPosFlags)
+	if (wFlags & (PLAYSOUND_3D | PLAYSOUND_AMBIENT))
 	{
 		if (VEC_DISTSQR(pPlaySoundInfo->m_vPosition, pClient->m_pObject->m_Pos) > pPlaySoundInfo->m_fOuterRadius * pPlaySoundInfo->m_fOuterRadius * 4.0f)
 			return;
@@ -805,9 +818,7 @@ static void FillInPlaysoundMessage(SMessage *pEvent, Client *pClient, CPacket *p
 	pPacket->WriteType((D_WORD)pEvent->m_pFile->m_FileID);
 
 	nOuter = (DDWORD)MIN(pPlaySoundInfo->m_fOuterRadius, 65535.0f);
-	nInner = (DDWORD)(pPlaySoundInfo->m_fInnerRadius * 255.0f / nOuter);
-	if (nInner >= 255)
-		nInner = 255;
+	nInner = MIN((DDWORD)(pPlaySoundInfo->m_fInnerRadius * 255.0f / nOuter), 255);
 
 	pFileIDInfo = sm_GetClientFileIDInfo(pClient, (D_WORD)pEvent->m_pFile->m_FileID);
 	if (!pFileIDInfo)
@@ -839,7 +850,7 @@ static void FillInPlaysoundMessage(SMessage *pEvent, Client *pClient, CPacket *p
 		pPacket->WriteType(pPlaySoundInfo->m_nPriority);
 	}
 
-	if (wPosFlags)
+	if (wFlags & (PLAYSOUND_AMBIENT | PLAYSOUND_3D))
 	{
 		if (pFileIDInfo->m_nChangeFlags & FILEIDINFOF_RADIUS)
 		{
@@ -852,7 +863,7 @@ static void FillInPlaysoundMessage(SMessage *pEvent, Client *pClient, CPacket *p
 	if (wFlags & PLAYSOUND_CTRL_VOL)
 		pPacket->WriteType(pPlaySoundInfo->m_nVolume);
 
-	if (!bLocalOverride && wPosFlags)
+	if (!bLocalOverride && (wFlags & (PLAYSOUND_AMBIENT | PLAYSOUND_3D)))
 	{
 		ic_WriteCompPosition(pPacket, &pPlaySoundInfo->m_vPosition, g_pServerMgr->m_pWorldData);
 	}

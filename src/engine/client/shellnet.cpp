@@ -368,14 +368,10 @@ static DRESULT OnUnloadWorldPacket(CClientShell *pShell, CPacket *pPacket)
 
 
 // Client 0x455f90.
-// NEAR: the inline budget: retail calls the out-of-line ReadType (and
-//       CPacketRef helpers) for the first reads; our build expands all
-//       of them. Dead locals do not change it.
 static DRESULT OnMessageGroupPacket(CClientShell *pShell, CPacket *pPacket)
 {
 	D_WORD subLen;
 	DBYTE packetID;
-	ShellPacketHandler handler;
 	DRESULT dResult;
 	CPacketRef pSubPacket = (CPacket*)packet_Get();
 
@@ -397,10 +393,9 @@ static DRESULT OnMessageGroupPacket(CClientShell *pShell, CPacket *pPacket)
 		pSubPacket->m_Pos = 1;
 
 		packetID = pSubPacket->m_Data[0] & PACKETID_MASK;
-		handler = g_ShellHandlers[packetID];
-		if (handler)
+		if (g_ShellHandlers[packetID])
 		{
-			dResult = handler(pShell, pSubPacket);
+			dResult = g_ShellHandlers[packetID](pShell, pSubPacket);
 			if (dResult != DE_OK)
 				return dResult;
 		}
@@ -411,10 +406,10 @@ static DRESULT OnMessageGroupPacket(CClientShell *pShell, CPacket *pPacket)
 
 
 // Client 0x456170.
-// NEAR: the inline budget: retail calls the out-of-line ReadType (and
-//       CPacketRef helpers) for the first reads; our build expands all
-//       of them. Dead locals do not change it. Retail also calls the
-//       ObjectCreateStruct constructor (0x4577f0),
+// NEAR: the inline budget: retail expands only the ReadType<D_WORD> of
+//       the object id and calls the other ReadType sites; our build
+//       calls the first three and expands the last three. Retail also
+//       calls the ObjectCreateStruct constructor (0x4577f0),
 //       CPacketRef::operator= (0x459860) and ~CPacketRef (0x4463b0) out
 //       of line.
 static DRESULT OnUpdatePacket(CClientShell *pShell, CPacket *pPacket)
@@ -550,10 +545,29 @@ static DRESULT OnUpdatePacket(CClientShell *pShell, CPacket *pPacket)
 }
 
 
-// Client 0x456580.
-// NEAR: the inline budget: retail calls the out-of-line ReadType (and
-//       CPacketRef helpers) for the first reads; our build expands all
-//       of them. Dead locals do not change it.
+// Inline wrappers of the compressed reads of impl_common.cpp (names
+// ours; 3.x has CLTMessage_Read_Client::ReadCompPos and
+// CLTMessage_Read::ReadCompLTRotation). In Client.exe the call out of
+// an inline function takes one expansion of the inline budget of the
+// caller (packet.h, the inline order). With these wrappers,
+// UnpackObjectChange and ReadPlaySound call and expand ReadType at the
+// same sites as retail.
+inline void shell_ReadCompPos(CPacket *pPacket, DVector *pPos, MainWorld *pWorld)
+{
+	ic_ReadCompPos(pPacket, pPos, pWorld);
+}
+
+inline void shell_ReadCompRotation(CPacket *pPacket, DRotation *pRot)
+{
+	ic_ReadCompRotation(pPacket, pRot);
+}
+
+
+// Client 0x456580. The rotation of the object is read through
+// shell_ReadCompRotation, the rotation of an attachment is not.
+// NEAR: the calls and the expanded ReadType copies are as retail (13 and
+//       12). The loop of the hidden nodes differs: retail keeps nNodes
+//       in ebp, ours in bl and a stack slot.
 static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTObject *pObject, CPacket *pPacket)
 {
 	DVector newPos, newScale;
@@ -641,7 +655,7 @@ static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTOb
 		}
 		else
 		{
-			ic_ReadCompPos(pPacket, &newPos, pShell->m_pWorld);
+			shell_ReadCompPos(pPacket, &newPos, pShell->m_pWorld);
 		}
 
 		pd_OnObjectMove(pShell, pObject, &newPos, changeFlags & CF_NEWOBJECT, changeFlags & CF_TELEPORT);
@@ -658,7 +672,7 @@ static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTOb
 		}
 		else
 		{
-			ic_ReadCompRotation(pPacket, &newRot);
+			shell_ReadCompRotation(pPacket, &newRot);
 		}
 
 		pd_OnObjectRotate(pShell, pObject, &newRot, changeFlags & CF_NEWOBJECT, changeFlags & (CF_TELEPORT|CF_SNAPROTATION));
@@ -716,9 +730,9 @@ static DRESULT UnpackObjectChange(CClientShell *pShell, D_WORD changeFlags, LTOb
 }
 
 
-// Client 0x456e40.
-// NEAR: retail masks the index with `and cl,0x7f` and has another
-//       register order.
+// Client 0x456e40. Bit 7 of animIndex is the loop flag. `& ~0x80`
+// gives the `and cl,0x7f` of retail (Blood II has the same code); the
+// DBYTE cast keeps the shift of the loop test.
 static DRESULT SwitchModelAnim(CClientShell *pShell, LTObject *pObject, DDWORD animIndex, DDWORD animTime, BOOL bAllowTransition, BOOL bAllowReset)
 {
 	LTAnimTracker *pTracker;
@@ -733,7 +747,7 @@ static DRESULT SwitchModelAnim(CClientShell *pShell, LTObject *pObject, DDWORD a
 	bTransition = (pObject->m_Flags & FLAG_ANIMTRANSITION) && bAllowTransition;
 
 	pModel = (ModelView*)pTracker->m_pModel;
-	iAnim = animIndex & 0x7F;
+	iAnim = animIndex & ~0x80;
 	if (iAnim >= pModel->m_nAnims)
 	{
 		cm_SetupError(pShell->m_pClientMgr, DE_INVALIDSERVERPACKET);
@@ -746,7 +760,7 @@ static DRESULT SwitchModelAnim(CClientShell *pShell, LTObject *pObject, DDWORD a
 	if (!bAllowReset && iAnim == (DDWORD)((ModelAnimView*)pTracker->m_Unknown_0x30 - pModel->m_Anims))
 		return DE_OK;
 
-	if ((animIndex >> 7) & 1)
+	if ((DBYTE)(animIndex >> 7) & 1)
 		pTracker->m_wFlags |= 2;
 	else
 		pTracker->m_wFlags &= ~2;
@@ -804,9 +818,9 @@ static void PrintPacketDebugInfo(LTObject *pObject, DDWORD flags)
 
 
 // Client 0x457070.
-// NEAR: the inline budget: retail calls the out-of-line ReadType (and
-//       CPacketRef helpers) for the first reads; our build expands all
-//       of them. Dead locals do not change it.
+// NEAR: the ReadType calls and copies are at the retail sites. The
+//       register use of the flag tests and the last stores is
+//       different (6 blocks).
 static DRESULT ReadNewObjectInfo(CPacket *pPacket, InternalObjectSetup *pStruct, CPacket *pSFXData)
 {
 	DBYTE objectType, bSFXMessage, longSFXMark;
@@ -863,9 +877,10 @@ static DRESULT ReadNewObjectInfo(CPacket *pPacket, InternalObjectSetup *pStruct,
 
 
 // Client 0x457410.
-// NEAR: the inline budget: retail calls the out-of-line ReadType (and
-//       CPacketRef helpers) for the first reads; our build expands all
-//       of them. Dead locals do not change it.
+// NEAR: the calls and the expanded ReadType copies are as retail
+//       (shell_ReadCompPos). The registers differ: retail keeps the
+//       constant 1 in ebx for the flag tests and pushes ebx and ebp
+//       after the first call.
 static DRESULT ReadPlaySound(CClientShell *pShell, CPacket *pPacket)
 {
 	PlaySoundInfo playSoundInfo;
@@ -918,7 +933,7 @@ static DRESULT ReadPlaySound(CClientShell *pShell, CPacket *pPacket)
 	{
 		if (!bLocalOverride)
 		{
-			ic_ReadCompPos(pPacket, &playSoundInfo.m_vPosition, pShell->m_pWorld);
+			shell_ReadCompPos(pPacket, &playSoundInfo.m_vPosition, pShell->m_pWorld);
 		}
 		else
 		{
@@ -991,9 +1006,8 @@ static DRESULT ReadSoundSubPacket(CClientShell *pShell, CPacket *pPacket, D_WORD
 
 
 // Client 0x457940.
-// NEAR: the inline budget: retail calls the out-of-line ReadType (and
-//       CPacketRef helpers) for the first reads; our build expands all
-//       of them. Dead locals do not change it.
+// NEAR: the ReadType calls and copies are at the retail sites. Retail
+//       keeps bLocalOverride in a stack slot; ours keeps it in bl.
 static DRESULT ReadNewSoundInfo(CClientShell *pShell, CPacket *pPacket, PlaySoundInfo *pPlaySoundInfo, FileRef *pFileRef, float *pfOffsetTime)
 {
 	DBOOL bLocalOverride;
@@ -1349,10 +1363,9 @@ static DRESULT OnPortalFlagsPacket(CClientShell *pShell, CPacket *pPacket)
 
 // Client 0x458960. The server changes the light of the world in a
 // sphere (the light grid and the vertex colors; names ours).
-// NEAR: the inline budget: retail calls the out-of-line ReadType (and
-//       CPacketRef helpers) for the first reads; our build expands all
-//       of them. Dead locals do not change it. The sum in the distance
-//       adds dy*dy first in retail.
+// NEAR: the inline budget: retail calls the first ReadType<float> and
+//       expands the other three; our build expands all four. The sum in
+//       the distance adds dy*dy first in retail.
 static DRESULT OnLightGridPacket(CClientShell *pShell, CPacket *pPacket)
 {
 	DVector pos;
@@ -1460,9 +1473,8 @@ static void RelightWorld(WorldBsp *pBsp, LightGrid *pGrid)
 
 
 // Client 0x458e50.
-// NEAR: the inline budget: retail calls the out-of-line ReadType (and
-//       CPacketRef helpers) for the first reads; our build expands all
-//       of them. Dead locals do not change it.
+// NEAR: the ReadType calls and copies are at the retail sites. One
+//       virtual call uses eax where retail uses edx.
 static DRESULT OnPreloadListPacket(CClientShell *pShell, CPacket *pPacket)
 {
 	DBYTE type;
@@ -1656,14 +1668,11 @@ static DRESULT OnCTablePacket(CClientShell *pShell, CPacket *pPacket)
 // CClientShell functions.
 // ------------------------------------------------------------------ //
 
-// Client 0x459710.
-// NEAR: retail calls CNetMgr::StartGettingPackets/EndGettingPackets out
-//       of line (0x43cf90, 0x43cfa0; netmgr.h has them inline) and
-//       CNetMgr::GetPacket returns a 32-bit value (netmgr.h: DBOOL).
+// Client 0x459710. The handler comes from the table twice (no local):
+// then the compiler keeps packetID in a stack slot, as retail.
 DRESULT CClientShell::ProcessPackets()
 {
 	DBYTE packetID;
-	ShellPacketHandler handler;
 	DRESULT dResult;
 	CPacketRef pPacket = (CPacket*)packet_Get();
 
@@ -1671,10 +1680,9 @@ DRESULT CClientShell::ProcessPackets()
 	while (CLIENT_NETMGR(m_pClientMgr)->GetPacket(pPacket))
 	{
 		packetID = pPacket->m_Data[0] & PACKETID_MASK;
-		handler = g_ShellHandlers[packetID];
-		if (handler)
+		if (g_ShellHandlers[packetID])
 		{
-			dResult = handler(this, pPacket);
+			dResult = g_ShellHandlers[packetID](this, pPacket);
 			if (dResult != DE_OK)
 			{
 				CLIENT_NETMGR(m_pClientMgr)->EndGettingPackets();
