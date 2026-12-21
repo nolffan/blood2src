@@ -55,14 +55,20 @@ for f in "$GAME"/*; do
 done
 mkdir -p "$RUN/custom"
 printf '%s\n' "$EXE" > "$RUN/exe.txt"
+printf '%s\n' "${SERVERTEST_ARGS:-}" > "$RUN/args.txt"
 # The configuration file the server reads with -CONFIG (NetStart.cpp): with
 # a service and at least one level, -GO starts the game without the wizard.
 # Levels: $SERVERTEST_LEVELS (default Worlds\Multi\BB_Area15).
 LEVELS="${SERVERTEST_LEVELS:-Worlds\\Multi\\BB_Area15}"
+# $SERVERTEST_USEGAMESPY=1 turns on "Communicate with GameSpy" (the master
+# server heartbeat; off by default, so that a test sends nothing to the
+# Internet), $SERVERTEST_SERVERNAME names the game, and $SERVERTEST_ARGS
+# goes on the server's command line (e.g. "-MasterServer 127.0.0.1" with
+# build/gamespy.py stub: docs/MODERN.md, B-10).
 {
-    printf '"%s" "%s"\r\n' ServerName servertest ServiceName "Internet TCP/IP" \
+    printf '"%s" "%s"\r\n' ServerName "${SERVERTEST_SERVERNAME:-servertest}" ServiceName "Internet TCP/IP" \
         NetService 0 GameType 1 EndType 1 EndFrags 25 MaxPlayers 8 \
-        UseGameSpy 0 ServerReg 0 UpdateInfo 1 DashGoInfo 1
+        UseGameSpy "${SERVERTEST_USEGAMESPY:-0}" ServerReg 0 UpdateInfo 1 DashGoInfo 1
     n=0
     for l in $LEVELS; do printf '"Level%d" "%s"\r\n' $n "$l"; n=$((n+1)); done
     printf '"NumLevels" "%d"\r\n' $n
@@ -72,7 +78,7 @@ cat > "$RUN/runner.sh" <<'RUNNER'
 #!/bin/bash
 SECS=$1
 EXE="$(cat exe.txt)"
-wine "$EXE" -GO -CONFIG servertest.cfg > wine.log 2>&1 &
+wine "$EXE" -GO -CONFIG servertest.cfg $(cat args.txt) > wine.log 2>&1 &
 PID=$!
 alive() { kill -0 $PID 2>/dev/null; }
 # When the configuration file does not satisfy it, the server shows its
