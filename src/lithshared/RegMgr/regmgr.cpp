@@ -165,6 +165,28 @@ BOOL CRegMgr::CreateKey(HKEY hKey, const char* sSubKey, HKEY& hNewKey) {
   else return FALSE;
 };
 
+#ifdef REGMGR_DELETE_TRUE
+// The older form (Blood II's LAUNCH.DLL, 1998-09): the three Delete
+// functions do not look at the result of RegDeleteKey.
+// RETAIL BUG: they return TRUE when the key is not deleted.
+
+BOOL CRegMgr::DeleteApp() {
+  RegDeleteKey(m_hCompanyKey,m_sApp);
+  return TRUE;
+};
+
+BOOL CRegMgr::DeleteSubKey() {
+  RegDeleteKey(m_hCompanyKey,m_sSubKey);
+  return TRUE;
+};
+
+BOOL CRegMgr::DeleteUnderSubKey(const char* sSubKey) {
+  RegDeleteKey(m_hSubKey,sSubKey);
+  return TRUE;
+};
+
+#else
+#line 168
 BOOL CRegMgr::DeleteApp() {
   if (RegDeleteKey(m_hCompanyKey,m_sApp) == ERROR_SUCCESS) return TRUE;
   else return FALSE;
@@ -179,3 +201,4 @@ BOOL CRegMgr::DeleteUnderSubKey(const char* sSubKey) {
   if (RegDeleteKey(m_hSubKey,sSubKey) == ERROR_SUCCESS) return TRUE;
   else return FALSE;
 };
+#endif

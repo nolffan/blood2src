@@ -14,4 +14,9 @@
 // in src/lithshared/RegMgr. launch.h defines NO_PRAGMA_LIBS.
 
 #include "launch.h"
+#ifdef BLOOD2
+// Blood II's LAUNCH.DLL keeps all of the class (a Debug link), and has the
+// older form of DeleteApp, DeleteSubKey and DeleteUnderSubKey.
+#define REGMGR_DELETE_TRUE
+#endif
 #include "..\..\lithshared\RegMgr\regmgr.cpp"

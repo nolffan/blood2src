@@ -14,9 +14,9 @@
 // (Shogo.exe) would give it. AVP2's launch.cpp (avp2src/src/launch/) has
 // the later form of this file.
 //
-// Blood II's LAUNCH.DLL is a Debug build of the same file. It has the same
-// options (also "+DisableFox") and the same order of arguments. Only the
-// names are different: blood2.rez, blood2p.rez and the window title.
+// Blood II's LAUNCH.DLL (BLOOD2) is a Debug build of an older form of this
+// file: GetLithTechCommandLine starts in another way (below), the options
+// are the same (also "+DisableFox"), and ReadSettings reads Shogo's key.
 
 
 // Includes...
@@ -64,6 +64,335 @@ BOOL	g_bEnablePixDub = FALSE;					// 0x1000f888
 //
 // ----------------------------------------------------------------------- //
 
+#ifdef BLOOD2
+// Blood II's form [0x10001780]: there is no test of the game CD, the rez
+// files come first, and the function returns FALSE only if pnArgs is NULL
+// or there is no game rez file. The count is nCount: with Shogo's name
+// (nArgs), VC5 gives it another place in the frame (progress/COMPILERS.md).
+//
+// RETAIL BUG: The rez files are blood2.rez, sound.rez, "custom" and
+// blood2p.rez, as Blood II 1.0 had them. BLOOD2P2.REZ (2.1) is not given,
+// so CLIENT.EXE -launch runs the game code of BLOOD2P.REZ (2.0), not 2.1.
+
+extern "C" __declspec(dllexport) BOOL GetLithTechCommandLine(int argc, char** argv, int* pnArgs, char** pArgs, int nMaxArgs, int nMaxArgLen)
+{
+	if (!pnArgs) return(FALSE);
+
+
+	// Start with the arguments we were given...
+
+	int nCount = (argc > nMaxArgs) ? nMaxArgs : argc;
+
+	for (int i = 0; i < nCount; i++)
+	{
+		strncpy(pArgs[i], argv[i], nMaxArgLen);
+	}
+
+
+	// Add the rez files...
+
+	FindRezFiles(FindCdRom());
+
+	char* sGameRez  = GetGameRezFile();
+	char* sSoundRez = GetSoundRezFile();
+
+	if (sGameRez && strlen(sGameRez) > 0)
+	{
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "-rez", nMaxArgLen);
+			nCount++;
+		}
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], sGameRez, nMaxArgLen);
+			nCount++;
+		}
+	}
+	else
+	{
+		return(FALSE);
+	}
+
+	if (sSoundRez && strlen(sSoundRez) > 0)
+	{
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "-rez", nMaxArgLen);
+			nCount++;
+		}
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], sSoundRez, nMaxArgLen);
+			nCount++;
+		}
+	}
+
+
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "-rez", nMaxArgLen);
+			nCount++;
+		}
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "custom", nMaxArgLen);
+			nCount++;
+		}
+
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "-rez", nMaxArgLen);
+			nCount++;
+		}
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "blood2p.rez", nMaxArgLen);
+			nCount++;
+		}
+
+
+		// Single player, in a window with the game's title...
+
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "-multiplayer", nMaxArgLen);
+			nCount++;
+		}
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "0", nMaxArgLen);
+			nCount++;
+		}
+
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "-windowtitle", nMaxArgLen);
+			nCount++;
+		}
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "Blood2", nMaxArgLen);
+			nCount++;
+		}
+
+
+		// Add the launcher's options and saved commands...
+
+		if (ReadSettings())
+		{
+			if (g_bDisableMusic)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+DisableMusic", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+			if (g_bDisableSound)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+DisableSound", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+			if (g_bDisableMovies)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+DisableMovies", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+			if (g_bDisableLightMap)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+DisableLightMap", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+			if (g_bDisableModelFB)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+DisableModelFB", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+			if (g_bDisableDx6Cmds)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+DisableDx6Cmds", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+			if (g_bDisableFog)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+DisableFox", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+			if (g_bDisableLines)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+DisableLines", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+			if (g_bEnableOptSurf)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+EnableOptSurf", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+			if (g_bEnableTripBuf)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+EnableTripBuf", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+			if (g_bEnableTjuncs)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+EnableTjuncs", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+			if (g_bEnableMipSharp)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+EnableMipSharp", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+			if (g_bEnablePixDub)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "+EnablePixDub", nMaxArgLen);
+					nCount++;
+				}
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], "1", nMaxArgLen);
+					nCount++;
+				}
+			}
+
+
+			// The saved commands, one argument for each word...
+
+			char seps[] = " \t\n";
+			char* token = NULL;
+
+			token = strtok(g_sCommands, seps);
+
+			while (token)
+			{
+				if (nCount < nMaxArgs)
+				{
+					strncpy(pArgs[nCount], token, nMaxArgLen);
+					nCount++;
+				}
+
+				token = strtok(NULL, seps);
+			}
+		}
+
+
+		// All done...
+
+		*pnArgs = nCount;
+
+		return(TRUE);
+}
+
+#else
+#line 67
 extern "C" __declspec(dllexport) BOOL GetLithTechCommandLine(int argc, char** argv, int* pnArgs, char** pArgs, int nMaxArgs, int nMaxArgLen)
 {
 	if (pnArgs)
@@ -382,6 +711,8 @@ extern "C" __declspec(dllexport) BOOL GetLithTechCommandLine(int argc, char** ar
 
 	return(FALSE);
 }
+#endif
+#line 385
 
 
 // ----------------------------------------------------------------------- //
@@ -406,7 +737,22 @@ BOOL ReadSettings()
 	char sBuf[256];
 	sBuf[0] = '\0';
 
+#ifdef BLOOD2
+	// Blood II [0x10001fbf]: the same, but the flag is kept in a local.
+	//
+	// RETAIL BUG: Blood II's LAUNCH.DLL reads the settings of Shogo
+	// (Monolith Productions\Shogo\1.0), not those that BLOOD2.EXE writes
+	// (Monolith Productions\Blood2\1.0). Thus CLIENT.EXE -launch does not
+	// get Blood II's launcher options or saved commands.
+
+	BOOL bSaveCommands = regMgr.Get("Save Commands", (DWORD)0);
+
+	if (bSaveCommands)
+#else
+#line 409
 	if (regMgr.Get("Save Commands", (DWORD)0))
+#endif
+#line 410
 	{
 		regMgr.Get("Commands", sBuf, dwSize, NULL);
 		strcpy(g_sCommands, sBuf);

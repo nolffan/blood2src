@@ -11,7 +11,7 @@
 ****************************************************************************/
 
 // Launch.dll 0x10001a80 .. 0x10001cf0. The same file as the launcher's
-// (src/Shogo/Launcher/RezFind.cpp, Shogo.exe 0x4047a0), byte for byte.
+// (src/Shogo/Launcher/RezFind.cpp, Shogo.exe 0x4047a0). BLOOD2: blood2.rez.
 
 
 // Includes...
@@ -52,9 +52,9 @@ BOOL FindRezFiles(char cCdDrive)
 
 	// Look for shogo.rez in the current directory...
 
-	if (ExistRezFile("shogo.rez"))
+	if (ExistRezFile(LAUNCH_GAME_REZ))
 	{
-		strcpy(g_sGameRez, "shogo.rez");
+		strcpy(g_sGameRez, LAUNCH_GAME_REZ);
 	}
 
 
@@ -62,25 +62,31 @@ BOOL FindRezFiles(char cCdDrive)
 
 	if (g_sGameRez[0] == '\0')
 	{
-		if (ExistRezDir("shogo"))
+		if (ExistRezDir(LAUNCH_GAME_DIR))
 		{
-			strcpy(g_sGameRez, "shogo");
+			strcpy(g_sGameRez, LAUNCH_GAME_DIR);
 		}
-
-
+#ifdef BLOOD2
+	}	// Blood II: the test of the CD is not inside the test above
+#endif
+#line 71
 		// If necessary, look for shogo.rez on the CD...
 
 		if (g_sGameRez[0] == '\0' && cCdDrive > 0)
 		{
 			char sRez[256];
-			wsprintf(sRez, "%c:\\data\\shogo.rez", cCdDrive);
+			wsprintf(sRez, LAUNCH_CD_REZ, cCdDrive);
 
 			if (ExistRezFile(sRez))
 			{
 				strcpy(g_sGameRez, sRez);
 			}
 		}
+#ifndef BLOOD2
+#line 83
 	}
+#endif
+#line 84
 
 
 	// Look for sound.rez in the current directory...
