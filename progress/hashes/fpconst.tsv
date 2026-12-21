@@ -78,6 +78,10 @@ CLIENT.EXE	collision.obj	?ClassifyHighZ@@YAHPAUClassifyPoints@@@Z	74	4	91317f728
 CLIENT.EXE	collision.obj	?ClassifyLowZ@@YAHPAUClassifyPoints@@@Z	36	4	91317f7286c088a874d1ea50d784216bd378d21f185da0f5066e4ec69c51e607
 CLIENT.EXE	collision.obj	?ClassifyLowZ@@YAHPAUClassifyPoints@@@Z	54	4	91317f7286c088a874d1ea50d784216bd378d21f185da0f5066e4ec69c51e607
 CLIENT.EXE	collision.obj	?ClassifyLowZ@@YAHPAUClassifyPoints@@@Z	78	4	91317f7286c088a874d1ea50d784216bd378d21f185da0f5066e4ec69c51e607
+CLIENT.EXE	collision.obj	?DoesSegmentIntersectBSP@@YAHPAVNode@@PAV?$_CVector@M@@1@Z	45	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+CLIENT.EXE	collision.obj	?DoesSegmentIntersectBSP@@YAHPAVNode@@PAV?$_CVector@M@@1@Z	71	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+CLIENT.EXE	collision.obj	?DoesSegmentIntersectBSP@@YAHPAVNode@@PAV?$_CVector@M@@1@Z	89	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+CLIENT.EXE	collision.obj	?DoesSegmentIntersectBSP@@YAHPAVNode@@PAV?$_CVector@M@@1@Z	163	4	c0163c2ecd64a0a15ca02ecf8c7aef2d50721774aae0cc1fc14a092fbe999dbb
 CLIENT.EXE	csbase.obj	?ReadFromMessageFloat@CSBase@@UAEMPAVLMessage@@@Z	59	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 CLIENT.EXE	de_mainworld.obj	?w_LoadWorld@@YAKPAUWorldLoadInfo@@@Z	679	4	2f5e6f4883fabf04062a8035100ce1bb22ce8d9081f3449e5047d2ebfc655ac1
 CLIENT.EXE	de_mainworld.obj	?w_LoadWorld@@YAKPAUWorldLoadInfo@@@Z	697	4	2f5e6f4883fabf04062a8035100ce1bb22ce8d9081f3449e5047d2ebfc655ac1
@@ -283,6 +287,8 @@ SERVER.DLL	collision.obj	?ClassifyHighZ@@YAHPAUClassifyPoints@@@Z	60	4	91317f728
 SERVER.DLL	collision.obj	?ClassifyLowZ@@YAHPAUClassifyPoints@@@Z	33	4	91317f7286c088a874d1ea50d784216bd378d21f185da0f5066e4ec69c51e607
 SERVER.DLL	collision.obj	?ClassifyLowZ@@YAHPAUClassifyPoints@@@Z	44	4	91317f7286c088a874d1ea50d784216bd378d21f185da0f5066e4ec69c51e607
 SERVER.DLL	collision.obj	?ClassifyLowZ@@YAHPAUClassifyPoints@@@Z	64	4	91317f7286c088a874d1ea50d784216bd378d21f185da0f5066e4ec69c51e607
+SERVER.DLL	collision.obj	?DoesSegmentIntersectBSP@@YAHPAVNode@@PAV?$_CVector@M@@1@Z	44	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+SERVER.DLL	collision.obj	?DoesSegmentIntersectBSP@@YAHPAVNode@@PAV?$_CVector@M@@1@Z	134	4	c0163c2ecd64a0a15ca02ecf8c7aef2d50721774aae0cc1fc14a092fbe999dbb
 SERVER.DLL	collision.obj	?HandleHit@@YAHPAVNode@@PAUCollideInfo@@PAUClassifyPoints@@@Z	14	4	0d66bd808e9247acb560fe33efaa62ad6f11ee6f85cc4f61bd17673263de04ee
 SERVER.DLL	csbase.obj	?ReadFromMessageFloat@CSBase@@UAEMPAVLMessage@@@Z	58	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 SERVER.DLL	de_mainworld.obj	?w_LoadWorld@@YAKPAUWorldLoadInfo@@@Z	600	4	531ad685bf4dd31ed89c6b99e76c2b9451d6a6d04d82de7d4b1a73217f55e551
