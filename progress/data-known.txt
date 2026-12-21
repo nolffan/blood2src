@@ -5,11 +5,3 @@
 AUTORUN.EXE	ours	comdlg32.dll
 AUTORUN.EXE	retail	WINMM.dll
 AUTORUN.EXE	retail	mdlg32.dll
-
-# CLIENT.EXE, SERVER.DLL: retail links Lith's dprintf.obj (its static object reads the DPRINTF environment variable at startup). Some Blood II engine code calls dprintf; shogosrc's engine does not, so our link does not take dprintf.obj. The caller is not found yet (docs/ENGINE.md, "Open work").
-CLIENT.EXE	retail	DPRINTF
-CLIENT.EXE	retail	FILEAPPEND
-CLIENT.EXE	retail	STDOUT
-SERVER.DLL	retail	DPRINTF
-SERVER.DLL	retail	FILEAPPEND
-SERVER.DLL	retail	STDOUT

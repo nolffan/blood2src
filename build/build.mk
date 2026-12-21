@@ -298,6 +298,10 @@ ENV_Launch := LINK=/debug $(ENV_GAME)
 # more options from its CL environment variable: Blood II's form of
 # dsndmgr.cpp (__FILE__ on C:, not D:) needs BLOOD2.
 ENV_DSndMgr := CL=/DBLOOD2 $(ENV_GAME)
+# RezMgr.lib (CLIENT.EXE, SERVER.DLL): the same. Blood II's form of
+# rezmgr.cpp has the TRACE of CRezDir::Load, not the TRACE of
+# CRezMgr::OpenAdditional: the place of dprintf.obj in the link.
+ENV_EngineRezMgr := CL=/DBLOOD2 $(ENV_GAME)
 # Miles' import libraries for CLIENT.EXE, as shogosrc links Client.exe (the
 # imports of the two are the same): the launcher's mss32dec.lib (the
 # decorated names) and mss32.lib (the import descriptor), and

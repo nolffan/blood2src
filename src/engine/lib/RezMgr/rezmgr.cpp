@@ -673,7 +673,14 @@ BOOL CRezDir::Load(BOOL LoadAllSubDirs) {
   // if the file is not sorted then we cannot load it by directory (actualy we could but it would take more effort)
   // we also can't do this if we have loaded more than 1 rez file
   if ((m_pRezMgr->m_bIsSorted == FALSE) || (m_pRezMgr->m_nNumRezFiles > 1)) {
+#ifdef BLOOD2	// Blood II: this TRACE is on; dprintf.obj comes after basehash.obj (blood2src)
+#line 676
+    TRACE("CRezDir::Load Failed! (File is not sorted!)\n");
+#else
+#line 676
 //    TRACE("CRezDir::Load Failed! (File is not sorted!)\n");
+#endif
+#line 677
     return FALSE;
   }
 
@@ -1446,7 +1453,11 @@ BOOL CRezMgr::OpenAdditional(const char* FileName, BOOL bOverwriteItems) {
   // has dprintf.obj after basehash.obj: there the call is earlier (as the
   // TRACE in CRezDir::Load). The place and the text of this call are ours.
   if (m_bReadOnly == FALSE) {
+#ifndef BLOOD2	// Blood II: the TRACE of CRezDir::Load takes dprintf.obj (blood2src)
+#line 1449
     TRACE("CRezMgr::OpenAdditional Failed! (File is not read only!)\n");
+#endif
+#line 1450
     return FALSE;
   }
 
