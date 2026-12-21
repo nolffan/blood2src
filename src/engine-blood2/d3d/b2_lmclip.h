@@ -50,7 +50,7 @@ struct TLMatrix
 };
 
 // The view of the frame (common_draw.cpp, g_ViewParams 0x1005255c). Only
-// the fields that the staging files use.
+// the fields that the Blood II files use.
 struct ViewParams
 {
 	char		m_Pad00[0x88];
@@ -73,7 +73,7 @@ struct ViewParams
 struct TextureData;
 struct PolyGroup;
 
-// The texture of the engine (only the fields that the staging files
+// The texture of the engine (only the fields that the Blood II files
 // use). Shogo has one group pointer at +0x18 (m_pGroup). Blood II has a
 // table of groups at +0x18: 0x1000c650 reads "mov 0x18(%ebp,%edx,4),%ebx"
 // with the group index in edx.
@@ -88,9 +88,13 @@ struct SharedTexture
 };
 
 // Shogo's inline functions that icl did not expand (out-of-line copies
-// with callers in many files; the names are not known).
+// with callers in many files). The name of d3d_TransformToView is not
+// known. 0x1000aaf0 is d3d_ProjectTLVert of ../shogosrc's
+// drawlinesystem.cpp: its TLVertex has the layout of ClipVert.
+struct TLVertex;
 void	d3d_TransformToView(TLVec *pVec, ViewParams *pParams);				// 0x1003b010 (drawlightmaps_new.cpp)
-void	d3d_ProjectClipVert(ClipVert *pVert, ViewParams *pParams);			// 0x1000aaf0
+void	d3d_ProjectTLVert(TLVertex *pVert, ViewParams *pParams);			// 0x1000aaf0 (drawlinesystem.cpp)
+#define d3d_ProjectClipVert(pVert, pParams)	d3d_ProjectTLVert((TLVertex*)(pVert), (pParams))
 
 #ifdef B2_LMCLIP_PUSHED_TRANSFORM
 static void (* const g_pfnTransformToView)(TLVec*, ViewParams*) = d3d_TransformToView;

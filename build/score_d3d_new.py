@@ -1,22 +1,18 @@
 #!/usr/bin/env python3
-"""score_d3d_new.py <objdir> [-w] -- score the staging files of
-src/engine-blood2/d3d against out/reference/D3D.REN.
+"""score_d3d_new.py [objdir] [-w] -- score the Blood II files of
+src/engine-blood2/d3d against out/reference/D3D.REN, object by object.
 
 Reads progress/engine-blood2/d3d-new.csv (address, size, file, symbol).
 For each row it runs ext/tools/fndiff.py on <objdir>/<file stem>.obj at
 the retail address, with the size of the row. It prints one line for each
 function and the totals. With -w it writes the status column again.
 
-Compile the files first, with icl-3.0 and the flags /O1 /Qip
-/D B2_D3D_STAGING and these per-file flags (out/scratch/engine-d3d/
-d3dcc.sh does this in the build image; icl-3.0 is in ext/toolchains):
-  lmsurfaces.cpp: -mIPOPT_inline_max_total_stats=2700
-  lmworld_new.cpp: -mIPOPT_inline_max_total_stats=2500
-  drawlightmaps_new.cpp: -mIPOPT_inline_max_total_stats=2500
-  drawpanlmpoly_new.cpp: -mIPOPT_inline_max_total_stats=2000
-  lightlmpoly_new.cpp, drawgouraud_new.cpp:
-      -mIPOPT_inline_max_stats=4 -mGLOB_opt_for_size=1
-The header of each file tells why.
+The objects are those of the D3D.REN build (build/compile.sh D3DRen):
+objdir is out/release-tree/src/engine-blood2/projects/D3DRen/Release by
+default. src/engine-blood2/projects/D3DRen/D3DRen.dsp gives the options
+of each file (the header of each file tells why). The scoreboard
+(build/progress.sh) scores the same functions in the linked D3D.REN; this
+script is faster when only these files change.
 """
 import csv
 import os
@@ -30,7 +26,8 @@ CSV = os.path.join(ROOT, "progress", "engine-blood2", "d3d-new.csv")
 def main():
     args = [a for a in sys.argv[1:] if a != "-w"]
     write = "-w" in sys.argv[1:]
-    objdir = args[0]
+    objdir = args[0] if args else os.path.join(
+        ROOT, "out", "release-tree", "src", "engine-blood2", "projects", "D3DRen", "Release")
     rows = list(csv.DictReader(open(CSV)))
     nid = nbytes = tot = 0
     for r in rows:

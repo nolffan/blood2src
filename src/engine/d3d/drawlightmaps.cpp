@@ -459,7 +459,7 @@ inline BOOL d3d_XFormClipLM(LMVert **ppVerts, DWORD *pnVerts)
 
 	return(TRUE);
 }
-
+#ifndef BLOOD2	// Blood II: d3d_LightLMPoly is a function (src/engine-blood2/d3d/lightlmpoly_new.cpp)
 // Adds the dynamic lights that touch a polygon to the colors of its
 // vertices (the same code as d3d_LightGouraudPoly in drawgouraud.cpp).
 inline void d3d_LightLMPoly(LMWorldPoly *pPoly, LMVert *pVerts)
@@ -528,7 +528,7 @@ inline void d3d_LightLMPoly(LMWorldPoly *pPoly, LMVert *pVerts)
 		}
 	}
 }
-
+#endif
 // Calls fn for each polygon of a list. With ppDeferred (not -1), the
 // polygons of a surface with SURF_PANTEXTURE go to the list *ppDeferred
 // and fn does not draw them. With bFree, it frees the list. TRUE: fn
@@ -567,7 +567,7 @@ inline BOOL d3d_FlushPolyQueue(DeferredPoly *pList, DrawPolyFn fn, BOOL bFree, D
 	return(bRet);
 }
 
-
+#ifndef BLOOD2	// Blood II: src/engine-blood2/d3d/drawpanlmpoly_new.cpp
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_DrawPanLMPoly   [0x1002f7b0]
 //
@@ -636,7 +636,7 @@ BOOL d3d_DrawPanLMPoly(LMWorldPoly *pPoly)
 		D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
 	return(TRUE);
 }
-
+#endif
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_DrawMultiPassPolies   [0x10030070]

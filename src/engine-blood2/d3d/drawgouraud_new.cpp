@@ -1,5 +1,7 @@
 // drawgouraud_new.cpp -- the Blood II-only code of the gouraud world
-// drawer (Blood II, D3D.REN). Staging file.
+// drawer (Blood II, D3D.REN). It replaces the inline
+// d3d_LightGouraudPoly of shogosrc's drawgouraud.cpp: with BLOOD2,
+// d3d_DrawGouraudPoly there calls this function.
 //
 // D3D.REN 0x10009000 .. 0x10009290 (1 of 1 function written):
 //   0x10009000   656  d3d_LightGouraudPoly
@@ -8,10 +10,11 @@
 // d3d_LightGouraudPoly (drawgouraud.cpp) as a function. It is the same
 // code as d3d_LightLMPoly (0x100378d0, drawlightmaps_new.cpp) for the
 // 0x20-byte TL vertex. The place in .text does not tell the file (the
-// link order of D3D.REN is not the order of the files). This staging
-// file has another name, because the changed functions of
-// drawgouraud.cpp are in another package. Merge the two files at the
-// import.
+// link order of D3D.REN is not the order of the files). This file has
+// another name, because shogosrc's drawgouraud.cpp gives the other
+// functions. It is separate because of its size option
+// (-mGLOB_opt_for_size=1, see drawlightmaps_new.cpp). The test with the
+// option on all of drawgouraud.cpp was not done.
 //
 // Compiler: Intel C/C++ 3.0 (icl-3.0), /O1 /Qip -mGLOB_opt_for_size=1.
 // See drawlightmaps_new.cpp for the size option.

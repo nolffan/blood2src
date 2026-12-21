@@ -1,13 +1,14 @@
 // lightlmpoly_new.cpp -- d3d_LightLMPoly of the Blood II lightmapped
-// world drawers (Blood II, D3D.REN). Staging file.
+// world drawers (Blood II, D3D.REN). It replaces the inline
+// d3d_LightLMPoly of shogosrc's drawlightmaps.cpp (#ifndef BLOOD2 there).
 //
 // D3D.REN 0x100378d0 (1 function, identical at the retail address):
 //   0x100378d0   656  d3d_LightLMPoly
 //
 // In retail, this function is in the same file as drawlightmaps_new.cpp
-// (between 0x10037830 and 0x10037b60). It is in a separate staging file
-// only because of the size option. Merge it into drawlightmaps_new.cpp
-// at the import.
+// (between 0x10037830 and 0x10037b60). It is in a separate file only
+// because of the size option. With the options of drawlightmaps_new.cpp
+// it is not identical, thus the files stay separate.
 //
 // Compiler: Intel C/C++ 3.0 (icl-3.0), /O1 /Qip -mGLOB_opt_for_size=1.
 //

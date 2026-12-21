@@ -1,5 +1,6 @@
 // lmsurfaces.cpp -- the lightmap pass of the two-pass lightmapped world
-// (Blood II, D3D.REN). Staging file: the Blood II-only code.
+// (Blood II, D3D.REN). Blood II's form of ../../engine/d3d/lmsurfaces.cpp:
+// the D3D.REN build compiles this file in place of shogosrc's.
 //
 // D3D.REN 0x1000c650 .. 0x1000e2b0 (8 of 8 functions written, all 8
 // identical at the retail address):

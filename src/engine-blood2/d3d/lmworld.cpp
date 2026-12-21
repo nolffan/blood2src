@@ -1,9 +1,11 @@
-// lmworld_new.cpp -- the texture pass of the two-pass lightmapped world
-// (Blood II, D3D.REN). Staging file.
+// lmworld.cpp -- the texture pass of the two-pass lightmapped world
+// (Blood II, D3D.REN). Blood II's form of ../../engine/d3d/lmworld.cpp:
+// the D3D.REN build compiles this file in place of shogosrc's.
 //
-// D3D.REN 0x1000e2b0 .. 0x1000fb40 (2 functions):
+// D3D.REN 0x1000e2b0 .. 0x1000fb60 (3 functions):
 //   0x1000e2b0    976  d3d_DrawLMTexGroups
 //   0x1000e680   5312  d3d_DrawLMTexGroup
+//   0x1000fb40     32  d3d_FlushLMTexGroups
 //
 // Evidence for the file: the survey matches 0x1000e2b0 to Shogo's
 // lmworld.cpp d3d_DrawLMTexGroups (0x1002cb70), and 0x1000fb40 is
@@ -12,9 +14,9 @@
 // calls it. Thus it is the static d3d_DrawLMTexGroup of the same file
 // (Shogo 0x1002cf60).
 //
-// 0x1000e2b0 is a changed Shogo function (package engine-d3d-changed).
-// It is here because it is the only caller of the static function. Merge
-// this file with the changed lmworld.cpp at the import.
+// Shogo's d3d_DrawLMPoly (lmworld.cpp) is in Blood II's
+// drawlightmaps_new.cpp: its call graph and its place in .text are
+// there (see that file).
 //
 // Compiler: Intel C/C++ 3.0 (icl-3.0), /O1 /Qip and
 // -mIPOPT_inline_max_total_stats=2500. 2300 to 2600 give the retail
@@ -55,6 +57,11 @@ inline void d3d_SetTLVertUV(ClipVert *pVert, float tu, float tv)
 	pVert->m_fU = tu;
 	pVert->m_fV = tv;
 }
+
+
+// Globals...
+
+LMVert			*g_pLMClipBuffer;		// 0x10054f10: the clip output of the lightmapped polygons
 
 
 // Functions...
@@ -225,4 +232,18 @@ static void d3d_DrawLMTexGroup(PolyGroup *pGroup)
 
 		sb_Free(&g_DeferredPolyBank, pRef);
 	}
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	d3d_FlushLMTexGroups   [0x1000fb40]
+//
+//	PURPOSE:	Draws the texture pass when polygons are queued. The same
+//				source as ../shogosrc (Shogo d3d.ren 0x1002d440).
+// ----------------------------------------------------------------------- //
+
+void d3d_FlushLMTexGroups()
+{
+	if (g_pPolyGroups)
+		d3d_DrawLMTexGroups();
 }

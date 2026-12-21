@@ -10,7 +10,7 @@ adds to it. Do not copy shogosrc's files into this directory.
 |---|---|
 | `projects/` | Blood II's project files of the engine (`build/Engine.dsw`, `build/EngineDebug.dsw`). Each one names its sources in `src/engine/` and gives Blood II's compiler and flags. |
 | `shared/` | Headers that a project gives to one compile of a shared file with `/FI` (a tie of the declaration count). |
-| `d3d/` | Staging files of the Blood II-only functions of `D3D.REN` (`docs/ENGINE.md`, "The staging files"). Not in the build yet: `D3D.REN` has Shogo's form of these functions for now. |
+| `d3d/` | The Blood II-only functions of `D3D.REN` (`docs/ENGINE.md`, "The Blood II files of `D3D.REN`"). `D3DRen.dsp` compiles them in place of shogosrc's `lmsurfaces.cpp`, `lmworld.cpp` and `lmclip.cpp`, and of some functions of `drawlightmaps.cpp` and `drawgouraud.cpp` (`#ifndef BLOOD2`). |
 
 ## The projects
 
@@ -18,7 +18,7 @@ adds to it. Do not copy shogosrc's files into this directory.
 |---|---|---|---|
 | `Client` | `CLIENT.EXE` | `msvc-5.00-7303`, `/O2 /G5` | `src/engine/client`, `src/engine/shared` |
 | `Server` | `SERVER.DLL` (`server.DLL`, the retail name) | `msvc-5.00-7303`, `/O1 /G5` | `src/engine/server`, `src/engine/shared` |
-| `D3DRen` | `D3D.REN` | `icl-3.0`, `/O1` and the per-file flags of shogosrc's `d3d.dsp` | `src/engine/d3d` |
+| `D3DRen` | `D3D.REN` | `icl-3.0`, `/O1` and the per-file flags of shogosrc's `d3d.dsp`; the files of `d3d/` give their inline and size options bare (`-mIPOPT_...`, `-mGLOB_...`: `icl` ignores them in `/Qoption`) | `src/engine/d3d` (not `lmsurfaces.cpp`, `lmworld.cpp`, `lmclip.cpp`), `d3d/` |
 | `SoftRen` | `SOFT.REN` | `icl-3.0`, `/O2` and the per-file flags of `soft.dsp` | `src/engine/soft` |
 | `SoftSnd` | `SOFTSND.DLL` (`SoftSnd.dll`) | `msvc-5.00-7303`, `/O2` | `src/engine/softsnd` |
 | `IMA` | `IMA.DLL` (`ima.dll`) | `msvc-5.00-7303`, `/O2` | `src/engine/ima` |
@@ -52,6 +52,8 @@ The changes that are in the build now:
 | `__FILE__` is on `C:` | `src/lithshared/DSndMgr/dsndmgr.cpp`, `#ifdef BLOOD2` (`build/build.mk` sets `CL=/DBLOOD2` for this library) | The text of `SOFTSND.DLL` |
 | 18 declarations before the includes | `shared/de_objects_b2.h`, `/FI` in `Client` and `Server` | `MatMul` (Client 0x41d2d0) |
 | 11 declarations before the includes, server only | `shared/impl_common_b2.h`, `/FI` in `Server` | `ic_UncompressSuperRotation` (server 0x10010095) |
+| `d3d_LightLMPoly` and `d3d_DrawPanLMPoly` come from `d3d/` | `src/engine/d3d/drawlightmaps.cpp`, `#ifndef BLOOD2` | `D3D.REN` 0x100378d0, 0x1003c3f0 |
+| `d3d_DrawGouraudPoly` calls the function `d3d_LightGouraudPoly` of `d3d/drawgouraud_new.cpp` | `src/engine/d3d/drawgouraud.cpp`, `#ifdef BLOOD2` | `D3D.REN` 0x10009000 |
 
 The two tie counts came from shogosrc's files of 2026-12-20. If
 shogosrc changes a host file, do the test again

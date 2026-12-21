@@ -1,5 +1,8 @@
 // drawlightmaps_new.cpp -- the Blood II-only code of the lightmapped
-// world drawers (Blood II, D3D.REN). Staging file.
+// world drawers (Blood II, D3D.REN). The D3D.REN build compiles it with
+// shogosrc's drawlightmaps.cpp (d3d_DrawMultiPassPolies and the other
+// Shogo functions; its d3d_DrawPanLMPoly is #ifndef BLOOD2), and in place
+// of shogosrc's lmclip.cpp and the d3d_DrawLMPoly of lmworld.cpp.
 //
 // D3D.REN 0x10037760 .. 0x1003da30 (5 of 7 functions here, all
 // identical at the retail address; d3d_LightLMPoly is in
@@ -25,9 +28,11 @@
 // drawlightmaps.cpp) is the only caller of 0x10037b60, 0x1003b0a0 and
 // 0x1003c3f0. It starts directly after 0x1003c3f0. 0x100378d0 is
 // d3d_LightLMPoly, an inline function of Shogo's drawlightmaps.cpp. The
-// file is thus probably Blood II's drawlightmaps.cpp. This staging file
-// has another name, because the changed functions of drawlightmaps.cpp
-// are in another package. Merge the two files at the import.
+// file is thus probably Blood II's drawlightmaps.cpp. This file has
+// another name, because shogosrc's drawlightmaps.cpp gives the other
+// functions (d3d_DrawMultiPassPolies is near: it is a changed Shogo
+// function). The files are not merged: the inline options of the
+// functions are different (see below).
 //
 // 0x10037760 and 0x10037830 have only a register entry (icl /Qip: eax,
 // edx, ecx, then the stack). Thus they are static functions of the same
@@ -48,11 +53,11 @@
 //
 // d3d_LightLMPoly needs -mGLOB_opt_for_size=1, and d3d_DrawLMPoly needs
 // the /O1 value 100 (the ebp frame). Thus d3d_LightLMPoly is in a
-// separate staging file (see lightlmpoly_new.cpp). d3d_DrawPanLMPoly
-// needs a total of 1700 to 2000. Thus it is in a separate staging file
-// too (see drawpanlmpoly_new.cpp).
+// separate file (see lightlmpoly_new.cpp). d3d_DrawPanLMPoly needs a
+// total of 1700 to 2000. Thus it is in a separate file too (see
+// drawpanlmpoly_new.cpp). D3DRen.dsp gives the options of each file.
 
-// STAGING: retail has no /Qip register entry for d3d_TransformToView.
+// Retail has no /Qip register entry for d3d_TransformToView.
 // All the retail calls of extern functions in this file push the
 // arguments (possibly an effect of profile feedback). A direct call
 // makes icl give d3d_TransformToView a register entry, and

@@ -5,8 +5,11 @@
 # Blood II's D3D.REN: shogosrc's renderer (src/engine/d3d/, its d3d.dsp),
 # compiled with Intel C/C++ 3.0 (icl-3.0, build/build.mk) /O1 and the
 # per-file flags of d3d.dsp (progress/COMPILERS.md, "The renderers").
-# Shogo's form of each function for now: Blood II's own functions
-# (src/engine-blood2/d3d/, docs/ENGINE.md) replace them later.
+# Blood II's own functions (src/engine-blood2/d3d/, docs/ENGINE.md, "The
+# Blood II files of D3D.REN") replace Shogo's lmsurfaces.cpp, lmworld.cpp,
+# lmclip.cpp and some functions of drawlightmaps.cpp and drawgouraud.cpp
+# (#ifndef BLOOD2). icl ignores -mIPOPT_ and -mGLOB_ options in /Qoption:
+# the files give them bare.
 
 # TARGTYPE "Win32 (x86) Dynamic-Link Library" 0x0102
 
@@ -131,6 +134,11 @@ SOURCE=..\..\..\engine\d3d\drawgouraud.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=..\..\..\engine-blood2\d3d\drawgouraud_new.cpp
+# ADD CPP /I "..\..\..\engine\d3d" /Qip -mIPOPT_inline_max_stats=4 -mGLOB_opt_for_size=1
+# End Source File
+# Begin Source File
+
 SOURCE=..\..\..\engine\d3d\drawlight.cpp
 # ADD CPP /Ot
 # End Source File
@@ -199,20 +207,32 @@ SOURCE=..\..\..\engine\d3d\lmpaging.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\..\engine\d3d\lmsurfaces.cpp
+SOURCE=..\..\..\engine-blood2\d3d\lmsurfaces.cpp
+# ADD CPP /I "..\..\..\engine\d3d" /Qip -mIPOPT_inline_max_total_stats=2700
 # End Source File
 # Begin Source File
 
-SOURCE=..\..\..\engine\d3d\lmworld.cpp
-# ADD CPP /Qip
-# End Source File
-# Begin Source File
-
-SOURCE=..\..\..\engine\d3d\lmclip.cpp
+SOURCE=..\..\..\engine-blood2\d3d\lmworld.cpp
+# ADD CPP /I "..\..\..\engine\d3d" /Qip -mIPOPT_inline_max_total_stats=2500
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\..\engine\d3d\drawlightmaps.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\engine-blood2\d3d\drawlightmaps_new.cpp
+# ADD CPP /I "..\..\..\engine\d3d" /Qip -mIPOPT_inline_max_total_stats=2500
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\engine-blood2\d3d\drawpanlmpoly_new.cpp
+# ADD CPP /I "..\..\..\engine\d3d" /Qip -mIPOPT_inline_max_total_stats=2000
+# End Source File
+# Begin Source File
+
+SOURCE=..\..\..\engine-blood2\d3d\lightlmpoly_new.cpp
+# ADD CPP /I "..\..\..\engine\d3d" /Qip -mIPOPT_inline_max_stats=4 -mGLOB_opt_for_size=1
 # End Source File
 # Begin Source File
 

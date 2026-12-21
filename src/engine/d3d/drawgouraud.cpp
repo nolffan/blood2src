@@ -196,12 +196,13 @@ inline void d3d_GetGouraudPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVerts, 
 		*pnVerts = pPoly->m_nVertices;
 	}
 }
-
-// Adds the dynamic lights that touch a polygon to the colors of its
-// vertices.
+#ifdef BLOOD2	// Blood II: d3d_LightGouraudPoly is a function (src/engine-blood2/d3d/drawgouraud_new.cpp)
+struct LMWorldPoly; struct GouraudVert; void d3d_LightGouraudPoly(LMWorldPoly *pPoly, GouraudVert *pVerts);	// D3D.REN 0x10009000
+#define d3d_LightGouraudPoly(pPoly, pVerts)	d3d_LightGouraudPoly((LMWorldPoly*)(pPoly), (GouraudVert*)(pVerts))
+#else
+// Adds the dynamic lights that touch a polygon to the colors of its vertices.
 //
-// RETAIL BUG: the loop uses m_nVertices, not the vertex count of
-// d3d_GetGouraudPolyVertices. With FixTJunc the two counts are different.
+// RETAIL BUG: the loop uses m_nVertices, not the vertex count of d3d_GetGouraudPolyVertices. With FixTJunc the two counts are different.
 inline void d3d_LightGouraudPoly(WorldPoly *pPoly, ClipVert *pVerts)
 {
 	ClipVert *pOut;
@@ -268,9 +269,8 @@ inline void d3d_LightGouraudPoly(WorldPoly *pPoly, ClipVert *pVerts)
 		}
 	}
 }
-
-// Clips a polygon against the planes in nClipFlags, into the clip scratch
-// buffer. FALSE when nothing is left.
+#endif
+// Clips a polygon against the planes in nClipFlags, into the clip scratch buffer. FALSE when nothing is left.
 inline BOOL ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
 {
 	ClipVert *pOut;

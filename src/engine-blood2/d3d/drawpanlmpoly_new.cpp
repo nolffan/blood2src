@@ -1,14 +1,16 @@
 // drawpanlmpoly_new.cpp -- d3d_DrawPanLMPoly of the Blood II lightmapped
-// world drawers (Blood II, D3D.REN). Staging file.
+// world drawers (Blood II, D3D.REN). It replaces the d3d_DrawPanLMPoly
+// of shogosrc's drawlightmaps.cpp (#ifndef BLOOD2 there).
 //
 // D3D.REN 0x1003c3f0 (1 function, identical at the retail address):
 //   0x1003c3f0   5696  d3d_DrawPanLMPoly
 //
 // In retail, this function is probably in the same file as
 // drawlightmaps_new.cpp: d3d_DrawMultiPassPolies (0x1003da30) is its
-// only caller and starts directly after it. It is in a separate staging
-// file only because of the inline option. Merge it into
-// drawlightmaps_new.cpp at the import.
+// only caller and starts directly after it. It is in a separate file
+// only because of the inline option. With the option of
+// drawlightmaps_new.cpp it is not identical, thus the files stay
+// separate.
 //
 // Compiler: Intel C/C++ 3.0 (icl-3.0), /O1 /Qip
 // -mIPOPT_inline_max_total_stats=2000.
@@ -24,7 +26,7 @@
 // give the three functions. Possibly Blood II compiled D3D.REN with
 // profile feedback (see docs/ENGINE.md). That is not proved.
 //
-// d3d_LightLMPoly (lightlmpoly_new.cpp) is in another staging file, thus
+// d3d_LightLMPoly (lightlmpoly_new.cpp) is in another file, thus
 // its call pushes the arguments (as in retail).
 
 #include "b2_drawlightmaps.h"

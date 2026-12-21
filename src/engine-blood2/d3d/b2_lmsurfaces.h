@@ -22,7 +22,8 @@
 // of the inline sb_Allocate (0x10008ec0), and d3d_QueueLightmapPoly
 // expands it. Probably profile feedback gave these two results (see
 // docs/ENGINE.md). Here sb_Allocate is a function, and sb_AllocateInline
-// is the inline function with the same code.
+// is the inline function with the same code. The link takes sb_Allocate
+// from the out-of-line copy (COMDAT) of drawoverlays.obj.
 typedef struct StructLink_t
 {
 	struct StructLink_t *m_pSLNext;
