@@ -53,7 +53,8 @@
 #                 source yet: the retail file is copied, with the origin
 #                 INTERIM in MANIFEST.txt.
 #                 autoexec.cfg starts as the retail one (the game rewrites
-#                 it); an existing one is kept.
+#                 it); an existing one is kept. The run scripts
+#                 (build/game-scripts/) go into the root.
 #   5. audit      every PE file in the game directory, with its origin
 #                 (retailextract.py audit); the build fails if one is
 #                 unaccounted for, or if a retail archive still holds one.
@@ -146,6 +147,33 @@ for f in "${INTERIM[@]}"; do
 done
 mkdir -p "$OUT/custom"
 [ -f "$OUT/autoexec.cfg" ] || cp "$OUT/autoexec.cfg.retail" "$OUT/autoexec.cfg"
+# linux-run-blood2.sh, linux-run-nm.sh: start Blood II or The Nightmare
+# Levels with the host's Wine, both from one template
+# (build/game-scripts/linux-run.sh); windows-run.bat: either game, as the
+# launcher starts it (usage in their headers). linux-server-blood2.sh,
+# linux-server-nm.sh: a dedicated server, BLOOD2SV.EXE or B2NMSRV.EXE, from
+# one template (build/game-scripts/linux-server.sh). The legacy build's
+# launcher reads the retail setups' registry values, which the Linux
+# scripts write; the modern build's programs need none, so its copies are
+# marked modern. (In the modern build the launcher is to be
+# Blood2Launcher.exe: docs/MODERN.md.)
+MODERN=
+case " ${BLOOD2SRC_CFLAGS:-} " in *"/D BLOOD2SRC_MODERN"*) MODERN=1 ;; esac
+runscript() {   # <script> <game> <title> <launcher>
+    sed -e "s|@SCRIPT@|$1|g" -e "s|@GAME@|$2|g" -e "s|@TITLE@|$3|g" \
+        -e "s|@LAUNCHER@|$4|g" -e "s|@MODERN@|${MODERN:-0}|g" build/game-scripts/linux-run.sh > "$OUT/$1"
+    chmod +x "$OUT/$1"
+}
+runscript linux-run-blood2.sh blood2 "Blood II: The Chosen" BLOOD2.EXE
+runscript linux-run-nm.sh nm "Blood II: The Nightmare Levels" BLOOD2.EXE
+sed 's/$/\r/' build/game-scripts/windows-run.bat > "$OUT/windows-run.bat"     # (CRLF)
+serverscript() {   # <script> <game> <title> <server program> <its configuration>
+    sed -e "s|@SCRIPT@|$1|g" -e "s|@GAME@|$2|g" -e "s|@TITLE@|$3|g" -e "s|@EXE@|$4|g" \
+        -e "s|@CONFIG@|$5|g" -e "s|@MODERN@|${MODERN:-0}|g" build/game-scripts/linux-server.sh > "$OUT/$1"
+    chmod +x "$OUT/$1"
+}
+serverscript linux-server-blood2.sh blood2 "Blood II" BLOOD2SV.EXE Blood2Sv
+serverscript linux-server-nm.sh nm "Blood II: The Nightmare Levels" B2NMSRV.EXE B2NmSrv
 python3 - "$OUT" "$RELEASE" "${VARIANT:-legacy}" "${SHIPPED[@]}" -- "${INTERIM[@]}" <<'PY'
 import sys
 sys.path.insert(0, "ext/tools")
@@ -175,4 +203,5 @@ step "5. audit"
 python3 ext/tools/retailextract.py audit "$OUT"
 
 step "done: $OUT"
-echo "Start the game with BLOOD2.EXE (under Wine: cd $OUT && wine BLOOD2.EXE)."
+echo "Start the game with $OUT/linux-run-blood2.sh or linux-run-nm.sh (Wine),"
+echo "or windows-run.bat [nm] on Windows."
