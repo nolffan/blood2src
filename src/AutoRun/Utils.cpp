@@ -124,6 +124,9 @@ BOOL ExistProcess(const char* sExe, int thresh, HANDLE* phProcess)
 
 						if (count >= thresh)
 						{
+#ifdef BLOOD2SRC_MODERN
+							CloseHandle(hProcessSnap);	// B-B09: close the snapshot first
+#endif
 							return(TRUE);
 						}
 					}
@@ -141,6 +144,9 @@ BOOL ExistProcess(const char* sExe, int thresh, HANDLE* phProcess)
 
 						if (count >= thresh)
 						{
+#ifdef BLOOD2SRC_MODERN
+							CloseHandle(hProcessSnap);	// B-B09: close the snapshot first
+#endif
 							return(TRUE);
 						}
 					}

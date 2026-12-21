@@ -426,6 +426,13 @@ void SaveRezFiles(HWND hWnd)
 			// names, write past the end of sRezFiles (2048 bytes, on the
 			// stack).
 
+#ifdef BLOOD2SRC_MODERN
+			// B-B06: a name that does not fit (with its "|") is not
+			// saved, and the names after it are not saved
+			int nUsed = strlen(sRezFiles);
+			int nNeed = csRez.GetLength() + (sRezFiles[0] ? 1 : 0);
+			if (nUsed + nNeed >= (int)sizeof(sRezFiles)) break;
+#endif
 			if (sRezFiles[0]) strcat(sRezFiles, "|");
 			strcat(sRezFiles, csRez);
 		}
@@ -479,6 +486,10 @@ void LoadRezFiles()
 		{
 			if (*pPos == '|')
 			{
+#ifdef BLOOD2SRC_MODERN
+				// B-B06: a name that is too long for sRez is not used
+				if (nIndex >= (int)sizeof(sRez)) nIndex = 0;
+#endif
 				sRez[nIndex] = '\0';
 
 				if (strlen(sRez) > 0)
@@ -495,8 +506,15 @@ void LoadRezFiles()
 				// 127 characters in "Rez Files" writes past the end of
 				// sRez (128 bytes, on the stack).
 
+#ifdef BLOOD2SRC_MODERN
+				// B-B06: the characters after the end of sRez are only
+				// counted (the name is not used, above and below)
+				if (nIndex < (int)sizeof(sRez) - 1) sRez[nIndex] = *pPos;
+				if (nIndex < (int)sizeof(sRez)) nIndex++;
+#else
 				sRez[nIndex] = *pPos;
 				nIndex++;
+#endif
 			}
 
 			pPos++;
@@ -504,6 +522,9 @@ void LoadRezFiles()
 		while (*pPos);
 	}
 
+#ifdef BLOOD2SRC_MODERN
+	if (nIndex >= (int)sizeof(sRez)) nIndex = 0;	// B-B06 (above)
+#endif
 	sRez[nIndex] = '\0';
 
 	if (strlen(sRez) > 0)

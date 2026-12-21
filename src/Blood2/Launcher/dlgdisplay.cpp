@@ -25,6 +25,9 @@
 #include "Stdio.h"
 #include "dlgdisplay.h"
 #include "preview.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\launcher\bb07_cfgvalue.h"
+#endif
 
 
 // Functions...
@@ -872,11 +875,15 @@ BOOL CDisplayModes::ReadDisplayConfig(const char* sFile)
 			pPos += 9;
 			while (*pPos == '"' || *pPos == ' ') pPos++;
 
+#ifdef BLOOD2SRC_MODERN
+			BB07CfgValue(sRenderDll, sizeof(sRenderDll), pPos);	// B-B07
+#else
 			strcpy(sRenderDll, pPos);
 
 			char* pEnd = &sRenderDll[strlen(sRenderDll) - 1];
 			while ((*pEnd == '"' || *pEnd == '\n') && pEnd > sRenderDll) pEnd--;
 			pEnd[1] = '\0';
+#endif
 
 			bRenderDll = TRUE;
 		}
@@ -885,11 +892,15 @@ BOOL CDisplayModes::ReadDisplayConfig(const char* sFile)
 			pPos += 8;
 			while (*pPos == '"' || *pPos == ' ') pPos++;
 
+#ifdef BLOOD2SRC_MODERN
+			BB07CfgValue(sRenderer, sizeof(sRenderer), pPos);	// B-B07
+#else
 			strcpy(sRenderer, pPos);
 
 			char* pEnd = &sRenderer[strlen(sRenderer) - 1];
 			while ((*pEnd == '"' || *pEnd == '\n') && pEnd > sRenderer) pEnd--;
 			pEnd[1] = '\0';
+#endif
 
 			bRenderer = TRUE;
 		}
@@ -898,11 +909,15 @@ BOOL CDisplayModes::ReadDisplayConfig(const char* sFile)
 			pPos += 8;
 			while (*pPos == '"' || *pPos == ' ') pPos++;
 
+#ifdef BLOOD2SRC_MODERN
+			BB07CfgValue(sCardDesc, sizeof(sCardDesc), pPos);	// B-B07
+#else
 			strcpy(sCardDesc, pPos);
 
 			char* pEnd = &sCardDesc[strlen(sCardDesc) - 1];
 			while ((*pEnd == '"' || *pEnd == '\n') && pEnd > sCardDesc) pEnd--;
 			pEnd[1] = '\0';
+#endif
 
 			bCardDesc = TRUE;
 		}
@@ -911,11 +926,15 @@ BOOL CDisplayModes::ReadDisplayConfig(const char* sFile)
 			pPos += 11;
 			while (*pPos == '"' || *pPos == ' ') pPos++;
 
+#ifdef BLOOD2SRC_MODERN
+			BB07CfgValue(sWidth, sizeof(sWidth), pPos);	// B-B07
+#else
 			strcpy(sWidth, pPos);
 
 			char* pEnd = &sWidth[strlen(sWidth) - 1];
 			while ((*pEnd == '"' || *pEnd == '\n') && pEnd > sWidth) pEnd--;
 			pEnd[1] = '\0';
+#endif
 
 			bWidth = TRUE;
 		}
@@ -924,11 +943,15 @@ BOOL CDisplayModes::ReadDisplayConfig(const char* sFile)
 			pPos += 12;
 			while (*pPos == '"' || *pPos == ' ') pPos++;
 
+#ifdef BLOOD2SRC_MODERN
+			BB07CfgValue(sHeight, sizeof(sHeight), pPos);	// B-B07
+#else
 			strcpy(sHeight, pPos);
 
 			char* pEnd = &sHeight[strlen(sHeight) - 1];
 			while ((*pEnd == '"' || *pEnd == '\n') && pEnd > sHeight) pEnd--;
 			pEnd[1] = '\0';
+#endif
 
 			bHeight = TRUE;
 		}
@@ -937,11 +960,15 @@ BOOL CDisplayModes::ReadDisplayConfig(const char* sFile)
 			pPos += 11;
 			while (*pPos == '"' || *pPos == ' ') pPos++;
 
+#ifdef BLOOD2SRC_MODERN
+			BB07CfgValue(sDepth, sizeof(sDepth), pPos);	// B-B07
+#else
 			strcpy(sDepth, pPos);
 
 			char* pEnd = &sDepth[strlen(sDepth) - 1];
 			while ((*pEnd == '"' || *pEnd == '\n') && pEnd > sDepth) pEnd--;
 			pEnd[1] = '\0';
+#endif
 
 			bDepth = TRUE;
 		}

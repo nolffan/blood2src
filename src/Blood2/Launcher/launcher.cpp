@@ -71,6 +71,7 @@
 #include "dlgsound.h"
 #ifdef BLOOD2SRC_MODERN
 #include "..\..\modern\launcher\b1_launch.h"
+#include "..\..\modern\launcher\bb07_cfgvalue.h"
 #endif
 
 // dib.h defines DWORD, WORD and BYTE as macros, thus dibmgr.h comes after
@@ -1677,6 +1678,9 @@ BOOL ParseAutoexec(const char* sFile)
 				pPos++;
 			}
 
+#ifdef BLOOD2SRC_MODERN
+			BB07CfgValue(sDx6, sizeof(sDx6), pPos);		// B-B07
+#else
 			strcpy(sDx6, pPos);
 
 			char* pEnd = &sDx6[strlen(sDx6) - 1];
@@ -1686,6 +1690,7 @@ BOOL ParseAutoexec(const char* sFile)
 			}
 
 			pEnd[1] = '\0';
+#endif
 
 			bDx6 = TRUE;
 		}
@@ -1697,6 +1702,9 @@ BOOL ParseAutoexec(const char* sFile)
 				pPos++;
 			}
 
+#ifdef BLOOD2SRC_MODERN
+			BB07CfgValue(sNumRuns, sizeof(sNumRuns), pPos);	// B-B07
+#else
 			strcpy(sNumRuns, pPos);
 
 			char* pEnd = &sNumRuns[strlen(sNumRuns) - 1];
@@ -1706,6 +1714,7 @@ BOOL ParseAutoexec(const char* sFile)
 			}
 
 			pEnd[1] = '\0';
+#endif
 
 			bNumRuns = TRUE;
 		}
