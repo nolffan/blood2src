@@ -298,6 +298,11 @@ BOOL CMenuJoystickAxisBase::SetDeviceName(CClientDE *pClientDE)
 		{
 			if (stricmp(pObj->m_DeviceName, m_sDeviceName) == 0) bDeviceNameFound = TRUE;
 		}
+#ifdef BLOOD2SRC_MODERN
+		// B-B12: the next object (retail stays on the first one: a loop
+		// without end when its device is not the one that it looks for)
+		pObj = pObj->m_pNext;
+#endif
 	}
 
 	// if the name did not exist use the first joystick name that we can find

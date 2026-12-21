@@ -221,7 +221,13 @@ inline CLTGUIEditCtrl *CMenuBase::AddEditOption(char *lpszDescription, DWORD dwC
 inline CLTGUITextItemCtrl *CMenuBase::AddLargeTextItemOption(char *lpszText, DWORD dwCommandID)
 {
 	HSTRING hString=m_pClientDE->CreateString(lpszText);
+#ifdef BLOOD2SRC_MODERN
+	// B-B11: the string, not the text again (that call was to this
+	// function: a recursion without end)
+	CLTGUITextItemCtrl *pCtrl=AddLargeTextItemOption(hString, dwCommandID);
+#else
 	CLTGUITextItemCtrl *pCtrl=AddLargeTextItemOption(lpszText, dwCommandID);
+#endif
 	m_pClientDE->FreeString(hString);
 
 	return pCtrl;
