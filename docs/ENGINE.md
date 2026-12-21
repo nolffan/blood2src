@@ -713,12 +713,17 @@ functions (most of them the Blood II-only code).
 * For a near function that is also in LithTech 3.x (`nolf2src`), try
   the 3.x form first: it is often the 1.x form (shogosrc found this for
   four server functions).
-* The `<=` hint of shogosrc for six `D3D.REN` functions (`and ah,0x41`
-  in Shogo's retail): Blood II's `icl-3.0` code tests the flags with
-  `sahf` and a jump. `d3d_LightModel` and `d3d_TransformNode` have the
-  same jumps as ours with the `<` form. The main parts of
-  `d3d_DrawSkyPoly` and `d3d_DrawGouraudPoly` are identical. Thus
-  Blood II does not show that the source has `<=`.
+* The compares of six `D3D.REN` functions (`and ah,0x41` in Shogo's
+  retail, 0x01 in shogosrc's build) are a difference of the compiler
+  version, not of the source (shogosrc). Blood II agrees: its `icl-3.0`
+  code tests the flags with `sahf` and a jump, `d3d_LightModel` and
+  `d3d_TransformNode` have the same jumps as ours, and the main parts
+  of `d3d_DrawSkyPoly` and `d3d_DrawGouraudPoly` are identical. Keep
+  the `<` form.
+* When the staging files go into `D3DRen.dsp`: `icl` ignores the
+  `-mIPOPT_...` options in `/Qoption`. Write them bare on the
+  `# ADD CPP` line of each file (`-mIPOPT_inline_max_total_stats`,
+  `-mGLOB_opt_for_size`; see the docstring of `build/score_d3d_new.py`).
 
 ## Structures
 

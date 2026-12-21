@@ -18,10 +18,10 @@ without `@comp.id`" (tool 0, build 0).
 | `CLIENT.EXE` | 1999-02-24 | 507 | none; 5.10 | `msvc-5.00-7303` | Proven: `/O2`, probably `/G5` (see "The engine") |
 | `SERVER.DLL` | 1999-02-24 | 426 | 5.10.**7287**; 5.10 | `msvc-5.00-7303` | Proven: `/O1`, probably `/G5` (see "The engine") |
 | `D3D.REN` | 1999-02-24 | 261 | 5.10.7287; 5.10 | Intel C/C++ 3.0 (`icl-3.0`), `/O1` and the per-file flags of shogosrc's `d3d.dsp` | Proven (see "The renderers"); `icl-3.0` is Needed |
-| `SOFT.REN` | 1999-02-24 | 276 | 5.10.7287; 5.10 | `msvc-5.00-7303` (or Intel C/C++) | Provisional |
+| `SOFT.REN` | 1999-02-24 | 276 | 5.10.7287; 5.10 | Intel C/C++ 3.0 (`icl-3.0`), `/O2 /Qvc5` and the per-file flags of shogosrc's `soft.dsp` | Proven (see "The renderers"; 216 functions identical) |
 | `SOFTSND.DLL` | 1998-10-30 | 258 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Proven (see "The engine") |
-| `IMA.DLL` | 1998-10-08 | 189 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Provisional |
-| `LAUNCH.DLL` | 1998-09-13 | 210 | 5.10.7287; 5.10 | `msvc-5.00-7303`, Debug | Provisional |
+| `IMA.DLL` | 1998-10-08 | 189 | 5.10.7287; 5.10 | `msvc-5.00-7303`, `/O2` | Proven (67 of 77 functions identical with shogosrc's `ima.cpp`) |
+| `LAUNCH.DLL` | 1998-09-13 | 210 | 5.10.7287; 5.10 | `msvc-5.00-7303`, Debug (`/Od /Z7`), an incremental link | Probable (16 of 43 functions identical with shogosrc's `launch.cpp`, which has Shogo's names) |
 | `DE_MSG.DLL` | 1999-01-06 | 92 | none; 5.10 | `msvc-5.00-7303` (`cl`, `cvtres`, `link`, `libcmt.lib`), `rc` of `msvc-6.00-9782` | Proven |
 | `BLOOD2.EXE` | 1999-02-25 | 676 | none; 5.10 | `msvc-5.00-7303` with its MFC (also Monolith's libraries) | Proven |
 | `BLOOD2SV.EXE` | 1999-02-20 | 889 | none; 5.10 | `msvc-5.00-7303` with its MFC | Proven |

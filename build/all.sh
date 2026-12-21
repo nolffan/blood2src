@@ -44,10 +44,12 @@
 #                 the root, and so do our launcher (BLOOD2.EXE), DE_MSG.DLL
 #                 (the engine's messages) and AUTORUN.EXE (the disc's menu,
 #                 which setup copies too).
-#                 INTERIM: the engine (CLIENT.EXE, SERVER.DLL, the renderers,
-#                 the sound and music drivers, LAUNCH.DLL) has no source yet
-#                 (docs/PLAN.md, package 5). Until it does, the retail files
-#                 are copied, with the origin INTERIM in MANIFEST.txt.
+#                 The engine (CLIENT.EXE, SERVER.DLL, the renderers, the
+#                 sound and music drivers, LAUNCH.DLL) is built from
+#                 shogosrc's source (src/engine/, docs/PLAN.md package 5).
+#                 An engine binary in INTERIM (below) does not run from
+#                 source yet: the retail file is copied, with the origin
+#                 INTERIM in MANIFEST.txt.
 #                 autoexec.cfg starts as the retail one (the game rewrites
 #                 it); an existing one is kept.
 #   5. audit      every PE file in the game directory, with its origin
@@ -112,8 +114,24 @@ cp "$TREE/src/DE_Msg/Release/DE_Msg.dll" "$OUT/DE_MSG.DLL.part"
 mv "$OUT/DE_MSG.DLL.part" "$OUT/DE_MSG.DLL"
 cp "$TREE/src/AutoRun/Release/AutoRun.exe" "$OUT/AUTORUN.EXE.part"
 mv "$OUT/AUTORUN.EXE.part" "$OUT/AUTORUN.EXE"
-# the retail engine, until it has source (INTERIM)
-INTERIM=(CLIENT.EXE SERVER.DLL D3D.REN SOFT.REN SOFTSND.DLL IMA.DLL LAUNCH.DLL)
+# The engine (src/engine/, Blood II's projects in src/engine-blood2/projects/):
+# <name in the game>=<built file>. A binary that does not run yet stays the
+# retail one (INTERIM, below; docs/PLAN.md, package 5, says why).
+EP="$TREE/src/engine-blood2/projects"
+ENGINE=(CLIENT.EXE="$EP/Client/Release/CLIENT.EXE" SERVER.DLL="$EP/Server/Release/server.DLL"
+        D3D.REN="$EP/D3DRen/Release/D3D.REN" SOFT.REN="$EP/SoftRen/Release/SOFT.REN"
+        SOFTSND.DLL="$EP/SoftSnd/Release/SoftSnd.dll" IMA.DLL="$EP/IMA/Release/ima.dll"
+        LAUNCH.DLL="$EP/Launch/Debug/Launch.dll")
+INTERIM=(LAUNCH.DLL)   # Shogo's launch source: Blood II's is not written (docs/PLAN.md, package 5)
+SHIPPED=()
+for e in "${ENGINE[@]}"; do
+    f="${e%%=*}"
+    if [[ " ${INTERIM[*]} " == *" $f "* ]]; then continue; fi
+    p="${e#*=}"
+    cp "$p" "$OUT/$f.part" && mv "$OUT/$f.part" "$OUT/$f"
+    SHIPPED+=("$f=${p#"$TREE/"}")
+done
+# the retail engine binaries that do not run from source yet (INTERIM)
 for f in "${INTERIM[@]}"; do
     if [ ! -f "$OUT/$f" ] || ! cmp -s "$RETAIL/$f" "$OUT/$f"; then
         cp "$RETAIL/$f" "$OUT/$f.part" && mv "$OUT/$f.part" "$OUT/$f"
@@ -121,12 +139,18 @@ for f in "${INTERIM[@]}"; do
 done
 mkdir -p "$OUT/custom"
 [ -f "$OUT/autoexec.cfg" ] || cp "$OUT/autoexec.cfg.retail" "$OUT/autoexec.cfg"
-python3 - "$OUT" "$RELEASE" "${VARIANT:-legacy}" "${INTERIM[@]}" <<'PY'
+python3 - "$OUT" "$RELEASE" "${VARIANT:-legacy}" "${SHIPPED[@]}" -- "${INTERIM[@]}" <<'PY'
 import sys
 sys.path.insert(0, "ext/tools")
 from retailextract import Manifest
-out, release, variant, interim = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
+out, release, variant = sys.argv[1], sys.argv[2], sys.argv[3]
+rest = sys.argv[4:]
+cut = rest.index("--")
+shipped, interim = rest[:cut], rest[cut + 1:]
 man = Manifest(out)
+for s in shipped:
+    name, path = s.split("=", 1)
+    man.add(name, f"built ({variant}) {path}")
 man.add("BLOOD2L.REZ", f"built ({variant}) src/Blood2/: CShell.dll, Object.lto, CRes.dll, SRes.dll")
 man.add("BLOOD2NM2.REZ", f"built ({variant}) src/Blood2Nm/: CShell.dll, Object.lto, CRes.dll, SRes.dll")
 man.add("BLOOD2SV.EXE", f"built ({variant}) src/Blood2/Blood2Serv/Release/Blood2Sv.exe")
@@ -135,7 +159,7 @@ man.add("BLOOD2.EXE", f"built ({variant}) src/Blood2/Launcher/Release/BLOOD2.EXE
 man.add("DE_MSG.DLL", f"built ({variant}) src/DE_Msg/Release/DE_Msg.dll")
 man.add("AUTORUN.EXE", f"built ({variant}) src/AutoRun/Release/AutoRun.exe")
 for f in interim:
-    man.add(f, f"INTERIM {release}:{f} (no source yet)")
+    man.add(f, f"INTERIM {release}:{f} (does not run from source yet)")
 man.add("autoexec.cfg", f"data {release}:AUTOEXEC.CFG (the game rewrites it)")
 man.save()
 PY

@@ -137,7 +137,7 @@ Interactive Music Architecture runtime.
 | 2 | `import`: the source release into `src/`, as it is, with its EULA, and `docs/LICENSE_NOTES.md` | 1 | done (below) |
 | 3 | `build`: `build/env.sh`, `build/build.mk` and `build/compile.sh` for Visual C++ 5.0 under Wine, `build/all.sh` assembling a game directory, `build/variant.sh` (debug, modern) | 2 | done (below); the game directory is package 7's |
 | 4 | `game`: `CShell.dll`, `Object.lto`, `CRes.dll` (Release), the AddOn set (`NMCShell.dll`, ...), `SRes.dll` (a copy of `CRes.dll`), and the two dedicated servers; the prebuilt `Misc` libraries rebuilt (or reconstructed: `StdLith.lib`, `LTGUIMgr.lib`, `GameSpyMgr.lib`, `BareList.lib`) | 3 | started (below) |
-| 5 | `engine`: `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`, `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`, `DE_MSG.DLL`, from the retail disassembly, the SDK headers and the tools; with `../shogosrc` | 3 | `shogosrc` writes the shared engine; we add the Blood II differences after package 4 (below) |
+| 5 | `engine`: `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`, `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`, `DE_MSG.DLL`, from the retail disassembly, the SDK headers and the tools; with `../shogosrc` | 3 | imported (shogosrc c06bfde): all seven binaries link and are scored; six ship in the game (below) |
 | 6 | `launcher`: `BLOOD2.EXE`, `LAUNCH.DLL`, `AUTORUN.EXE` (needs VC5's MFC) | 3 | started: `BLOOD2.EXE` (below) |
 | 7 | `boot`: the built binaries in the game under Wine, to the menu, a level of each game, saving and loading, multiplayer with the dedicated server (`make test`) | 4-6 | started: our game DLLs and servers run (below) |
 | 8 | `match`: byte-matching, module by module, ratcheted by `make progress` | 4-6 | |
@@ -275,6 +275,28 @@ shared files must match both Shogo's `Client.exe` (`/O2`) and
 shared function makes a Blood II function identical but changes a Shogo
 function, the change stays in our own build flags (an `#ifdef` that our
 projects define), not in the shared source.
+
+Status (2026-12-21): imported. `src/engine/` is shogosrc's
+`src/engine/` at c06bfde. Blood II's projects are in
+`src/engine-blood2/projects/` (`build/Engine.dsw`,
+`build/EngineDebug.dsw`), and Blood II's forms of shared functions are
+in `#ifdef BLOOD2` blocks (`src/engine-blood2/README.md`). All seven
+binaries link. `docs/ENGINE.md` ("The import") gives the score of each
+binary and the open work.
+
+`build/all.sh` ships our `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`,
+`SOFT.REN`, `SOFTSND.DLL` and `IMA.DLL`. `make test` passes with them
+(both games reach a level, both dedicated servers host).
+
+Still INTERIM: `LAUNCH.DLL`. Our `LAUNCH.DLL` is shogosrc's
+`launch.cpp`. It has Shogo's names (`shogo.rez`, `SHOGO.EXE`, the
+registry key `Shogo`), and Blood II's also calls `GetCurrentDirectoryA`.
+Write Blood II's form of `launch.cpp` (with `#ifdef BLOOD2`), then ship
+it.
+
+Next: the Blood II forms of the near functions (the packages of
+`docs/ENGINE.md`, "After the import"), and the staging files of
+`D3D.REN` in place of Shogo's forms.
 
 ### 6. launcher
 
