@@ -42,6 +42,8 @@
 # changed sources are written again into it, so a rebuild does again only
 # what changed. build/all.sh then makes the game directory
 # out/blood2-<variant>/ from the retail data and the binaries in the copy.
+# Last, the game directory is packaged as out/blood2-<variant>-private.tar.gz
+# and -public.tar.gz (build/package.sh).
 set -e
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
@@ -79,4 +81,9 @@ tar -C "$REPO" -cf - --exclude='__pycache__' --exclude=.git build ext/tools | ta
 export BLOOD2SRC_CFLAGS="$CFLAGS"
 export BLOOD2SRC_LDFLAGS="$LDFLAGS"
 export BLOOD2SRC_RCFLAGS="$RCFLAGS"
+export BLOOD2SRC_PACKAGE=0
 BLOOD2SRC_VARIANT="$VARIANT" bash "$REPO/build/all.sh"
+echo
+echo "== package: out/blood2-$VARIANT/ -> out/blood2-$VARIANT-private.tar.gz, -public.tar.gz"
+bash "$REPO/build/package.sh" "out/blood2-$VARIANT"
+echo "== done: out/blood2-$VARIANT/"

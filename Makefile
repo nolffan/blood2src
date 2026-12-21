@@ -31,12 +31,13 @@ DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 	-u $(shell id -u):$(shell id -g) -e HOME=/tmp/home $(if $(JOBS),-e BLOOD2SRC_JOBS=$(JOBS)) \
 	$(if $(BLOOD2SRC_IMAGE_CHECK),-e BLOOD2SRC_IMAGE_CHECK=$(BLOOD2SRC_IMAGE_CHECK)) \
 	$(if $(BLOOD2SRC_SKIP_RETAIL_CHECK),-e BLOOD2SRC_SKIP_RETAIL_CHECK=$(BLOOD2SRC_SKIP_RETAIL_CHECK)) \
+	$(if $(BLOOD2SRC_ARCHIVES),-e BLOOD2SRC_ARCHIVES="$(BLOOD2SRC_ARCHIVES)") \
 	-v $(CURDIR):/repo -w /repo $(ISO_MOUNT) $(IMAGE)
 
 # Parallel compile jobs inside the build (build/build.mk); empty: one per CPU
 JOBS ?=
 
-.PHONY: all game compile test debug modern modern-debug check-toolchain image retail retail-list reference progress progress-update progress-ci \
+.PHONY: all game compile test debug modern modern-debug package check-toolchain image retail retail-list reference progress progress-update progress-ci \
 	check-tools shell clean distclean help
 
 all: game
@@ -55,6 +56,10 @@ help:
 	@echo "make modern     the same with BLOOD2SRC_MODERN, in out/blood2-modern/"
 	@echo "make modern-debug  both, in out/blood2-modern-debug/"
 	@echo "                (none of these is ever scored; build/variant.sh)"
+	@echo "make package    the archives of a game directory again (build/package.sh;"
+	@echo "                PACKAGE_GAME=<dir>, default out/blood2-legacy-release): out/<name>-"
+	@echo "                private.tar.gz and -public.tar.gz, with install scripts (every build"
+	@echo "                does this last)"
 	@echo "make retail     install the retail game, Blood II with The Nightmare Levels over it,"
 	@echo "                from your two disc images in isos/ into out/retail/blood2-nm-eu/"
 	@echo "                (once), and check it against build/retail-files.txt"
@@ -79,6 +84,7 @@ help:
 	@echo "           BLOOD2SRC_IMAGE_CHECK=0 (accept images not in isos/SHA256SUMS)"
 	@echo "           COMPLETE=1, COVERED=1, ACCEPT_LOSSES=1 (make progress; progress/README.md)"
 	@echo "           IMAGE_BUILD=0 (use the docker image as it is)"
+	@echo "           BLOOD2SRC_ARCHIVES=\"private public\" (the archives build/package.sh writes)"
 
 # The compilers the build uses (progress/COMPILERS.md, build/build.mk):
 # Visual C++ 5.0 SP3 with its linker, librarian and MFC (the game, the
@@ -98,6 +104,13 @@ compile: check-tools check-toolchain image
 
 debug modern modern-debug: check-tools check-toolchain retail
 	$(DOCKER_RUN) bash build/variant.sh $@
+
+# The archives of a game directory (build/package.sh; every build runs it
+# last): out/<name>-private.tar.gz and -public.tar.gz
+PACKAGE_GAME ?= out/blood2-legacy-release
+package: image
+	@[ -f $(PACKAGE_GAME)/MANIFEST.txt ] || { echo "error: no $(PACKAGE_GAME)/ -- build it first (make)" >&2; exit 1; }
+	$(DOCKER_RUN) bash build/package.sh $(PACKAGE_GAME) $(notdir $(PACKAGE_GAME:%-nodiscs=%))
 
 # The runtime tests of the game directory `make` made: the first level of
 # each game (build/playtest.sh), then each dedicated server hosting a level

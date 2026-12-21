@@ -92,6 +92,7 @@ header of the script gives each step.
 | 3. compile | each binary that has source, by `build/build.mk` (`build/compile.sh`): both games' `CShell.dll`, `Object.lto`, `CRes.dll` and `SRes.dll`, both dedicated servers, the launcher `BLOOD2.EXE`, `DE_MSG.DLL`, `AUTORUN.EXE`, and the engine (`CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`, `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL`, `LAUNCH.DLL`) |
 | 4. assemble | the game DLLs of Blood II into `BLOOD2L.REZ`, and those of The Nightmare Levels into `BLOOD2NM2.REZ`: the last archive of the rez stack of each game, which the retail game does not ship. The other binaries go into the game directory |
 | 5. audit | each PE file in the game directory, with its origin (`MANIFEST.txt`). The build fails if a file is not accounted for, or if a retail archive still holds a binary |
+| 6. package | `out/blood2-legacy-release-private.tar.gz`, the game directory as one file, and `-public.tar.gz`, the same without the files of the retail game, with install scripts that copy them from the disc images of the player (`build/package.sh`, `build/mkinstall.py`; [`INSTALL.md`](INSTALL.md)) |
 
 The compilers run under Wine in the container: Visual C++ 5.0 with
 Visual Studio 97 SP3 and its MFC (`msvc-5.00-7303`), Intel C/C++ 3.0 for
@@ -185,8 +186,21 @@ For *The Nightmare Levels*, use the title `"Blood2: Nightmares"` and add
 `-rez BLOOD2NM.REZ -rez BLOOD2NM2.REZ` at the end. `build/playtest.sh`
 starts the game in this way; its header gives the details.
 
-There are no archives and no install scripts yet (`docs/PLAN.md`,
-package 10). [`INSTALL.md`](INSTALL.md) tells what there is now.
+The game directory also has the run scripts: `linux-run-blood2.sh` and
+`linux-run-nm.sh` start the games with Wine in this way, and
+`linux-server-blood2.sh` and `linux-server-nm.sh` start the dedicated
+servers (`build/game-scripts/`; `--help` gives the options).
+
+Each build makes two archives of its game directory (step 6). `make
+package` makes them again (`PACKAGE_GAME=<dir>` for a different game
+directory; `BLOOD2SRC_ARCHIVES=public` for the public archive only). The
+public archive has no data of the discs: its install scripts copy the data
+from the disc images of the player. [`INSTALL.md`](INSTALL.md) tells how
+to install and play an archive.
+
+`build/mkinstall.py` needs `build/retail-ranges.txt` (`make
+retail-ranges`): the entries that `--prepare` writes zeros over in each
+archive.
 
 ## Without the retail game: the CI build
 
