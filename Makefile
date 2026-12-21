@@ -14,9 +14,10 @@
 # --init`): ext/toolchains/, the compilers (ext/toolchains/README.md);
 # ext/tools/, the reconstruction tools -- and your own images of the two
 # discs, in isos/ (or BLOOD2SRC_ISOS=<dir>), from which `make retail` installs
-# the retail game (build/discs.py). Every step runs in a throwaway container
-# of the image docker/Dockerfile describes, with this checkout mounted at
-# /repo, as you.
+# the retail game (build/discs.py). The retail art that the launcher is
+# compiled with is committed in assets/art/ (make art, make art-check). Every
+# step runs in a throwaway container of the image docker/Dockerfile
+# describes, with this checkout mounted at /repo, as you.
 
 IMAGE     ?= blood2src-build
 CONTAINER ?= blood2src-build
@@ -172,6 +173,15 @@ shell: image
 	  -v $(CURDIR):/repo -w /repo $(ISO_MOUNT) $(IMAGE) bash
 
 clean:
+# The retail art the launcher is compiled with, committed in assets/art/:
+# written again from the retail BLOOD2.EXE's resources, or checked against
+# them (build/art.py; every build with the retail game checks it)
+art: check-tools retail
+	$(DOCKER_RUN) bash -c 'source build/retail.sh && python3 build/art.py write "$$(retail_dir)"'
+
+art-check: check-tools retail
+	$(DOCKER_RUN) bash -c 'source build/retail.sh && python3 build/art.py check "$$(retail_dir)"'
+
 	rm -rf out/ .build/ .wine/ src/Blood2Nm/ src/Blood2/*/Release/ src/Blood2/*/ReleaseAddOn/
 	rm -f src/Blood2/*.dll src/Blood2/*.lto src/Blood2/*.lib src/Blood2/*.exp src/Blood2/*.map \
 	  src/Blood2/*.cmd src/Blood2/*.rsp src/Blood2/Misc/*.lib

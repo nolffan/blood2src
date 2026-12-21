@@ -261,17 +261,19 @@ XLIBS_ObjectDLL_NM      := src/Blood2/Misc/BareList.lib
 # out/build/launcher/: mss32.lib (LIB /DEF: the import descriptor) and
 # mss32dec.lib (ext/tools/mkimplib.py: the decorated names that BLOOD2.EXE
 # imports, _AIL_startup@0 and so on), named in this order on the link line.
-# The art (res/) is read out of the retail BLOOD2.EXE with
-# ext/tools/rsrc2rc.py at build time; it is not in git.
+# The art (res/) is the retail BLOOD2.EXE's, which is committed in
+# assets/art/launcher/ (build/art.py: read out of the retail image by
+# ext/tools/rsrc2rc.py) and copied into res/. Thus a build without the
+# retail game (NODISCS=1) compiles the same launcher.
 LAUNCHER_DIR  := src/Blood2/Launcher
 LAUNCHER_LIB  := out/build/launcher
 LITHSHARED_LIBS := $(foreach l,$(LITHSHARED),src/lithshared/$(l)/Release/$(l).lib)
 ENV_Launcher  := WINEPREFIX=$(PFX) WINEPATH='$(call ws,$(V5))\BIN' \
     INCLUDE='$(call ws,$(DXSDK))\include;$(call ws,$(V5))\INCLUDE;$(call ws,$(V5))\MFC\INCLUDE' \
     LIB='$(call ws,$(DXSDK))\lib;$(call ws,$(V5))\LIB;$(call ws,$(V5))\MFC\LIB;$(call ws,$(ROOT)/$(LAUNCHER_LIB))$(subst $(space),,$(foreach l,$(LITHSHARED),;$(call ws,$(ROOT)/src/lithshared/$(l)/Release)))'
-# The retail image: out/reference/ of the checkout (the release tree is
-# out/release-tree/, a variant tree out/build-*/)
-B2_RETAIL := $(firstword $(wildcard $(ROOT)/out/reference/BLOOD2.EXE $(ROOT)/../reference/BLOOD2.EXE))
+# (assets/art/ is linked into the release tree and a variant's: build/env.sh,
+# build/variant.sh)
+LAUNCHER_ART  := assets/art/launcher
 
 # ---------------------------------------------------------------------------
 # The engine (build/Engine.dsw, build/EngineDebug.dsw; docs/ENGINE.md)
@@ -347,10 +349,10 @@ $(eval $(call tool,$(LAUNCHER_LIB)/mss32.lib,$(LAUNCHER_DIR)/libs/mss32.def | wi
     '/out:$(call ws,$(ROOT)/$(LAUNCHER_LIB))\mss32.lib' >/dev/null))
 $(eval $(call tool,$(LAUNCHER_LIB)/mss32dec.lib,$(LAUNCHER_DIR)/libs/mss32.def,\
     python3 ext/tools/mkimplib.py --keep-decoration $(LAUNCHER_LIB)/mss32dec.lib mss32.dll $(MSS32_DECORATED) >/dev/null))
-$(eval $(call tool,$(LAUNCHER_DIR)/res/Blood2.ico,$(B2_RETAIL),\
-    rm -rf $(LAUNCHER_LIB)/rc && python3 ext/tools/rsrc2rc.py $(B2_RETAIL) $(LAUNCHER_LIB)/rc/Blood2.rc >/dev/null && \
-    mkdir -p $(LAUNCHER_DIR)/res && cp $(LAUNCHER_LIB)/rc/res/* $(LAUNCHER_DIR)/res/))
-$(LAUNCHER_DIR)/Release/Blood2.res: $(LAUNCHER_DIR)/res/Blood2.ico
+$(eval $(call tool,$(LAUNCHER_DIR)/res/art.stamp,$(sort $(wildcard $(LAUNCHER_ART)/*)),\
+    mkdir -p $(LAUNCHER_DIR)/res && \
+    cp $(LAUNCHER_ART)/* $(LAUNCHER_DIR)/res/ && touch $(LAUNCHER_DIR)/res/art.stamp))
+$(LAUNCHER_DIR)/Release/Blood2.res: $(LAUNCHER_DIR)/res/art.stamp
 $(LAUNCHER_DIR)/Release/BLOOD2.EXE: $(LAUNCHER_LIB)/mss32.lib $(LAUNCHER_LIB)/mss32dec.lib $(LITHSHARED_LIBS)
 
 # The engine's inputs that are not in git (above)

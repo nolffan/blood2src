@@ -76,6 +76,7 @@ blood2src_release_tree() {
     tar -C "$REPO" -cf - --exclude='__pycache__' --exclude=.git build ext/tools | tar -C "$tree" -xf -
     [ -L "$tree/progress" ] || ln -s ../../progress "$tree/progress"
     [ -L "$tree/ext/toolchains" ] || ln -s ../../../ext/toolchains "$tree/ext/toolchains"
+    [ -L "$tree/assets" ] || ln -s ../../assets "$tree/assets"
     ( cd "$tree" && BLOOD2SRC_IN_RELEASE_TREE=1 bash "build/$script" "$@" ) || rc=$?
     python3 "$REPO/ext/tools/releasesrc.py" outputs "$tree/src" "$REPO/src" || exit 1
     exit $rc

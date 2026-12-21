@@ -338,8 +338,8 @@ Started. `BLOOD2.EXE` is our project `src/Blood2/Launcher/Launcher.dsp`
 code that Shogo's does not have). `build/build.mk` builds it with
 Monolith's libraries `src/lithshared/RegMgr` and `src/lithshared/DibMgr`
 (copies of shogosrc's). Its resources are `Blood2.rc`; the art (`res/`)
-comes from the retail `BLOOD2.EXE` at build time (`ext/tools/rsrc2rc.py`)
-and is not in git. All the code is VC5 SP3 (`progress/COMPILERS.md`).
+is the retail `BLOOD2.EXE`'s, committed in `assets/art/launcher/`
+(`assets/README.md`, `build/art.py`). All the code is VC5 SP3 (`progress/COMPILERS.md`).
 184 of 213 scored functions are byte-identical, 99.0 % of the bytes
 (2026-12-20); the one "near" function is `CDib::InitBmp` (one `lea`).
 It runs under Wine and shows its dialog. `BLOOD2.EXE` does not load

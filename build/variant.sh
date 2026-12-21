@@ -79,6 +79,8 @@ tar -C "$REPO" -cf - --exclude='__pycache__' --exclude=.git build ext/tools | ta
 [ -L "$TREE/progress" ] || ln -s ../../progress "$TREE/progress"
 
 export BLOOD2SRC_CFLAGS="$CFLAGS"
+# the retail art the launcher is compiled with (assets/art/: build/art.py)
+[ -L "$TREE/assets" ] || ln -s ../../assets "$TREE/assets"
 export BLOOD2SRC_LDFLAGS="$LDFLAGS"
 export BLOOD2SRC_RCFLAGS="$RCFLAGS"
 export BLOOD2SRC_PACKAGE=0

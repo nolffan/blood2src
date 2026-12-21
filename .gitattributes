@@ -4,6 +4,9 @@
 # they shipped with.
 src/Blood2/ClientRes/credits.txt -text
 src/Blood2/ClientRes/credits_ao.txt -text
+# The retail art our launcher is compiled with (assets/art/, build/art.py):
+# kept byte for byte.
+assets/art/** -text -diff
 # The release's binary files, byte for byte
 *.bmp -text -diff
 *.ico -text -diff
