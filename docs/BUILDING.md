@@ -98,9 +98,11 @@ The compilers run under Wine in the container: Visual C++ 5.0 with
 Visual Studio 97 SP3 and its MFC (`msvc-5.00-7303`), Intel C/C++ 3.0 for
 `D3D.REN` and `SOFT.REN` (`icl-3.0`), the DirectX 6.0 SDK (`dxsdk-6.0`)
 and the resource compiler of `msvc-6.00-9782` (`progress/COMPILERS.md`).
-The art of the launcher comes from the retail `BLOOD2.EXE` in
-`out/reference/` at build time (`ext/tools/rsrc2rc.py`), and is not in
-git.
+The art of the launcher is the art of the retail `BLOOD2.EXE`. It is
+committed in `assets/art/launcher/` (`assets/README.md`), and the build
+copies it into `src/Blood2/Launcher/res/`. Each build with the retail
+game first compares `assets/art/` with the retail `BLOOD2.EXE`
+(`build/art.py`).
 
 The build compiles a copy of `src/` in `out/release-tree/`, without the
 `BLOOD2SRC_MODERN` and `BLOOD2SRC_DEBUG` blocks
@@ -116,6 +118,9 @@ make test         # both games on their first level, and both dedicated
 make compile      # only compile and link
 make retail       # install the retail game from your disc images (once), and check it
 make retail-list  # build/retail-files.txt again, from the disc images
+make retail-ranges   # build/retail-ranges.txt again, from the retail game
+make art          # assets/art/ again, from the retail BLOOD2.EXE
+make art-check    # check that assets/art/ is the retail art
 make reference    # the retail binaries and their function tables, in out/reference/
 make progress     # score the build against the retail binaries, function by
                   #   function; fails if a function recorded as byte-identical
@@ -124,6 +129,7 @@ make progress-update   # record the score in progress/ (the table in
                   #   progress/README.md), and the hashes that make
                   #   progress-ci checks in progress/hashes/
 make progress-ci  # the check without the retail game, against progress/hashes/
+make ci           # what the CI does: make NODISCS=1, then make progress-ci
 make check-toolchain   # check that ext/toolchains/ has the compilers
 make shell        # a shell in the build container, at /repo
 make image        # (re)build the docker image
@@ -153,7 +159,7 @@ environment of the build; `ext/tools/guides/`).
 progress` scores. `make debug` (`BLOOD2SRC_DEBUG`: symbols and logging),
 `make modern` (`BLOOD2SRC_MODERN`: the fixes and features of the modern
 build) and `make modern-debug` (both) build the same source with those
-defines into `out/blood2-debug/`, `out/blood2-modern/` and
+defines into `out/blood2-legacy-debug/`, `out/blood2-modern-release/` and
 `out/blood2-modern-debug/`. Each is `build/variant.sh <variant>`: the
 source is copied into `out/build-<variant>/` and built there, and the
 same `build/all.sh` then makes the game directory. The outputs of the
@@ -161,7 +167,7 @@ release build are never changed. The header of `build/variant.sh` gives
 the flags.
 
 To test a variant, give its game directory to the test: `make test
-GAME=out/blood2-debug`.
+GAME=out/blood2-legacy-debug`.
 
 There is no modern build yet: no code is in `BLOOD2SRC_MODERN` blocks, so
 `make modern` builds the legacy game with other flags.
@@ -204,15 +210,59 @@ archive.
 
 ## Without the retail game: the CI build
 
-This does not exist yet. The build needs the retail game: `make`
-installs it first, and the launcher's art comes from the retail
-`BLOOD2.EXE`. There is no `NODISCS=1`, no `make ci` and no CI workflow.
-They are planned for the release package (`docs/PLAN.md`, package 10),
-as in the other projects: the retail art committed in `assets/art/`, a
-build without the retail game into `out/<name>-nodiscs/`, and a CI that
-builds the four variants and runs `make progress-ci`.
+`make NODISCS=1` (also with `debug`, `modern` or `modern-debug`) builds
+without the disc images. It needs no `out/retail/` and no
+`out/reference/`. It compiles and links all the binaries, the same as a
+build with the discs: the only retail art that they contain is the art
+of the launcher, which is in `assets/art/` (`assets/README.md`). It
+copies no game data, and no Smacker, Miles or Interactive Music
+Architecture runtime: steps 1 and 2 only write the rows of these files
+in `MANIFEST.txt` (`build/nodiscs.py`). Its game directory is
+`out/<name>-nodiscs/`, with the file `NOT-PLAYABLE.txt`. You cannot play
+this directory: `make test` refuses it. Its public archive,
+`out/<name>-public.tar.gz`, is the same as the public archive of a build
+with the discs, and you can install it from your discs. It has no
+private archive.
 
-What exists now: `make progress-ci` checks a build against the hashes
-that `make progress-update` records in `progress/hashes/`, without the
+`make progress-ci` checks a build against `progress/hashes/`, without the
 retail binaries (`progress/README.md`, "The check without the retail
-game"). It needs a build that was made with the retail game.
+game"). `make ci` does the two steps of the CI for the legacy release
+build: `make NODISCS=1`, then `make progress-ci`.
+
+Two lists hold what a build without the retail game needs to know about
+it, and no game data: `build/retail-files.txt` (each file of the retail
+game, `make retail-list`) and `build/retail-ranges.txt` (the retail game
+DLLs in the `.rez` archives that the build sets to zeros, and the SHA-256
+of each archive after that; `make retail-ranges`). Each build with the
+retail game checks `build/retail-ranges.txt` and `assets/art/` against
+the retail game.
+
+The CI (`.github/workflows/ci.yml`) runs on each push and pull request:
+
+| Job | What it does |
+|---|---|
+| `blood2-legacy-release` | `make NODISCS=1 game`, then `make progress-ci` (the byte check) |
+| `blood2-legacy-debug` | `make NODISCS=1 debug` |
+| `blood2-modern-release` | `make NODISCS=1 modern` |
+| `blood2-modern-debug` | `make NODISCS=1 modern-debug` |
+
+The job `prepare` first builds the docker image into the layer cache.
+Each build job uploads its public archive,
+`out/<name>-public.tar.gz`, as an artifact (`build/package.sh`). The
+submodules (`ext/tools`, `ext/toolchains`) are fetched over HTTPS at
+depth 1, at the commits that this repository records: each of those
+commits must be on GitHub before the CI can pass.
+
+## Releases
+
+- A push to `master` whose four builds pass updates the pre-release
+  `nightly`: its tag moves to the commit, and its files are the modern
+  build's two public archives, `blood2src-nightly-<commit>.tar.gz` and
+  `blood2src-debug-nightly-<commit>.tar.gz`.
+- A tag `v*` (for example `v0.1.0-alpha`) makes a GitHub release with the
+  modern build's public archives, `blood2src-<tag>.tar.gz` and
+  `blood2src-debug-<tag>.tar.gz`. A tag with a hyphen is a pre-release.
+
+The text of a release is `.github/release_notes.md` (and, for the
+nightly, `.github/nightly_notes.md` first). The legacy archives are only
+artifacts of the CI runs.

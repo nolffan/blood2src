@@ -32,7 +32,9 @@ only, so the legacy build keeps matching the retail one.
 
 The retail game is *Blood II: The Chosen* (Europe) with *The Nightmare
 Levels* (Europe) installed over it. This repository holds no part of it:
-`make retail` installs it from your own images of the two discs.
+`make retail` installs it from your own images of the two discs. The only
+retail data that is committed is the art that our binaries are compiled
+with ([`assets/README.md`](assets/README.md)).
 [`docs/LICENSE_NOTES.md`](docs/LICENSE_NOTES.md) tells which code is
 whose.
 
@@ -55,7 +57,7 @@ git submodule update --init
 ln <your disc images> isos/   # the redump .zip files (isos/SHA256SUMS)
 make            # the game, from our binaries and the retail data, in out/blood2-legacy-release/
 make test       # optional: both games on their first level, and both dedicated servers, under Xvfb
-make debug      # optional: the same with symbols and BLOOD2SRC_DEBUG, in out/blood2-debug/
+make debug      # optional: the same with symbols and BLOOD2SRC_DEBUG, in out/blood2-legacy-debug/
 make progress   # optional: how much of it matches the retail binaries
 ```
 
@@ -85,10 +87,13 @@ reading the retail machine code to the compiler quirks that decide the
 last few bytes. `make progress` (after `make`) shows where things stand,
 and it fails when a change breaks a function that matched before. When a
 change makes more functions identical, run `make progress-update` and
-commit `progress/` with the subject `progress: N -> M identical`. There
-is no CI yet: `make progress-ci` checks a build against the hashes that
-`make progress-update` records, but it finds no new matches
-(`progress/README.md`).
+commit `progress/` with the subject `progress: N -> M identical`. The CI
+(`.github/workflows/ci.yml`) builds the four variants without the discs
+(`make NODISCS=1`), and fails when a function that `progress/` records as
+identical stops matching (`make progress-ci`, against the hashes that
+`make progress-update` records). It finds no new matches
+(`progress/README.md`; `docs/BUILDING.md`, "Without the retail game: the
+CI build").
 
 ## Credits
 

@@ -253,10 +253,11 @@ needs no retail data. It compiles nothing: run `make` first.
 The files hold no retail bytes: addresses, lengths, offsets, symbols of
 ours, and hashes. Together they are about 6 MB.
 
-A build without the retail game does not exist yet: the launcher's art
-comes from the retail `BLOOD2.EXE` at build time, and `make` installs
-the retail game first. Thus, for now, `make progress-ci` checks a build
-that was made with the retail game. The CI build is planned
+A build without the retail game (`make NODISCS=1`, the CI build) gives
+the same binaries: the only retail art in them, the launcher's, is
+committed in `assets/art/`. Thus `make progress-ci` checks it whole. `make
+ci` does both: `make NODISCS=1`, then `make progress-ci`. The CI
+(`.github/workflows/ci.yml`) runs them for the legacy release build
 (`docs/BUILDING.md`, "Without the retail game: the CI build").
 
 Know these limits:
