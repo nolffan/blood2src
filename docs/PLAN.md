@@ -290,6 +290,14 @@ synchronizations"): `CLIENT.EXE` 1,848 identical (55.0% of bytes),
 (22.7%), `IMA.DLL` 69 (86.2%). 12 functions became near (ties and register
 choices); the table of `docs/ENGINE.md` gives each one.
 
+Synchronized (2026-12-21) with shogosrc 25dcd08: `CLIENT.EXE` 1,873
+identical (57.7% of bytes), `SERVER.DLL` 1,241 (68.4%). The other
+binaries do not change. No function is lost: the 4 that the
+synchronization made near are identical again (two Blood II forms in
+`BLOOD2` blocks, two new tie headers), and 2 of the 12 functions lost
+at dced115 are identical again (`docs/ENGINE.md`, "The
+synchronizations").
+
 `build/all.sh` ships our `CLIENT.EXE`, `SERVER.DLL`, `D3D.REN`,
 `SOFT.REN`, `SOFTSND.DLL`, `IMA.DLL` and `LAUNCH.DLL`. No engine binary
 is INTERIM. `make test` passes with them (both games reach a level,

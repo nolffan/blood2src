@@ -2,7 +2,7 @@
 
 The engine source is shogosrc's (`src/engine/`, imported as it is:
 `docs/PLAN.md`, package 5). The last synchronization is shogosrc
-dced115 (2026-12-21; `docs/ENGINE.md`, "The synchronizations"). This
+25dcd08 (2026-12-21; `docs/ENGINE.md`, "The synchronizations"). This
 directory holds what Blood II's build adds to it. Do not copy
 shogosrc's files into this directory.
 
@@ -66,8 +66,11 @@ The changes that are in the build now:
 | `CSoundStream::ReadData` reads `m_pSoundBuffer->m_dwDataEnd` three times (the form before shogosrc 8c4df4e) | `src/engine/client/soundinstance.cpp`, `#ifdef BLOOD2` and `#line` | `CLIENT.EXE` 0x45ebb0 |
 | The Client's console state uses `operator new` and `operator delete`; no `sm_ConsoleAlloc` and `sm_ConsoleFree` in the Client | `src/engine/shared/s_concommand.cpp`, `BLOOD2` and `LT_CLIENT_BUILD`, `#line` | `CLIENT.EXE` 0x449960 (its references) |
 | The TRACE of `CRezDir::Load` is on, the TRACE of `CRezMgr::OpenAdditional` is off: `dprintf.obj` comes after `basehash.obj` | `src/engine/lib/RezMgr/rezmgr.cpp`, `BLOOD2` and `#line` (`build/build.mk` sets `CL=/DBLOOD2` for this library) | The place of Lith's `dprintf.obj` in `CLIENT.EXE` and `SERVER.DLL` |
-| 1 declaration before the includes | `shared/collision_b2.h`, `/FI` in `Client` and `Server` | `DoesBoxIntersectBSP` (Client 0x413000, server 0x10002706) |
-| The `gethostbyname` message ends in a newline (`TCP_GHBN_NL`) | `src/engine/shared/tcpdriver.cpp`, `#ifdef BLOOD2` | The text of both binaries |
+| 36 declarations before the includes | `shared/collision_b2.h`, `/FI` in `Client` and `Server` | `DoesBoxIntersectBSP` (Client 0x413000, server 0x10002706), `DoesSegmentIntersectBSP` (Client 0x412c90, server 0x10002393), `ReallyClassifyPointsGeneric` (Client 0x412440, server 0x10001d5c) |
+| 6 declarations before the includes, Client only | `shared/s_client_b2.h`, `/FI` in `Client` | `sm_TellClientToPreloadStuff` (Client 0x445df0), `GetSpaceLeft` (Client 0x446210) |
+| 2 declarations before the includes, server only | `shared/serverde_impl_b2.h`, `/FI` in `Server` | `si_AnyPointBehind` (server 0x1002379f), `si_AnyPointInFront` (server 0x10023756) |
+| `fts_ProcessPacket` in the older form (the `CTS_DATARECEIVED` arm returns after its test) | `src/engine/shared/ftserv.cpp`, `BLOOD2` and `LT_CLIENT_BUILD`, `#line` | `CLIENT.EXE` 0x423c50 |
+| `w_TransformWorldModel` without the parentheses around `m_Dist` | `src/engine/shared/de_mainworld.cpp`, `BLOOD2` and `LT_SERVER_BUILD`, `#line` | `SERVER.DLL` 0x10007b5d |
 | `__FILE__` is on `C:` | `src/lithshared/DSndMgr/dsndmgr.cpp`, `#ifdef BLOOD2` (`build/build.mk` sets `CL=/DBLOOD2` for this library) | The text of `SOFTSND.DLL` |
 | 18 declarations before the includes | `shared/de_objects_b2.h`, `/FI` in `Client` and `Server` | `MatMul` (Client 0x41d2d0) |
 | 11 declarations before the includes, server only | `shared/impl_common_b2.h`, `/FI` in `Server` | `ic_UncompressSuperRotation` (server 0x10010095) |
@@ -77,12 +80,20 @@ The changes that are in the build now:
 | `DeleteApp`, `DeleteSubKey`, `DeleteUnderSubKey` return `TRUE` (`REGMGR_DELETE_TRUE`) | `src/lithshared/RegMgr/regmgr.cpp`; `src/engine/launch/regmgr.cpp` defines it for `BLOOD2` | Three functions of `LAUNCH.DLL` |
 
 shogosrc 9562dce has the `0.001f` of `MoveObject`: the `BLOOD2` define
-`MO_DELTA_MIN` is gone (2026-12-21).
+`MO_DELTA_MIN` is gone (2026-12-21). shogosrc 3e752e9 has the newline
+of the `gethostbyname` message: the `BLOOD2` define `TCP_GHBN_NL` is
+gone (2026-12-21, the synchronization to 25dcd08).
 
 The tie counts of `de_objects_b2.h` and `impl_common_b2.h` came from
-shogosrc's files of 2026-12-20, `collision_b2.h` from dced115. If
-shogosrc changes a host file or a shared header, do the test again
-(`progress/COMPILERS.md`, "Ties"). After the synchronization to dced115,
+shogosrc's files of 2026-12-20, those of `collision_b2.h`,
+`s_client_b2.h` and `serverde_impl_b2.h` from 25dcd08. If shogosrc
+changes a host file or a shared header, do the test again
+(`progress/COMPILERS.md`, "Ties"). After the synchronization to 25dcd08,
 `MatMul` (Client 0x41d2d0) is still near with `de_objects_b2.h`, and
 `ic_UncompressSuperRotation` (server 0x10010095) is identical with
 `impl_common_b2.h`.
+
+The build does not see a header of `shared/` as a dependency of the
+file that gets it with `/FI`. After a change to the header, delete the
+objects of that file (in `projects/<Project>/Release/` and in
+`out/release-tree/`), then build.

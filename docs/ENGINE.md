@@ -698,10 +698,14 @@ in headers that our projects give with `/FI`
 | `soundinstance.cpp` | `CSoundStream::ReadData` reads `m_pSoundBuffer->m_dwDataEnd` three times. shogosrc 8c4df4e uses a local for Shogo; Blood II's 0x45ebb0 is identical only with the older form. | Source |
 | `s_concommand.cpp` | In `CLIENT.EXE`, `sm_InitConsoleCommands` (0x449960) gives the console state `operator new` (0x41c720) and `operator delete` (0x417bf0), as `consolecommands.cpp` does. The image has no `sm_ConsoleAlloc` and `sm_ConsoleFree`. `SERVER.DLL` has them (0x1001d5e3, 0x1001d5ee). | Source |
 | `lib/RezMgr/rezmgr.cpp` | The TRACE of `CRezDir::Load` is on (a comment in shogosrc). It is the reference that makes the linker take Lith's `dprintf.obj`, after `basehash.obj`. shogosrc puts a TRACE in `CRezMgr::OpenAdditional` for Shogo's order. | Source |
-| `shared/collision_b2.h` | 1 declaration before the includes: `DoesBoxIntersectBSP` (Client 0x413000, server 0x10002706). | Tie |
+| `shared/collision_b2.h` | 36 declarations before the includes (1 before the synchronization to 25dcd08): `DoesBoxIntersectBSP` (Client 0x413000, server 0x10002706), `DoesSegmentIntersectBSP` (Client 0x412c90, server 0x10002393), `ReallyClassifyPointsGeneric` (Client 0x412440, server 0x10001d5c). | Tie |
 | `localdriver.cpp` | `#pragma optimize("", on)` at the end of the file: the template functions are optimized and not expanded. `CLocalDriver::GetPacket` calls `CMoArray<DBYTE>::GetArray`. This is the `LocalDriver::GetPacket` candidate of "Structures": it is not a structure change. | Source |
 | `impl_common.cpp` | `ic_ReadCompPos` has no test of the world (`if (!pWorld)`). With shogosrc's `DLERP` form (shogosrc 1c5c483, after the import), it is identical in both binaries. | Source |
-| `tcpdriver.cpp` | The message "gethostbyname() returned NULL in tcp_BuildSockaddrFromString" ends in a newline. | Source |
+| `tcpdriver.cpp` | The message "gethostbyname() returned NULL in tcp_BuildSockaddrFromString" ends in a newline. shogosrc has the same form since 25dcd08: no `BLOOD2` block now. | Source |
+| `ftserv.cpp` | `fts_ProcessPacket` (`CLIENT.EXE` 0x423c50) has the older form: the `CTS_DATARECEIVED` arm returns `TRUE` after its test, and `return FALSE` is after the chain. shogosrc a2843da writes one if/else chain in which each arm returns (for Shogo's `server.dll`). Blood II's `SERVER.DLL` copy (0x1000b2f2) is identical with shogosrc's form. Thus `BLOOD2` and `LT_CLIENT_BUILD`. | Source |
+| `de_mainworld.cpp` | In `SERVER.DLL`, `w_TransformWorldModel` (0x10007b5d) has no parentheses around `m_Dist` in `planePt`. shogosrc 398c6e3 adds them (Shogo's x87 order). Blood II's `CLIENT.EXE` copy keeps shogosrc's form. Thus `BLOOD2` and `LT_SERVER_BUILD`. | Source |
+| `shared/s_client_b2.h` | 6 declarations before the includes, Client build only: `sm_TellClientToPreloadStuff` (Client 0x445df0) and the out-of-line `GetSpaceLeft` (Client 0x446210). | Tie |
+| `shared/serverde_impl_b2.h` | 2 declarations before the includes, server build only: `si_AnyPointBehind` (server 0x1002379f) and `si_AnyPointInFront` (server 0x10023756). | Tie |
 | `lithshared/DSndMgr/dsndmgr.cpp` | `__FILE__` is `C:\proj\DSndMgr\DSNDMGR.CPP`, not `D:\...`. `build/build.mk` gives `BLOOD2` to this library through the `CL` environment variable. | Source |
 | `shared/de_objects_b2.h` | 18 declarations before the includes: `MatMul` (Client 0x41d2d0). | Tie |
 | `shared/impl_common_b2.h` | 11 declarations before the includes, server build only: `ic_UncompressSuperRotation` (server 0x10010095). | Tie |
@@ -756,6 +760,7 @@ The engine follows shogosrc. One synchronization applies shogosrc's
 |---|---|---|
 | 2026-12-21 | c06bfde | The import. |
 | 2026-12-21 | 8c4df4e, then dced115 | 49 + 7 files. No file added, removed or renamed. Two conflicts with Blood II blocks (`impl_common.cpp`, `moveobject.cpp`): shogosrc now has those forms itself. |
+| 2026-12-21 | 25dcd08 | 40 files. No file added, removed or renamed. One conflict with a Blood II block (`tcpdriver.cpp`): shogosrc now has that form itself. The `#line` numbers of `soundinstance.cpp` changed (shogosrc removed two comment lines above the block). |
 
 The scores after the synchronization to dced115 (2026-12-21), with the
 changes of "Tested at the synchronization to dced115" (below):
@@ -790,6 +795,48 @@ also has 5 more unplaced functions of ours: four static initializers
 (`_$E`) of `s_client.obj`, `game_serialize.obj` and `dprintf.obj` in
 `SERVER.DLL`, and `d3d_EnvMapVert` in `D3D.REN` (shogosrc's
 `drawmodel.cpp` changed around it). No retail function lost its code.
+
+The scores after the synchronization to 25dcd08 (2026-12-21), with the
+changes of "Tested at the synchronization to 25dcd08" (below):
+
+| Binary | Identical | Near | Unwritten | Unplaced | Identical bytes |
+|---|--:|--:|--:|--:|--:|
+| `CLIENT.EXE` | 1,873 (was 1,848) | 293 | 22 | 13 | 57.7% (was 55.0%) |
+| `SERVER.DLL` | 1,241 (was 1,222) | 132 | 6 | 19 | 68.4% (was 64.1%) |
+| `D3D.REN` | 246 | 71 | 41 | 13 | 29.6% |
+| `SOFT.REN` | 219 | 66 | 18 | 6 | 22.7% |
+| `SOFTSND.DLL` | 42 | 21 | 0 | 11 | 23.5% |
+| `IMA.DLL` | 69 | 4 | 0 | 0 | 86.2% |
+| `LAUNCH.DLL` | 28 | 0 | 0 | 0 | 100% |
+
+No function that was identical is lost. The plain synchronization gave
+38 functions and lost 4. Each of the 4 is identical again:
+
+| Function | Cause | Correction |
+|---|---|---|
+| `fts_ProcessPacket` (Client 0x423c50) | shogosrc a2843da: the `/O1` return-block form | The older form in `ftserv.cpp` (`BLOOD2`, `LT_CLIENT_BUILD`, `#line`) |
+| `w_TransformWorldModel` (server 0x10007b5d) | shogosrc 398c6e3: the parentheses around `m_Dist` (x87 order). No declaration count from 0 to 16 corrects it. | The form without parentheses in `de_mainworld.cpp` (`BLOOD2`, `LT_SERVER_BUILD`, `#line`) |
+| `sm_TellClientToPreloadStuff` (Client 0x445df0) | A declaration-count tie (two loads in the other order) | `shared/s_client_b2.h`, 6 declarations (3 to 10 work) |
+| `si_AnyPointBehind` (server 0x1002379f) | A declaration-count tie (x87 operand order) | `shared/serverde_impl_b2.h`, 2 declarations (2, 3, 10 and 11 work) |
+
+The tie headers also gave `GetSpaceLeft` (Client 0x446210),
+`si_AnyPointInFront` (server 0x10023756), and with 36 declarations in
+`collision_b2.h`, `DoesSegmentIntersectBSP` (Client 0x412c90, server
+0x10002393) and `ReallyClassifyPointsGeneric` (Client 0x412440, server
+0x10001d5c).
+
+The 12 functions lost at the synchronization to dced115, tested again:
+
+| Function | Result at 25dcd08 |
+|---|---|
+| `DoesSegmentIntersectBSP` (Client 0x412c90, server 0x10002393) | Identical with 28 or more declarations in `collision_b2.h`. 33 to 40 also keep `DoesBoxIntersectBSP`: the header has 36. |
+| `GetSpaceLeft` (Client 0x446210) | Identical with `s_client_b2.h`. |
+| `LMessageImpl::ReadFloatFL`, `ReadVectorFL`, `ReadRotationFL` (Client 0x433b50, 0x433e10, 0x434050) | Identical with 7 to 11 declarations before the includes of `lmessage.cpp`. But then `ReadDWordFL` (0x433aa0) and `ReadStringFL` (0x433c00) are near. Not used: the net gain is 1 function. |
+| `LMessageImpl::WriteWord`, `WriteDWord` (Client 0x4344d0, 0x434630) | Near with each count from 0 to 16, 24, 32, 48. |
+| `CClientObjectIO::WriteObject` (Client 0x411d60) | Near (the expanded `CMoArray::Insert`). Not tested again. |
+| `gr_GetPerpendicularVector` (Client 0x428540) | Near: now 22 bytes longer, not a tie (no count from 0 to 16, 24, 32 or 48 corrects it). |
+| `SMoveAbstract::MoveAttachments` (Client 0x45d660) | Near with each count from 0 to 16, 24, 32, 48. |
+| `w_NodeForIndex` (server 0x10006d0e) | Near (registers). Not tested again. |
 
 ### Open work after the import
 
@@ -878,33 +925,87 @@ To tell shogosrc:
   `s_concommand.cpp` use `#line`: Shogo's build gets the same line
   numbers.
 
-#### For the next synchronization with shogosrc
+#### Tested at the synchronization to 25dcd08
 
-These shogosrc changes came after dced115 (2026-12-21). Test each of
-them on Blood II's binaries at the next synchronization:
+These shogosrc changes came after dced115. Each one was tested on Blood
+II's binaries at the synchronization to 25dcd08 (2026-12-21):
 
-* 25dcd08: Shogo's `gethostbyname` message in `tcpdriver.cpp` also ends
-  in `\n`. Then the `BLOOD2` form (`TCP_GHBN_NL`) is not necessary.
-  Remove it.
-* 25dcd08: `sm_CreateNextObject` (a temporary `LTObject` and
-  `SObjData`, as in NOLF), `CServerMgr::Init` and `w_InitLightTable`
-  are identical in both Shogo binaries. Blood II's `CServerMgr::Init`
-  (0x455330) is changed: examine it.
-* 25dcd08: `server.dsp` gives the import libraries in retail's order
-  (winmm, dplayx, kernel32, user32, ole32, wsock32, dxguid). The
-  linker orders the DLLs and the imports by the order of the libraries
-  on the link line. Compare with the import order of Blood II's
-  `SERVER.DLL` and change our `Server.dsp` if it is different.
-* 25dcd08: the `/O1` rule of `server.dll`: in an if/else chain where
-  each arm returns, the compiler puts the shared return block where
-  retail has it (6 functions in Shogo).
-* In progress in shogosrc: `DoInterObjectCollisionResponse`,
-  `tcp_BuildSockaddrFromString`, `GetTcpIpAddress` and
-  `si_SetObjectFilenames` identical in both Shogo binaries. Retail has
-  two constants of 1/255: `* (1.0f/255.0f)` and `/ 255.0f` give
-  different `__real` names with the same bytes, thus the spelling
-  decides if the linker folds them (`serverde_impl.cpp` and
-  `shellnet.cpp` use `/ 255.0f`).
+* 3e752e9, the `gethostbyname` message of `tcpdriver.cpp` ends in
+  `\n`: shogosrc's form is Blood II's. The `BLOOD2` define
+  `TCP_GHBN_NL` is removed. `tcpdriver.cpp` is shogosrc's file. The
+  data check of both binaries does not change.
+* 72867a4, `sm_CreateNextObject` (a temporary `LTObject` and
+  `SObjData`): identical in both Blood II binaries (Client 0x426510,
+  server 0x1000d89b).
+* a9a23d3, `CServerMgr::Init`: identical in both Blood II binaries
+  (Client 0x455330, server 0x10025ee3). Blood II's Client copy needed
+  no change of its own.
+* eff55be, `w_InitLightTable`: identical in `CLIENT.EXE` (0x41b1a0).
+  The `SERVER.DLL` copy (0x1000723c) stays near: 5 bytes shorter, the
+  three multiplies of the sizes use other registers.
+* 77204a0, the import libraries of `server.dsp` in retail's order:
+  Blood II's `SERVER.DLL` imports `WINMM`, `DPLAYX`, `KERNEL32`,
+  `USER32`, `ole32`, `WSOCK32` in this order, as Shogo's. `Server.dsp`
+  now gives the libraries in this order.
+* The `/O1` return-block rule (a2843da, 7ade4e6): Blood II's
+  `SERVER.DLL` agrees for `fts_ProcessPacket` (0x1000b2f2, identical
+  with the new form). Blood II's `CLIENT.EXE` copy (0x423c50) is
+  identical only with the older form: `ftserv.cpp` keeps it for
+  `BLOOD2` and `LT_CLIENT_BUILD`. `DStream::ReadString` stays near in
+  both binaries (Client 0x421350, server 0x1000a7bc): one store has
+  base and index in the other order. In `SERVER.DLL`, no declaration
+  count from 0 to 16, 24, 32, 40 or 48 corrects it.
+* 119fb80, `DoInterObjectCollisionResponse`: near in both Blood II
+  binaries. In `SERVER.DLL` (0x10003c19) it is a tie: 28 declarations
+  before the includes of `collision.cpp` make it identical, but then
+  `DoesBoxIntersectBSP` is near in both binaries. The `CLIENT.EXE`
+  copy (0x414cb0) is 2 bytes shorter (x87 order).
+* c57d0c2, `tcp_BuildSockaddrFromString` (server 0x10029943): near, 2
+  bytes longer (other registers in the loop). 4230b0c,
+  `TCPDriver::GetTcpIpAddress` (server 0x1002ad69): near, one load has
+  base and index in the other order. No declaration count from 0 to
+  16, 24, 32, 40 or 48 corrects either.
+* 9220c76, `si_SetObjectFilenames`: near in both Blood II binaries.
+  Server (0x1002580f): the same size, `ebx` and `edi` change places.
+  Client (0x454a60): 4 bytes shorter, one local stays in a register.
+* The two constants of 1/255: retail `SERVER.DLL` has two copies of
+  the float 1/255, and `CLIENT.EXE` has four. Our images have the same
+  counts. The float-constant check (`ext/tools/fpconst.py`) finds no
+  difference.
+* 398c6e3, the parentheses around `m_Dist` in `w_TransformWorldModel`:
+  Blood II's `CLIENT.EXE` copy (0x41c100) stays near. The `SERVER.DLL`
+  copy (0x10007b5d) is identical only without them: `de_mainworld.cpp`
+  keeps that form for `BLOOD2` and `LT_SERVER_BUILD`.
+* f90c051 (`vis_DefaultLeafFn`) and the new inline `SetMainDriver` of
+  `netmgr.h`: new declarations in shared headers. At this
+  synchronization the ties of `sm_TellClientToPreloadStuff` and
+  `si_AnyPointBehind` moved ("The synchronizations", above). These
+  declarations, or the changes in the two source files, can be the
+  cause.
+* 88fb036, 200d6fc, 879b5ed (`SOFT.REN`): `SoftRen.dsp` has the new
+  inline budget of `rast_draw.cpp` (1900). The score of `SOFT.REN` does
+  not change (219 identical).
+
+`make test` passes (both games reach a level, both dedicated servers
+host). `build/playtest.sh` with `build/playtest-newgame.txt` starts a
+new game from the menu: the first level of Blood II draws.
+
+Found at this synchronization:
+
+* The build does not compile a file again when only its `/FI` header
+  changes: `build/build.mk` does not see the header as a dependency.
+  Delete the objects of the file before the build.
+
+To tell shogosrc:
+
+* Blood II's `CLIENT.EXE` has the older form of `fts_ProcessPacket`,
+  and Blood II's `SERVER.DLL` has `w_TransformWorldModel` without the
+  parentheses around `m_Dist`. Both forms are in `BLOOD2` blocks; they
+  do not change Shogo's build.
+* `sm_CreateNextObject`, `CServerMgr::Init` (both binaries) and
+  `w_InitLightTable` (Client) are identical in Blood II too: the forms
+  are confirmed by a second game.
+* Blood II's `SERVER.DLL` has Shogo's import order.
 
 ### `LAUNCH.DLL`
 
