@@ -24,8 +24,10 @@ __pycache__/
 /src/Blood2/*.rsp
 /src/Blood2/Misc/*.lib
 /src/Blood2Nm/
-.build/
-.wine/
+# build/build.mk's Wine prefix, generated rules and header dependencies,
+# when build/compile.sh and the other build/*.sh run in this tree (make shell)
+/.wine/
+/.build/
 /src/*/Release/
 /src/lithshared/*/Release/
 # the engine (build/Engine.dsw, build/EngineDebug.dsw)

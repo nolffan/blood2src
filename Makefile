@@ -45,16 +45,16 @@ help:
 	@echo "make            the game in out/blood2-legacy-release/ (build/all.sh): the retail"
 	@echo "                game's data, both games' CShell.dll, Object.lto, CRes.dll and"
 	@echo "                SRes.dll (in BLOOD2L.REZ and BLOOD2NM2.REZ) and both dedicated"
-	@echo "                servers; the engine and launcher are the retail ones (INTERIM)"
+	@echo "                servers, the engine, the launcher, DE_MSG.DLL and AUTORUN.EXE"
 	@echo "make compile    only compile and link (src/Blood2/, src/Blood2Nm/,"
 	@echo "                src/Blood2/Blood2Serv/Release*/); TARGETS=<projects> some of them"
 	@echo "make test       run the game directory under Xvfb: the first level of each"
 	@echo "                game (build/playtest.sh) and each dedicated server hosting"
 	@echo "                a level (build/servertest.sh); GAME=<dir> another directory"
-	@echo "make debug     the same game with symbols and BLOOD2SRC_DEBUG, in out/blood2-debug/"
+	@echo "make debug      the same game with symbols and BLOOD2SRC_DEBUG, in out/blood2-debug/"
 	@echo "make modern     the same with BLOOD2SRC_MODERN, in out/blood2-modern/"
 	@echo "make modern-debug  both, in out/blood2-modern-debug/"
-	@echo "                (none of these is ever scored)"
+	@echo "                (none of these is ever scored; build/variant.sh)"
 	@echo "make retail     install the retail game, Blood II with The Nightmare Levels over it,"
 	@echo "                from your two disc images in isos/ into out/retail/blood2-nm-eu/"
 	@echo "                (once), and check it against build/retail-files.txt"
@@ -63,9 +63,12 @@ help:
 	@echo "make reference  copy the retail binaries and their function tables into out/reference/"
 	@echo "make progress   score the build against the retail binaries; fails if a"
 	@echo "                function recorded in progress/identical.txt stops matching"
-	@echo "make progress-update  record the score in progress/ and README.md"
+	@echo "make progress-update  record the score in progress/ (the table in"
+	@echo "                progress/README.md), and the hashes make progress-ci checks"
+	@echo "                against in progress/hashes/"
 	@echo "make progress-ci  the check without the retail game: the build against"
 	@echo "                progress/hashes/ (finds no new matches)"
+	@echo "make check-toolchain  check that ext/toolchains/ has the compilers the build uses"
 	@echo "make shell      a shell in the build container"
 	@echo "make image      (re)build the docker image $(IMAGE)"
 	@echo "make clean      remove out/ (and with it the installed retail game)"
@@ -74,11 +77,17 @@ help:
 	@echo "Variables: JOBS=<n> (parallel compiles; default one per CPU)"
 	@echo "           BLOOD2SRC_ISOS=<dir> (your disc images, if not in isos/)"
 	@echo "           BLOOD2SRC_IMAGE_CHECK=0 (accept images not in isos/SHA256SUMS)"
-	@echo "           IMAGE_BUILD=0 (use the docker image as it is, as CI does)"
+	@echo "           COMPLETE=1, COVERED=1, ACCEPT_LOSSES=1 (make progress; progress/README.md)"
+	@echo "           IMAGE_BUILD=0 (use the docker image as it is)"
 
-# The compilers the build uses (progress/COMPILERS.md): Visual C++ 5.0 SP3
-# with its MFC, the DirectX 6.0 SDK, and VC6 SP6's resource compiler.
-TOOLCHAIN_FILES = ext/toolchains/msvc-5.00-7303/BIN/cl.exe ext/toolchains/msvc-5.00-7303/MFC/LIB/nafxcw.lib \
+# The compilers the build uses (progress/COMPILERS.md, build/build.mk):
+# Visual C++ 5.0 SP3 with its linker, librarian and MFC (the game, the
+# servers, the launcher and most of the engine), Intel C/C++ 3.0 (D3D.REN
+# and SOFT.REN), the DirectX 6.0 SDK, and VC6 SP6's resource compiler.
+TOOLCHAIN_FILES = ext/toolchains/msvc-5.00-7303/BIN/cl.exe ext/toolchains/msvc-5.00-7303/BIN/link.exe \
+	ext/toolchains/msvc-5.00-7303/BIN/lib.exe ext/toolchains/msvc-5.00-7303/MFC/LIB/nafxcw.lib \
+	ext/toolchains/msvc-5.00-7303/MFC/INCLUDE/afxres.h \
+	ext/toolchains/icl-3.0/BIN/icl.exe ext/toolchains/icl-3.0/BIN/mcpcom.exe \
 	ext/toolchains/dxsdk-6.0/include/dplobby.h ext/toolchains/msvc-6.00-9782/Common/MSDev98/Bin/RC.EXE
 
 game: check-tools check-toolchain retail
@@ -88,7 +97,7 @@ compile: check-tools check-toolchain image
 	$(DOCKER_RUN) bash build/compile.sh $(TARGETS)
 
 debug modern modern-debug: check-tools check-toolchain retail
-	$(DOCKER_RUN) bash -c 'BLOOD2SRC_VARIANT=$@ bash build/all.sh'
+	$(DOCKER_RUN) bash build/variant.sh $@
 
 # The runtime tests of the game directory `make` made: the first level of
 # each game (build/playtest.sh), then each dedicated server hosting a level
@@ -124,14 +133,20 @@ retail-list: image
 reference: check-tools retail
 	$(DOCKER_RUN) bash build/reference.sh
 
+# what ext/tools/evidence.py cannot ask git for in the container (the build
+# image has no git)
+EVIDENCE_ENV = EVIDENCE_REVISION=$(shell git rev-parse HEAD 2>/dev/null) \
+	EVIDENCE_MODIFIED=$(shell git status --porcelain --untracked-files=no 2>/dev/null | wc -l) \
+	EVIDENCE_SUBMODULES="$(shell git submodule status 2>/dev/null | sed 's/^ *//' | tr '\n' ';')"
+
 # The scoreboard (build/progress.sh, progress/README.md). COMPLETE=1,
 # COVERED=1: the stricter checks; ACCEPT_LOSSES=1: record a run that lost
 # functions.
 progress: check-tools retail
-	$(DOCKER_RUN) bash -c '$(if $(COMPLETE),COMPLETE=1) $(if $(COVERED),COVERED=1) bash build/progress.sh check'
+	$(DOCKER_RUN) env COMPLETE=$(COMPLETE) COVERED=$(COVERED) $(EVIDENCE_ENV) bash build/progress.sh check
 
 progress-update: check-tools retail
-	$(DOCKER_RUN) bash -c '$(if $(ACCEPT_LOSSES),ACCEPT_LOSSES=1) bash build/progress.sh update'
+	$(DOCKER_RUN) env ACCEPT_LOSSES=$(ACCEPT_LOSSES) $(EVIDENCE_ENV) bash build/progress.sh update
 
 progress-ci: check-tools image
 	$(DOCKER_RUN) bash build/progress.sh ci

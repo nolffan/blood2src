@@ -5,8 +5,10 @@
 #
 #   make                    (on the host: runs this in the build container)
 #   build/all.sh            (inside the build container, e.g. `make shell`)
-#   BLOOD2SRC_VARIANT=debug|modern|modern-debug build/all.sh
-#                           the same from a build/variant.sh tree, into
+#   build/variant.sh debug|modern|modern-debug
+#                           (make debug, make modern, make modern-debug) runs
+#                           this with BLOOD2SRC_VARIANT=<variant>: the same
+#                           from its tree out/build-<variant>/, into
 #                           out/blood2-<variant>/
 #
 # Needs: the toolchains (ext/toolchains/), Wine (the build container has
@@ -27,7 +29,7 @@
 #                 Architecture runtime, from the retail game: licensed
 #                 middleware with no source.
 #   3. compile    every binary that has source, by build/build.mk
-#                 (build/compile.sh, or build/variant.sh for a variant): both
+#                 (build/compile.sh; for a variant, the one in its tree): both
 #                 games' CShell.dll, Object.lto, CRes.dll and SRes.dll, both
 #                 dedicated servers, the launcher (BLOOD2.EXE), DE_MSG.DLL
 #                 and AUTORUN.EXE.
@@ -77,6 +79,11 @@ case "$VARIANT" in
     debug|modern|modern-debug)   TREE="$REPO/out/build-$VARIANT"; OUT="${BLOOD2SRC_GAME_OUT:-out/blood2-$VARIANT}" ;;
     *) echo "error: BLOOD2SRC_VARIANT=$VARIANT: not debug, modern or modern-debug" >&2; exit 2 ;;
 esac
+# a variant's tree and flags are build/variant.sh's
+if [ -n "$VARIANT" ] && [ -z "${BLOOD2SRC_CFLAGS:-}" ]; then
+    echo "error: BLOOD2SRC_VARIANT=$VARIANT: run build/variant.sh $VARIANT (make $VARIANT)" >&2
+    exit 2
+fi
 T0=$(date +%s)
 step() { echo; echo "######## $* ($(( $(date +%s) - T0 ))s)"; }
 
@@ -90,7 +97,7 @@ step "3. compile${VARIANT:+ ($VARIANT)}"
 if [ -z "$VARIANT" ]; then
     bash build/compile.sh all
 else
-    bash build/variant.sh "$VARIANT"
+    bash "$TREE/build/compile.sh" all
 fi
 
 step "4. assemble"

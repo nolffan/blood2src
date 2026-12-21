@@ -3,12 +3,13 @@
 # build never has -- never for measuring: progress is only ever scored on
 # the release build (`make`, `make progress`).
 #
-#   build/variant.sh debug         make debug          -> out/build-debug/
-#   build/variant.sh modern        make modern         -> out/build-modern/
-#   build/variant.sh modern-debug  make modern-debug   -> out/build-modern-debug/
+#   build/variant.sh debug         make debug          -> out/blood2-debug/
+#   build/variant.sh modern        make modern         -> out/blood2-modern/
+#   build/variant.sh modern-debug  make modern-debug   -> out/blood2-modern-debug/
 #
 # (on the host the make targets run this in the build container; inside
-# `make shell` run it directly).
+# `make shell` run it directly). The result is a game directory like
+# out/blood2-legacy-release/, made by the same build/all.sh.
 #
 #   debug    BLOOD2SRC_DEBUG and symbols, to find out why something goes
 #            wrong. Compile + /Z7 /Oy- /D BLOOD2SRC_DEBUG (debug
@@ -29,12 +30,12 @@
 #
 # It never touches the release build. The source is copied (without any
 # build output) into out/build-<variant>/ and built there by the same
-# build/compile.sh, so src/ -- what `make progress` scores -- is left
-# exactly as it was. The copy keeps its own build outputs from one run to
-# the next, and only changed sources are written again into it, so a
-# rebuild does again only what changed. The binaries are in the copy's
-# src/Blood2/, src/Blood2Nm/ and src/Blood2/Blood2Serv/; a game directory
-# comes with docs/PLAN.md's package 7.
+# build/compile.sh (build/all.sh, step 3), so src/ -- what `make progress`
+# scores -- and out/blood2-legacy-release/ are left exactly as they were.
+# The copy keeps its own build outputs from one run to the next, and only
+# changed sources are written again into it, so a rebuild does again only
+# what changed. build/all.sh then makes the game directory
+# out/blood2-<variant>/ from the retail data and the binaries in the copy.
 set -e
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
@@ -72,5 +73,4 @@ tar -C "$REPO" -cf - --exclude='__pycache__' --exclude=.git build ext/tools | ta
 export BLOOD2SRC_CFLAGS="$CFLAGS"
 export BLOOD2SRC_LDFLAGS="$LDFLAGS"
 export BLOOD2SRC_RCFLAGS="$RCFLAGS"
-bash "$TREE/build/compile.sh" all
-echo "== done: out/build-$VARIANT/src/Blood2/, src/Blood2Nm/"
+BLOOD2SRC_VARIANT="$VARIANT" bash "$REPO/build/all.sh"
