@@ -98,6 +98,17 @@ void CSoundStream::Term()
 // Returns the number of bytes read. Client 0x45b670.
 DDWORD CSoundStream::ReadData(DBYTE *pDest, DDWORD dwSize)
 {
+#ifdef BLOOD2	// Blood II: the older form, identical (Client 0x45ebb0; blood2src)
+#line 101
+	DDWORD dwPos;
+
+#line 104
+	if (m_dwFilePos + dwSize > m_pSoundBuffer->m_dwDataEnd)
+	{
+		if (m_dwFilePos < m_pSoundBuffer->m_dwDataEnd)
+			dwSize = m_pSoundBuffer->m_dwDataEnd - m_dwFilePos;
+#else
+#line 101
 	DDWORD dwPos, dwEnd;
 
 	dwEnd = m_pSoundBuffer->m_dwDataEnd;
@@ -105,6 +116,8 @@ DDWORD CSoundStream::ReadData(DBYTE *pDest, DDWORD dwSize)
 	{
 		if (m_dwFilePos < dwEnd)
 			dwSize = dwEnd - m_dwFilePos;
+#endif
+#line 108
 		else
 			return 0;
 	}

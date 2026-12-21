@@ -74,6 +74,8 @@ static DRESULT g_CommandStatus;
 // server 0x1001d39b. They are not static: the linker (/OPT:ICF) does not
 // fold a static function into an external one, and in Client.exe these
 // two are also the operator new and operator delete (s_client.cpp).
+#if !defined(BLOOD2) || !defined(LT_CLIENT_BUILD)	// Blood II's CLIENT.EXE has no copies (blood2src)
+#line 77
 void* sm_ConsoleAlloc(unsigned long size)
 {
 	return dalloc(size);
@@ -84,6 +86,8 @@ void sm_ConsoleFree(void *ptr)
 {
 	dfree(ptr);
 }
+#endif
+#line 87
 
 
 // ------------------------------------------------------------------ //
@@ -398,8 +402,16 @@ void sm_InitConsoleCommands(CServerMgr *pServerMgr, ConsoleState *pState)
 
 	pState->ConsolePrint = dsi_ConsolePrint;
 
+#if defined(BLOOD2) && defined(LT_CLIENT_BUILD)	// Blood II's CLIENT.EXE: the operators (0x4499a0; blood2src)
+#line 401
+	pState->Alloc = (void* (*)(unsigned long))(void* (*)(size_t))operator new;
+	pState->Free = (void (*)(void*))operator delete;
+#else
+#line 401
 	pState->Alloc = sm_ConsoleAlloc;
 	pState->Free = sm_ConsoleFree;
+#endif
+#line 403
 
 	pState->NewVar = sm_NewVar;
 	pState->VarChange = sm_VarChange;
