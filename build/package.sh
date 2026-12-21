@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The game directory as one file, to copy to the machine that plays it:
 #
-#   build/package.sh out/blood2-<legacy-release|debug|modern|modern-debug> [<name>]
+#   build/package.sh out/blood2-<legacy|modern>-<release|debug>[-nodiscs] [<name>]
 #
 # writes two archives, each unpacking to <name>/ (by default the game
 # directory's own name):

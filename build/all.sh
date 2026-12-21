@@ -9,12 +9,24 @@
 #                           (make debug, make modern, make modern-debug) runs
 #                           this with BLOOD2SRC_VARIANT=<variant>: the same
 #                           from its tree out/build-<variant>/, into
-#                           out/blood2-<variant>/
+#                           out/blood2-legacy-debug/, out/blood2-modern-release/
+#                           or out/blood2-modern-debug/
+#   make NODISCS=1 [debug|modern|modern-debug]
+#                           (BLOOD2SRC_NODISCS=1) the same without the retail
+#                           game, into out/<name>-nodiscs/ (below)
 #
 # Needs: the toolchains (ext/toolchains/), Wine (the build container has
 # it), and the retail game as build/discs.py installs it from your own disc
 # images (`make retail`, build/retail.sh): out/retail/blood2-nm-eu/. It only
-# reads it.
+# reads it. First it checks build/retail-ranges.txt (build/discs.py ranges)
+# and assets/art/ (build/art.py) against it.
+#
+# Without the retail game (NODISCS=1, the CI build) every binary is
+# compiled as always: the only retail art in a binary, the launcher's, is
+# committed in assets/art/. Steps 1 and 2 copy nothing; they write only
+# the MANIFEST.txt rows of the retail files (build/nodiscs.py, from
+# build/retail-files.txt). The game directory gets NOT-PLAYABLE.txt: it
+# has no game data and does not play.
 #
 # The steps, in order:
 #   1. resources  the game's data from the retail game
@@ -75,16 +87,38 @@ fi
 export WINEDEBUG=-all
 
 source build/retail.sh
-RETAIL="$(retail_dir)"
-retail_verify
-RELEASE="$(basename "$RETAIL")"
+# BLOOD2SRC_NODISCS=1 (make NODISCS=1): without the retail game. Every
+# binary is compiled as always (the launcher's art is assets/art/'s), but
+# steps 1 and 2 copy no game data and no Smacker, Miles or Interactive
+# Music Architecture runtime: they write only the MANIFEST.txt rows
+# (build/nodiscs.py, from build/retail-files.txt). The game directory is
+# out/<name>-nodiscs/, with NOT-PLAYABLE.txt in it; it does not play.
+NODISCS=
+[ "${BLOOD2SRC_NODISCS:-0}" = 1 ] && NODISCS=1
+if [ -n "$NODISCS" ]; then
+    RETAIL=
+    RELEASE="$RETAIL_RELEASE"
+else
+    RETAIL="$(retail_dir)"
+    retail_verify
+    RELEASE="$(basename "$RETAIL")"
+    # build/retail-ranges.txt (what the build zeroes in the archives), and
+    # the retail art the launcher is compiled with, committed in
+    # assets/art/: still what the retail game gives
+    echo "== build/retail-ranges.txt and assets/art/ against the retail game"
+    python3 build/discs.py ranges check "$RETAIL"
+    python3 build/art.py check "$RETAIL"
+fi
 
 VARIANT="${BLOOD2SRC_VARIANT:-}"
 case "$VARIANT" in
-    "")                          TREE="$REPO"; OUT="${BLOOD2SRC_GAME_OUT:-out/blood2-legacy-release}" ;;
-    debug|modern|modern-debug)   TREE="$REPO/out/build-$VARIANT"; OUT="${BLOOD2SRC_GAME_OUT:-out/blood2-$VARIANT}" ;;
+    "")            TREE="$REPO"; NAME=blood2-legacy-release ;;
+    debug)         TREE="$REPO/out/build-$VARIANT"; NAME=blood2-legacy-debug ;;
+    modern)        TREE="$REPO/out/build-$VARIANT"; NAME=blood2-modern-release ;;
+    modern-debug)  TREE="$REPO/out/build-$VARIANT"; NAME=blood2-modern-debug ;;
     *) echo "error: BLOOD2SRC_VARIANT=$VARIANT: not debug, modern or modern-debug" >&2; exit 2 ;;
 esac
+OUT="${BLOOD2SRC_GAME_OUT:-out/$NAME${NODISCS:+-nodiscs}}"
 # a variant's tree and flags are build/variant.sh's
 if [ -n "$VARIANT" ] && [ -z "${BLOOD2SRC_CFLAGS:-}" ]; then
     echo "error: BLOOD2SRC_VARIANT=$VARIANT: run build/variant.sh $VARIANT (make $VARIANT)" >&2
@@ -93,11 +127,26 @@ fi
 T0=$(date +%s)
 step() { echo; echo "######## $* ($(( $(date +%s) - T0 ))s)"; }
 
-step "1. resources -> $OUT"
-python3 ext/tools/retailextract.py resources "$RETAIL" "$OUT"
+if [ -n "$NODISCS" ]; then
+    mkdir -p "$OUT"
+    cat > "$OUT/NOT-PLAYABLE.txt" <<'TXT'
+This game directory was built without the retail game (make NODISCS=1).
+Its binaries are complete, but it has no game data, and no Smacker, Miles
+or Interactive Music Architecture runtime: it does not play. Build with
+your own disc images (make) to get a game directory that plays.
+TXT
+    step "1. resources: no game data (NODISCS=1), only its MANIFEST.txt rows -> $OUT"
+    python3 build/nodiscs.py resources "$RELEASE" "$OUT"
 
-step "2. third-party runtime"
-python3 ext/tools/retailextract.py thirdparty "$RETAIL" "$OUT"
+    step "2. third-party runtime: none (NODISCS=1), only its MANIFEST.txt rows"
+    python3 build/nodiscs.py thirdparty "$RELEASE" "$OUT"
+else
+    step "1. resources -> $OUT"
+    python3 ext/tools/retailextract.py resources "$RETAIL" "$OUT"
+
+    step "2. third-party runtime"
+    python3 ext/tools/retailextract.py thirdparty "$RETAIL" "$OUT"
+fi
 
 step "3. compile${VARIANT:+ ($VARIANT)}"
 if [ -z "$VARIANT" ]; then
@@ -144,14 +193,20 @@ for e in "${ENGINE[@]}"; do
     cp "$p" "$OUT/$f.part" && mv "$OUT/$f.part" "$OUT/$f"
     SHIPPED+=("$f=${p#"$TREE/"}")
 done
-# the retail engine binaries that do not run from source yet (INTERIM)
+# the retail engine binaries that do not run from source yet (INTERIM; a
+# build without the retail game has none to copy)
+if [ -n "$NODISCS" ] && [ ${#INTERIM[@]} -gt 0 ]; then
+    echo "error: NODISCS=1, but INTERIM names retail binaries: ${INTERIM[*]}" >&2
+    exit 1
+fi
 for f in "${INTERIM[@]}"; do
     if [ ! -f "$OUT/$f" ] || ! cmp -s "$RETAIL/$f" "$OUT/$f"; then
         cp "$RETAIL/$f" "$OUT/$f.part" && mv "$OUT/$f.part" "$OUT/$f"
     fi
 done
 mkdir -p "$OUT/custom"
-[ -f "$OUT/autoexec.cfg" ] || cp "$OUT/autoexec.cfg.retail" "$OUT/autoexec.cfg"
+# (without the retail game there is no autoexec.cfg.retail to start from)
+[ -n "$NODISCS" ] || [ -f "$OUT/autoexec.cfg" ] || cp "$OUT/autoexec.cfg.retail" "$OUT/autoexec.cfg"
 # linux-run-blood2.sh, linux-run-nm.sh: start Blood II or The Nightmare
 # Levels with the host's Wine, both from one template
 # (build/game-scripts/linux-run.sh); windows-run.bat: either game, as the
@@ -200,20 +255,32 @@ man.add("DE_MSG.DLL", f"built ({variant}) src/DE_Msg/Release/DE_Msg.dll")
 man.add("AUTORUN.EXE", f"built ({variant}) src/AutoRun/Release/AutoRun.exe")
 for f in interim:
     man.add(f, f"INTERIM {release}:{f} (does not run from source yet)")
+# (also without the retail game: the public archive is the same, and
+# its install scripts write autoexec.cfg)
 man.add("autoexec.cfg", f"data {release}:AUTOEXEC.CFG (the game rewrites it)")
 man.save()
 PY
 
 step "5. audit"
 python3 ext/tools/retailextract.py audit "$OUT"
-
-# (BLOOD2SRC_PACKAGE=0 skips it: build/variant.sh packages its game
-# directory itself)
-if [ "${BLOOD2SRC_PACKAGE:-1}" = 1 ]; then
-    step "6. package: $OUT -> $OUT-private.tar.gz, -public.tar.gz"
-    bash "$REPO/build/package.sh" "$OUT"
+# a game directory built with the retail game plays
+if [ -z "$NODISCS" ] && [ -f "$OUT/NOT-PLAYABLE.txt" ]; then
+    echo "error: $OUT/NOT-PLAYABLE.txt: a build with the retail game is playable" >&2
+    exit 1
 fi
 
-step "done: $OUT"
-echo "Start the game with $OUT/linux-run-blood2.sh or linux-run-nm.sh (Wine),"
-echo "or windows-run.bat [nm] on Windows."
+# (BLOOD2SRC_PACKAGE=0 skips it: build/variant.sh packages its game
+# directory itself). Without the retail game, the public archive only
+# (build/package.sh): out/<name>-public.tar.gz, the same as with it.
+if [ "${BLOOD2SRC_PACKAGE:-1}" = 1 ]; then
+    step "6. package: $OUT -> out/$NAME-private.tar.gz, -public.tar.gz"
+    bash "$REPO/build/package.sh" "$OUT" "$NAME"
+fi
+
+if [ -n "$NODISCS" ]; then
+    step "done: $OUT -- built without the retail game: it does not play; its public archive does"
+else
+    step "done: $OUT"
+    echo "Start the game with $OUT/linux-run-blood2.sh or linux-run-nm.sh (Wine),"
+    echo "or windows-run.bat [nm] on Windows."
+fi

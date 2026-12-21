@@ -8,6 +8,7 @@
 #   make progress how much of the build is byte-identical to the retail game
 #   make retail   install the retail game from your two disc images (once),
 #                 and check it
+#   make ci       the CI build and check, without the retail game
 #   make help     everything else
 #
 # Needs only docker on the host, the submodules (`git submodule update
@@ -24,12 +25,16 @@ CONTAINER ?= blood2src-build
 
 # Your disc images, if they are not in isos/: BLOOD2SRC_ISOS=<directory>
 # (mounted read-only). BLOOD2SRC_IMAGE_CHECK=0 accepts images that are not in
-# isos/SHA256SUMS (every installed file is still checked).
+# isos/SHA256SUMS (every installed file is still checked). NODISCS=1: build
+# without the retail game, any variant (`make ci`; build/all.sh): into
+# out/<name>-nodiscs/, which does not play.
 BLOOD2SRC_ISOS ?=
+NODISCS ?=
 ISO_MOUNT := $(if $(BLOOD2SRC_ISOS),-v $(abspath $(BLOOD2SRC_ISOS)):/isos:ro -e BLOOD2SRC_ISOS=/isos)
 
 DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 	-u $(shell id -u):$(shell id -g) -e HOME=/tmp/home $(if $(JOBS),-e BLOOD2SRC_JOBS=$(JOBS)) \
+	$(if $(filter 1,$(NODISCS)),-e BLOOD2SRC_NODISCS=1) \
 	$(if $(BLOOD2SRC_IMAGE_CHECK),-e BLOOD2SRC_IMAGE_CHECK=$(BLOOD2SRC_IMAGE_CHECK)) \
 	$(if $(BLOOD2SRC_SKIP_RETAIL_CHECK),-e BLOOD2SRC_SKIP_RETAIL_CHECK=$(BLOOD2SRC_SKIP_RETAIL_CHECK)) \
 	$(if $(BLOOD2SRC_ARCHIVES),-e BLOOD2SRC_ARCHIVES="$(BLOOD2SRC_ARCHIVES)") \
@@ -38,8 +43,8 @@ DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 # Parallel compile jobs inside the build (build/build.mk); empty: one per CPU
 JOBS ?=
 
-.PHONY: all game compile test debug modern modern-debug package check-toolchain image retail retail-list reference progress progress-update progress-ci \
-	check-tools shell clean distclean help
+.PHONY: all game compile test debug modern modern-debug package check-toolchain image retail retail-list retail-ranges reference \
+	art art-check progress progress-update progress-ci ci check-tools shell clean distclean help
 
 all: game
 
@@ -53,8 +58,8 @@ help:
 	@echo "make test       run the game directory under Xvfb: the first level of each"
 	@echo "                game (build/playtest.sh) and each dedicated server hosting"
 	@echo "                a level (build/servertest.sh); GAME=<dir> another directory"
-	@echo "make debug      the same game with symbols and BLOOD2SRC_DEBUG, in out/blood2-debug/"
-	@echo "make modern     the same with BLOOD2SRC_MODERN, in out/blood2-modern/"
+	@echo "make debug      the same game with symbols and BLOOD2SRC_DEBUG, in out/blood2-legacy-debug/"
+	@echo "make modern     the same with BLOOD2SRC_MODERN, in out/blood2-modern-release/"
 	@echo "make modern-debug  both, in out/blood2-modern-debug/"
 	@echo "                (none of these is ever scored; build/variant.sh)"
 	@echo "make package    the archives of a game directory again (build/package.sh;"
@@ -66,6 +71,12 @@ help:
 	@echo "                (once), and check it against build/retail-files.txt"
 	@echo "make retail-list  write build/retail-files.txt again from the disc images"
 	@echo "                (build/discs.py scan; only when what the install takes changes)"
+	@echo "make retail-ranges  write build/retail-ranges.txt from the retail game: the"
+	@echo "                zeroed game DLLs in its archives (for the install scripts)"
+	@echo "make art        write the retail art the launcher is compiled with into"
+	@echo "                assets/art/ again, from the retail BLOOD2.EXE"
+	@echo "make art-check  check that assets/art/ is the retail art (every build with"
+	@echo "                the retail game also does this)"
 	@echo "make reference  copy the retail binaries and their function tables into out/reference/"
 	@echo "make progress   score the build against the retail binaries; fails if a"
 	@echo "                function recorded in progress/identical.txt stops matching"
@@ -74,6 +85,8 @@ help:
 	@echo "                against in progress/hashes/"
 	@echo "make progress-ci  the check without the retail game: the build against"
 	@echo "                progress/hashes/ (finds no new matches)"
+	@echo "make ci         what CI runs: make NODISCS=1 (the legacy release build without"
+	@echo "                the retail game: no game data), then make progress-ci"
 	@echo "make check-toolchain  check that ext/toolchains/ has the compilers the build uses"
 	@echo "make shell      a shell in the build container"
 	@echo "make image      (re)build the docker image $(IMAGE)"
@@ -83,6 +96,8 @@ help:
 	@echo "Variables: JOBS=<n> (parallel compiles; default one per CPU)"
 	@echo "           BLOOD2SRC_ISOS=<dir> (your disc images, if not in isos/)"
 	@echo "           BLOOD2SRC_IMAGE_CHECK=0 (accept images not in isos/SHA256SUMS)"
+	@echo "           NODISCS=1 (build without the disc images: out/<name>-nodiscs/, which"
+	@echo "           does not play; see make ci)"
 	@echo "           COMPLETE=1, COVERED=1, ACCEPT_LOSSES=1 (make progress; progress/README.md)"
 	@echo "           IMAGE_BUILD=0 (use the docker image as it is)"
 	@echo "           BLOOD2SRC_ARCHIVES=\"private public\" (the archives build/package.sh writes)"
@@ -115,7 +130,7 @@ package: image
 
 # The runtime tests of the game directory `make` made: the first level of
 # each game (build/playtest.sh), then each dedicated server hosting a level
-# (build/servertest.sh). GAME=<dir> tests another (e.g. out/blood2-modern).
+# (build/servertest.sh). GAME=<dir> tests another (e.g. out/blood2-modern-release).
 GAME ?= out/blood2-legacy-release
 test: image
 	$(DOCKER_RUN) bash build/test.sh $(GAME)
@@ -137,15 +152,35 @@ endif
 
 # The retail game the build takes its data from (build/retail.sh): installed
 # from your disc images (isos/, or BLOOD2SRC_ISOS) by build/discs.py the first
-# time, checked against build/retail-files.txt every time.
+# time, checked against build/retail-files.txt every time. Nothing with
+# NODISCS=1.
 retail: image
+ifeq ($(NODISCS),1)
+	@echo "== NODISCS=1: no retail game (the build has no game data; the launcher's art is assets/art/)"
+else
 	@$(DOCKER_RUN) bash -c 'source build/retail.sh && retail_install && retail_verify'
+endif
 
 retail-list: image
 	$(DOCKER_RUN) python3 build/discs.py scan
 
+# build/retail-ranges.txt, written again from the retail game
+# (build/discs.py ranges): only needed when what the build zeroes in it
+# changes; every build with it checks the list
+retail-ranges: check-tools retail
+	$(DOCKER_RUN) bash -c 'source build/retail.sh && python3 build/discs.py ranges write "$$(retail_dir)"'
+
 reference: check-tools retail
 	$(DOCKER_RUN) bash build/reference.sh
+
+# The retail art the launcher is compiled with, committed in assets/art/:
+# written again from the retail BLOOD2.EXE's resources, or checked against
+# them (build/art.py; every build with the retail game checks it)
+art: check-tools retail
+	$(DOCKER_RUN) bash -c 'source build/retail.sh && python3 build/art.py write "$$(retail_dir)"'
+
+art-check: check-tools retail
+	$(DOCKER_RUN) bash -c 'source build/retail.sh && python3 build/art.py check "$$(retail_dir)"'
 
 # what ext/tools/evidence.py cannot ask git for in the container (the build
 # image has no git)
@@ -162,8 +197,15 @@ progress: check-tools retail
 progress-update: check-tools retail
 	$(DOCKER_RUN) env ACCEPT_LOSSES=$(ACCEPT_LOSSES) $(EVIDENCE_ENV) bash build/progress.sh update
 
+# Without the retail game: the build against progress/hashes/ (build/progress.sh ci)
 progress-ci: check-tools image
 	$(DOCKER_RUN) bash build/progress.sh ci
+
+# What CI runs for the legacy release build (.github/workflows/ci.yml): the
+# build without the retail game, then the check without it
+ci:
+	$(MAKE) --no-print-directory NODISCS=1 game
+	$(MAKE) --no-print-directory progress-ci
 
 check-tools:
 	@[ -f ext/tools/progress.py ] || { echo "error: ext/tools/ is empty -- run git submodule update --init" >&2; exit 1; }
@@ -173,15 +215,6 @@ shell: image
 	  -v $(CURDIR):/repo -w /repo $(ISO_MOUNT) $(IMAGE) bash
 
 clean:
-# The retail art the launcher is compiled with, committed in assets/art/:
-# written again from the retail BLOOD2.EXE's resources, or checked against
-# them (build/art.py; every build with the retail game checks it)
-art: check-tools retail
-	$(DOCKER_RUN) bash -c 'source build/retail.sh && python3 build/art.py write "$$(retail_dir)"'
-
-art-check: check-tools retail
-	$(DOCKER_RUN) bash -c 'source build/retail.sh && python3 build/art.py check "$$(retail_dir)"'
-
 	rm -rf out/ .build/ .wine/ src/Blood2Nm/ src/Blood2/*/Release/ src/Blood2/*/ReleaseAddOn/
 	rm -f src/Blood2/*.dll src/Blood2/*.lto src/Blood2/*.lib src/Blood2/*.exp src/Blood2/*.map \
 	  src/Blood2/*.cmd src/Blood2/*.rsp src/Blood2/Misc/*.lib

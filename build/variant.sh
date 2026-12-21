@@ -3,13 +3,15 @@
 # build never has -- never for measuring: progress is only ever scored on
 # the release build (`make`, `make progress`).
 #
-#   build/variant.sh debug         make debug          -> out/blood2-debug/
-#   build/variant.sh modern        make modern         -> out/blood2-modern/
+#   build/variant.sh debug         make debug          -> out/blood2-legacy-debug/
+#   build/variant.sh modern        make modern         -> out/blood2-modern-release/
 #   build/variant.sh modern-debug  make modern-debug   -> out/blood2-modern-debug/
 #
 # (on the host the make targets run this in the build container; inside
 # `make shell` run it directly). The result is a game directory like
-# out/blood2-legacy-release/, made by the same build/all.sh.
+# out/blood2-legacy-release/, made by the same build/all.sh. With
+# BLOOD2SRC_NODISCS=1 (make NODISCS=1) the game directory is
+# out/<name>-nodiscs/, without the retail game's data (build/all.sh).
 #
 #   debug    BLOOD2SRC_DEBUG and symbols, to find out why something goes
 #            wrong. Compile + /Z7 /Oy- /D BLOOD2SRC_DEBUG (debug
@@ -40,10 +42,10 @@
 # scores -- and out/blood2-legacy-release/ are left exactly as they were.
 # The copy keeps its own build outputs from one run to the next, and only
 # changed sources are written again into it, so a rebuild does again only
-# what changed. build/all.sh then makes the game directory
-# out/blood2-<variant>/ from the retail data and the binaries in the copy.
-# Last, the game directory is packaged as out/blood2-<variant>-private.tar.gz
-# and -public.tar.gz (build/package.sh).
+# what changed. build/all.sh then makes the game directory (above) from
+# the retail data and the binaries in the copy. Last, the game directory
+# is packaged as out/<name>-private.tar.gz and -public.tar.gz
+# (build/package.sh; without the retail game, the public one only).
 set -e
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
@@ -77,15 +79,25 @@ rm -rf "$TREE/build" "$TREE/ext/tools"
 tar -C "$REPO" -cf - --exclude='__pycache__' --exclude=.git build ext/tools | tar -C "$TREE" -xf -
 [ -L "$TREE/ext/toolchains" ] || ln -s ../../../ext/toolchains "$TREE/ext/toolchains"
 [ -L "$TREE/progress" ] || ln -s ../../progress "$TREE/progress"
-
-export BLOOD2SRC_CFLAGS="$CFLAGS"
 # the retail art the launcher is compiled with (assets/art/: build/art.py)
 [ -L "$TREE/assets" ] || ln -s ../../assets "$TREE/assets"
+
+export BLOOD2SRC_CFLAGS="$CFLAGS"
 export BLOOD2SRC_LDFLAGS="$LDFLAGS"
 export BLOOD2SRC_RCFLAGS="$RCFLAGS"
 export BLOOD2SRC_PACKAGE=0
-BLOOD2SRC_VARIANT="$VARIANT" bash "$REPO/build/all.sh"
+# the game directory it builds: out/blood2-<legacy|modern>-<release|debug>/
+# (BLOOD2SRC_NODISCS=1, make NODISCS=1: out/<name>-nodiscs/, which does not
+# play; build/all.sh)
+case "$VARIANT" in
+    debug)        NAME=blood2-legacy-debug ;;
+    modern)       NAME=blood2-modern-release ;;
+    modern-debug) NAME=blood2-modern-debug ;;
+esac
+GAMEDIR="out/$NAME"
+[ "${BLOOD2SRC_NODISCS:-0}" = 1 ] && GAMEDIR="out/$NAME-nodiscs"
+BLOOD2SRC_VARIANT="$VARIANT" BLOOD2SRC_GAME_OUT="$GAMEDIR" bash "$REPO/build/all.sh"
 echo
-echo "== package: out/blood2-$VARIANT/ -> out/blood2-$VARIANT-private.tar.gz, -public.tar.gz"
-bash "$REPO/build/package.sh" "out/blood2-$VARIANT"
-echo "== done: out/blood2-$VARIANT/"
+echo "== package: $GAMEDIR/ -> out/$NAME-private.tar.gz, -public.tar.gz"
+bash "$REPO/build/package.sh" "$GAMEDIR" "$NAME"
+echo "== done: $GAMEDIR/"

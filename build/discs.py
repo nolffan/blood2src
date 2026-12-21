@@ -5,6 +5,7 @@
   build/discs.py verify  <outdir>
   build/discs.py find    [file ...]
   build/discs.py scan    [file ...]
+  build/discs.py ranges  write|check <retaildir>
 
 The retail game is Blood II: The Chosen (Europe) with its expansion The
 Nightmare Levels (Europe) installed over it, from the redump dumps of the
@@ -64,6 +65,13 @@ if they are, 1 if not. `find` shows which file is which disc.
 
 Exit status 3 if a disc image is missing or is not a known-good dump: the
 message tells you what to supply.
+
+`ranges` writes or checks build/retail-ranges.txt from the installed
+retail game in <retaildir> (`make retail-ranges`; every build with the
+retail game checks it): the retail game DLLs that the build writes zeros
+over in its copies of the .rez archives, and the SHA-256 of each copy.
+The install scripts of a public archive do the same to the player's own
+copies with this list alone.
 """
 import hashlib
 import os
@@ -74,6 +82,7 @@ import zipfile
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LIST = os.path.join(REPO, "build", "retail-files.txt")
+RANGES = os.path.join(REPO, "build", "retail-ranges.txt")
 SUMS = os.path.join(REPO, "isos", "SHA256SUMS")
 SECTOR = 2048
 RAW_SECTOR = 2352
@@ -417,6 +426,59 @@ def verify(outdir):
     return 0
 
 
+# --- build/retail-ranges.txt ------------------------------------------------
+
+RANGES_HEAD = """\
+## What the build changes in the retail game's files that it copies: the
+## retail game DLLs inside the .rez archives, which it writes zeros over
+## (ext/tools/retailextract.py resources). This list holds no game data:
+## only names, offsets, sizes and SHA-256 values. build/discs.py writes it
+## from the installed retail game (`make retail-ranges`), and every build
+## with the retail game checks it. The install scripts of a public archive
+## use it in place of the retail game.
+##
+## ZERO <release> <archive> <offset> <size> <entry>
+##   A retail game DLL in an archive: the build writes zeros over its data
+##   in the game directory's copy. The offset is in the archive.
+## ZSUM <release> <archive> <size> <SHA-256>
+##   The game directory's copy of that archive, with those zeros.
+## The fields are separated by one TAB.
+"""
+
+
+def ranges_text(retaildir):
+    sys.path.insert(0, os.path.join(REPO, "ext", "tools"))
+    import retailextract as rx  # noqa: E402  (ext/tools: rez_pe_entries; REZ, build/retail.py)
+    lines = [RANGES_HEAD.rstrip("\n")]
+    for name in rx.REZ:
+        path = os.path.join(retaildir, name)
+        hits = rx.rez_pe_entries(path)
+        if not hits:
+            continue
+        data = bytearray(open(path, "rb").read())
+        for ename, pos, sz in sorted(hits, key=lambda h: h[1]):
+            lines.append(f"ZERO\t{RELEASE}\t{name}\t{pos}\t{sz}\t{ename}")
+            data[pos:pos + sz] = bytes(sz)
+        lines.append(f"ZSUM\t{RELEASE}\t{name}\t{len(data)}\t{hashlib.sha256(data).hexdigest()}")
+    return "\n".join(lines) + "\n"
+
+
+def ranges(mode, retaildir):
+    text = ranges_text(retaildir)
+    if mode == "write":
+        with open(RANGES, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"   wrote {os.path.relpath(RANGES, REPO)}")
+        return 0
+    old = open(RANGES, encoding="utf-8").read() if os.path.exists(RANGES) else ""
+    if old != text:
+        print("error: build/retail-ranges.txt is not what the retail game gives: "
+              "run make retail-ranges", file=sys.stderr)
+        return 1
+    print("   build/retail-ranges.txt matches the retail game")
+    return 0
+
+
 # --- scan: the list, written again from the discs -----------------------------
 
 class Iso:
@@ -539,9 +601,13 @@ def find(args):
 
 
 def main(argv):
-    if len(argv) < 2 or argv[1] not in ("install", "verify", "find", "scan"):
+    if len(argv) < 2 or argv[1] not in ("install", "verify", "find", "scan", "ranges"):
         sys.exit(__doc__)
     cmd = argv[1]
+    if cmd == "ranges":
+        if len(argv) != 4 or argv[2] not in ("write", "check"):
+            sys.exit(__doc__)
+        return ranges(argv[2], argv[3])
     if cmd == "install":
         if len(argv) < 3:
             sys.exit(__doc__)

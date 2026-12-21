@@ -8,6 +8,10 @@
 set -u
 B="$(dirname "$0")"
 GAME="${1:-out/blood2-legacy-release}"
+if [ -f "$GAME/NOT-PLAYABLE.txt" ]; then
+    echo "error: $GAME was built without the retail game (make NODISCS=1): it does not play" >&2
+    exit 1
+fi
 fails=()
 bash "$B/playtest.sh" "$GAME" || fails+=("game: Blood II")
 PLAYTEST_GAME=nm bash "$B/playtest.sh" "$GAME" || fails+=("game: The Nightmare Levels")

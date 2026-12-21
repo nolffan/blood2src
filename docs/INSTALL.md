@@ -16,7 +16,7 @@ directory (`build/package.sh`; `make package` makes them again):
 
 The variants (`make debug`, `make modern`, `make modern-debug`) make the
 same two archives, with their names (for example
-`out/blood2-modern-public.tar.gz`).
+`out/blood2-modern-release-public.tar.gz`).
 
 The legacy build is the game as it was in 1999, with its bugs. The modern
 build is to fix the bugs and add new features

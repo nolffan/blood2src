@@ -1,0 +1,34 @@
+## What the build changes in the retail game's files that it copies: the
+## retail game DLLs inside the .rez archives, which it writes zeros over
+## (ext/tools/retailextract.py resources). This list holds no game data:
+## only names, offsets, sizes and SHA-256 values. build/discs.py writes it
+## from the installed retail game (`make retail-ranges`), and every build
+## with the retail game checks it. The install scripts of a public archive
+## use it in place of the retail game.
+##
+## ZERO <release> <archive> <offset> <size> <entry>
+##   A retail game DLL in an archive: the build writes zeros over its data
+##   in the game directory's copy. The offset is in the archive.
+## ZSUM <release> <archive> <size> <SHA-256>
+##   The game directory's copy of that archive, with those zeros.
+## The fields are separated by one TAB.
+ZERO	blood2-nm-eu	BLOOD2.REZ	184	112640	CRES.dll
+ZERO	blood2-nm-eu	BLOOD2.REZ	112824	820224	CSHELL.dll
+ZERO	blood2-nm-eu	BLOOD2.REZ	42133164	938496	OBJECT.lto
+ZERO	blood2-nm-eu	BLOOD2.REZ	103370893	112640	SRES.dll
+ZSUM	blood2-nm-eu	BLOOD2.REZ	267758913	2f503c9cc8c182e7bdf5ca09fc4f350366728de9bf02cfe3b2044eafbd95b5aa
+ZERO	blood2-nm-eu	BLOOD2P.REZ	168	110592	CRES.dll
+ZERO	blood2-nm-eu	BLOOD2P.REZ	110760	817664	CSHELL.dll
+ZERO	blood2-nm-eu	BLOOD2P.REZ	6643068	934400	OBJECT.lto
+ZERO	blood2-nm-eu	BLOOD2P.REZ	12738358	110592	SRES.dll
+ZSUM	blood2-nm-eu	BLOOD2P.REZ	24133434	517b17a447c849cf78c5a69ca13b6dfe284a6e3a314e193c70c4102823112cf0
+ZERO	blood2-nm-eu	BLOOD2P2.REZ	168	820224	CSHELL.dll
+ZERO	blood2-nm-eu	BLOOD2P2.REZ	820408	112640	CRES.dll
+ZERO	blood2-nm-eu	BLOOD2P2.REZ	1285480	938496	OBJECT.lto
+ZERO	blood2-nm-eu	BLOOD2P2.REZ	2223976	112640	SRES.dll
+ZSUM	blood2-nm-eu	BLOOD2P2.REZ	2337176	8d41080541ee6d0445751ece7e6511bcb09b49aecbe011208a08b2c469455b17
+ZERO	blood2-nm-eu	BLOOD2NM.REZ	168	112640	SRES.dll
+ZERO	blood2-nm-eu	BLOOD2NM.REZ	106559354	112640	CRES.dll
+ZERO	blood2-nm-eu	BLOOD2NM.REZ	106671994	841216	CSHELL.dll
+ZERO	blood2-nm-eu	BLOOD2NM.REZ	107513210	970240	OBJECT.lto
+ZSUM	blood2-nm-eu	BLOOD2NM.REZ	108939094	a493052694c794ab42f555af562b4f6e24cbd8ee335fbbb8bcbe7ec29673e70b
