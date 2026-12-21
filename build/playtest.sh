@@ -178,9 +178,15 @@ if [ "$EXE" = CLIENT.EXE ]; then
         [ -n "$f" ] && ARGV+=(-rez "$f")
     done
 fi
+if [ -n "${PLAYTEST_PLAIN:-}" ]; then
+    # as a player starts it: the program gets no arguments (the launcher
+    # or the direct start makes the command line, the movies play)
+    ARGV=()
+else
 ARGV+=(++RenderDll "${PLAYTEST_RENDERER:-D3D.REN}" ++screenwidth "$RES_W" ++screenheight "$RES_H"
        ++screendepth "$DEPTH" +DisableMovies 1)
 [ "$WORLD" != - ] && ARGV+=(+runworld "$WORLD")
+fi
 # shellcheck disable=SC2206
 [ -n "${PLAYTEST_ARGS:-}" ] && ARGV+=($PLAYTEST_ARGS)
 printf '%s\n' "${ARGV[@]}" > "$RUN/argv.txt"
