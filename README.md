@@ -71,7 +71,7 @@ code, by size, those functions make up.
 | `SOFT.REN` | the software renderer | 216 / 307 | 36,714 / 161,619 bytes | `████░░░░░░░░░░░░░░░░` 22.7% | 20 | 8 |
 | `SOFTSND.DLL` | the software sound driver | 42 / 71 | 2,479 / 10,508 bytes | `████░░░░░░░░░░░░░░░░` 23.5% | 0 | 12 |
 | `IMA.DLL` | the music driver (Interactive Music Architecture) | 67 / 77 | 5,408 / 6,751 bytes | `████████████████░░░░` 80.1% | 0 | 0 |
-| `LAUNCH.DLL` | the launcher's command-line DLL | 16 / 43 | 1,757 / 6,173 bytes | `█████░░░░░░░░░░░░░░░` 28.4% | 16 | 0 |
+| `LAUNCH.DLL` | the launcher's command-line DLL | 28 / 28 | 6,051 / 6,051 bytes | `████████████████████` 100.0% | 0 | 0 |
 | `BLOOD2.EXE` | the launcher (The Nightmare Levels') | 184 / 213 | 36,779 / 37,163 bytes | `███████████████████░` 98.9% | 0 | 0 |
 | `BLOOD2SV.EXE` | the dedicated server | 190 / 216 | 31,587 / 31,889 bytes | `███████████████████░` 99.0% | 0 | 0 |
 | `B2NMSRV.EXE` | the dedicated server (The Nightmare Levels) | 189 / 215 | 31,796 / 32,098 bytes | `███████████████████░` 99.0% | 0 | 0 |
@@ -85,7 +85,7 @@ code, by size, those functions make up.
 | `SRes.dll` | the game's server resources (a copy of CRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMCRes.dll` | The Nightmare Levels' client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMSRes.dll` | The Nightmare Levels' server resources (a copy of NMCRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **12,324 / 14,555** | **3,091,021 / 3,720,876 bytes** | `████████████████░░░░` **83.0%** | **108** | **68** |
+| **All** | | **12,336 / 14,540** | **3,095,315 / 3,720,754 bytes** | `████████████████░░░░` **83.1%** | **92** | **68** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `progress/identical.txt`, and
