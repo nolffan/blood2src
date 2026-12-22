@@ -478,7 +478,7 @@ Shogo does. Thus the two replacements are shogosrc's, without change:
 | Retail | Modern | Source |
 |---|---|---|
 | `SMACKW32.DLL` (Smacker) | `smackw32.dll`, our Smacker player: FFmpeg's Smacker demuxer and decoders (video, sound), linked statically. It exports the 7 functions that `CLIENT.EXE` imports (`_SmackOpen@12`, `_SmackClose@4`, `_SmackWait@4`, `_SmackToBuffer@28`, `_SmackDoFrame@4`, `_SmackNextFrame@4`, `_SmackSoundUseMSS@4`) | `src/modern/smackw32/` (from shogosrc), `ext/ffmpeg` (n8.1.3) |
-| `MSS32.DLL` (Miles 5.0f) | `mss32.dll`, OpenMiles with the Miles 5.0f export table (`-Dmss-version=5.0f`) | `ext/openmiles` (branch `miles6-fixes`) |
+| `MSS32.DLL` (Miles 5.0f) | `mss32.dll`, OpenMiles with the Miles 5.0f export table (`-Dmss-version=5.0f`) | `ext/openmiles` (branch `miles6-fixes-rebased`: cc5f175 the 5.0f table, 377658e the 3D provider fix) |
 | `MSS16.DLL`, `MSSB16.TSK` (16-bit Miles, Windows 9x only), the Miles 3D providers (`MSSA3D.M3D`, `MSSDS3DH.M3D`, `MSSDS3DS.M3D`, `MSSEAX.M3D`, `MSSFAST.M3D`) | none: OpenMiles has its own 3D providers, and the providers import `MSS32.DLL` | -- |
 
 `build/ext.sh` builds the two DLLs into `out/ext/` with Zig (the build
