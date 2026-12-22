@@ -126,7 +126,10 @@ These are the differences:
 where each disc has it. `build/discs.py install` tells you the files that
 are not those of the European discs. `out/retail/blood2-nm-eu/.retail-discs`
 gives the discs of the install. To use other discs, remove the directory
-and do `make retail` again.
+and do `make retail` again. Also remove the game directories
+(`out/blood2-*/`) before the next build: the build copies a data file
+again only if its size changed, and the two files of `SOUND.REZ` have the
+same size.
 
 ### The game: `build/all.sh`
 
