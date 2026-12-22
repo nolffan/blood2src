@@ -49,6 +49,9 @@
 #include "model.h"
 #include "load_pcx.h"
 #include "clientsurface.h"
+#ifdef LITHTECH_MODERN
+#include "m20_screenlock.h"
+#endif
 
 
 // ------------------------------------------------------------------ //
@@ -4800,6 +4803,14 @@ DRESULT cis_DrawSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DRect *pSr
 	pSrcData = cis_Lock(pSrc, &srcPitch);
 	if (pSrcData)
 	{
+#ifdef LITHTECH_MODERN
+		// M-20: lock only the destination rectangle of the screen.
+		if (pDest == &g_ScreenSurface)
+			pDestData = m20_LockScreenArea(destRect.left, destRect.top,
+				destRect.left + (srcRect.right - srcRect.left),
+				destRect.top + (srcRect.bottom - srcRect.top), &destPitch);
+		else
+#endif
 		pDestData = cis_Lock(pDest, &destPitch);
 		if (pDestData)
 		{
@@ -5089,12 +5100,12 @@ DRESULT ci_WarpSurfaceToSurface(HSURFACE hDest, HSURFACE hSrc, DWarpPt *pCoords,
 
 // The number of lines in the edge tables of a warp.
 #ifdef LITHTECH_MODERN
-// M-B09 (RETAIL_BUGS.md): cr_SetupWarp writes one WarpCoords (12 bytes)
-// per line, but retail's tables have 8 bytes per line: 1000 lines each.
-// A warp more than 1000 lines high writes into the other table, and more
-// than 2000 lines high (4K: 2160) writes past the stack frame. The modern
-// tables have 12 bytes per line, for 8192 lines, outside the stack, and
-// the warp is clipped to them.
+// M-B09. RETAIL BUG: the tables are DDWORD[1500][2] (12000 bytes), but
+// cr_SetupWarp writes one WarpCoords (12 bytes) for each line: 1000 lines
+// fit. A screen higher than 1000 lines writes into the other table, and
+// one higher than 2000 lines (2160, 4K) writes past the stack frame. The
+// modern tables have room for 8192 lines of 12 bytes, and the warp is
+// clipped to them.
 #define MAX_WARP_LINES		8192
 #else
 #define MAX_WARP_LINES		1500
@@ -5106,7 +5117,6 @@ DRESULT cis_WarpSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DWarpPt *p
 #ifdef LITHTECH_MODERN
 	static DDWORD leftEdges[MAX_WARP_LINES][3];
 	static DDWORD rightEdges[MAX_WARP_LINES][3];
-	int clipHeight;
 #else
 	DDWORD leftEdges[MAX_WARP_LINES][2];
 	DDWORD rightEdges[MAX_WARP_LINES][2];
@@ -5133,9 +5143,11 @@ DRESULT cis_WarpSurfaceToSurface(CisSurface *pDest, CisSurface *pSrc, DWarpPt *p
 	}
 
 #ifdef LITHTECH_MODERN
-	clipHeight = (pDest->m_Height < MAX_WARP_LINES) ? (int)pDest->m_Height : MAX_WARP_LINES;
-	if (!cr_ClipWarpPoly(&pCoords, &nCoords, 0.0f, 0.0f, (float)(pDest->m_Width - 1), (float)(clipHeight - 1)))
-		return DE_OK;
+	{
+		DDWORD clipHeight = pDest->m_Height < MAX_WARP_LINES ? pDest->m_Height : MAX_WARP_LINES;
+		if (!cr_ClipWarpPoly(&pCoords, &nCoords, 0.0f, 0.0f, (float)(pDest->m_Width - 1), (float)(clipHeight - 1)))
+			return DE_OK;
+	}
 #else
 	if (!cr_ClipWarpPoly(&pCoords, &nCoords, 0.0f, 0.0f, (float)(pDest->m_Width - 1), (float)(pDest->m_Height - 1)))
 		return DE_OK;
@@ -5306,6 +5318,12 @@ DRESULT ci_FillRect(HSURFACE hDest, DRect *pRect, HDECOLOR hColor)
 		rect.bottom = pDest->m_Height;
 	}
 
+#ifdef LITHTECH_MODERN
+	// M-20: lock only the rectangle of the screen.
+	if (pDest == &g_ScreenSurface)
+		pData = m20_LockScreenArea(rect.left, rect.top, rect.right, rect.bottom, &pitch);
+	else
+#endif
 	pData = cis_Lock(pDest, &pitch);
 	if (!pData)
 		RETURN_ERROR(1, FillRect, LT_ERROR);
@@ -5548,7 +5566,7 @@ BOOL cis_BackupAll()
 extern int blood2src_mid0;
 extern int blood2src_mid1;
 #endif
-#line 5525
+#line 5565
 // Copy the buffer of a surface to system memory. Client 0x40d820.
 BOOL cis_Backup(CisSurface *pSurface)
 {

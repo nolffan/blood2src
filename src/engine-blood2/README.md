@@ -2,7 +2,7 @@
 
 The engine source is shogosrc's (`src/engine/`, imported as it is:
 `docs/PLAN.md`, package 5). The last synchronization is shogosrc
-dc14518 (2026-12-21; `docs/ENGINE.md`, "The synchronizations"). This
+9866e44 (2026-12-22; `docs/ENGINE.md`, "The synchronizations"). This
 directory holds what Blood II's build adds to it. Do not copy
 shogosrc's files into this directory.
 
