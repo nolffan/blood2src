@@ -2,7 +2,7 @@
 
 The engine source is shogosrc's (`src/engine/`, imported as it is:
 `docs/PLAN.md`, package 5). The last synchronization is shogosrc
-9866e44 (2026-12-22; `docs/ENGINE.md`, "The synchronizations"). This
+26a94ca (2026-12-22; `docs/ENGINE.md`, "The synchronizations"). This
 directory holds what Blood II's build adds to it. Do not copy
 shogosrc's files into this directory.
 
@@ -38,6 +38,12 @@ in a shared header moves the declaration-count ties of VC5
 
 Each project defines `BLOOD2`. The libraries are shogosrc's projects as
 they are (`src/engine/lib/`, `src/lithshared/`).
+
+The modern build also makes `d3d9.ren` (`docs/MODERN.md`, M-21). It has
+no project file: `build/mkd3d9.py` copies the compile rules of `D3DRen`
+(the same files, compiler and flags) with `/D LITHTECH_D3D9` into
+`projects/D3D9Ren/Release/`, and `build/build.mk` adds
+`src/engine/d3d9/` and the link.
 
 ## How Blood II changes a shared function
 
