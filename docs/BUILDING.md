@@ -22,17 +22,28 @@ what it builds.
   files outside it: the container cannot follow those. A hard link is
   good and uses no more disk: `ln <image> isos/`.
 
-  The images must be the redump dumps:
+  The images must be redump dumps: one *Blood II* disc and one *Nightmare
+  Levels* disc, of the European or the USA release:
 
-  * `Blood II - The Chosen (Europe)`
-  * `Blood II - The Chosen - The Nightmare Levels (Europe)`
+  | Disc | Kind | redump ID |
+  |---|---|---|
+  | `Blood II - The Chosen (Europe)` | *Blood II* | 1883 |
+  | `Blood II - The Chosen (USA) (Rev 1)` | *Blood II* | 31980 |
+  | `Blood II - The Chosen (USA)` | *Blood II* | 12130 |
+  | `Blood II - The Chosen - The Nightmare Levels (Europe)` | *The Nightmare Levels* | 34704 |
+  | `Blood II - The Chosen - The Nightmare Levels (USA)` | *The Nightmare Levels* | 20189 |
+
+  The two discs can be of different releases. If `isos/` has more than
+  one disc of a kind, `make retail` uses the first of the table.
+  [`INSTALL.md`](INSTALL.md) ("What you need") gives the hashes of each
+  disc.
 
   Each one can be:
 
   * the redump `.zip` (it is read in place; nothing is unpacked to the
     disk);
-  * its `.bin` (2352-byte sectors: MODE1 for Blood II, MODE2 for The
-    Nightmare Levels), with or without its `.cue`;
+  * its `.bin` (2352-byte sectors: MODE1 for the European *Blood II*
+    disc, MODE2 for the other discs), with or without its `.cue`;
   * a `.iso` made from the `.bin` (2048-byte sectors).
 
   `isos/SHA256SUMS` gives the SHA-256 of each of these files. `make retail`
@@ -84,6 +95,38 @@ registry (`WorkingDirectory` and `Nightmares` under
 `HKLM\Software\Monolith Productions\Blood2\1.0`); `make retail` does not.
 
 The install has 272 files, 627 MB.
+
+#### The USA discs
+
+The USA discs give the same game, 2.1 with *The Nightmare Levels*. You
+do not need a patch. `make retail` installs them into the same directory,
+`out/retail/blood2-nm-eu/` (the name of the release that the build
+expects). The legacy build then gives the same binaries: `make progress`
+compares them with the same retail binaries, which come from the disc of
+*The Nightmare Levels*.
+
+These are the differences:
+
+- The two discs of *The Nightmare Levels* have the same files.
+- The USA *Blood II* discs do not have SafeDisc. Thus they have no
+  `BLOOD2.ICD` (the program of the protected launcher of the European
+  disc). An install from a USA *Blood II* disc has 271 files.
+  `BLOOD2.EXE` of *The Nightmare Levels* replaces the launcher in each
+  install.
+- The first USA *Blood II* disc (12130) has a different `SOUND.REZ`: it
+  has the same resources, but the times in its directory are different
+  (the archive was made one day before). It also has a different
+  `BLOOD2.HLP` and no `BLOOD2.GID`. Its install has 270 files. The game
+  directory takes `SOUND.REZ`, thus its `SOUND.REZ` is the file of that
+  disc. No binary is different.
+- "Rev 1" (31980) gives the same files as the European disc, but
+  `BLOOD2.ICD`.
+
+`build/retail-files.txt` gives each content of a file (`A` lines) and
+where each disc has it. `build/discs.py install` tells you the files that
+are not those of the European discs. `out/retail/blood2-nm-eu/.retail-discs`
+gives the discs of the install. To use other discs, remove the directory
+and do `make retail` again.
 
 ### The game: `build/all.sh`
 

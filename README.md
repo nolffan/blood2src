@@ -32,7 +32,8 @@ only, so the legacy build keeps matching the retail one.
 
 The retail game is *Blood II: The Chosen* (Europe) with *The Nightmare
 Levels* (Europe) installed over it. This repository holds no part of it:
-`make retail` installs it from your own images of the two discs. The only
+`make retail` installs it from your own images of the two discs. The USA
+discs give the same game, and the build accepts them too. The only
 retail data that is committed is the art that our binaries are compiled
 with ([`assets/README.md`](assets/README.md)).
 [`docs/LICENSE_NOTES.md`](docs/LICENSE_NOTES.md) tells which code is
@@ -49,8 +50,9 @@ compiler built each binary, and the evidence, is `progress/COMPILERS.md`.
 
 You need Linux with Docker, the submodules (`git submodule update
 --init`), and your own images of the two discs, *Blood II - The Chosen
-(Europe)* and *Blood II - The Chosen - The Nightmare Levels (Europe)*, in
-`isos/`. See [`docs/BUILDING.md`](docs/BUILDING.md), "What you need".
+(Europe)* and *Blood II - The Chosen - The Nightmare Levels (Europe)* (or
+the USA discs), in `isos/`. See [`docs/BUILDING.md`](docs/BUILDING.md),
+"What you need".
 
 ```sh
 git submodule update --init

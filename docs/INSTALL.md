@@ -60,26 +60,43 @@ windows-install.bat --verify         # Windows, in a command prompt
 ## What you need
 
 - **Your images of the two discs**: *Blood II: The Chosen* and its
-  expansion, *The Nightmare Levels*, both from the European release.
-  The installer needs both discs. *The Nightmare Levels* installs into
-  the directory of *Blood II*, and it uses the data of *Blood II*. These
-  are the images that the installer expects (the redump dumps of the
-  discs):
+  expansion, *The Nightmare Levels*, from the European or the USA
+  release. The installer needs both discs. *The Nightmare Levels*
+  installs into the directory of *Blood II*, and it uses the data of
+  *Blood II*. These are the images that the installer expects (the redump
+  dumps of the discs). You need one *Blood II* disc and one *Nightmare
+  Levels* disc. The two discs can be of different releases:
 
   | Disc | Region | redump ID | Sectors | Mode |
   |---|---|---|---|---|
   | `Blood II - The Chosen (Europe)` | Europe | [1883](http://redump.org/disc/1883/) | 335,561 | MODE1/2352 |
+  | `Blood II - The Chosen (USA)` | USA | [12130](http://redump.org/disc/12130/) | 328,125 | MODE2/2352 |
+  | `Blood II - The Chosen (USA) (Rev 1)` | USA | [31980](http://redump.org/disc/31980/) | 328,131 | MODE2/2352 |
   | `Blood II - The Chosen - The Nightmare Levels (Europe)` | Europe | [34704](http://redump.org/disc/34704/) | 275,128 | MODE2/2352 |
+  | `Blood II - The Chosen - The Nightmare Levels (USA)` | USA | [20189](http://redump.org/disc/20189/) | 274,988 | MODE2/2352 |
 
   The hashes of the redump `.bin` of each disc:
 
   | Disc | Size (bytes) | CRC-32 | MD5 | SHA-1 |
   |---|---|---|---|---|
   | Blood II (Europe) | 789,239,472 | `53a7c0ce` | `eabf3d2ea5cb31250dd0a03fd0a66e0a` | `beb4a6fbd0f342ef5222cafa9d50b9bdf0384021` |
+  | Blood II (USA) | 771,750,000 | `e7c15743` | `1176bdc83eead40422bc5d3e69c87896` | `9f53235049abca78c1023db79f0f6b8d6e9ca905` |
+  | Blood II (USA) (Rev 1) | 771,764,112 | `cee44ac9` | `442a01f685f1a0d30ff95b69fc8803dc` | `f1843c567c1acc0a689f233e473e855f884dc2e5` |
   | The Nightmare Levels (Europe) | 647,101,056 | `babfb378` | `24089692494489b436074cd548bab124` | `fb5645da6dd5744a39ea69af8ae4222da2664b42` |
+  | The Nightmare Levels (USA) | 646,771,776 | `08c91758` | `b3bcb3232369cbf8a7598ae953474f9c` | `bb3e870fe6620d7c94929ba2d48dad9504143e44` |
+
+  The two USA *Blood II* discs are two pressings of version 1.0 (serial
+  04-15422CD, volume label `BLOOD2_RC5`; and "Rev 1", serial 04-15422CD2,
+  volume label `BLOOD2`). Each disc of *The Nightmare Levels* has
+  *Blood II* 2.1. Thus each pair of discs gives the same game, and you do
+  not need a patch. Only some data files are different: the USA *Blood
+  II* discs do not have SafeDisc, and the first USA disc has a different
+  `SOUND.REZ` (the same sounds; only the times in the directory of the
+  archive are different). The installer accepts the two files of
+  `SOUND.REZ`.
 
   [`isos/SHA256SUMS`](../isos/SHA256SUMS) gives the SHA-256 of each
-  form of the two images: the redump `.zip`, `.bin` and `.cue`, and the
+  form of each image: the redump `.zip`, `.bin` and `.cue`, and the
   `.iso` (the 2048 bytes of user data of each sector of the `.bin`). The
   installer identifies an image by these values.
 
@@ -93,9 +110,8 @@ windows-install.bat --verify         # Windows, in a command prompt
   in the game directory. This needs up to 0.7 GB of free space for each
   disc. The installer removes the temporary file at the end.
 
-  The installer accepts only these two images. Other dumps of the
-  European discs give the same `.iso` if they are good dumps. For other
-  editions (for example the USA discs), see
+  The installer accepts only these images. Other dumps of these discs
+  give the same `.iso` if they are good dumps. For other editions, see
   [Manual install](#manual-install).
 
 - **On Linux:** Wine with 32-bit support. The installer needs `bash`,
@@ -238,10 +254,10 @@ We did not test the game in CrossOver yet. Please report how it works.
 Use the manual install if you cannot use the installer with disc images.
 For example:
 
-- You have a different edition of the game (not the European discs
-  above). The USA discs (redump IDs 12130 and 31980 for *Blood II*, 20189
-  for *The Nightmare Levels*) have other images. The installer does not
-  identify them.
+- You have a different edition of the game (not the European or USA
+  discs above). For example, the installer does not identify the image
+  of the Hungarian *Blood II* disc. Its game files are the same as the
+  files of the European disc, thus the manual install works with it.
 - You have the game installed already, from discs or from a different
   source, but you do not have the disc images.
 - You have a different dump of the discs, which the installer does not
@@ -533,7 +549,7 @@ The files of the game, from the directory of the installed game:
 | `PLAYERS/PROPHET.B2C` | `PLAYERS/PROPHET.B2C` |  |
 | `PLAYERS/RCLOWN.B2C` | `PLAYERS/RCLOWN.B2C` |  |
 | `PLAYERS/SOULDRUD.B2C` | `PLAYERS/SOULDRUD.B2C` |  |
-| `SOUND.REZ` | `SOUND.REZ` |  |
+| `SOUND.REZ` | `SOUND.REZ` | The disc *Blood II - The Chosen (USA)* has a different file (`RETAIL-<set>.sha256`) |
 <!-- end retail-files game -->
 
 The installer of a modern archive also needs the three movies, which the
@@ -592,14 +608,18 @@ file, and stops if they are different. To write them again, do
 
 In the game directory, run the installer with `--verify` (see
 [Manual install](#manual-install), step 4). It checks each retail file
-against `RETAIL.sha256`.
+against `RETAIL.sha256`, and `SOUND.REZ` against `RETAIL-Europe.sha256`
+or `RETAIL-USA.sha256`. The first USA *Blood II* disc (12130) has a
+different `SOUND.REZ`. Each other disc has the file of
+`RETAIL-Europe.sha256`. One of the two lists must agree.
 
 You can also do the check with the usual tools. These files have the
 standard `sha256sum` format:
 
 ```sh
-sha256sum -c SHA256SUMS        # our files: the files of the archive
-sha256sum -c RETAIL.sha256     # the files from your discs
+sha256sum -c SHA256SUMS            # our files: the files of the archive
+sha256sum -c RETAIL.sha256         # the files from your discs
+sha256sum -c RETAIL-Europe.sha256  # SOUND.REZ (RETAIL-USA.sha256: disc 12130)
 ```
 
 On a Mac, use `shasum -a 256 -c` in place of `sha256sum -c`.
@@ -607,7 +627,9 @@ On a Mac, use `shasum -a 256 -c` in place of `sha256sum -c`.
 - `SHA256SUMS` lists each file of the archive (our files). It passes
   immediately after you unpack the archive.
 - `RETAIL.sha256` lists the files from your discs that the game needs,
-  after `--prepare`.
+  after `--prepare`, but the files that are different on the discs of
+  the editions. `RETAIL-Europe.sha256` and `RETAIL-USA.sha256` list
+  those.
 - The lists do not include the settings that the game writes again
   (`autoexec.cfg`).
 
@@ -624,7 +646,7 @@ keeps them. All of them are in the game directory.
 | `custom/` | the custom rez directory, which the launcher gives to the engine |
 | `Blood2Sv.cfg`, `B2NmSrv.cfg` | the settings of the dedicated servers |
 | `MANIFEST.txt` | the origin of each file in the game directory |
-| `RETAIL.sha256`, `SHA256SUMS` | the checksums ([Checking the installation](#checking-the-installation)) |
+| `RETAIL.sha256`, `RETAIL-Europe.sha256`, `RETAIL-USA.sha256`, `SHA256SUMS` | the checksums ([Checking the installation](#checking-the-installation)) |
 
 The retail launcher writes its settings to the registry
 (`HKLM\Software\Monolith Productions\Blood2\1.0`). The modern build

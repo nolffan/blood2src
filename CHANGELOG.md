@@ -22,6 +22,12 @@ B-3 to B-6), the W, A, S, D keys (B-7, M-19), and the faster 2D and
 `VSync` of the engine (M-20). The rest is package 9
 (`docs/PLAN.md`).
 
+The build (`make retail`) and the installers of the archives also accept
+the USA discs: *Blood II* (redump 12130, or "Rev 1", 31980) and *The
+Nightmare Levels* (20189), also with a European disc. They give the same
+2.1 game. You do not need a patch (`docs/INSTALL.md`, "What you need";
+`docs/BUILDING.md`, "The USA discs").
+
 ## The modern build, compared with retail
 
 This is what is done, and the plan ([`docs/MODERN.md`](docs/MODERN.md);

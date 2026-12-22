@@ -33,7 +33,16 @@ There is no Blood II engine source, PDB or map anywhere that could be found
 `out/retail/blood2-nm-eu` (`build/retail.sh`): *Blood II: The Chosen*
 (Europe) as its setup installs it ("Normal Install"), then *The Nightmare
 Levels* (Europe) over it, as `rez`'s `blood2-eu-nightmares`. There is no
-GOTY edition. The European discs are preferred, as always.
+GOTY edition. The European discs are preferred, as always. The USA discs
+(*Blood II*: redump 12130 and its "Rev 1", 31980; *The Nightmare Levels*:
+20189) give the same 2.1 game, and the build and the installers accept
+them too (`docs/BUILDING.md`, "The USA discs"): the two discs of *The
+Nightmare Levels* have the same files, and the USA *Blood II* discs are
+different only in files that the game does not run (no SafeDisc, thus no
+`BLOOD2.ICD`) and, on 12130, in the directory times of `SOUND.REZ`. The
+Hungarian *Blood II* disc has the files of the European one without
+SafeDisc, and an `EXTRAS` folder (a PDF manual, Acrobat Reader, and two
+programs in `EXTRAS/PATCH`, not examined); it is not supported yet.
 
 *The Nightmare Levels* bring Blood II to its last patch, 2.1. Their
 readme (`NGHTMARE.TXT`, "Blood II: Nightmares Version 1.0.233") says that
