@@ -101,7 +101,7 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | M-22 | The HUD and the menus scaled to the screen: the game draws them on a smaller "space" that the engine scales up onto the screen. The code is in a header that the game's client shell compiles; no file of the engine changes. B-11 is the game's part | `src/engine/client/m22_uiscale.h` | shogosrc 0c280c0 |
 | M-B07 | `SOFT.REN`: the top of the window uses the heights of the desktop and the mode, not the widths (`RETAIL_BUGS.md`) | `src/engine/soft/common_init.cpp` | shogosrc dc14518 |
 | M-B09 | The warp tables have 12 bytes for each line (8192 lines, outside the stack), and a warp is clipped to them: a 4K mode does not stop the game when it loads a world (`RETAIL_BUGS.md`) | `src/engine/client/clientde_impl.cpp` | blood2src (bc6aad2); now shogosrc 9866e44, in shogosrc's form |
-| M-B10 | The light-map code of `d3d6.ren` and `d3d9.ren` skips a polygon of more than 64 vertices, and the clippers' arrays have room for one: retail does not test the vertex count against `inside[50]`, `verts[64]`, `verts[80]` and `clipBuffer[512]` (`RETAIL_BUGS.md`, three entries) | shogosrc's `src/engine/d3d/common_draw.h`, `drawlightmaps.cpp`, `drawmodel_tri.cpp` (`lmclip.cpp`, `lmworld.cpp`: not in Blood II's build); Blood II's `src/engine-blood2/d3d/b2_lmclip.h`, `b2_lmvclip.h`, `lmsurfaces.cpp`, `lmworld.cpp`, `drawlightmaps_new.cpp`, `drawpanlmpoly_new.cpp` (all `LITHTECH_MODERN`, shogosrc's macros) | shogosrc 26a94ca; the Blood II files the same way |
+| M-B10 | The light-map code of `d3d6.ren` and `d3d9.ren` skips a polygon of more than 64 vertices, and the clippers' arrays have room for one: retail does not test the vertex count against `inside[50]`, `verts[64]`, `verts[80]`, `clipBuffer[512]` and the clip scratch buffer of the frame (`g_pClipScratch`, 300 vertices; shogosrc 3b54651) (`RETAIL_BUGS.md`, three entries) | shogosrc's `src/engine/d3d/common_draw.h`, `drawlightmaps.cpp`, `drawmodel_tri.cpp`, `d3d_draw.cpp` (`lmclip.cpp`, `lmworld.cpp`: not in Blood II's build); Blood II's `src/engine-blood2/d3d/b2_lmclip.h`, `b2_lmvclip.h`, `lmsurfaces.cpp`, `lmworld.cpp`, `drawlightmaps_new.cpp`, `drawpanlmpoly_new.cpp` (all `LITHTECH_MODERN`, shogosrc's macros) | shogosrc 26a94ca; the Blood II files the same way |
 | B-1 | The launchers. `Blood2.exe` starts Blood II directly, as if "Launch Blood2" had been clicked, and `Blood2NM.exe` starts The Nightmare Levels directly, as if "Launch Nightmares" had been clicked. `Blood2Launcher.exe` is the launcher. The three wait for the game that they start, and do not stop before it (Steam's overlay, Remote Play). No disc check. The current directory is the directory of the program. The game directory has no `AUTORUN.EXE` | `src/modern/launcher/` (`b1_entry.cpp`, `b1_launch.h`); `src/Blood2/Launcher/launcher.cpp`; `build/build.mk`, `build/all.sh`, `build/playtest.sh` | Blood II |
 | B-2 | The dedicated servers (`BLOOD2SV.EXE`, `B2NMSRV.EXE`) make their own directory the current directory | `src/Blood2/Blood2Serv/CoolServ.cpp` | Blood II |
 | B-3 | Widescreen in the game, the field of view and 4:3 cinematics (shogosrc's M-9, M-11 and M-12 for Blood II): `HorPlus 1`; `FieldOfView` (75..120, 90 is retail); the splash and loading screens keep their shape; `RestrictCinematicsTo4x3` (below) | `src/modern/cshell/b3_widescreen.h`; `src/Blood2/ClientShellDLL/BloodClientShell.cpp`, `Splash.cpp` | Blood II |
@@ -491,13 +491,18 @@ two pictures 8 s and 28 s after):
 * `09_Abandoned_Buildings` (a panning sky, fog) and the start of The
   Nightmare Levels (`Worlds_AO\Caleb1_CC_C`: the cutscene, a translucent
   model, smoke): the same pictures as `d3d6.ren`.
-* `06_Airship1` (a panning sky, sky fog, fog): `d3d9.ren` gives more fog
-  color to far geometry than `d3d6.ren` (a building at the middle
-  distance is dark blue; with `d3d6.ren` it is lit). Not solved. A
-  possible cause: `ddemu.cpp` puts the fog of each vertex into a byte
-  (0..1, clamped) and interpolates that. Wine's `d3d6.ren` clamps the fog
-  of each pixel. On the very large polygons of this level the two
-  results are not the same.
+* `06_Airship1` (a panning sky, sky fog, fog): at first `d3d9.ren` gave
+  more fog color to far geometry than `d3d6.ren` (a building at the
+  middle distance was dark blue; with `d3d6.ren` it was lit). shogosrc
+  3b54651 found two causes. `d3d6.ren` under Wine is not a correct
+  reference: wined3d uses the screen z (0..1) as the fog distance of
+  XYZRHW vertices, so the fog of world units does not occur or is a flat
+  tint. And `ddemu.cpp` clamped the fog of each vertex before the
+  interpolation, which gives too much fog between a near vertex and a far
+  vertex, and too little beyond the fog end. Now `d3d9.ren` calculates
+  the linear fog in w for each pixel (a "fog stage": an extra texture
+  coordinate and a 2x1 fog texture on the first free texture stage, with
+  the vertex fog as the fallback).
 * Options > MODERN at 1280x720: the 12 settings, with "Antialiasing".
 * All runs ALIVE.
 

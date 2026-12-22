@@ -255,12 +255,26 @@ The clip output of the 0x24-byte vertices also has a fixed size:
 `clipBuffer[512]` through `g_pLMClipBuffer`, and each clipper moves the
 pointer two times its vertex count.
 
+The clippers `ClipNear` to `ClipFar` (shogosrc's drawmodel_tri.cpp, the
+same source in both games) put their output in the clip scratch buffer
+of the frame, `g_pClipScratch`. This is `FrameInfo` (d3d_draw.cpp), 300
+vertices of 0x20 bytes on the stack of `d3d_RenderScene`. The sky, the
+sprites, the poly grids, the models and the world clippers all use it.
+Each clipper moves the pointer two times its vertex count and adds one
+vertex at most. When the 6 planes cut a polygon of n vertices, the
+clippers use up to 12 * n + 42 vertices: more than 300 for n = 22.
+Retail does not compare the count (shogosrc found this in Shogo's
+`ClipNear`, at 0x10005f20 of its d3d.ren).
+
 Fixed in the modern build: src/engine-blood2/d3d/b2_lmclip.h and
 b2_lmvclip.h (`inside[CLIP_INSIDE]`), with shogosrc's common_draw.h and
 drawlightmaps.cpp (`clipBuffer[LMCLIP_BUFFER]`), MODERN.md M-B10
 (`LITHTECH_MODERN`). In the modern build `inside[]` has 70 entries and
 the clip buffer 840, and the callers above skip a polygon of more than
-64 vertices. The legacy build keeps 50 and 512. Both renderers of the
+64 vertices. `ClipNear` to `ClipFar` skip a polygon of more than
+`CLIP_INSIDE` (70) vertices, and `FrameInfo` has room for `CLIP_SCRATCH`
+= 2 * 6 * 71 = 852 vertices (d3d_draw.cpp, with a test at compile time;
+shogosrc 3b54651). The legacy build keeps 50, 512 and 300. Both renderers of the
 modern build, `d3d6.ren` and `d3d9.ren` (M-21), compile these files.
 
 ### The renderer writes a console line for each polygon of a pan texture surface
