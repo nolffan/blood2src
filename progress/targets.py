@@ -72,6 +72,19 @@ SHIPPED_ENV = None
 
 DRIVER_OBJS = set()
 
+# The data-table check (ext/tools/datatabcheck.py; guides/14_progress.md
+# "The data-table check"): every image target's initialised tables, entry by
+# entry, against retail, held to progress/datatab-known.txt. The masked
+# comparison cannot see a wrong entry in a table of function pointers
+# (shogosrc's data audit of 2026-12-22 found g_ObjectTypeFns and
+# g_ModelRefType so).
+DATATAB = True
+# progress.py: look-alike functions (the same masked bytes) are paired by
+# what they call, read and store (ext/tools/pairverify.py), not by name
+# order. This moves names in pairs.csv and progress/hashes/identical.tsv,
+# not counts.
+PAIR_SWAPS = True
+
 # The release's prebuilt libraries (Misc/: StdLith, LTGUIMgr, GameSpyMgr,
 # BareList), which our links take from progress/reference/ until each is
 # built here (build/build.mk, "The prebuilt libraries"): Monolith's code,
@@ -200,7 +213,17 @@ TARGETS = [
          third_party=PREBUILT_LIBS,
          # pinned from retail's code: libcmt.lib from fpinit.obj's _fpmath
          # (0x100a6aa0: calls _cfltcvt_init, then fnclex), after BareList.lib
-         app=[(0x10001000, 0x100a6aa0)]),
+         app=[(0x10001000, 0x100a6aa0)],
+         # No PAIR_SWAPS here (ext/tools f4bc3ab): it pairs
+         # IshmaelAI::FirstUpdate with 0x10021140 correctly (the
+         # m_bLoadAnims and string operands in .data prove it), but the
+         # look-alike initializers (_$E10, _$E11, _$E16, _$E17) of
+         # IshmaelAI.obj and IshmaelREV.obj stay crosswise. Their votes put
+         # IshmaelAI::m_Anim_Sound at IshmaelREV's address, so the check of
+         # operands then refutes the correct row (identical with the same
+         # data addresses: 0x10021140 against our 0x10020ff0) and
+         # identical drops by one.
+         pair_swaps=False),
     dict(label="CRes.dll", what="the game's client resources", kind="resources",
          shipped=REFERENCE + "/CRes.dll", stem="CRes",
          built="src/Blood2/CRes.dll", optional=True),

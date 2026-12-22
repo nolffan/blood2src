@@ -189,7 +189,16 @@ make distclean    # clean, and remove the docker image
 
 `make progress` scores what the last `make` built (it compiles nothing).
 The first time, it copies the retail images that it compares against into
-`out/reference/`. `progress/README.md` describes the scoring.
+`out/reference/`. `progress/README.md` describes the scoring. After the
+scoring, `make progress` also does these checks: the text in the data of
+the images (`datacheck.py`), the float constants (`fpconst.py`), the
+vtables and the calls (`vtabcheck.py`), and the data tables
+(`datatabcheck.py`). The data-table check compares each initialised table
+of ours (for example, an array of function pointers) with the retail
+table, entry by entry. The byte comparison of the functions cannot see a
+wrong entry in such a table. Each check fails on a difference that its
+list in `progress/` (`data-known.txt`, `vtab-known.txt`,
+`datatab-known.txt`) does not give with its reason.
 
 `make test` runs four tests, one after the other (`build/test.sh`):
 `build/playtest.sh` starts each game on its first level, and

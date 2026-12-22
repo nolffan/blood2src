@@ -199,7 +199,17 @@ refuses their flags in all other trees.
   `vtab-known.txt` does not list: a vtable slot of ours, or a call or
   global that one of our functions reaches, that is not the one of
   retail. It judges only where the evidence is clear, and counts all
-  else as unverified, not as passed.
+  else as unverified, not as passed, or
+* the data-table check (`ext/tools/datatabcheck.py`) finds a difference
+  that `datatab-known.txt` does not list. It compares each initialised
+  data table of ours (an array of function pointers, a struct with
+  pointers, a command or variable table) with the retail table, entry by
+  entry: a pointer through the function pairing, all other bytes raw, and
+  the length. The byte comparison cannot see a wrong function in such a
+  table, because it masks the relocations. The check also examines the
+  pairing of look-alike functions (the same bytes when the relocations
+  are masked). `PAIR_SWAPS` in `targets.py` lets `progress.py` pair them
+  by what they call, read and write.
 
 Each run also writes `out/progress/evidence.json` (`ext/tools/evidence.py`):
 the source and submodule revisions, the hash of each retail image, the
@@ -249,6 +259,7 @@ needs no retail data. It compiles nothing: run `make` first.
 | `hashes/data.tsv` | the SHA-256 of each string in the data of the retail images, with its count | the data check, with the retail strings compared by their hashes (`datacheck.py ci`). A new string that is only in the retail image shows as its hash |
 | `hashes/fpconst.tsv` | the SHA-256 of each float or double behind a masked relocation that `fpconst.py` checked | our constant at each recorded location, against the hash (`fpconst.py --targets --ci`) |
 | `hashes/vtab.tsv` | for each vtable that `vtabcheck.py` compared: the length of the retail table and a hash of our symbols in its slots. For each function whose calls and addresses it compared: their offsets and a hash of the symbols that they reach | our tables and calls, read through our `.map`, against the hashes (`vtabcheck.py --targets --ci`). A table that is now shorter, or a slot or a call that reaches another symbol, fails |
+| `hashes/datatab.tsv` | for each data table that `datatabcheck.py` compared: a hash of what its entries hold, read as our symbols | our tables, read through our `.map`, against the hashes (`datatabcheck.py ci`) |
 
 The files hold no retail bytes: addresses, lengths, offsets, symbols of
 ours, and hashes. Together they are about 6 MB.
@@ -285,6 +296,7 @@ Know these limits:
 | `reference.sha256` | the retail images that `out/reference/` must hold to be scored |
 | `data-known.txt` | the text differences from the retail images that are known, each under its reason (`ext/tools/datacheck.py`). `make progress` fails on a difference that is not in it; `make progress-update` removes the entries that are no longer different |
 | `vtab-known.txt` | the vtable and wiring differences that `ext/tools/vtabcheck.py` finds and that are known, each with its reason (now: the jmp table of the incremental link of `LAUNCH.DLL`) |
+| `datatab-known.txt` | the data-table differences that `ext/tools/datatabcheck.py` finds and that are known, each with its reason (`<target><TAB><table, imm:<function>+0x<offset> or pair:<function>><TAB><reason>`) |
 | `evidence.json` | what the recorded run used (`ext/tools/evidence.py`) |
 | `hashes/` | what each check compared against, as hashes, for `make progress-ci` ("The check without the retail game"). Written by `make progress-update` |
 | `<STEM>-screen-exclude.csv` | for each image, addresses of the enumeration that were examined by hand (`BLOOD2-`: `BLOOD2.EXE`; `CLIENT-`: `CLIENT.EXE`). A reason that starts `NOT A FUNCTION` or `NOT GAME CODE` removes the row from the count; another reason marks the address `attempted` |

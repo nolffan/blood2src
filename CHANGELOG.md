@@ -28,6 +28,14 @@ Nightmare Levels* (20189), also with a European disc. They give the same
 2.1 game. You do not need a patch (`docs/INSTALL.md`, "What you need";
 `docs/BUILDING.md`, "The USA discs").
 
+`make progress` also checks the data tables (`ext/tools/datatabcheck.py`):
+each initialised table of the legacy build, entry by entry, against the
+retail one. The first run found one difference in our code: the
+constructor of `SOFTSND.DLL`'s sound manager wrote the two links of its
+list in the other order. It now writes them in the retail order (no
+change in play). Each other result is a limit of the tool, with its
+reason in `progress/datatab-known.txt`.
+
 ## The modern build, compared with retail
 
 This is what is done, and the plan ([`docs/MODERN.md`](docs/MODERN.md);
