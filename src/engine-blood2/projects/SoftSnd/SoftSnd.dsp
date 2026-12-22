@@ -7,6 +7,9 @@
 # SOFTSND.DLL imports DirectSoundCreate by ordinal (DSOUND.dll #1), as the
 # DirectX 6.0 SDK's dsound.lib gives it: Shogo's imports it by name, which
 # needs shogosrc's dsoundnm.lib. Thus this link has only dsound.lib.
+# softsnd.cpp (BLOOD2) includes the SDK headers of ../../softsnd/appheaders/:
+# the dlink.h of the LithTech developer pack of May 1998 (m_pNext first;
+# that file says why). The /I gives the other SDK headers.
 
 # TARGTYPE "Win32 (x86) Dynamic-Link Library" 0x0102
 
@@ -44,6 +47,7 @@ LINK32=link.exe
 # Begin Source File
 
 SOURCE=..\..\..\engine\softsnd\softsnd.cpp
+# ADD CPP /I "..\..\..\Shogo\AppHeaders"
 # End Source File
 # End Group
 # Begin Group "Header Files"

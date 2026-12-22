@@ -44,6 +44,13 @@ DirectSound manager (`DSndMgr`), `StdLith`'s structure banks and
 counted them as C runtime. `SOFTSND.DLL` goes from 42 of 71 identical
 functions to 130 of 165. No function that was identical is lost.
 
+`SOFTSND.DLL` now compiles with the list link (`DLink`) of the LithTech
+developer pack of May 1998, in which the next link comes first. The
+retail driver has this form: 13 more of its functions are identical
+(143 of 165). `CLIENT.EXE` compiles `fullintersectline.cpp` with `/O1`,
+as `SERVER.DLL` does: one more function is identical (1,893). There is
+no change in play.
+
 ## The modern build, compared with retail
 
 This is what is done, and the plan ([`docs/MODERN.md`](docs/MODERN.md);

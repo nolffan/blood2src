@@ -479,6 +479,8 @@ SOFTSND.DLL	DSndMgr(dsndmgr.obj)	?DBToPercent@@YAHJ@Z	105	8	00754a39f7de30495780
 SOFTSND.DLL	softsnd.obj	?sd_GetVolume@@YAGXZ	24	8	fc45b894af845c7bf6cfc3611433c34b8c2ed901c4cefebb23b2fd8c747d328b
 SOFTSND.DLL	softsnd.obj	?sd_GetVolume@@YAGXZ	30	8	4cfa5b42ca669328764e67cd9a34bb8f90b16ed7ca8d85e8443783d7ccce15ed
 SOFTSND.DLL	softsnd.obj	?sd_SetVolume@@YAXG@Z	36	4	0d66bd808e9247acb560fe33efaa62ad6f11ee6f85cc4f61bd17673263de04ee
+SOFTSND.DLL	softsnd.obj	?sd_LoadSound@@YAPAUSoundSample@@PAVDStream@@PAKHK@Z	504	4	07883481b5c147464597d44401db095d88c2a6b049fbbcd7b278de98a5ceeb71
+SOFTSND.DLL	softsnd.obj	?sd_LoadSound@@YAPAUSoundSample@@PAVDStream@@PAKHK@Z	514	4	c34fde18c1b8ec18aa9dd952cdbbcce00cf0505358e6cfcce5a6fe795e1d019b
 SOFTSND.DLL	softsnd.obj	?CalcStreamBufferSize@@YAKKK@Z	34	4	c34fde18c1b8ec18aa9dd952cdbbcce00cf0505358e6cfcce5a6fe795e1d019b
 BLOOD2.EXE	dlgsound.obj	?Get3DSoundCommands@@YA?AVCString@@XZ	284	4	0d66bd808e9247acb560fe33efaa62ad6f11ee6f85cc4f61bd17673263de04ee
 BLOOD2SV.EXE	GameServDlg.obj	?Term@CGameServDlg@@QAEXXZ	170	4	07883481b5c147464597d44401db095d88c2a6b049fbbcd7b278de98a5ceeb71
