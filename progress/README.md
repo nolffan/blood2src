@@ -37,7 +37,7 @@ size, that these functions make.
 | `SERVER.DLL` | the engine's server | 1,345 / 1,516 | 134,107 / 188,854 bytes | `██████████████░░░░░░` 71.0% | 6 | 9 |
 | `D3D.REN` | the Direct3D renderer | 231 / 342 | 78,220 / 263,975 bytes | `█████░░░░░░░░░░░░░░░` 29.6% | 39 | 13 |
 | `SOFT.REN` | the software renderer | 213 / 294 | 37,090 / 161,647 bytes | `████░░░░░░░░░░░░░░░░` 22.9% | 17 | 5 |
-| `SOFTSND.DLL` | the software sound driver | 42 / 71 | 2,479 / 10,508 bytes | `████░░░░░░░░░░░░░░░░` 23.5% | 0 | 11 |
+| `SOFTSND.DLL` | the software sound driver | 130 / 165 | 11,639 / 19,736 bytes | `███████████░░░░░░░░░` 58.9% | 0 | 0 |
 | `IMA.DLL` | the music driver (Interactive Music Architecture) | 69 / 77 | 5,825 / 6,751 bytes | `█████████████████░░░` 86.2% | 0 | 0 |
 | `LAUNCH.DLL` | the launcher's command-line DLL | 28 / 28 | 6,051 / 6,051 bytes | `████████████████████` 100.0% | 0 | 0 |
 | `BLOOD2.EXE` | the launcher (The Nightmare Levels') | 184 / 213 | 36,779 / 37,163 bytes | `███████████████████░` 98.9% | 0 | 0 |
@@ -53,7 +53,7 @@ size, that these functions make.
 | `SRes.dll` | the game's server resources (a copy of CRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMCRes.dll` | The Nightmare Levels' client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMSRes.dll` | The Nightmare Levels' server resources (a copy of NMCRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **12,614 / 14,604** | **3,158,536 / 3,733,163 bytes** | `████████████████░░░░` **84.6%** | **77** | **51** |
+| **All** | | **12,702 / 14,698** | **3,167,696 / 3,742,391 bytes** | `████████████████░░░░` **84.6%** | **77** | **40** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make
@@ -107,7 +107,12 @@ The bars in the table are identical bytes divided by all counted bytes.
   build), and the launcher, the two dedicated servers and `AUTORUN.EXE`
   link MFC statically (`nafxcw.lib`). `targets.py` gives the boundary of
   each binary and how it was found (`ext/tools/libscan.py`). Each boundary
-  is provisional until our `.map` gives it.
+  is provisional until our `.map` gives it. Monolith's libraries that we
+  build from `src/lithshared/` are not the C runtime: they are counted.
+  The linker can put them between two runs of the C runtime. Thus a
+  binary can have more than one counted range: `SOFTSND.DLL` has three
+  (`softsnd.obj`; `StdLith` and `DSndMgr`; `Lith`), from our `.map`
+  and the import thunks of retail that end each range.
 * **The resource DLLs.** `DE_MSG.DLL`, `CRes.dll`, `SRes.dll`, `NMCRes.dll`
   and `NMSRes.dll` are scored by their resources, and are not in the
   total. `DE_MSG.DLL` has no code of its own: all its code is the C

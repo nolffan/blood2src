@@ -132,10 +132,18 @@ TARGETS = [
     dict(label="SOFTSND.DLL", what="the software sound driver", kind="image",
          shipped=REFERENCE + "/SOFTSND.DLL", stem="SOFTSND",
          built="src/engine-blood2/projects/SoftSnd/Release/SoftSnd.dll", optional=True,
-         # provisional: libcmt.lib from vsprintf.obj (0x10003b30); a second
-         # run from log.obj (0x10010c40). Between them
-         # (0x1000ea0c..0x10010c40) is not identified.
-         app=[(0x10001000, 0x10003b30)]),
+         # Pinned from our map (SoftSnd.map; the link order is libcmt
+         # StdLith Lith dsound DSndMgr, SoftSnd.dsp) and retail's bytes:
+         # softsnd.obj 0x10001000 .. 0x10003b30, then libcmt.lib from
+         # vsprintf.obj (0x10003b30). Monolith's libraries, built here from
+         # src/lithshared/, are in two runs: StdLith's struct_bank.obj and
+         # DSndMgr's dsndmgr.obj 0x1000ea10 .. 0x10010c30 (the import thunk
+         # of RtlUnwind, `jmp [ ]`), and Lith's dslist.obj 0x100122d0 ..
+         # 0x10012790 (the import thunk of DirectSoundCreate). Between the
+         # two runs is libcmt.lib again, from log.obj (0x10010c40); after
+         # the second, libcmt.lib from strstr.obj (0x100127a0).
+         app=[(0x10001000, 0x10003b30), (0x1000ea10, 0x10010c30),
+              (0x100122d0, 0x10012790)]),
     dict(label="IMA.DLL", what="the music driver (Interactive Music Architecture)",
          kind="image",
          shipped=REFERENCE + "/IMA.DLL", stem="IMA",
