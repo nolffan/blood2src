@@ -452,6 +452,24 @@ them again.
 The menus of Blood II take only the keyboard (and the pad, B-5): they do
 not use the mouse pointer, thus no mouse position needs a change.
 
+**Tested** (2026-12-22, in the build container, under Wine with
+`D3D.REN`, the modern release build, `build/playtest.sh` with
+`PLAYTEST_RES`, and `PLAYTEST_ARGS="+HUDScale 1 +MenuScale 1"` for the
+retail size):
+
+* 1280x720 and 3840x2160, automatic: the main menu, Options and
+  Options > MODERN fill the height of the screen, in the middle; the
+  Chapter 1 screen of `01_SubwayA` and its text are scaled with the
+  picture; the HUD of `01_SubwayA` (health, armour, ammunition, the
+  objectives icon) keeps its corners, 1.5 and 4.5 times the retail size;
+  the crosshair is in the middle. The in-game menu (Escape) is scaled.
+  All runs ALIVE.
+* The same with `HUDScale 1` and `MenuScale 1`: the retail sizes (at
+  3840x2160 the HUD is very small).
+* `make test GAME=out/blood2-modern-release`: 4/4;
+  `make test GAME=out/blood2-modern-debug`: 4/4. `make progress` (the
+  legacy build): 12,614 functions identical, and the three PASS lines.
+
 ### M-13, M-14: Smacker and Miles
 
 The engine is shogosrc's, and Blood II uses RAD's Smacker and Miles as
