@@ -251,8 +251,11 @@ if [ -f script.txt ]; then
 fi
 [ -z "$STOPPED" ] && sleep "$SECS"
 import -window root shot.png 2>/dev/null
-if grep -q -E 'Unhandled (page fault|exception|stack overflow)|wine: .*(crash|exception)' wine.log; then
-    echo "CRASHED: $(grep -m1 -E 'Unhandled' wine.log)" > result.txt
+# An access violation (+seh, the default WINEDEBUG) is a crash too: the
+# engine's own handler can catch it and hang, and then the direct start
+# (Blood2.exe) still waits, as if the game ran. A good run has none.
+if grep -q -E 'Unhandled (page fault|exception|stack overflow)|wine: .*(crash|exception)|code=c0000005' wine.log; then
+    echo "CRASHED: $(grep -m1 -E 'Unhandled|code=c0000005' wine.log)" > result.txt
 elif ! alive; then
     echo "EXITED${STOPPED:+: $STOPPED}" > result.txt
 elif [ -n "$STOPPED" ]; then

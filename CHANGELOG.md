@@ -114,9 +114,12 @@ is made.
 
 ### Bug fixes
 
-[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) lists 30 bugs. These are
+[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) lists 31 bugs. These are
 fixed in the modern build:
 
+- **A 4K screen mode does not stop the game when it loads a world**
+  (M-B09): the engine's warp tables had space for 1000 lines each, and
+  a warp of more than 2000 lines wrote past the stack.
 - **The menus free the surfaces of their fading items** (B-B01).
 - **`LeakFile` with no file name shows its usage** (B-B02).
 - **The "only goal scores" multiplayer setting is saved**, and does not

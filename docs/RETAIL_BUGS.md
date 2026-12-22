@@ -34,7 +34,8 @@ launcher and the autorun menu, B-B01 to B-B12 (`MODERN.md`); the two
 GameSpy bugs of the dedicated servers (B-10); the client's springs and
 head tilt (B-6); and, from shogosrc, `RangeScale` (M-B01), the game
 speed and the animations at high frame rates (M-10), the silent music
-(M-15) and the software renderer's window (M-B07). The warp gate bugs
+(M-15), the software renderer's window (M-B07) and the warp tables
+(M-B09). The warp gate bugs
 and the narrow Seeing Eye view are not fixed. shogosrc fixes the bugs of
 the shared engine and of `src/lithshared/` (`MODERN.md`, "The engine's
 changes come from shogosrc"). The `D3D.REN` bugs (`src/engine-blood2/`)
@@ -509,3 +510,24 @@ normal view of 90 degrees, not wider.
 Not fixed: the modern build keeps the retail view of these two cameras
 (the players know it), and its field-of-view setting (B-3) does not
 change it.
+
+### A warp of more than 1000 lines overflows its tables, and the stack above 2000
+
+Both games: CLIENT.EXE 0x40cf80 (`cis_WarpSurfaceToSurface`,
+src/engine/client/clientde_impl.cpp) and 0x4300c0 (`cr_SetupWarp`,
+src/engine/client/interface_helpers.cpp; both functions as retail: the
+stack frame is 0x5dd8 bytes in both). `cis_WarpSurfaceToSurface` has two
+edge tables on the stack, `DDWORD [1500][2]`: 12000 bytes each.
+`cr_SetupWarp` writes one `WarpCoords` (12 bytes) for each line of the
+warp, thus each table has space for 1000 lines, not 1500. A warp that
+covers more than 1000 lines of the destination writes into the other
+table (wrong edges); more than 2000 lines writes past the stack frame.
+The client shell warps surfaces to the screen (`WarpSurfaceToSurface`),
+for example when it loads a world. At 1920x1080 the tables overlap; at
+3840x2160 (4K) the game stops with an access violation in
+`cr_SetupWarp` before the loading screen. Retail's largest screen
+modes have 1200 lines or fewer, so it did not stop there.
+
+Fixed in the modern build: clientde_impl.cpp (`LITHTECH_MODERN`): the
+tables have 12 bytes for each line, 8192 lines, outside the stack, and
+the warp is clipped to them. MODERN.md M-B09.
