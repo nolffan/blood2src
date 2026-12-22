@@ -121,11 +121,18 @@ static void			container_Init(ObjectMgr *pMgr, ObjectCreateStruct *pStruct, LTObj
 
 
 // Client 0x4840b0, server 0x10048088.
+// OT_WORLDMODEL uses obj_NormalGetCenter: the center is m_Pos. Only
+// OT_CONTAINER uses wm_GetCenter. The root node center of the original
+// BSP is in the space of the world model (near the origin), thus a
+// world model with that center goes into the wrong node of the object
+// tree and the renderer does not see it (Blood II: the closed train
+// doors in 01_SubwayA). Retail Shogo and Blood II, client and server,
+// have this table.
 ObjectTypeFns g_ObjectTypeFns[NUM_OBJECTTYPES] =
 {
 	{obj_NormalInit,	obj_NormalTerm,	obj_NormalGetCenter,	obj_NormalGetRadius},	// OT_NORMAL
 	{model_Init,		model_Term,		obj_NormalGetCenter,	model_GetRadius},		// OT_MODEL
-	{wm_Init,			obj_NormalTerm,	wm_GetCenter,			wm_GetRadius},			// OT_WORLDMODEL
+	{wm_Init,			obj_NormalTerm,	obj_NormalGetCenter,	wm_GetRadius},			// OT_WORLDMODEL
 	{sprite_Init,		obj_NormalTerm,	obj_NormalGetCenter,	sprite_GetRadius},		// OT_SPRITE
 	{light_Init,		obj_NormalTerm,	obj_NormalGetCenter,	light_GetRadius},		// OT_LIGHT
 	{camera_Init,		obj_NormalTerm,	obj_NormalGetCenter,	obj_NormalGetRadius},	// OT_CAMERA
