@@ -7,13 +7,26 @@
   build/discs.py scan    [file ...]
   build/discs.py ranges  write|check <retaildir>
 
-The retail game is Blood II: The Chosen (Europe) with its expansion The
-Nightmare Levels (Europe) installed over it, from the redump dumps of the
-two discs. The Nightmare Levels put Blood II at its last patch, 2.1, and add
-their own game (docs/PLAN.md, "The retail game"). No part of it is in this
-repository. build/retail-files.txt is the list of its files: for each file,
-its size, its SHA-256, and where its bytes are on a disc. This script uses
-that list and nothing else to install the game, as the two setups do.
+The retail game is Blood II: The Chosen with its expansion The Nightmare
+Levels installed over it, from the redump dumps of the two discs. The
+Nightmare Levels put Blood II at its last patch, 2.1, and add their own game
+(docs/PLAN.md, "The retail game"). No part of it is in this repository.
+build/retail-files.txt is the list of its files: for each file, its size,
+its SHA-256, and where its bytes are on each disc. This script uses that
+list and nothing else to install the game, as the two setups do.
+
+The discs can be the European ones (redump 1883 and 34704) or the USA ones
+(Blood II: 12130 or its "Rev 1", 31980; The Nightmare Levels: 20189), in
+any pair: one Blood II disc and one Nightmare Levels disc. If there are
+images of more than one Blood II disc (or Nightmare Levels disc), the
+European one is used. Each pair installs the same 2.1 game. The USA discs
+are not protected with SafeDisc, thus they have no BLOOD2.ICD (the European
+Blood II disc's protected launcher program, which nothing runs once The
+Nightmare Levels replace BLOOD2.EXE). The first USA Blood II disc (12130)
+also has another SOUND.REZ (the same resources, with other times in its
+directory), another BLOOD2.HLP, and no BLOOD2.GID. The list gives each of
+these contents ("A"), and `install` writes the content of the discs that it
+uses.
 
 The files are the ones you give on the command line. If you give no files,
 the script looks in $BLOOD2SRC_ISOS, or else in isos/ at the root of the
@@ -23,11 +36,11 @@ repository. Each disc image can be:
          in place; nothing is unpacked to the disk)
   .cue   a cue sheet: the .bin it names is used
   .bin   a raw image, 2352-byte sectors (the redump dump: MODE1 for
-         Blood II, MODE2 form 1 for The Nightmare Levels)
+         the European Blood II, MODE2 form 1 for the others)
   .iso   a plain image, 2048-byte sectors
 
 A disc is recognised by the volume label and the volume size of its file
-system ("BLOOD2" and "B2NIGHTMARES"). Each image must also be one of the
+system (the D lines of the list). Each image must also be one of the
 known-good dumps in isos/SHA256SUMS (the .zip, the .bin and the .cue, or the
 .iso made from the .bin): `install` hashes it and stops if it is not.
 BLOOD2SRC_IMAGE_CHECK=0 skips that check; then the install is correct only
@@ -59,13 +72,17 @@ range ("W copy"), so `install` reads no file system. `scan` reads the ISO
 9660 file systems, and writes the list again from the discs.
 
 `install` writes the game into <outdir> (the build uses
-out/retail/blood2-nm-eu/). A file that is already correct stays. Each file
-is written to <name>.part, checked, and then renamed. At the end the script
-writes <outdir>/MANIFEST.txt (each file and the disc it came from) and
-<outdir>/.retail-files, a copy of the list that it installed. `verify`
-checks every file of <outdir> against the list: all the files must be
-there, with the correct size and SHA-256, and no other file. Exit status 0
-if they are, 1 if not. `find` shows which file is which disc.
+out/retail/blood2-nm-eu/, from the European or the USA discs: the name is
+the name of the release that the build expects, 2.1 with The Nightmare
+Levels). A file that is already correct stays. A file of the list that the
+discs do not install is removed. Each file is written to <name>.part,
+checked, and then renamed. At the end the script writes
+<outdir>/MANIFEST.txt (each file and the disc it came from),
+<outdir>/.retail-discs (the ids of the two discs) and <outdir>/.retail-files,
+a copy of the list that it installed. `verify` checks every file of
+<outdir> against the list, for the discs of .retail-discs: all the files
+must be there, with the correct size and SHA-256, and no other file. Exit
+status 0 if they are, 1 if not. `find` shows which file is which disc.
 
 Exit status 3 if a disc image is missing or is not a known-good dump: the
 message tells you what to supply.
@@ -93,23 +110,50 @@ RAW_SECTOR = 2352
 SYNC = b"\x00" + b"\xff" * 10 + b"\x00"
 CHUNK = 1 << 20
 EXTS = (".zip", ".cue", ".bin", ".iso")     # the order they are looked at in
-DISCS = ("b2", "nm")                        # the order of the install
+SLOTS = ("b2", "nm")                        # the order of the install
 RELEASE = "blood2-nm-eu"
 ENV = "BLOOD2SRC"
+DISCS_STAMP = ".retail-discs"               # the discs an install came from
 
 
 class Disc:
-    """One disc image of the list ("D")."""
-    def __init__(self, ident, label, blocks, size, sha, name):
-        self.id, self.label, self.blocks = ident, label, blocks
+    """One disc image of the list ("D"). Its slot is the disc it is: "b2"
+    (Blood II) or "nm" (The Nightmare Levels)."""
+    def __init__(self, ident, slot, label, blocks, size, sha, name):
+        self.id, self.slot, self.label, self.blocks = ident, slot, label, blocks
         self.size, self.sha, self.name = size, sha, name
 
 
+class Variant:
+    """One content of a file ("F" or "A"), and the ways to read it ("W":
+    (kind, [(disc id, offset, length)])), one for each disc that has it."""
+    def __init__(self, size, sha):
+        self.size, self.sha, self.ways = size, sha, []
+
+
 class File:
-    """One file of the install ("F"), and its way ("W": kind, ranges)."""
+    """One file of the install ("F"): its content from the European discs
+    (or else the first disc that has it), and the other contents that other
+    editions give ("A")."""
     def __init__(self, path, size, sha):
-        self.path, self.size, self.sha = path, size, sha
-        self.kind, self.ranges = None, []
+        self.path, self.variants = path, [Variant(size, sha)]
+
+    @property
+    def size(self):
+        return self.variants[0].size
+
+    @property
+    def sha(self):
+        return self.variants[0].sha
+
+    def choose(self, ids):
+        """(variant, way) of the file in an install from the discs `ids`,
+        or None if those discs do not install it."""
+        for v in self.variants:
+            for way in v.ways:
+                if all(i in ids for i, _o, _n in way[1]):
+                    return v, way
+        return None
 
 
 class List:
@@ -121,16 +165,29 @@ class List:
                 continue
             f = line.split("\t")
             if f[0] == "D":
-                self.discs[f[1]] = Disc(f[1], f[2], int(f[3]), int(f[4]), f[5], f[6])
+                self.discs[f[1]] = Disc(f[1], f[2], f[3], int(f[4]), int(f[5]), f[6], f[7])
             elif f[0] == "F":
                 self.files.append(File(f[1], int(f[2]), f[3]))
+            elif f[0] == "A":
+                self.files[-1].variants.append(Variant(int(f[1]), f[2]))
             elif f[0] == "W":
-                self.files[-1].kind = f[1]
+                ranges = []
                 for r in f[2].split():
                     ident, off, n = r.split(":")
-                    self.files[-1].ranges.append((ident, int(off), int(n)))
+                    ranges.append((ident, int(off), int(n)))
+                self.files[-1].variants[-1].ways.append((f[1], ranges))
             else:
                 sys.exit(f"discs.py: {path}: an unknown line: {line[:60]}")
+
+    def slot_discs(self, slot):
+        """The discs of a slot, in the order of the list (the preferred
+        first: the European disc)."""
+        return [d for d in self.discs.values() if d.slot == slot]
+
+    def default_ids(self):
+        """The discs of an install that has no record of its discs: the
+        first disc of each slot (the European discs)."""
+        return {self.slot_discs(s)[0].id for s in SLOTS}
 
 
 # --- disc images ------------------------------------------------------------
@@ -282,16 +339,17 @@ def check_image(img, sums, say):
     return None
 
 
-def identify(lst_discs, paths, quiet=False, check=False):
-    """({id: image} of the discs among `paths`, the first found for each;
-    {id: reason} of the discs found that are not known-good dumps).
-    `lst_discs` is {id: (label, blocks, name)}."""
+def identify(discs, paths, quiet=False, check=False):
+    """({slot: (disc, image)} of the discs among `paths`; {slot: [reason]}
+    of the discs found that are not known-good dumps). `discs` is the list
+    of known discs (Disc), the preferred first: for each slot, the first of
+    them that is found and good is taken (the European disc before the
+    USA discs)."""
     say = (lambda s: None) if quiet else print
-    found, bad, seen = {}, {}, set()
+    seen, hits = set(), []                  # (rank, n, disc, image)
     sums = known_sums() if check else None
+    rank = {d.id: n for n, d in enumerate(discs)}
     for p in paths:
-        if all(i in found for i in DISCS):
-            break
         try:
             real = os.path.realpath(cue_bin(p) if p.lower().endswith(".cue") else p)
         except (OSError, ValueError):
@@ -305,45 +363,48 @@ def identify(lst_discs, paths, quiet=False, check=False):
         except (OSError, ValueError, EOFError, KeyError, zipfile.BadZipFile) as e:
             say(f"   {os.path.basename(p)}: not read ({e})")
             continue
-        for i in DISCS:
-            label, blocks, name = lst_discs[i]
-            if i not in found and vol == (label, blocks):
-                say(f"   {os.path.basename(p)}: {name}")
-                why = check_image(img, sums, say) if check else None
-                if why:
-                    bad[i] = why
-                    say(f"      {why}")
-                    break
-                bad.pop(i, None)
-                found[i] = img
+        for d in discs:
+            if vol == (d.label, d.blocks):
+                say(f"   {os.path.basename(p)}: {d.name}")
+                hits.append((rank[d.id], len(hits), d, img))
                 break
         else:
             say(f"   {os.path.basename(p)}: not a disc of this release")
+    found, bad = {}, {}
+    for _r, _n, d, img in sorted(hits, key=lambda h: h[:2]):
+        if d.slot in found:
+            continue
+        why = check_image(img, sums, say) if check else None
+        if why:
+            bad.setdefault(d.slot, []).append(why)
+            say(f"      {why}")
+            continue
+        found[d.slot] = (d, img)
+    for s in SLOTS:
+        if s in found and len({h[2].id for h in hits if h[2].slot == s}) > 1:
+            say(f"   (more than one disc of the same kind: {found[s][0].name} is used)")
     return found, bad
 
 
-def missing_message(lst_discs, found, bad):
+def missing_message(lst, found, bad):
     lines = ["error: the retail game's disc images are missing or are not the known-good dumps."]
-    for i in DISCS:
-        label, blocks, name = lst_discs[i]
-        if i in found:
+    for s in SLOTS:
+        if s in found:
             continue
-        if i in bad:
-            lines.append(f"  {name}: {bad[i]}")
-        else:
-            lines.append(f"  {name} (volume label \"{label}\", {blocks} blocks): not found")
+        lines.append("  One of these discs is necessary, and none was found:")
+        for d in lst.slot_discs(s):
+            lines.append(f"    {d.name} (volume label \"{d.label}\", {d.blocks} blocks)")
+        for why in bad.get(s, []):
+            lines.append(f"    found: {why}")
     lines += [
-        "Put the redump dumps of both discs in isos/ at the root of the repository",
+        "Put the redump dumps of both discs (Blood II and The Nightmare Levels, of",
+        "the European or the USA release) in isos/ at the root of the repository",
         f"(a hard link is good: ln <file> isos/), or set {ENV}_ISOS=<directory>. Each",
         "one can be the redump .zip, its .bin with its .cue, or a .iso of it; isos/SHA256SUMS",
         f"lists the known-good files. {ENV}_IMAGE_CHECK=0 accepts another image whose",
         "files are correct. See docs/BUILDING.md, \"What you need\".",
     ]
     return "\n".join(lines)
-
-
-def list_discs(lst):
-    return {i: (d.label, d.blocks, d.name) for i, d in lst.discs.items()}
 
 
 # --- install and verify -----------------------------------------------------
@@ -353,26 +414,48 @@ def correct(path, f):
         sha256_file(path) == f.sha
 
 
+def new_file(path, data):
+    """Write a new file (not the old one in place, which can be a hard
+    link) with these bytes."""
+    with open(path + ".part", "wb") as out:
+        out.write(data)
+    os.replace(path + ".part", path)
+
+
 def install(outdir, args):
     lst = List()
     check = os.environ.get(f"{ENV}_IMAGE_CHECK", "1") != "0"
-    found, bad = identify(list_discs(lst), candidates(args), check=check)
-    if any(i not in found for i in DISCS):
-        print(missing_message(list_discs(lst), found, bad), file=sys.stderr)
+    found, bad = identify(list(lst.discs.values()), candidates(args), check=check)
+    if any(s not in found for s in SLOTS):
+        print(missing_message(lst, found, bad), file=sys.stderr)
         return 3
+    images = {d.id: img for d, img in found.values()}
+    ids = [found[s][0].id for s in SLOTS]
     os.makedirs(outdir, exist_ok=True)
     stamp = os.path.join(outdir, ".retail-files")
-    if os.path.exists(stamp):
-        os.unlink(stamp)                   # not whole until the end
-    written = kept = 0
+    for p in (stamp, os.path.join(outdir, DISCS_STAMP)):
+        if os.path.exists(p):
+            os.unlink(p)                   # not whole until the end
+    written = kept = removed = 0
+    # what these discs install: each file's content and the way to read it
+    todo = []
+    for f in lst.files:
+        got = f.choose(ids)
+        if got:
+            todo.append((f, got[0], got[1][1]))
+        elif os.path.lexists(os.path.join(outdir, f.path)):
+            # a file that these discs do not install (from an install
+            # from other discs before)
+            os.unlink(os.path.join(outdir, f.path))
+            removed += 1
     # in the order of their data: one pass forward through each image
-    order = {i: n for n, i in enumerate(DISCS)}
-    files = sorted(lst.files, key=lambda f: [(order[i], o) for i, o, _n in f.ranges])
+    order = {i: n for n, i in enumerate(ids)}
+    todo.sort(key=lambda t: [(order[i], o) for i, o, _n in t[2]])
     origin = {}
-    for f in files:
-        origin[f.path] = lst.discs[f.ranges[0][0]].name
+    for f, v, ranges in todo:
+        origin[f.path] = lst.discs[ranges[0][0]].name
         dest = os.path.join(outdir, f.path)
-        if correct(dest, f):
+        if correct(dest, v):
             kept += 1
             continue
         os.makedirs(os.path.dirname(dest), exist_ok=True)
@@ -380,7 +463,7 @@ def install(outdir, args):
         h, size = hashlib.sha256(), 0
         try:
             with open(part, "wb") as out:
-                for b in read_ranges(found, f.ranges):
+                for b in read_ranges(images, ranges):
                     h.update(b)
                     size += len(b)
                     out.write(b)
@@ -389,33 +472,61 @@ def install(outdir, args):
             print(f"error: {f.path}: cannot read it from {origin[f.path]} ({e or 'it ends too soon'}): "
                   f"the image is not a whole, correct copy", file=sys.stderr)
             return 1
-        if size != f.size or h.hexdigest() != f.sha:
+        if size != v.size or h.hexdigest() != v.sha:
             os.unlink(part)
             print(f"error: {f.path} from {origin[f.path]} is not the retail file "
-                  f"(SHA-256 {h.hexdigest()}, the list has {f.sha}): the image is not "
+                  f"(SHA-256 {h.hexdigest()}, the list has {v.sha}): the image is not "
                   f"a correct copy", file=sys.stderr)
             return 1
         os.replace(part, dest)
         written += 1
-    with open(os.path.join(outdir, "MANIFEST.txt"), "w") as m:
-        m.write(f"# {RELEASE}: where each file came from (build/discs.py)\n")
-        for p in sorted(origin, key=str.lower):
-            m.write(f"{p}\t{origin[p]}\n")
-    with open(LIST, "rb") as src, open(stamp, "wb") as out:
-        out.write(src.read())
-    print(f"   {written} files written, {kept} already correct -> {outdir}")
+    # written as new files, then renamed: a hard link of the install
+    # directory (another worktree's) does not change
+    manifest = f"# {RELEASE}: where each file came from (build/discs.py)\n" + \
+        "".join(f"{p}\t{origin[p]}\n" for p in sorted(origin, key=str.lower))
+    new_file(os.path.join(outdir, "MANIFEST.txt"), manifest.encode())
+    new_file(os.path.join(outdir, DISCS_STAMP), (" ".join(ids) + "\n").encode())
+    with open(LIST, "rb") as src:
+        new_file(stamp, src.read())
+    other = [f for f, v, _r in todo if v is not f.variants[0]]
+    print(f"   {written} files written, {kept} already correct"
+          + (f", {removed} removed" if removed else "") + f" -> {outdir}")
+    print(f"   from: {', '.join(lst.discs[i].name for i in ids)}")
+    if other or len(todo) != len(lst.files):
+        print(f"   {len(todo)} of the list's {len(lst.files)} files; "
+              f"{len(other)} with the content of these discs, not of the European discs"
+              + (f" ({', '.join(f.path for f in other)})" if other else ""))
     return 0
+
+
+def installed_ids(lst, outdir):
+    """The discs an install came from (its .retail-discs), or the European
+    discs."""
+    p = os.path.join(outdir, DISCS_STAMP)
+    if os.path.isfile(p):
+        ids = open(p, encoding="utf-8").read().split()
+        if ids and all(i in lst.discs for i in ids):
+            return ids
+    return sorted(lst.default_ids())
 
 
 def verify(outdir):
     lst = List()
     bad = []
-    want = {f.path for f in lst.files} | {"MANIFEST.txt", ".retail-files"}
+    ids = installed_ids(lst, outdir)
+    want = {"MANIFEST.txt", ".retail-files", DISCS_STAMP}
+    count = 0
     for f in lst.files:
+        got = f.choose(ids)
+        if not got:
+            continue
+        v = got[0]
+        count += 1
+        want.add(f.path)
         p = os.path.join(outdir, f.path)
         if not os.path.isfile(p):
             bad.append(f"missing  {f.path}")
-        elif os.path.getsize(p) != f.size or sha256_file(p) != f.sha:
+        elif os.path.getsize(p) != v.size or sha256_file(p) != v.sha:
             bad.append(f"changed  {f.path}")
     for top, _dirs, names in os.walk(outdir):
         for n in names:
@@ -426,7 +537,8 @@ def verify(outdir):
         print(f"   {line}")
     if bad:
         return 1
-    print(f"   all {len(lst.files)} files match build/retail-files.txt")
+    print(f"   all {count} files match build/retail-files.txt (the install from "
+          f"{', '.join(lst.discs[i].name for i in ids)})")
     return 0
 
 
@@ -514,43 +626,75 @@ class Iso:
                 self.files[prefix + name] = (ext, sz)
 
 
-# Each disc: (its id, its redump name, its volume label, the folders its
-# setup copies into the install directory, subfolders and all, and the
-# folders a "Custom" install copies into a folder of the same name: the
-# movies)
+# Each disc: (its id, its slot, its redump name, its volume label, its
+# volume blocks, the folders its setup copies into the install directory,
+# subfolders and all, and the folders a "Custom" install copies into a
+# folder of the same name: the movies). The order is the order of
+# preference: the European discs first (their content is the first of each
+# file in the list). The USA discs: Blood II (redump 12130, the first
+# pressing, volume "BLOOD2_RC5"; 31980, "Rev 1", volume "BLOOD2") and The
+# Nightmare Levels (20189). Their setups are the same as the European ones.
 SETUPS = [
-    ("b2", "Blood II - The Chosen (Europe)", "BLOOD2", ["GAME", "DATA"], ["MOVIES"]),
-    ("nm", "Blood II - The Chosen - The Nightmare Levels (Europe)", "B2NIGHTMARES", ["GAME", "DATA"],
-     []),
+    ("b2", "b2", "Blood II - The Chosen (Europe)", "BLOOD2", 335261, ["GAME", "DATA"], ["MOVIES"]),
+    ("b2us1", "b2", "Blood II - The Chosen (USA) (Rev 1)", "BLOOD2", 327981, ["GAME", "DATA"],
+     ["MOVIES"]),
+    ("b2us", "b2", "Blood II - The Chosen (USA)", "BLOOD2_RC5", 327975, ["GAME", "DATA"],
+     ["MOVIES"]),
+    ("nm", "nm", "Blood II - The Chosen - The Nightmare Levels (Europe)", "B2NIGHTMARES", 274828,
+     ["GAME", "DATA"], []),
+    ("nmus", "nm", "Blood II - The Chosen - The Nightmare Levels (USA)", "B2NIGHTMARES", 274838,
+     ["GAME", "DATA"], []),
 ]
 
 HEAD = """\
-## The retail game the build takes its data from: Blood II: The Chosen
-## (Europe), as its setup installs it ("Normal Install", and the movies of a
-## "Custom" install in MOVIES/), with its expansion
-## The Nightmare Levels (Europe) installed over it. This list holds no game
+## The retail game the build takes its data from: Blood II: The Chosen, as
+## its setup installs it ("Normal Install", and the movies of a "Custom"
+## install in MOVIES/), with its expansion The Nightmare Levels installed
+## over it, from the European or the USA discs. This list holds no game
 ## data. It tells build/discs.py (`make retail`) which bytes of which disc
 ## image make each file, and what each file must be (its size and SHA-256).
 ## `build/discs.py scan` writes it again from the discs.
 ##
-## D <id> <volume label> <volume blocks> <image size> <image SHA-256> <redump name>
-##   One disc image. A disc image is recognised by its volume label and its
-##   volume size (blocks of 2048 bytes). The size and SHA-256 are those of
-##   the volume: the first <volume blocks> sectors of 2048 bytes of the image
-##   (of the .iso made from the redump .bin, without the padding after it).
+## D <id> <slot> <volume label> <volume blocks> <image size> <image SHA-256> <redump name>
+##   One disc image. Its slot is the disc it is: b2 (Blood II) or nm (The
+##   Nightmare Levels). An install takes one disc of each slot. A disc image
+##   is recognised by its volume label and its volume size (blocks of 2048
+##   bytes). The size and SHA-256 are those of the volume: the first <volume
+##   blocks> sectors of 2048 bytes of the image (of the .iso made from the
+##   redump .bin, without the padding after it).
 ## F <path> <size> <SHA-256>
 ##   One installed file: its path in the install directory, its size and
+##   SHA-256: the file that the European discs install.
+## A <size> <SHA-256>
+##   The file before it, as other discs install it: another size and
 ##   SHA-256.
 ## W copy <id>:<offset>:<length>
-##   How to read the file before it: that byte range of the image (of a
-##   disc image's 2048-byte-sector form) is the file.
+##   How to read the F or A before it from one disc: that byte range of the
+##   image (of a disc image's 2048-byte-sector form) is the file. There is
+##   one W line for each disc that installs the file with that content. A
+##   file that has no W line for the discs of an install is not in that
+##   install.
 ## The fields are separated by one TAB.
 """
 
 
+def setup_files(iso, folders, kept):
+    """{lower-case path: (path, extent, size)} that a disc's setup copies
+    into the install directory."""
+    out = {}
+    for path, (ext, size) in sorted(iso.files.items()):
+        top, _, rest = path.partition("/")
+        if top.upper() in kept and rest:
+            rest = path                     # (into a folder of the same name)
+        elif top.upper() not in folders or not rest:
+            continue
+        out[rest.lower()] = (rest, ext, size)
+    return out
+
+
 def scan(args):
-    """Write build/retail-files.txt again from the two disc images."""
-    want = {i: (label, None, name) for i, name, label, _f, _k in SETUPS}
+    """Write build/retail-files.txt again from the disc images of SETUPS
+    (all of them)."""
     found = {}
     for p in candidates(args):
         try:
@@ -558,56 +702,72 @@ def scan(args):
             vol = img.volume()
         except (OSError, ValueError, EOFError, KeyError, zipfile.BadZipFile):
             continue
-        for i, name, label, _f, _k in SETUPS:
-            if i not in found and vol and vol[0] == label:
+        for i, _slot, name, label, blocks, _f, _k in SETUPS:
+            if i not in found and vol == (label, blocks):
                 print(f"   {os.path.basename(p)}: {name}")
-                found[i] = (img, vol[1])
-    if any(i not in found for i in DISCS):
-        print(missing_message({i: (want[i][0], 0, want[i][2]) for i in DISCS}, found, {}),
+                found[i] = img
+    lack = [s for s in SETUPS if s[0] not in found]
+    if lack:
+        print("error: `scan` needs the images of all the discs that the list knows. Not found:",
               file=sys.stderr)
+        for _i, _slot, name, label, blocks, _f, _k in lack:
+            print(f"  {name} (volume label \"{label}\", {blocks} blocks)", file=sys.stderr)
         return 3
-    # the install, as the two setups make it: a later disc's file replaces
-    # the file of the same name (Windows names: case does not matter), which
-    # keeps the name it had
-    files = {}                              # lower-case path -> [path, id, extent, size]
-    for i, _name, _label, folders, kept in SETUPS:
-        img, _blocks = found[i]
-        iso = Iso(img)
-        for path, (ext, size) in sorted(iso.files.items()):
-            top, _, rest = path.partition("/")
-            if top.upper() in kept and rest:
-                rest = path                 # (into a folder of the same name)
-            elif top.upper() not in folders or not rest:
-                continue
-            key = rest.lower()
-            if key in files:
-                files[key][1:] = [i, ext, size]
-            else:
-                files[key] = [rest, i, ext, size]
+    disc_files = {i: setup_files(Iso(found[i]), folders, kept)
+                  for i, _s, _n, _l, _b, folders, kept in SETUPS}
+    # the install from each pair of discs (one of each slot, the preferred
+    # pair first), as the two setups make it: the second disc's file
+    # replaces the file of the same name (Windows names: case does not
+    # matter), which keeps the name it had
+    b2s = [s[0] for s in SETUPS if s[1] == "b2"]
+    nms = [s[0] for s in SETUPS if s[1] == "nm"]
+    sums = {}
+
+    def sha(i, ext, size):
+        if (i, ext) not in sums:
+            h = hashlib.sha256()
+            for b in found[i].chunks(ext * SECTOR, size):
+                h.update(b)
+            sums[i, ext] = h.hexdigest()
+        return sums[i, ext]
+    files = {}                  # lower-case path -> [path, {(size, sha): [way]}]
+    for b2 in b2s:
+        for nm in nms:
+            inst = {}
+            for i in (b2, nm):
+                for key, (path, ext, size) in disc_files[i].items():
+                    inst[key] = (inst[key][0] if key in inst else path, i, ext, size)
+            for key, (path, i, ext, size) in sorted(inst.items()):
+                entry = files.setdefault(key, [path, {}])
+                ways = entry[1].setdefault((size, sha(i, ext, size)), [])
+                if (i, ext * SECTOR, size) not in ways:
+                    ways.append((i, ext * SECTOR, size))
+    order = {s[0]: n for n, s in enumerate(SETUPS)}
     lines = [HEAD]
-    for i, name, label, _f, _k in SETUPS:
-        img, blocks = found[i]
+    for i, slot, name, label, blocks, _f, _k in SETUPS:
         h = hashlib.sha256()
-        for b in img.chunks(0, blocks * SECTOR):
+        for b in found[i].chunks(0, blocks * SECTOR):
             h.update(b)
-        lines.append(f"D\t{i}\t{label}\t{blocks}\t{blocks * SECTOR}\t{h.hexdigest()}\t{name}\n")
-    for path, i, ext, size in sorted(files.values(), key=lambda v: v[0].lower()):
-        h = hashlib.sha256()
-        for b in found[i][0].chunks(ext * SECTOR, size):
-            h.update(b)
-        lines.append(f"F\t{path}\t{size}\t{h.hexdigest()}\n")
-        lines.append(f"W\tcopy\t{i}:{ext * SECTOR}:{size}\n")
+        lines.append(f"D\t{i}\t{slot}\t{label}\t{blocks}\t{blocks * SECTOR}\t{h.hexdigest()}\t{name}\n")
+    other = 0
+    for path, variants in sorted(files.values(), key=lambda v: v[0].lower()):
+        for n, ((size, digest), ways) in enumerate(variants.items()):
+            lines.append(f"F\t{path}\t{size}\t{digest}\n" if n == 0 else f"A\t{size}\t{digest}\n")
+            other += n > 0
+            for i, off, size in sorted(ways, key=lambda w: order[w[0]]):
+                lines.append(f"W\tcopy\t{i}:{off}:{size}\n")
     with open(LIST + ".part", "w", encoding="utf-8") as out:
         out.writelines(lines)
     os.replace(LIST + ".part", LIST)
-    print(f"   {len(files)} files -> {os.path.relpath(LIST, REPO)}")
+    print(f"   {len(files)} files ({other} with another content on other discs) -> "
+          f"{os.path.relpath(LIST, REPO)}")
     return 0
 
 
 def find(args):
     lst = List()
-    found, _bad = identify(list_discs(lst), candidates(args))
-    return 0 if all(i in found for i in DISCS) else 3
+    found, _bad = identify(list(lst.discs.values()), candidates(args))
+    return 0 if all(s in found for s in SLOTS) else 3
 
 
 def main(argv):

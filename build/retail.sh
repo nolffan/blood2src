@@ -1,8 +1,10 @@
 # Sourced by the Makefile (and later build scripts): the retail game the
-# build takes its data from -- Blood II: The Chosen (Europe) with The
-# Nightmare Levels (Europe) installed over it, which puts Blood II at its
-# last patch, 2.1 (docs/PLAN.md), from your own images of the two discs, by
-# build/discs.py -- and whether it is the right one.
+# build takes its data from -- Blood II: The Chosen with The Nightmare
+# Levels installed over it, which puts Blood II at its last patch, 2.1
+# (docs/PLAN.md), from your own images of the two discs (European or USA),
+# by build/discs.py -- and whether it is the right one. The install
+# directory has the same name for each edition: the discs give the same
+# 2.1 game (build/discs.py tells the few files that differ).
 #
 # RETAIL_RELEASE      the name of the install directory
 # BLOOD2SRC_RETAIL    where it is installed: out/retail/blood2-nm-eu by
