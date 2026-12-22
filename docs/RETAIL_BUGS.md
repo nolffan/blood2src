@@ -530,4 +530,5 @@ modes have 1200 lines or fewer, so it did not stop there.
 
 Fixed in the modern build: clientde_impl.cpp (`LITHTECH_MODERN`): the
 tables have 12 bytes for each line, 8192 lines, outside the stack, and
-the warp is clipped to them. MODERN.md M-B09.
+the warp is clipped to them. MODERN.md M-B09 (shogosrc has the same
+fix, 9866e44).

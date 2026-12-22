@@ -351,6 +351,7 @@ Only the modern build (`make modern`) reads these variables.
 | `Trilinear` | `D3D.REN` | 0 | 1: trilinear texture filtering (with the bilinear filter). Options > MODERN sets it | M-8 |
 | `HorPlus` | Engine | 0 (the game sets 1) | How the engine makes the view wider on a screen wider than 4:3. 0: retail. 1: the game gives a 4:3 view; the horizontal view is wider, the vertical view does not change. 2: Shogo's form. The game sets 1 when it starts | M-9, B-3 |
 | `FramerateLimit` | Engine | 240 | The maximum frames each second; 0 is no limit. Options > MODERN gives 60, 120, 144, 240 and none. `MaxFPS` (section 1) also applies | M-10 |
+| `VSync` | `D3D.REN` | 0 | 1: in full screen the flip waits for the vertical blank (retail). 0: it does not wait, and `FramerateLimit` sets the frame rate. A window and a borderless window do not wait in both cases. Options > MODERN does not have it yet: set it in the console or in `autoexec.cfg` | M-20 |
 | `OldMouseLook` | Engine | 0 | 1: the retail mouse (DirectInput, spread over `InputRate`), not raw input | M-16 |
 | `FieldOfView` | Game | 90 | The player's horizontal field of view at 4:3, in degrees (75 to 120; 90 is retail). The vertical view follows. A wider screen shows more at the sides (`HorPlus`). Options > MODERN sets it in steps of 5 | B-3 |
 | `RestrictCinematicsTo4x3` | Game | 0 | 1: while a cutscene camera is active, black bars fill the screen beside the 4:3 area | B-3 |
@@ -365,3 +366,8 @@ The engine also reads the environment variable `LITHTECH_PADTEST` (M-17):
 the name of a file with one line `<buttons> <lx> <ly> <rx> <ry> <lt>
 <rt>`. When it is set, the file is the pad, in place of XInput. The tests
 use it (`build/playtest.sh`, `pad` and `tap`).
+
+When the environment variable `LITHTECH_PERFLOG` is set (any value),
+`CLIENT.EXE` writes `perf-client.log` and `D3D.REN` writes
+`perf-d3d.log` in the game directory: one line each second with the
+frame rate and the time of each part of a frame (M-20).

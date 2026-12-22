@@ -96,8 +96,9 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | M-16 | Raw mouse input: the engine reads the mouse's motion from `WM_INPUT`, not from DirectInput. `OldMouseLook 1` gives the retail mouse | `src/engine/client/input.cpp`, `m16_rawmouse.h` | shogosrc 5247ac3 |
 | M-17 | Controllers through XInput: the engine gives an XInput pad as the device `##gamepad`, in place of the DirectInput joysticks; `LITHTECH_PADTEST` gives a test pad from a file. B-5 is the game's part | `src/engine/client/input.cpp`, `m17_gamepad.h`, `m17_padread.h` | shogosrc 5247ac3 |
 | M-19 | The engine's part of shogosrc's M-19: with raw input (M-16), the mouse wheel also comes from raw input, after its first step. Wine's DirectInput gives the position of the wheel, not its change. `OldMouseLook 1` gives the retail wheel. B-7 is the game's part | `src/engine/client/input.cpp`, `m16_rawmouse.h` | shogosrc de33869 |
+| M-20 | Frame rate: the 32-bit 2D of `D3D.REN` (M-7) uses video memory, a 2D function locks only the part of the screen that it draws to, and `VSync` (0 by default) lets the full screen flip at once. The frame-time log (`LITHTECH_PERFLOG`). Below | `src/engine/d3d/d3d_modern.cpp`, `d3d_modern.h`, `d3d_surface.cpp`, `common_init.cpp`; `src/engine/client/m20_screenlock.h`, `clientde_impl.cpp`, `text_mgr.cpp`, `interface_helpers.cpp`, `clientmgr.cpp`; `src/engine/inc/m20_perf.h` | shogosrc 9866e44 |
 | M-B07 | `SOFT.REN`: the top of the window uses the heights of the desktop and the mode, not the widths (`RETAIL_BUGS.md`) | `src/engine/soft/common_init.cpp` | shogosrc dc14518 |
-| M-B09 | The warp tables have 12 bytes for each line (8192 lines, outside the stack), and a warp is clipped to them: a 4K mode does not stop the game when it loads a world (`RETAIL_BUGS.md`) | `src/engine/client/clientde_impl.cpp` | blood2src; to go to shogosrc |
+| M-B09 | The warp tables have 12 bytes for each line (8192 lines, outside the stack), and a warp is clipped to them: a 4K mode does not stop the game when it loads a world (`RETAIL_BUGS.md`) | `src/engine/client/clientde_impl.cpp` | blood2src (bc6aad2); now shogosrc 9866e44, in shogosrc's form |
 | B-1 | The launchers. `Blood2.exe` starts Blood II directly, as if "Launch Blood2" had been clicked, and `Blood2NM.exe` starts The Nightmare Levels directly, as if "Launch Nightmares" had been clicked. `Blood2Launcher.exe` is the launcher. The three wait for the game that they start, and do not stop before it (Steam's overlay, Remote Play). No disc check. The current directory is the directory of the program. The game directory has no `AUTORUN.EXE` | `src/modern/launcher/` (`b1_entry.cpp`, `b1_launch.h`); `src/Blood2/Launcher/launcher.cpp`; `build/build.mk`, `build/all.sh`, `build/playtest.sh` | Blood II |
 | B-2 | The dedicated servers (`BLOOD2SV.EXE`, `B2NMSRV.EXE`) make their own directory the current directory | `src/Blood2/Blood2Serv/CoolServ.cpp` | Blood II |
 | B-3 | Widescreen in the game, the field of view and 4:3 cinematics (shogosrc's M-9, M-11 and M-12 for Blood II): `HorPlus 1`; `FieldOfView` (75..120, 90 is retail); the splash and loading screens keep their shape; `RestrictCinematicsTo4x3` (below) | `src/modern/cshell/b3_widescreen.h`; `src/Blood2/ClientShellDLL/BloodClientShell.cpp`, `Splash.cpp` | Blood II |
@@ -349,6 +350,48 @@ release build):
 * `make test GAME=out/blood2-modern-release`: 4/4. `make progress` (the
   legacy build): 12,613 functions identical; every function recorded as
   identical still is.
+
+### M-20: the frame rate
+
+The change is shogosrc's (9866e44; its `docs/MODERN.md`, "M-20: the
+frame rate, measured"), all in the shared engine. Blood II gets it
+without change:
+
+* The 32-bit copy of each 2D surface (M-7) is in video memory, thus the
+  card does the blit to the back buffer. Before, Wine copied all of the
+  back buffer to system memory and back for each blit.
+* `FillRect`, `DrawSurfaceToSurface`, the text and the warps lock only
+  the rectangle of the screen that they draw to
+  (`src/engine/client/m20_screenlock.h`), not all of the screen.
+* `VSync` 0 (the default): in full screen the flip does not wait for
+  the vertical blank, and `FramerateLimit` sets the frame rate. `VSync 1`
+  is the retail flip. Options > MODERN (B-4) does not have this setting
+  yet.
+* `LITHTECH_PERFLOG=1` (an environment variable): `CLIENT.EXE` writes
+  `perf-client.log` and `D3D.REN` writes `perf-d3d.log`, one line each
+  second (`src/engine/inc/m20_perf.h`).
+
+The Blood II files of `D3D.REN` (`src/engine-blood2/d3d/`) draw the
+light maps only. They do no 2D draw, no lock of the screen and no flip,
+thus M-20 needs no change there.
+
+**Measured** (2026-12-22, in the build container: Wine, llvmpipe, Xvfb,
+a shared computer; full screen, 32 bits, `01_SubwayA` from the start,
+`build/playtest.sh` with a script that closes the Chapter 1 screen):
+
+| Case | Before (the modern build of bc6aad2) | After |
+|---|---|---|
+| The Chapter 1 screen, 1280x720 | 11 to 13 | 75 to 106 |
+| `01_SubwayA`, 1280x720 | 50 to 70 (two runs) | 102 to 147 (mean 125) |
+| `01_SubwayA`, 3840x2160 (ALIVE in both) | 9 to 11 | 25 to 29 |
+
+"Before" is the engine's frame rate display (`+ShowFrameRate 1 +ErrorLog
+1`, `error.log`); "after" is `perf-client.log`, and the frame rate
+display gives the same values. In the level `RenderScene` takes 1 to 7 ms
+and the first blit of the HUD 1 to 3 ms (`perf-d3d.log`); the frame
+limiter waits 0.3 ms or less in each frame, thus the limit (240) is not
+the cause. The computer
+also ran other builds, so the values change by about 20% between runs.
 
 ### M-13, M-14: Smacker and Miles
 

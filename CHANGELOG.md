@@ -18,7 +18,8 @@ the retail bugs in the game code, the launcher and the autorun menu
 (B-B01 to B-B12), the open Smacker and Miles (M-13, M-14), the music on
 Windows NT and Wine (M-15), the display, frame rate and input of the
 engine from shogosrc with their game parts (M-5 to M-10, M-16, M-17,
-B-3 to B-6), and the W, A, S, D keys (B-7, M-19). The rest is package 9
+B-3 to B-6), the W, A, S, D keys (B-7, M-19), and the faster 2D and
+`VSync` of the engine (M-20). The rest is package 9
 (`docs/PLAN.md`).
 
 ## The modern build, compared with retail
@@ -71,6 +72,17 @@ is made.
 - **The game speed and the animations do not change with the frame
   rate** (done, M-10), and neither do the view springs and the head tilt
   of the player (done, B-6).
+- **Faster 2D at 32 bits** (done, M-20, from shogosrc): the card blits
+  the HUD, the menus and the movies from video memory, and the 2D that
+  is drawn into the screen locks only its own rectangle. In the test
+  container at 1280x720, `01_SubwayA` went from 50-70 to 102-147 frames
+  a second, and the Chapter 1 screen from 12 to 75-106.
+- **`VSync`** (0 by default): in full screen the frame rate is not held
+  to the refresh rate of the display, and does not drop to half of it
+  when a frame is a little too long. `VSync 1` waits for the vertical
+  blank, as retail (done, M-20).
+- **`LITHTECH_PERFLOG=1`** (an environment variable) writes a frame-time
+  log, `perf-client.log` and `perf-d3d.log` (done, M-20).
 
 ### Input
 
