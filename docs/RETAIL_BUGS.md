@@ -210,19 +210,36 @@ Not fixed yet: our function is in the D3D.REN build as in retail. The modern bui
 
 ### A world polygon with more than 64 vertices overflows the stack in the multi-pass lightmaps
 
-Both games: D3D.REN 0x1003b0a0 (`d3d_DrawLMOnlyPoly`,
-src/engine-blood2/d3d/drawlightmaps_new.cpp) and 0x1003c3f0
-(`d3d_DrawPanLMPoly`, src/engine-blood2/d3d/drawpanlmpoly_new.cpp);
-our functions are byte-identical. Each function writes all the
-vertices of the polygon into a local array of 64 vertices (32 bytes in
-`d3d_DrawLMOnlyPoly`, 36 bytes in `d3d_DrawPanLMPoly`). It does not
+Both games: D3D.REN 0x10037b60 (`d3d_DrawLMPoly`) and 0x1003b0a0
+(`d3d_DrawLMOnlyPoly`), both in src/engine-blood2/d3d/drawlightmaps_new.cpp,
+and 0x1003c3f0 (`d3d_DrawPanLMPoly`,
+src/engine-blood2/d3d/drawpanlmpoly_new.cpp). Each function writes all
+the vertices of the polygon into a local array of 64 vertices (32 bytes
+in `d3d_DrawLMOnlyPoly`, 36 bytes in the other two). It does not
 examine the vertex count. A polygon with more than 64 vertices writes
 past the array and damages the stack. Shogo has the same mistake (its
-`d3d_DrawLMOnlyPoly`, `lmclip.cpp`, and `d3d_DrawPanLMPoly`,
-`drawlightmaps.cpp`). The functions must limit the count to the size
-of the array.
+`d3d_DrawLMPoly` and `d3d_DrawLMOnlyPoly`, `lmworld.cpp` and
+`lmclip.cpp`, and `d3d_DrawPanLMPoly`, `drawlightmaps.cpp`). The
+functions must limit the count to the size of the array.
 
 Not fixed yet: our function is in the D3D.REN build as in retail. The modern build does not change it yet.
+
+### A clipped polygon with more than 50 vertices overflows the clippers' stack
+
+Both games: the clippers of the lightmap code in D3D.REN. In Blood II
+these are the `LM_CLIP_PLANE` clippers in
+src/engine-blood2/d3d/b2_lmclip.h and the `ClipLM*` clippers in
+src/engine-blood2/d3d/b2_lmvclip.h. They are inline in the functions of
+the two entries above. In Shogo they are the `ClipLM*` functions in
+`lmclip.cpp` and the clippers in `drawmodel_tri.cpp`. Each clipper keeps
+one "inside" flag for each vertex in a local array of 50 entries. It
+does not examine the vertex count. A polygon with more than 50 vertices,
+at a clip plane, writes past the array and damages the stack. The
+clippers must limit the count to the size of the array.
+
+Not fixed yet: the functions are in the D3D.REN build as in retail. The
+modern build does not change them yet. The Direct3D 9 renderer
+(shogosrc M-21) will replace this code.
 
 ### The renderer writes a console line for each polygon of a pan texture surface
 
