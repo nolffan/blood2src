@@ -780,6 +780,7 @@ The engine follows shogosrc. One synchronization applies shogosrc's
 | 2026-12-21 | 34ca4ff | 6 files, all in `LITHTECH_MODERN` blocks (M-2, M-3, M-B01; `docs/MODERN.md`). One file added (`regmgrfile.cpp`). `regmgr.cpp` merged by hand. The legacy build does not change. |
 | 2026-12-21 | 5247ac3 | 22 files, all in `LITHTECH_MODERN` blocks (M-5 to M-12, M-16, M-17; `docs/MODERN.md`). Seven files added (`d3d_modern.cpp`, `d3d_modern.h`, `m9_horplus.h`, `m16_rawmouse.h`, `m17_gamepad.h`, `m17_padread.h`, `lt_frametime.h`). No conflict. shogosrc moved the lines above the `BLOOD2` blocks of `c_util.cpp` (+27) and `clientde_impl.cpp` (+15): their `#line` numbers changed. `build/build.mk` compiles `d3d_modern.cpp` into `D3D.REN` for the modern build only. The legacy build does not change. |
 | 2026-12-21 | dc14518 | 1 file, in a `LITHTECH_MODERN` block (M-B07: the top of the software renderer's window; `docs/MODERN.md`). Blood II's `SOFT.REN` compiles this shared file. No conflict. The legacy build does not change. |
+| 2026-12-22 | de33869 | 2 files, all in `LITHTECH_MODERN` blocks (M-19's engine part, shogosrc 46531b3: the mouse wheel from raw input; `docs/MODERN.md`). No conflict. The legacy build does not change. |
 
 The scores after the synchronization to dced115 (2026-12-21), with the
 changes of "Tested at the synchronization to dced115" (below):
