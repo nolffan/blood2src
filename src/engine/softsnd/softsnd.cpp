@@ -233,7 +233,10 @@ public:
 						m_nExtraChannels = 0;
 						m_nTypedChannels = 0;
 						m_pPriorities = NULL;
-						dl_InitList(&m_Instances);
+						// Not dl_InitList: retail (_$E14, 0x10001050)
+						// stores m_pNext before m_pPrev.
+						m_Instances.m_Head.m_pPrev = m_Instances.m_Head.m_pNext = &m_Instances.m_Head;
+						m_Instances.m_nElements = 0;
 					}
 					~CSoundMgr() {Term();}
 
