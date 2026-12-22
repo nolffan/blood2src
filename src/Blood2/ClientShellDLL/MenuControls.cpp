@@ -13,6 +13,15 @@
 
 #define USE_CONFIGURE_JOYSTICK
 
+#ifdef BLOOD2SRC_MODERN
+// B-7 (docs/MODERN.md): the mouse wheel. Its trigger has two actions
+// (B7Keys_DefaultBindings: down NextWeapon, up PrevWeapon), and it is
+// not a button. The menu shows it after the other controls of an action
+// ("MWHEEL UP", "MWHEEL DOWN"), but does not change it: the menu binds
+// only buttons and keys. 1: up, -1: down, 0: none.
+static int s_nB7Wheel[MENU_CONTROLS_NUM_ACTIONS];
+#endif
+
 // The different columns
 #define MENU_COLUMN_ACTION	0
 #define MENU_COLUMN_BUFFER	1
@@ -332,6 +341,18 @@ void CMenuControls::SetControlText(int nIndex)
 		}
 	}
 	
+#ifdef BLOOD2SRC_MODERN
+	// B-7: the mouse wheel
+	if (s_nB7Wheel[nIndex] != 0)
+	{
+		if (_mbstrlen(szTemp) > 0)
+		{
+			_mbscat((unsigned char*)szTemp, (const unsigned char*)" or ");
+		}
+		_mbscat((unsigned char*)szTemp, (const unsigned char*)(s_nB7Wheel[nIndex] > 0 ? "MWHEEL UP" : "MWHEEL DOWN"));
+	}
+#endif
+
 	// If the key is unassigned, then just set the text to the unassigned message
 	if ( _mbstrlen(szTemp) == 0 )
 	{
@@ -352,10 +373,36 @@ void CMenuControls::FillBindingArray(DWORD dwDeviceType)
 	// Get the bindings
 	DeviceBinding *pBinding=m_pClientDE->GetDeviceBindings(dwDeviceType);
 
+#ifdef BLOOD2SRC_MODERN
+	if (dwDeviceType == DEVICETYPE_MOUSE)
+	{
+		memset(s_nB7Wheel, 0, sizeof(s_nB7Wheel));
+	}
+#endif
+
 	// Iterate through each binding setting the control text if necessary
 	DeviceBinding *pCurrentBinding=pBinding;
 	while ( pCurrentBinding != NULL )
 	{
+#ifdef BLOOD2SRC_MODERN
+		// B-7: a control of the mouse with a range (the wheel; the menu
+		// binds buttons with no range): each of its actions, with the
+		// direction of its range.
+		if ( dwDeviceType == DEVICETYPE_MOUSE && pCurrentBinding->pActionHead &&
+			 (pCurrentBinding->pActionHead->nRangeLow != 0.0f || pCurrentBinding->pActionHead->nRangeHigh != 0.0f) )
+		{
+			GameAction *pAction;
+			for (pAction=pCurrentBinding->pActionHead; pAction; pAction=pAction->pNext)
+			{
+				int nIndex=GetActionIndex(pAction->strActionName);
+				if ( nIndex != -1 )
+				{
+					s_nB7Wheel[nIndex]=(pAction->nRangeLow + pAction->nRangeHigh > 0.0f) ? 1 : -1;
+				}
+			}
+		}
+		else
+#endif
 		if ( pCurrentBinding->pActionHead )
 		{
 			char *lpszActionName=pCurrentBinding->pActionHead->strActionName;

@@ -37,6 +37,7 @@
 #ifdef BLOOD2SRC_MODERN
 #include "..\..\modern\cshell\b3_widescreen.h"
 #include "..\..\modern\cshell\b5_pad.h"
+#include "..\..\modern\cshell\b7_keys.h"
 #endif
 
 PhysicsState	  g_normalPhysicsState;
@@ -963,6 +964,10 @@ DRESULT CBloodClientShell::OnEngineInitialized(RMode *pMode, DGUID *pAppGuid)
 
 	// B-5: the XInput pad (##gamepad) and its default bindings
 	B5Pad_Init(pClientDE);
+
+	// B-7: the default keys (W, A, S, D) and mouse buttons, one time
+	// (before the game reads MouseLook below)
+	B7Keys_DefaultBindings(pClientDE);
 #endif
 
 	// Set the player cursor display

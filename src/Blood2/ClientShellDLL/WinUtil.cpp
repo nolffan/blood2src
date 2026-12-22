@@ -254,6 +254,10 @@ void CWinUtil::Sleep(DWORD dwSleep)
 #include "cpp_client_de.h"
 #define B5_PAD_IMPLEMENTATION
 #include "..\..\modern\cshell\b5_pad.h"
+
+// B-7: the code of the default keyboard and mouse layout.
+#define B7_KEYS_IMPLEMENTATION
+#include "..\..\modern\cshell\b7_keys.h"
 #endif
 
 
