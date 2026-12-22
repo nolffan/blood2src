@@ -182,6 +182,13 @@ Examples: `rangebind "##gamepad" "Right Trigger" 0 0 "Fire"`,
 `rangebind "##gamepad" "Left Stick Y" -1000 -320 "Forward" 320 1000
 "Backward"`.
 
+The keyboard and the mouse are the devices `##keyboard` and `##mouse`;
+a key is `##` and its DirectInput code (W is `##17`), the wheel is
+`##z-axis`. The modern build sets the W, A, S, D bindings one time
+(B-7, `KeyLayout`). Examples: `rangebind "##keyboard" "##17" 0 0
+"Forward"`, `rangebind "##mouse" "##z-axis" -1000000 -1 "NextWeapon" 1
+1000000 "PrevWeapon"`.
+
 ## 5. Console variables
 
 [`VARIABLES.md`](VARIABLES.md) lists the engine's variables and the game's

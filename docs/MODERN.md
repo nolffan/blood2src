@@ -48,6 +48,7 @@ first; `docs/PLAN.md`, package 9):
 * (done: M-16) raw mouse input;
 * (done: M-17, B-5) controllers through XInput, in place of DirectInput
   joysticks;
+* (done: B-7) W, A, S, D and the mouse as the default keys;
 * (done: M-13, M-14) open-source libraries in place of RAD's Smacker and
   Miles;
 * (done: M-15) the music on Windows NT and later and under Wine and
@@ -94,6 +95,7 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | M-15 | The music plays on Windows NT and later and under Wine and Proton: the game directory has our `dslite.dll`, which forwards `DirectSoundCreate` to `dsound.dll`. The IMA runtime loads it on an NT system, where retail has no such file and the music is silent (`RETAIL_BUGS.md`) | `src/modern/dslite/`, `build/ext.sh`, `build/retail.py`; `build/playtest.sh` (`PLAYTEST_AUDIO`) | shogosrc 5247ac3 |
 | M-16 | Raw mouse input: the engine reads the mouse's motion from `WM_INPUT`, not from DirectInput. `OldMouseLook 1` gives the retail mouse | `src/engine/client/input.cpp`, `m16_rawmouse.h` | shogosrc 5247ac3 |
 | M-17 | Controllers through XInput: the engine gives an XInput pad as the device `##gamepad`, in place of the DirectInput joysticks; `LITHTECH_PADTEST` gives a test pad from a file. B-5 is the game's part | `src/engine/client/input.cpp`, `m17_gamepad.h`, `m17_padread.h` | shogosrc 5247ac3 |
+| M-19 | The engine's part of shogosrc's M-19: with raw input (M-16), the mouse wheel also comes from raw input, after its first step. Wine's DirectInput gives the position of the wheel, not its change. `OldMouseLook 1` gives the retail wheel. B-7 is the game's part | `src/engine/client/input.cpp`, `m16_rawmouse.h` | shogosrc de33869 |
 | M-B07 | `SOFT.REN`: the top of the window uses the heights of the desktop and the mode, not the widths (`RETAIL_BUGS.md`) | `src/engine/soft/common_init.cpp` | shogosrc dc14518 |
 | M-B09 | The warp tables have 12 bytes for each line (8192 lines, outside the stack), and a warp is clipped to them: a 4K mode does not stop the game when it loads a world (`RETAIL_BUGS.md`) | `src/engine/client/clientde_impl.cpp` | blood2src; to go to shogosrc |
 | B-1 | The launchers. `Blood2.exe` starts Blood II directly, as if "Launch Blood2" had been clicked, and `Blood2NM.exe` starts The Nightmare Levels directly, as if "Launch Nightmares" had been clicked. `Blood2Launcher.exe` is the launcher. The three wait for the game that they start, and do not stop before it (Steam's overlay, Remote Play). No disc check. The current directory is the directory of the program. The game directory has no `AUTORUN.EXE` | `src/modern/launcher/` (`b1_entry.cpp`, `b1_launch.h`); `src/Blood2/Launcher/launcher.cpp`; `build/build.mk`, `build/all.sh`, `build/playtest.sh` | Blood II |
@@ -102,6 +104,7 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | B-4 | The options page Options > MODERN: window mode, field of view, cinematics, the two texture filters, the frame rate limit, and the pad's look speed and direction | `src/modern/cshell/b4_menumodern.h`; `MainMenus.cpp`, `.h`, `MenuOptions.cpp` | Blood II |
 | B-5 | The pad in the game: default bindings, look with the right stick, the menus and the message boxes with the pad | `src/modern/cshell/b5_pad.h`; `BloodClientShell.cpp`, `MainMenus.h`, `WinUtil.cpp`; `src/Blood2/Misc/LTGUIMessageBox.h` | Blood II |
 | B-6 | The view springs and the head tilt do not change with the frame rate (`RETAIL_BUGS.md`) | `src/modern/cshell/b6_frametime.h`; `BloodClientShell.cpp`, `.h` | Blood II |
+| B-7 | The default keys are W, A, S, D, and the mouse buttons and wheel, not the retail arrow keys: one time (`KeyLayout`), the game replaces the keyboard bindings and binds the mouse (below). shogosrc's M-19 for Blood II | `src/modern/cshell/b7_keys.h`; `BloodClientShell.cpp`, `WinUtil.cpp`, `MenuControls.cpp`; `build/playtest.sh`, `build/playtest-keys.txt`, `build/playtest-keys2.txt` | Blood II |
 | B-10 | Internet play through a master server (333networks): the dedicated servers' heartbeat and the client's server list (below) | `src/modern/gamespy/`; `src/Blood2/Blood2Serv/`, `src/Blood2/ClientShellDLL/NetStart.cpp` | Blood II |
 
 M-3 covers every user of `CRegMgr` in the modern build: `LAUNCH.DLL`, the
@@ -252,6 +255,100 @@ release build):
 * `make progress` (the legacy build): 12,613 functions identical, as
   recorded in each binary; every function recorded as identical still
   is.
+
+### B-7: W, A, S, D and the mouse
+
+The retail default bindings come from `DEFAULTS.CFG`: the arrow keys
+move, A jumps, D detonates, comma and period strafe, and the right
+mouse button moves forward. The first `autoexec.cfg` is a copy of these
+bindings, and the launcher's "restore defaults" starts the engine with
+`-config defaults.cfg`. The game's controls menu has no "restore
+defaults" item. The modern build does not change these files
+(`build/retail-files.txt` has their hashes). This is shogosrc's M-19
+(its `src/modern/cshell/m19_keys.h`) for Blood II's actions, with the
+same console variable.
+
+`B7Keys_DefaultBindings` (`src/modern/cshell/b7_keys.h`) runs in
+`OnEngineInitialized`, after B-5 and before the game reads `MouseLook`.
+When `KeyLayout` is not 1, it removes the actions of all of the keys,
+binds the keys of the table below (DirectInput scan codes, thus
+positions: an AZERTY keyboard moves with Z, Q, S, D), binds the mouse
+buttons and the wheel, sets `MouseLook 1` and `MouseInvertYAxis 0`, and
+then sets `+KeyLayout 1`. The engine writes `KeyLayout` to
+`autoexec.cfg`, thus the game does not change the bindings again, and
+the changes that the player makes stay. `KeyLayout 0` gives the layout
+again at the next start. `DEFAULTS.CFG` has no `KeyLayout`, thus the
+launcher's "restore defaults" also gives this layout. An install that
+already has an `autoexec.cfg` from retail gets the layout at its first
+modern start. The same code is in `CShell.dll` and `NMCShell.dll`.
+
+| Action | Retail | Modern |
+|---|---|---|
+| Forward | Up, right mouse button | W |
+| Backward | Down | S |
+| Strafe left, strafe right | comma, period | A, D |
+| Turn left, turn right | Left, Right | Left, Right |
+| Jump | A | Space |
+| Duck | Z | C |
+| Open (use) | Space | E |
+| Detonate | D | F |
+| Next weapon | `'` | Q, mouse wheel down |
+| Previous weapon | `;` | `;`, mouse wheel up |
+| Fire | Left Ctrl, left mouse button | Left Ctrl, left mouse button |
+| Alternative fire | X, middle mouse button | X, right mouse button |
+| Use the inventory item | Enter | Enter, middle mouse button |
+| Mouse look | on | on, not inverted |
+
+All other keys stay as retail: Shift runs, Caps Lock is the run lock,
+Alt strafes, Backspace turns around, Page Up and Page Down look, 1 to 0
+select a weapon, `[` `]` the inventory, G grab, T message, Y taunt, R
+remotes, P proximities, B time, Delete drop the weapon, and so on. Z,
+comma, period, `'` and the arrow keys Up and Down have no action. Blood
+II has no reload action.
+
+Each action has one key on each device. The controls menu
+(`CMenuControls`) shows only one key of a device for an action. The
+engine adds each new trigger at the head of its list and writes the list
+in that order, thus a second key for an action (for example Up for
+Forward) would not show, and the key that shows would change at each
+start. To remove the actions of a key, the code binds the key to `""`,
+as the menu does; the engine writes an error line to the console for
+each of these.
+
+The wheel is one trigger (`##z-axis`) with two actions: -1000000 to -1
+`NextWeapon`, 1 to 1000000 `PrevWeapon` (a step is 120, up is
+positive). With raw input (M-16) the engine gives the steps of a frame
+in one step (M-19), thus one step is one weapon change. The retail menu
+shows the first action of a mouse trigger as a button ("MBUTTON"). In
+the modern build the menu shows a mouse trigger with a range as "MWHEEL
+UP" or "MWHEEL DOWN" after the other controls of each of its actions,
+and does not change it (the menu binds only buttons and keys).
+
+`build/playtest.sh` has the commands `click` and `quit` and the setting
+`PLAYTEST_CONFIG` (from shogosrc de33869). `build/playtest-newgame.txt`
+holds Up+W, thus it moves in the legacy and the modern build.
+
+**Tested** (2026-12-22, in the build container, under Wine, the modern
+release build):
+
+* `build/playtest-keys.txt` (from the retail `autoexec.cfg`): in
+  `01_SubwayA`, W moved the player forward to the next car, Up did not
+  move the player, S, A and D moved back and to the sides, the wheel down
+  changed the Beretta to the submachine gun and the wheel up changed it
+  back (one weapon for each step). The main menu's Quit stopped the game.
+  The saved `autoexec.cfg` has `KeyLayout 1`, `MouseLook 1`,
+  `MouseInvertYAxis 0`, the keys of the table (one action for each key)
+  and the mouse bindings.
+* `build/playtest-keys2.txt` (the second start), from that
+  `autoexec.cfg` with Forward on U and no binding on W: the controls
+  menu shows U for Forward, and the `autoexec.cfg` that the game saved
+  still has U for Forward and no W. The menu shows "MWHEEL DOWN" for
+  the next weapon and "MWHEEL UP" for the previous weapon.
+* The same start with `-config defaults.cfg` (the launcher's "restore
+  defaults"): the controls menu shows W, S, A, D.
+* `make test GAME=out/blood2-modern-release`: 4/4. `make progress` (the
+  legacy build): 12,613 functions identical; every function recorded as
+  identical still is.
 
 ### M-13, M-14: Smacker and Miles
 

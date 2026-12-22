@@ -16,9 +16,10 @@ the engine's first step from shogosrc (M-2, M-3, M-B01), Internet play
 through a master server (B-10), the fixes of
 the retail bugs in the game code, the launcher and the autorun menu
 (B-B01 to B-B12), the open Smacker and Miles (M-13, M-14), the music on
-Windows NT and Wine (M-15), and the display, frame rate and input of
-the engine from shogosrc with their game parts (M-5 to M-10, M-16,
-M-17, B-3 to B-6). The rest is package 9 (`docs/PLAN.md`).
+Windows NT and Wine (M-15), the display, frame rate and input of the
+engine from shogosrc with their game parts (M-5 to M-10, M-16, M-17,
+B-3 to B-6), and the W, A, S, D keys (B-7, M-19). The rest is package 9
+(`docs/PLAN.md`).
 
 ## The modern build, compared with retail
 
@@ -78,6 +79,16 @@ is made.
 - **Controllers through XInput**, in place of the DirectInput joysticks
   (done, M-17, B-5): default bindings, look with the right stick, and the
   menus with the pad.
+- **W, A, S, D and the mouse** are the default keys, not the arrow keys
+  (done, B-7, as shogosrc's M-19): W and S move, A and D strafe, Space
+  jumps, C ducks, E opens, F detonates, Q and the mouse wheel change the
+  weapon, the right mouse button is the alternative fire, and mouse look
+  is on. The keys are positions (Z, Q, S, D on an AZERTY keyboard). The
+  game sets this one time (`KeyLayout`); the changes that you make in
+  the controls menu stay. The launcher's "restore defaults" gives this
+  layout again. The retail `.cfg` files do not change.
+- **The mouse wheel from raw input** (done, M-19): Wine's DirectInput
+  gives the position of the wheel, not its change.
 
 ### Sound, music and movies
 

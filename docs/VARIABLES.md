@@ -355,6 +355,7 @@ Only the modern build (`make modern`) reads these variables.
 | `FieldOfView` | Game | 90 | The player's horizontal field of view at 4:3, in degrees (75 to 120; 90 is retail). The vertical view follows. A wider screen shows more at the sides (`HorPlus`). Options > MODERN sets it in steps of 5 | B-3 |
 | `RestrictCinematicsTo4x3` | Game | 0 | 1: while a cutscene camera is active, black bars fill the screen beside the 4:3 area | B-3 |
 | `PadLayout` | Game | 0 | The game sets 1 after it writes the pad's default bindings one time. Set 0 to get the defaults again | B-5 |
+| `KeyLayout` | Game | 0 | The game sets 1 after it writes the default keys (W, A, S, D) and mouse bindings one time. Set 0 to get the defaults again at the next start. `DEFAULTS.CFG` does not have it, thus the launcher's "restore defaults" also gives the defaults | B-7 |
 | `PadLookSpeed` | Game | 1 | The speed of the view with the right stick (0.1 to 5). Options > MODERN sets it | B-5 |
 | `PadLookDeadZone` | Game | 0.2 | The part of the right stick's travel that does not move the view (0 to 0.9) | B-5 |
 | `PadLookCurve` | Game | 2 | The power of the right stick's response curve (1 to 4; 1 is linear) | B-5 |
