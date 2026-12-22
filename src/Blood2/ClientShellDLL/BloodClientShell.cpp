@@ -38,6 +38,9 @@
 #include "..\..\modern\cshell\b3_widescreen.h"
 #include "..\..\modern\cshell\b5_pad.h"
 #include "..\..\modern\cshell\b7_keys.h"
+// B-11: the HUD and the menus scaled to the screen (this file holds the code)
+#define M22_UISCALE_IMPLEMENTATION
+#include "..\..\modern\cshell\b11_uiscale.h"
 #endif
 
 PhysicsState	  g_normalPhysicsState;
@@ -968,6 +971,9 @@ DRESULT CBloodClientShell::OnEngineInitialized(RMode *pMode, DGUID *pAppGuid)
 	// B-7: the default keys (W, A, S, D) and mouse buttons, one time
 	// (before the game reads MouseLook below)
 	B7Keys_DefaultBindings(pClientDE);
+
+	// B-11: the scaled HUD and menus (shogosrc's M-22)
+	M22_Install(pClientDE);
 #endif
 
 	// Set the player cursor display
@@ -1511,6 +1517,11 @@ void CBloodClientShell::OnEngineTerm()
 	{
 		pClientDE->RunConsoleString ("LightMap 1");
 	}
+#ifdef BLOOD2SRC_MODERN
+
+	// B-11: the engine's own 2D functions again
+	M22_Uninstall();
+#endif
 }
 
 
@@ -3024,6 +3035,11 @@ void CBloodClientShell::PostUpdate()
 		{
 			return;
 		}
+#ifdef BLOOD2SRC_MODERN
+
+		// B-11: all of the HUD is drawn in the HUD's space, scaled
+		CM22Space b11Space(M22_SPACE_HUD);
+#endif
 
 		m_MessageMgr.Draw();
 		DBOOL bDraw = m_bDrawStatusBar && !(m_pExternalCamera);
@@ -3063,12 +3079,31 @@ void CBloodClientShell::PostUpdate()
 			int nRight = 0;
 			int nBottom = 0;
 			pClientDE->GetCameraRect (m_hCamera, &bFullScreen, &nLeft, &nTop, &nRight, &nBottom);
+#ifdef BLOOD2SRC_MODERN
+			// B-11: the crosshair in the middle of the camera, in the HUD's
+			// space. m_dwScreenWidth and m_dwScreenHeight get the size of
+			// the screen, as in retail (the camera code uses them).
+			if (bFullScreen)
+			{
+				M22_GetSpaceDims (M22_SPACE_SCREEN, &m_dwScreenWidth, &m_dwScreenHeight);
+
+				DDWORD dwB11Width = 0, dwB11Height = 0;
+				pClientDE->GetSurfaceDims (hScreen, &dwB11Width, &dwB11Height);
+				nRight = (int)dwB11Width;
+				nBottom = (int)dwB11Height;
+			}
+			else
+			{
+				M22_ScreenToSpaceRect (M22_SPACE_HUD, &nLeft, &nTop, &nRight, &nBottom);
+			}
+#else
 			if (bFullScreen)
 			{
 				pClientDE->GetSurfaceDims (hScreen, &m_dwScreenWidth, &m_dwScreenHeight);
 				nRight = (int)m_dwScreenWidth;
 				nBottom = (int)m_dwScreenHeight;
 			}
+#endif
 
 			int x = nLeft + (((nRight - nLeft) - m_cxCrosshair) >> 1);
 			int y = nTop + (((nBottom - nTop) - m_cyCrosshair) >> 1);
@@ -3080,6 +3115,9 @@ void CBloodClientShell::PostUpdate()
 	// Draw the message box if it is up
 	if (m_bInMessageBox)
 	{
+#ifdef BLOOD2SRC_MODERN
+		CM22Space b11Space(M22_SPACE_MENU);	// B-11: the message box, scaled
+#endif
 		m_messageBox.Render(hScreen);
 	}
 
@@ -6672,6 +6710,12 @@ void CBloodClientShell::DrawLoadingScreen()
 {
 	CClientDE* pClientDE = GetClientDE();
 	if (!pClientDE) return;
+#ifdef BLOOD2SRC_MODERN
+
+	// B-11: the loading and Chapter screens in the menu space, scaled. The
+	// loading surface has the size of the space.
+	CM22Space b11Space(M22_SPACE_MENU);
+#endif
 
 	HSURFACE hScreen = pClientDE->GetScreenSurface();
 	if (!hScreen) return;

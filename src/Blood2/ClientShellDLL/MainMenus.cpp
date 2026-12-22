@@ -21,6 +21,9 @@
 #include "MenuBase.h"
 #include "MenuCommands.h"
 #include "SoundTypes.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\cshell\b11_uiscale.h"
+#endif
 
 //*******************************************************************
 // Global variable declarations
@@ -642,13 +645,22 @@ void CMainMenus::Draw()
 	{		
 		m_messageBox.Render(m_hSurfWork);
 	}
+#ifdef BLOOD2SRC_MODERN
+	{
+	// B-11: the 640x480 work surface and the version text in the menu
+	// space: in the middle of the screen, scaled
+	CM22Space b11Space(M22_SPACE_MENU);
+#endif
 
 	// Blit the working surface to the screen
-	BlitWorkingSurface(hScreen);	
+	BlitWorkingSurface(hScreen);
 
 	// Draw the version string
 	if (m_pCurrentMenu == &m_mainMenu)
 		DrawVersionString(hScreen);
+#ifdef BLOOD2SRC_MODERN
+	}
+#endif
 
 	// Handle the tracking of any devices
 	CheckTrackingDevices();

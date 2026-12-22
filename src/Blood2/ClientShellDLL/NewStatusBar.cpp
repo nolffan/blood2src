@@ -16,6 +16,9 @@
 #include <mbstring.h>
 #include "SoundTypes.h"
 #include "BloodClientShell.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\cshell\b11_uiscale.h"
+#endif
 
 //*************************************************************************
 
@@ -209,6 +212,11 @@ DBOOL CNewStatusBar::Init(CClientDE* pClientDE)
 void CNewStatusBar::AdjustRes()
 {
 	if (!m_pClientDE) return;
+#ifdef BLOOD2SRC_MODERN
+
+	// B-11: the layout of the HUD's space (the status bar is drawn in it)
+	CM22Space b11Space(M22_SPACE_HUD);
+#endif
 
 	// Check to see if the screen resolution has changed... if not then return
 	DDWORD	width, height;

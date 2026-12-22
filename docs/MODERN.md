@@ -97,16 +97,18 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | M-17 | Controllers through XInput: the engine gives an XInput pad as the device `##gamepad`, in place of the DirectInput joysticks; `LITHTECH_PADTEST` gives a test pad from a file. B-5 is the game's part | `src/engine/client/input.cpp`, `m17_gamepad.h`, `m17_padread.h` | shogosrc 5247ac3 |
 | M-19 | The engine's part of shogosrc's M-19: with raw input (M-16), the mouse wheel also comes from raw input, after its first step. Wine's DirectInput gives the position of the wheel, not its change. `OldMouseLook 1` gives the retail wheel. B-7 is the game's part | `src/engine/client/input.cpp`, `m16_rawmouse.h` | shogosrc de33869 |
 | M-20 | Frame rate: the 32-bit 2D of `D3D.REN` (M-7) uses video memory, a 2D function locks only the part of the screen that it draws to, and `VSync` (0 by default) lets the full screen flip at once. The frame-time log (`LITHTECH_PERFLOG`). Below | `src/engine/d3d/d3d_modern.cpp`, `d3d_modern.h`, `d3d_surface.cpp`, `common_init.cpp`; `src/engine/client/m20_screenlock.h`, `clientde_impl.cpp`, `text_mgr.cpp`, `interface_helpers.cpp`, `clientmgr.cpp`; `src/engine/inc/m20_perf.h` | shogosrc 9866e44 |
+| M-22 | The HUD and the menus scaled to the screen: the game draws them on a smaller "space" that the engine scales up onto the screen. The code is in a header that the game's client shell compiles; no file of the engine changes. B-11 is the game's part | `src/engine/client/m22_uiscale.h` | shogosrc 0c280c0 |
 | M-B07 | `SOFT.REN`: the top of the window uses the heights of the desktop and the mode, not the widths (`RETAIL_BUGS.md`) | `src/engine/soft/common_init.cpp` | shogosrc dc14518 |
 | M-B09 | The warp tables have 12 bytes for each line (8192 lines, outside the stack), and a warp is clipped to them: a 4K mode does not stop the game when it loads a world (`RETAIL_BUGS.md`) | `src/engine/client/clientde_impl.cpp` | blood2src (bc6aad2); now shogosrc 9866e44, in shogosrc's form |
 | B-1 | The launchers. `Blood2.exe` starts Blood II directly, as if "Launch Blood2" had been clicked, and `Blood2NM.exe` starts The Nightmare Levels directly, as if "Launch Nightmares" had been clicked. `Blood2Launcher.exe` is the launcher. The three wait for the game that they start, and do not stop before it (Steam's overlay, Remote Play). No disc check. The current directory is the directory of the program. The game directory has no `AUTORUN.EXE` | `src/modern/launcher/` (`b1_entry.cpp`, `b1_launch.h`); `src/Blood2/Launcher/launcher.cpp`; `build/build.mk`, `build/all.sh`, `build/playtest.sh` | Blood II |
 | B-2 | The dedicated servers (`BLOOD2SV.EXE`, `B2NMSRV.EXE`) make their own directory the current directory | `src/Blood2/Blood2Serv/CoolServ.cpp` | Blood II |
 | B-3 | Widescreen in the game, the field of view and 4:3 cinematics (shogosrc's M-9, M-11 and M-12 for Blood II): `HorPlus 1`; `FieldOfView` (75..120, 90 is retail); the splash and loading screens keep their shape; `RestrictCinematicsTo4x3` (below) | `src/modern/cshell/b3_widescreen.h`; `src/Blood2/ClientShellDLL/BloodClientShell.cpp`, `Splash.cpp` | Blood II |
-| B-4 | The options page Options > MODERN: window mode, field of view, cinematics, the two texture filters, the frame rate limit, and the pad's look speed and direction | `src/modern/cshell/b4_menumodern.h`; `MainMenus.cpp`, `.h`, `MenuOptions.cpp` | Blood II |
+| B-4 | The options page Options > MODERN: window mode, field of view, cinematics, the two texture filters, the frame rate limit, `VSync` (M-20), the HUD scale and the menu scale (B-11), and the pad's look speed and direction | `src/modern/cshell/b4_menumodern.h`; `MainMenus.cpp`, `.h`, `MenuOptions.cpp` | Blood II |
 | B-5 | The pad in the game: default bindings, look with the right stick, the menus and the message boxes with the pad | `src/modern/cshell/b5_pad.h`; `BloodClientShell.cpp`, `MainMenus.h`, `WinUtil.cpp`; `src/Blood2/Misc/LTGUIMessageBox.h` | Blood II |
 | B-6 | The view springs and the head tilt do not change with the frame rate (`RETAIL_BUGS.md`) | `src/modern/cshell/b6_frametime.h`; `BloodClientShell.cpp`, `.h` | Blood II |
 | B-7 | The default keys are W, A, S, D, and the mouse buttons and wheel, not the retail arrow keys: one time (`KeyLayout`), the game replaces the keyboard bindings and binds the mouse (below). shogosrc's M-19 for Blood II | `src/modern/cshell/b7_keys.h`; `BloodClientShell.cpp`, `WinUtil.cpp`, `MenuControls.cpp`; `build/playtest.sh`, `build/playtest-keys.txt`, `build/playtest-keys2.txt` | Blood II |
 | B-10 | Internet play through a master server (333networks): the dedicated servers' heartbeat and the client's server list (below) | `src/modern/gamespy/`; `src/Blood2/Blood2Serv/`, `src/Blood2/ClientShellDLL/NetStart.cpp` | Blood II |
+| B-11 | The HUD and the menus scaled to the screen (shogosrc's M-22 for Blood II): `HUDScale` and `MenuScale`, 0 (automatic, the height of the screen / 480) by default, 1 is the retail size (below) | `src/modern/cshell/b11_uiscale.h`; `BloodClientShell.cpp`, `MainMenus.cpp`, `NewStatusBar.cpp`, `CommLink.cpp`, `FragInfo.cpp`, `NetStart.cpp`; `src/modern/cshell/b4_menumodern.h` | Blood II |
 
 M-3 covers every user of `CRegMgr` in the modern build: `LAUNCH.DLL`, the
 launchers (B-1) and `AUTORUN.EXE`, which link `src/lithshared/RegMgr`.
@@ -209,9 +211,10 @@ both game DLL sets (`CShell.dll`, and `NMCShell.dll` with `_ADD_ON`).
   in the largest 4:3 rectangle at the center, with black at the sides;
   the loading text goes with the picture. The under-water and the "wonky"
   (drunk) effects use the 4:3 height. The menus and the HUD were already
-  drawn at their pixel size. The Seeing Eye, the orb, the letterbox and
-  the other cutscene cameras keep their retail fields of view (the Seeing
-  Eye's value is a retail bug, `RETAIL_BUGS.md`).
+  drawn at their pixel size (B-11 now scales them to the screen). The
+  Seeing Eye, the orb, the letterbox and the other cutscene cameras keep
+  their retail fields of view (the Seeing Eye's value is a retail bug,
+  `RETAIL_BUGS.md`).
 * **B-4, Options > MODERN.** One page with the settings of the table
   in `VARIABLES.md` ("Modern build"). Left and Right change a value;
   the page writes the values when it closes, and changes the window mode
@@ -365,8 +368,7 @@ without change:
   (`src/engine/client/m20_screenlock.h`), not all of the screen.
 * `VSync` 0 (the default): in full screen the flip does not wait for
   the vertical blank, and `FramerateLimit` sets the frame rate. `VSync 1`
-  is the retail flip. Options > MODERN (B-4) does not have this setting
-  yet.
+  is the retail flip. Options > MODERN (B-4) sets it ("Vertical sync").
 * `LITHTECH_PERFLOG=1` (an environment variable): `CLIENT.EXE` writes
   `perf-client.log` and `D3D.REN` writes `perf-d3d.log`, one line each
   second (`src/engine/inc/m20_perf.h`).
@@ -392,6 +394,63 @@ and the first blit of the HUD 1 to 3 ms (`perf-d3d.log`); the frame
 limiter waits 0.3 ms or less in each frame, thus the limit (240) is not
 the cause. The computer
 also ran other builds, so the values change by about 20% between runs.
+
+### B-11: the HUD and the menus scaled to the screen (M-22)
+
+Retail draws the HUD and the menus in screen pixels, at the size of
+their art (for 640x480). At 2160 lines they are less than a quarter of
+the height that they have at 480 lines.
+
+The method is shogosrc's (0c280c0; its `docs/MODERN.md`, "M-22: the HUD
+and the menus scaled to the screen"). `src/engine/client/m22_uiscale.h`
+is the same file as shogosrc's. The engine does not compile it: the
+client shell includes it (`src/modern/cshell/b11_uiscale.h`), and
+`BloodClientShell.cpp` holds its code. When the engine starts
+(`OnEngineInitialized`), `M22_Install` puts wrappers into the 2D
+functions of the `ClientDE` table; `OnEngineTerm` puts the engine's
+functions back (`M22_Uninstall`). In a "space" (`CM22Space`, a scope)
+the screen surface has the size of the space, and each draw onto the
+screen is scaled up to the real screen through
+`RenderStruct::BlitToScreen`. Outside a space, onto a surface that is not
+the screen, and when the factor is 1, a draw goes to the engine with no
+change. At 640x480 the factor is always 1.
+
+The spaces in Blood II:
+
+* The HUD space, `HUDScale`: all of the game's part of
+  `CBloodClientShell::PostUpdate` in play: the messages and the chat line
+  (`CMessageMgr`), the status bar (`CNewStatusBar`: health, armour,
+  ammunition, the inventory, the weapons, the objectives, the power bar
+  and the flag and team icons), the comm link with its portrait
+  (`CCommLink`) and the frag counts (`CFragInfo`), and the crosshair. The
+  `AdjustRes` functions of the three classes make their layout in the
+  same space, also when the game calls them outside `PostUpdate`. The
+  crosshair is in the middle of the camera: a camera rectangle that is
+  not the full screen is changed into the space
+  (`M22_ScreenToSpaceRect`). `m_dwScreenWidth` and `m_dwScreenHeight`
+  keep the size of the screen, as in retail (the camera code uses them).
+* The menu space, `MenuScale`: the menus (`CMainMenus::Draw`: the
+  640x480 work surface in the middle, and the version text), the message
+  box of the client shell, the loading screen and the Chapter screen
+  (`DrawLoadingScreen`: the loading surface has the size of the space),
+  and the loading picture of the multiplayer start (`NetStart.cpp`).
+  At 1280x720 and at 3840x2160 the space is 853x480: the menus fill the
+  height and stay in the middle. They are not stretched.
+* Not scaled: the splash screens (B-3 fits them to the screen), the
+  B-3 bars, the movies, the credits (they draw with
+  `DrawStringToSurface` onto the screen, which has no scaled form) and
+  the engine's console.
+
+The values of `HUDScale` and `MenuScale` are shogosrc's: 0 (the default)
+is automatic, the height of the screen / 480; 1 is the retail size; a
+value more than 1 is the factor. The factor is never less than 1 and
+never more than width / 640 or height / 480. Options > MODERN (B-4) has
+"HUD scale" and "Menu scale": auto, 1 (retail), 1.5, 2, 2.5, 3 and 4. The
+page writes the values when it closes; each entry into a space reads
+them again.
+
+The menus of Blood II take only the keyboard (and the pad, B-5): they do
+not use the mouse pointer, thus no mouse position needs a change.
 
 ### M-13, M-14: Smacker and Miles
 

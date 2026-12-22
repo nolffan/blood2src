@@ -18,8 +18,9 @@ the retail bugs in the game code, the launcher and the autorun menu
 (B-B01 to B-B12), the open Smacker and Miles (M-13, M-14), the music on
 Windows NT and Wine (M-15), the display, frame rate and input of the
 engine from shogosrc with their game parts (M-5 to M-10, M-16, M-17,
-B-3 to B-6), the W, A, S, D keys (B-7, M-19), and the faster 2D and
-`VSync` of the engine (M-20). The rest is package 9
+B-3 to B-6), the W, A, S, D keys (B-7, M-19), the faster 2D and
+`VSync` of the engine (M-20), and the HUD and menus scaled to the screen
+(M-22, B-11). The rest is package 9
 (`docs/PLAN.md`).
 
 The build (`make retail`) and the installers of the archives also accept
@@ -76,8 +77,13 @@ is made.
 - **Anisotropic filtering up to 16x** and trilinear filtering (done,
   M-8). Antialiasing up to 8x is to come, with a modern renderer in place
   of the Direct3D 6 renderer of `D3D.REN`.
-- **Options > MODERN**, a page for these settings, the frame rate limit
-  and the pad (done, B-4).
+- **The HUD and the menus are scaled to the screen**: at each
+  resolution the HUD is the same part of the height as at 480 lines, and
+  the menus fill the height and stay in the middle. `HUDScale` and
+  `MenuScale` (0 automatic, 1 the retail size, or a factor) are on
+  Options > MODERN (done, M-22, B-11).
+- **Options > MODERN**, a page for these settings, the frame rate limit,
+  `VSync` and the pad (done, B-4).
 
 ### Frame rate
 
@@ -94,7 +100,7 @@ is made.
 - **`VSync`** (0 by default): in full screen the frame rate is not held
   to the refresh rate of the display, and does not drop to half of it
   when a frame is a little too long. `VSync 1` waits for the vertical
-  blank, as retail (done, M-20).
+  blank, as retail (done, M-20). Options > MODERN sets it (B-4).
 - **`LITHTECH_PERFLOG=1`** (an environment variable) writes a frame-time
   log, `perf-client.log` and `perf-d3d.log` (done, M-20).
 

@@ -28,6 +28,8 @@
 #ifdef BLOOD2SRC_MODERN
 // B-10: the Internet server list from the master servers
 #include "../../modern/gamespy/b10_masterlist.cpp"
+// B-11: the loading picture in the menu space
+#include "..\..\modern\cshell\b11_uiscale.h"
 #endif
 
 
@@ -1215,6 +1217,9 @@ Launch:
 
 	// Display a loading screen...
 
+#ifdef BLOOD2SRC_MODERN
+	CM22Space b11Space(M22_SPACE_MENU);	// B-11: the picture, scaled
+#endif
 	DDWORD cxLoading, cyLoading, cxScreen, cyScreen;
 	HSURFACE hLoading = pClient->CreateSurfaceFromBitmap ("interface/loading.pcx");
 	pClient->GetSurfaceDims (hLoading, &cxLoading, &cyLoading);

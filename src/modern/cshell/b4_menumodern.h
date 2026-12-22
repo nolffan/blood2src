@@ -16,6 +16,9 @@
 //           anisotropic filter  Anisotropic                M-8
 //           trilinear filter    Trilinear                  M-8
 //           frame rate limit    FramerateLimit             M-10
+//           vertical sync       VSync                      M-20
+//           HUD scale           HUDScale                   B-11 (M-22)
+//           menu scale          MenuScale                  B-11 (M-22)
 //           pad look speed      PadLookSpeed               B-5
 //           pad look y axis     PadInvertY                 B-5
 //
@@ -41,7 +44,7 @@
 #define MENU_ID_B4_MODERN		64
 #define MENU_CMD_B4_MODERN		306
 
-#define B4_MAX_SETTINGS			8
+#define B4_MAX_SETTINGS			11
 #define B4_MAX_VALUES			12
 
 struct B4Setting
@@ -187,6 +190,32 @@ void CB4MenuModern::Build()
 	AddValue(120.0f, "120");
 	AddValue(144.0f, "144");
 	AddValue(240.0f, "240");
+
+	// M-20: vertical sync (full screen). Off: the frame rate is not held
+	// to the refresh rate of the display.
+	AddSetting("Vertical sync", "VSync", 0.0f);
+	AddValue(0.0f, "off");
+	AddValue(1.0f, "on");
+
+	// B-11 (M-22): the size of the HUD and of the menus. 0 is automatic
+	// (the height of the screen / 480), 1 the retail size.
+	AddSetting("HUD scale", "HUDScale", 0.0f);
+	AddValue(0.0f, "auto");
+	AddValue(1.0f, "1 (retail)");
+	AddValue(1.5f, "1.5");
+	AddValue(2.0f, "2");
+	AddValue(2.5f, "2.5");
+	AddValue(3.0f, "3");
+	AddValue(4.0f, "4");
+
+	AddSetting("Menu scale", "MenuScale", 0.0f);
+	AddValue(0.0f, "auto");
+	AddValue(1.0f, "1 (retail)");
+	AddValue(1.5f, "1.5");
+	AddValue(2.0f, "2");
+	AddValue(2.5f, "2.5");
+	AddValue(3.0f, "3");
+	AddValue(4.0f, "4");
 
 	AddSetting("Pad look speed", "PadLookSpeed", 1.0f);
 	AddValue(0.25f, "0.25");

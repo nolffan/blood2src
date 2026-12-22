@@ -5,6 +5,9 @@
 #include "cpp_client_de.h"
 #include "TeamMgr.h"
 #include "BloodClientShell.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\cshell\b11_uiscale.h"
+#endif
 
 #define FRAG_NAME_PIXEL_WIDTH	145
 
@@ -471,6 +474,11 @@ void CFragInfo::Draw (DBOOL bDrawSingleFragCount, DBOOL bDrawAllFragCounts, HSUR
 void CFragInfo::AdjustRes()
 {
 	if(!m_pClientDE) return;
+#ifdef BLOOD2SRC_MODERN
+
+	// B-11: the layout of the HUD's space (the frag counts are drawn in it)
+	CM22Space b11Space(M22_SPACE_HUD);
+#endif
 
 	HSURFACE	hScreen = m_pClientDE->GetScreenSurface();
 	DDWORD		width, height;
