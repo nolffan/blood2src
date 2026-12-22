@@ -398,6 +398,133 @@ limiter waits 0.3 ms or less in each frame, thus the limit (240) is not
 the cause. The computer
 also ran other builds, so the values change by about 20% between runs.
 
+### M-21: `d3d9.ren`, the Direct3D 9 renderer
+
+The renderer is shogosrc's (26a94ca; its `docs/MODERN.md`, "M-21"). All
+of shogosrc's M-21 engine files are in Blood II with no change:
+`src/engine/d3d9/` (`ddemu.cpp`, `ddemu.h`, `d9_device.cpp`, `d9.h`,
+`d3d9.rc`, `d3d9.def`) and the `LITHTECH_D3D9` and `LITHTECH_MODERN`
+blocks of `render.cpp`, `d3d_state.h`, `gdenum.cpp`, `d3d_modern.cpp`,
+`common_draw.h`, `drawlightmaps.cpp` and `drawmodel_tri.cpp`. shogosrc's
+later commits up to 29f3e0a change no M-21 file. One change was made
+after the sync. It is for shogosrc too (below, "The HUD's edges").
+
+`d3d9.ren` is the source of `D3D.REN`, compiled a second time with
+`LITHTECH_D3D9`. Our own DirectDraw 6 and Direct3D 6 objects
+(`ddemu.cpp`) draw through Direct3D 9 (`d9_device.cpp`). The renderer
+loads `d3d9.dll` when it starts. It has no `ddraw.dll` import.
+
+What Blood II adds:
+
+* The build (`build/build.mk`, `build/mkd3d9.py`). Blood II's `D3D.REN`
+  is the `D3DRen` project: shogosrc's d3d files without `lmsurfaces`,
+  `lmworld` and `lmclip`, and the light-map files of
+  `src/engine-blood2/d3d/`. `mkd3d9.py` reads the `D3DRen` rules of
+  `.build/Engine.mk`. It writes the same compiles with `/D LITHTECH_D3D9`
+  into `src/engine-blood2/projects/D3D9Ren/Release/`. `d3d_modern.cpp`,
+  `ddemu.cpp` and `d9_device.cpp` are added. icl-3.0 (the compiler of
+  `D3D.REN`) compiles the DirectX 9 headers
+  (`ext/toolchains/dxsdk-9.0`). The build container needs no change.
+  The legacy build does not compile `d3d9.ren`.
+* The package (`build/all.sh`): the modern build ships `d3d9.ren` and
+  `d3d6.ren` (the modern `D3D.REN`). It does not ship `D3D.REN`. The
+  legacy build ships `D3D.REN` only, as retail.
+* The name `d3d.ren`, in Shogo's form: the engine reads it as
+  `d3d9.ren` (`render.cpp`, from shogosrc). The launcher reads it as
+  `d3d9.ren` too (`src/Blood2/Launcher/dlgdisplay.cpp`,
+  `BLOOD2SRC_MODERN`; B-1). The retail `autoexec.cfg` thus gives
+  `d3d9.ren`. `++RenderDll d3d6.ren` gives the DirectX 6 renderer.
+* Options > MODERN (B-4): "Antialiasing" (off, 2x, 4x, 8x), after the
+  trilinear filter, in the same form as Shogo's display page. The
+  renderer reads `Antialiasing` when it starts. Thus a change on the page
+  starts the renderer again, as a change of the window mode does.
+* M-B10 in Blood II's light-map files (below, and `RETAIL_BUGS.md`).
+* `make test-renderers` (`build/test-renderers.sh`): `d3d9.ren` against
+  `d3d6.ren` in the main menu, `01_SubwayA`, `06_Airship1`,
+  `09_Abandoned_Buildings` and the start of The Nightmare Levels. The
+  report gives the difference of each pair of pictures.
+
+**The HUD's edges.** With `HUDScale` automatic (B-11), each HUD graphic is
+a blit to a larger rectangle with a color key. Blood II's key is
+magenta, Shogo's is black.
+
+* `d3d6.ren` under Wine: a magenta outline, one screen pixel wide, on
+  each HUD graphic. The cause is in the d3d6 path:
+  `d3dm_BlitNormal` (`src/engine/d3d/d3d_modern.cpp`) gives DirectDraw
+  one stretched `Blt` with `DDBLT_KEYSRC`. Wine's DirectDraw filters a
+  stretched blit, and does the key test on the filtered color. A pixel
+  at an edge mixes the art with the magenta texels. Its color is then not
+  the key, thus it is drawn. With Shogo's black key such a pixel is only
+  darker. `m22_uiscale.h` is not the cause. The Windows DirectDraw of
+  most cards does not filter a stretched blit. Not changed: a fix needs a
+  software stretch to the size of the destination, then a blit of the
+  same size with the key.
+* `d3d9.ren` as in shogosrc 26a94ca: no magenta, because a key texel is
+  0 (color and alpha) in the blit texture. With the alpha test at 0x7F
+  the edge pixels were darker (shogosrc: "colour-key edges slightly
+  dark").
+* `d3d9.ren` now: `d9_Blit` blends a scaled blit with a key as
+  premultiplied alpha (`ONE`, `INVSRCALPHA`). An edge pixel has the color
+  of the art over the screen. It has no key color in it, with a black key
+  or a magenta key. A blit of the same size keeps the alpha test and the
+  nearest texel, thus it stays exact.
+
+Crops of the HUD corners (`01_SubwayA`, the bottom-left, bottom-right
+and top-right corners), pixels with a magenta-like color:
+
+| Renderer | 1280x720 | 3840x2160 |
+|---|--:|--:|
+| `d3d6.ren` | 2,797 | 24,842 |
+| `d3d9.ren`, 26a94ca (alpha test) | 0 | 0 |
+| `d3d9.ren`, now (premultiplied blend) | 0 | 0 |
+
+**Tested** (2026-12-22, in the build container: Wine, llvmpipe, Xvfb, a
+shared computer; full screen, 32 bits, the modern release build,
+`build/playtest.sh` with a script that closes the loading screen, then
+two pictures 8 s and 28 s after):
+
+* `01_SubwayA` at 1280x720 and 3840x2160, `Antialiasing` 0 and 4: the
+  world, the light maps, the fog at the end of the train, the models,
+  the weapon and the HUD are the same as with `d3d6.ren` (except the
+  HUD's edges, above). With 4 the edges of the polygons are smooth.
+  `Force1Pass 1`: the light maps in one pass, as `d3d6.ren`.
+* `09_Abandoned_Buildings` (a panning sky, fog) and the start of The
+  Nightmare Levels (`Worlds_AO\Caleb1_CC_C`: the cutscene, a translucent
+  model, smoke): the same pictures as `d3d6.ren`.
+* `06_Airship1` (a panning sky, sky fog, fog): `d3d9.ren` gives more fog
+  color to far geometry than `d3d6.ren` (a building at the middle
+  distance is dark blue; with `d3d6.ren` it is lit). Not solved. A
+  possible cause: `ddemu.cpp` puts the fog of each vertex into a byte
+  (0..1, clamped) and interpolates that. Wine's `d3d6.ren` clamps the fog
+  of each pixel. On the very large polygons of this level the two
+  results are not the same.
+* Options > MODERN at 1280x720: the 12 settings, with "Antialiasing".
+* All runs ALIVE.
+
+**Measured** (the same conditions; `LITHTECH_PERFLOG=1`; the mean, the
+minimum and the maximum of the last 15 seconds in `perf-client.log`; the
+time of `RenderScene` and of the present in `perf-d3d.log` or
+`perf-d3d9.log`):
+
+| Case | `d3d6.ren` | `d3d9.ren` |
+|---|---|---|
+| `01_SubwayA`, 1280x720 | 96 (71..124) | 114 (77..145) |
+| `01_SubwayA`, 1280x720, `Antialiasing 4` | - | 75 (61..86) |
+| `01_SubwayA`, 3840x2160 | 25 (19..27) | 24 (18..26) |
+| `01_SubwayA`, 3840x2160, `Antialiasing 4` | - | 9 (6..14) |
+| `01_SubwayA`, 1280x720, `Force1Pass 1` | - | 170 (136..195) |
+| `06_Airship1`, 1280x720 | 124 (62..196) | 126 (90..158) |
+| `09_Abandoned_Buildings`, 1280x720 | 171 (158..190) | 164 (148..170) |
+| The Nightmare Levels, start, 1280x720 | 153 (99..210) | 199 (187..221) |
+
+llvmpipe draws on the processor, thus antialiasing and 3840x2160 cost
+much more than on a graphics card. At 3840x2160 the present of
+`d3d9.ren` takes 27 ms (`SwapBuffers`), and `RenderScene` 14 ms
+(`d3d6.ren`: 17 ms). The computer also ran other builds, thus the values
+change by about 20% between runs. shogosrc measured Shogo's `d3d9.ren` on
+a graphics card through Steam: about 240 fps, and the Steam overlay
+shows.
+
 ### B-11: the HUD and the menus scaled to the screen (M-22)
 
 Retail draws the HUD and the menus in screen pixels, at the size of

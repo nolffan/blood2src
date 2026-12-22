@@ -82,6 +82,8 @@ is made.
   DirectX 6 renderer). The DirectX 6 renderer is `d3d6.ren` beside it;
   the launcher lists both. The name `d3d.ren` in `autoexec.cfg` (the
   retail default) gives `d3d9.ren`. `d3d9.ren` has no gamma control yet.
+  The scaled HUD (B-11) has clean edges with `d3d9.ren`; `d3d6.ren`
+  under Wine gives it a thin magenta outline.
 - **Antialiasing**: `Antialiasing` 2, 4 or 8 (`d3d9.ren`; done, M-21).
 - **Anisotropic filtering up to 16x** and trilinear filtering (done,
   M-8).
