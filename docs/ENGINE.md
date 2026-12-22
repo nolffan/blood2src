@@ -782,6 +782,7 @@ The engine follows shogosrc. One synchronization applies shogosrc's
 | 2026-12-21 | dc14518 | 1 file, in a `LITHTECH_MODERN` block (M-B07: the top of the software renderer's window; `docs/MODERN.md`). Blood II's `SOFT.REN` compiles this shared file. No conflict. The legacy build does not change. |
 | 2026-12-22 | de33869 | 2 files, all in `LITHTECH_MODERN` blocks (M-19's engine part, shogosrc 46531b3: the mouse wheel from raw input; `docs/MODERN.md`). No conflict. The legacy build does not change. |
 | 2026-12-22 | 9866e44 | 10 files, all in `LITHTECH_MODERN` blocks (M-20: the frame rate; M-B09 in shogosrc's form; `docs/MODERN.md`). Two files added (`m20_screenlock.h`, `m20_perf.h`). One conflict: M-B09 of `clientde_impl.cpp`, which blood2src made first (bc6aad2); the file now has shogosrc's form. shogosrc moved the lines above the `BLOOD2` block of `clientde_impl.cpp` (+40): its `#line` number changed (5525 to 5565). The legacy build does not change. |
+| 2026-12-22 | 0c280c0 | 1 file added, `src/engine/client/m22_uiscale.h` (M-22: the HUD and the menus scaled to the screen; `docs/MODERN.md`). The engine does not compile it: the client shell includes it (B-11). No conflict. The legacy build does not change. |
 
 The scores after the synchronization to dced115 (2026-12-21), with the
 changes of "Tested at the synchronization to dced115" (below):
