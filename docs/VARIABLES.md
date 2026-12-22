@@ -347,11 +347,13 @@ Only the modern build (`make modern`) reads these variables.
 | `MasterServer` | Dedicated server | `master.333networks.com` | The master servers that the server sends its heartbeat to, each minute (`host` or `host:port`, the port of the heartbeat, default 27900; up to four). `none`: no heartbeat; the server still answers queries. `-MasterServer <hosts>` on the server's command line sets it. The server writes it to its configuration file (`Blood2Sv.cfg`, `B2NmSrv.cfg` or the `-CONFIG` file). It has an effect only when "Communicate with GameSpy" (`UseGameSpy`) is on | B-10 |
 | `ScreenDepth` | Engine | (none) | The bit depth of the display mode: 16, or 32 for all other values and when it is not set. Retail always asks for 16 bits. The launcher and `++screendepth` set it | M-5 |
 | `windowed`, `WindowMode` | Engine | 0, 1 | `windowed 1`: a window. With `WindowMode 2`: a borderless window on all of the desktop. Options > MODERN sets both | M-6 |
-| `Anisotropic` | `D3D.REN` | 0 | Anisotropic texture filtering of degree 2, 4, 8 or 16; 0 is off. Options > MODERN sets it | M-8 |
-| `Trilinear` | `D3D.REN` | 0 | 1: trilinear texture filtering (with the bilinear filter). Options > MODERN sets it | M-8 |
+| `RenderDll` | Engine | `d3d.ren` | The renderer. The modern build reads the name `d3d.ren` (the default, the retail `autoexec.cfg`) as `d3d9.ren`, the Direct3D 9 renderer. `d3d6.ren` is the DirectX 6 renderer (retail's `D3D.REN`), `soft.ren` the software renderer. The launcher sets it | M-21 |
+| `Anisotropic` | `d3d9.ren`, `d3d6.ren` | 0 | Anisotropic texture filtering of degree 2, 4, 8 or 16; 0 is off. Options > MODERN sets it | M-8 |
+| `Trilinear` | `d3d9.ren`, `d3d6.ren` | 0 | 1: trilinear texture filtering (with the bilinear filter). Options > MODERN sets it | M-8 |
+| `Antialiasing` | `d3d9.ren` | 0 | Multisample antialiasing with 2, 4 or 8 samples; 0 is off. If the card does not have the number, the renderer uses the next lower number. The renderer reads it when it starts: Options > MODERN sets it and starts the renderer again. `d3d6.ren` has no antialiasing | M-21 |
 | `HorPlus` | Engine | 0 (the game sets 1) | How the engine makes the view wider on a screen wider than 4:3. 0: retail. 1: the game gives a 4:3 view; the horizontal view is wider, the vertical view does not change. 2: Shogo's form. The game sets 1 when it starts | M-9, B-3 |
 | `FramerateLimit` | Engine | 240 | The maximum frames each second; 0 is no limit. Options > MODERN gives 60, 120, 144, 240 and none. `MaxFPS` (section 1) also applies | M-10 |
-| `VSync` | `D3D.REN` | 0 | 1: in full screen the flip waits for the vertical blank (retail). 0: it does not wait, and `FramerateLimit` sets the frame rate. A window and a borderless window do not wait in both cases. Options > MODERN sets it | M-20 |
+| `VSync` | `d3d9.ren`, `d3d6.ren` | 0 | 1: the picture waits for the vertical blank (`d3d6.ren`: only the flip in full screen, as retail; `d3d9.ren`: the present in all window modes, and a change has an effect at the next frame). 0: it does not wait, and `FramerateLimit` sets the frame rate. Options > MODERN sets it | M-20, M-21 |
 | `HUDScale` | Game | 0 | The scale of the HUD (the status bar, the comm link, the messages, the frag counts and the crosshair). 0: automatic, the height of the screen / 480. 1: the retail size. More than 1: that factor. Held to 1 .. min(width / 640, height / 480). Options > MODERN gives auto, 1, 1.5, 2, 2.5, 3 and 4 | M-22, B-11 |
 | `MenuScale` | Game | 0 | The scale of the menus, the message box and the loading and Chapter screens, with the same values as `HUDScale` | M-22, B-11 |
 | `OldMouseLook` | Engine | 0 | 1: the retail mouse (DirectInput, spread over `InputRate`), not raw input | M-16 |
@@ -370,6 +372,12 @@ the name of a file with one line `<buttons> <lx> <ly> <rx> <ry> <lt>
 use it (`build/playtest.sh`, `pad` and `tap`).
 
 When the environment variable `LITHTECH_PERFLOG` is set (any value),
-`CLIENT.EXE` writes `perf-client.log` and `D3D.REN` writes
-`perf-d3d.log` in the game directory: one line each second with the
-frame rate and the time of each part of a frame (M-20).
+`CLIENT.EXE` writes `perf-client.log` and the renderer writes
+`perf-d3d.log` (`D3D.REN`, `d3d6.ren`) or `perf-d3d9.log` (`d3d9.ren`)
+in the game directory: one line each second with the frame rate and the
+time of each part of a frame (M-20, M-21).
+
+When the environment variable `LITHTECH_D3D9TRACE` is set to a file
+name, `d3d9.ren` writes its device calls to that file (the first 200000
+lines): the states, the textures, each draw with its first vertex, the
+screen locks and the blits (M-21).

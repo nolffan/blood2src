@@ -32,14 +32,15 @@ building wall ... a physics bug"). Add it here when its code is found.
 **Fixed so far** (in the modern build): the bugs of the game code, the
 launcher and the autorun menu, B-B01 to B-B12 (`MODERN.md`); the two
 GameSpy bugs of the dedicated servers (B-10); the client's springs and
-head tilt (B-6); and, from shogosrc, `RangeScale` (M-B01), the game
-speed and the animations at high frame rates (M-10), the silent music
-(M-15), the software renderer's window (M-B07) and the warp tables
-(M-B09). The warp gate bugs
-and the narrow Seeing Eye view are not fixed. shogosrc fixes the bugs of
-the shared engine and of `src/lithshared/` (`MODERN.md`, "The engine's
-changes come from shogosrc"). The `D3D.REN` bugs (`src/engine-blood2/`)
-are not fixed yet.
+head tilt (B-6); the console line of the pan texture polygons (B-B13);
+and, from shogosrc, `RangeScale` (M-B01), the game speed and the
+animations at high frame rates (M-10), the silent music (M-15), the
+software renderer's window (M-B07), the warp tables (M-B09) and the
+vertex count of the light-map polygons (M-B10, in shogosrc's files and
+in the Blood II files of `D3D.REN`). The warp gate bugs and the narrow
+Seeing Eye view are not fixed. shogosrc fixes the bugs of the shared
+engine and of `src/lithshared/` (`MODERN.md`, "The engine's changes come
+from shogosrc").
 
 ## Format
 
@@ -206,7 +207,14 @@ damages the stack. Shogo has the same mistake (a 64-entry array in
 `d3d_DrawLMPoly`). The function must limit the count to the size of the
 array, or draw the polygon without the lightmap.
 
-Not fixed yet: our function is in the D3D.REN build as in retail. The modern build does not change it yet.
+Fixed in the modern build: src/engine-blood2/d3d/lmsurfaces.cpp
+(`d3d_QueueLightmapPoly`, the clipped path) and lmworld.cpp
+(`d3d_DrawLMTexGroup`, the same 80-entry array in the texture pass),
+MODERN.md M-B10 (`LITHTECH_MODERN`, shogosrc's `CLIP_MAXVERTS` of
+`common_draw.h`). The two functions skip a clipped polygon of more than
+64 vertices: the clippers (below) have room for 64 vertices and the six
+that they can add. A polygon that the view does not clip does not use
+the array, and it is drawn as before. The legacy build does not change.
 
 ### A world polygon with more than 64 vertices overflows the stack in the multi-pass lightmaps
 
@@ -222,7 +230,12 @@ past the array and damages the stack. Shogo has the same mistake (its
 `lmclip.cpp`, and `d3d_DrawPanLMPoly`, `drawlightmaps.cpp`). The
 functions must limit the count to the size of the array.
 
-Not fixed yet: our function is in the D3D.REN build as in retail. The modern build does not change it yet.
+Fixed in the modern build: src/engine-blood2/d3d/drawlightmaps_new.cpp
+(`d3d_DrawLMPoly`, `d3d_DrawLMOnlyPoly`) and drawpanlmpoly_new.cpp
+(`d3d_DrawPanLMPoly`), MODERN.md M-B10 (`LITHTECH_MODERN`). Each
+function skips a polygon of more than 64 vertices (shogosrc's
+`CLIP_MAXVERTS`), as shogosrc's functions do. The legacy build does not
+change.
 
 ### A clipped polygon with more than 50 vertices overflows the clippers' stack
 
@@ -237,9 +250,18 @@ does not examine the vertex count. A polygon with more than 50 vertices,
 at a clip plane, writes past the array and damages the stack. The
 clippers must limit the count to the size of the array.
 
-Not fixed yet: the functions are in the D3D.REN build as in retail. The
-modern build does not change them yet. The Direct3D 9 renderer
-(shogosrc M-21) will replace this code.
+The clip output of the 0x24-byte vertices also has a fixed size:
+`d3d_DrawMultiPassPolies` (shogosrc's drawlightmaps.cpp) gives them
+`clipBuffer[512]` through `g_pLMClipBuffer`, and each clipper moves the
+pointer two times its vertex count.
+
+Fixed in the modern build: src/engine-blood2/d3d/b2_lmclip.h and
+b2_lmvclip.h (`inside[CLIP_INSIDE]`), with shogosrc's common_draw.h and
+drawlightmaps.cpp (`clipBuffer[LMCLIP_BUFFER]`), MODERN.md M-B10
+(`LITHTECH_MODERN`). In the modern build `inside[]` has 70 entries and
+the clip buffer 840, and the callers above skip a polygon of more than
+64 vertices. The legacy build keeps 50 and 512. Both renderers of the
+modern build, `d3d6.ren` and `d3d9.ren` (M-21), compile these files.
 
 ### The renderer writes a console line for each polygon of a pan texture surface
 
@@ -251,7 +273,10 @@ and the four pan texture values. This is probably debug code. A level
 with many pan texture polygons fills the console and makes the frame
 slower. The function must not print the values.
 
-Not fixed yet: our function is in the D3D.REN build as in retail. The modern build does not change it yet.
+Fixed in the modern build: src/engine-blood2/d3d/drawpanlmpoly_new.cpp,
+MODERN.md B-B13 (`BLOOD2SRC_MODERN`). Shogo's
+`d3d_DrawPanLMPoly` has no such line. Both renderers of the modern build
+(`d3d6.ren`, `d3d9.ren`) do not write it.
 
 ### The RangeScale console command reads one argument past the end
 

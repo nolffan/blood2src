@@ -19,8 +19,9 @@ the retail bugs in the game code, the launcher and the autorun menu
 Windows NT and Wine (M-15), the display, frame rate and input of the
 engine from shogosrc with their game parts (M-5 to M-10, M-16, M-17,
 B-3 to B-6), the W, A, S, D keys (B-7, M-19), the faster 2D and
-`VSync` of the engine (M-20), and the HUD and menus scaled to the screen
-(M-22, B-11). The rest is package 9
+`VSync` of the engine (M-20), the HUD and menus scaled to the screen
+(M-22, B-11), and the Direct3D 9 renderer with antialiasing (M-21,
+M-B10, B-B13). The rest is package 9
 (`docs/PLAN.md`).
 
 The build (`make retail`) and the installers of the archives also accept
@@ -74,16 +75,23 @@ is made.
 - **Field of view**: `FieldOfView`, 75 to 120 degrees (done, B-3).
 - **4:3 cinematics**: `RestrictCinematicsTo4x3` puts black bars beside
   the 4:3 area of the cutscene cameras (done, B-3).
+- **A Direct3D 9 renderer, `d3d9.ren`, is the default** (done, M-21,
+  from shogosrc). It is the drawing code of `D3D.REN` on Direct3D 9, thus
+  the world, the light maps, the fog and the HUD are the same. Under
+  Proton the Steam overlay shows with it (it does not show with the
+  DirectX 6 renderer). The DirectX 6 renderer is `d3d6.ren` beside it;
+  the launcher lists both. The name `d3d.ren` in `autoexec.cfg` (the
+  retail default) gives `d3d9.ren`. `d3d9.ren` has no gamma control yet.
+- **Antialiasing**: `Antialiasing` 2, 4 or 8 (`d3d9.ren`; done, M-21).
 - **Anisotropic filtering up to 16x** and trilinear filtering (done,
-  M-8). Antialiasing up to 8x is to come, with a modern renderer in place
-  of the Direct3D 6 renderer of `D3D.REN`.
+  M-8).
 - **The HUD and the menus are scaled to the screen**: at each
   resolution the HUD is the same part of the height as at 480 lines, and
   the menus fill the height and stay in the middle. `HUDScale` and
   `MenuScale` (0 automatic, 1 the retail size, or a factor) are on
   Options > MODERN (done, M-22, B-11).
-- **Options > MODERN**, a page for these settings, the frame rate limit,
-  `VSync` and the pad (done, B-4).
+- **Options > MODERN**, a page for these settings, the antialiasing, the
+  frame rate limit, `VSync` and the pad (done, B-4).
 
 ### Frame rate
 
@@ -102,7 +110,8 @@ is made.
   when a frame is a little too long. `VSync 1` waits for the vertical
   blank, as retail (done, M-20). Options > MODERN sets it (B-4).
 - **`LITHTECH_PERFLOG=1`** (an environment variable) writes a frame-time
-  log, `perf-client.log` and `perf-d3d.log` (done, M-20).
+  log, `perf-client.log` and `perf-d3d.log` (`perf-d3d9.log` with
+  `d3d9.ren`) (done, M-20, M-21).
 
 ### Input
 
@@ -185,12 +194,17 @@ fixed in the modern build:
   silent music on Windows NT and Wine** (M-15) and **the software
   renderer's window position** (M-B07), from shogosrc.
 - **The view springs and the head tilt at high frame rates** (B-6).
+- **No stack overflows in the light-map code of the renderer** from a
+  world polygon with many vertices (M-B10, from shogosrc, also in the
+  Blood II light-map files): the renderer skips a polygon of more than
+  64 vertices, and its clippers have room for one. The retail levels do
+  not have such polygons; a level from an editor can.
+- **No console line for each polygon of a pan texture surface**
+  (the cloud shadows of the sky; B-B13).
 - **The two GameSpy bugs of the dedicated servers** (B-10): a long
   "secure" challenge no longer overflows the stack, and the frag limit
   is `fraglimit`.
 
 These are to be fixed: in `LAUNCH.DLL`, which `CLIENT.EXE -launch` uses
-(the "Disable Fog" setting, Shogo's settings, no 2.1 patch), in the
-registry manager, and in `D3D.REN` (stack overflows with world polygons
-that have many vertices, and a console line for each polygon of a pan
-texture surface).
+(the "Disable Fog" setting, Shogo's settings, no 2.1 patch), and in the
+registry manager.

@@ -164,6 +164,10 @@ only compiles and links (`TARGETS=<projects>`: some of them).
 make test         # both games on their first level, and both dedicated
                   #   servers hosting a level, under Xvfb (build/test.sh);
                   #   GAME=<dir>: another game directory
+make test-renderers   # the modern build's renderers, d3d9.ren and d3d6.ren:
+                  #   the menu and four levels at three screen sizes, the
+                  #   screenshots and their differences in out/play/renderers/
+                  #   (build/test-renderers.sh); RENDERER_GAME=<dir>
 make compile      # only compile and link
 make retail       # install the retail game from your disc images (once), and check it
 make retail-list  # build/retail-files.txt again, from the disc images
@@ -235,6 +239,15 @@ The modern build has its first changes ([`MODERN.md`](MODERN.md),
 `BLOOD2.EXE` and `AUTORUN.EXE`: `Blood2.exe` and `Blood2NM.exe` start
 Blood II and The Nightmare Levels directly, and `Blood2Launcher.exe` is
 the launcher (B-1).
+
+The modern game directory has two Direct3D renderers (M-21):
+`d3d9.ren`, the default, and `d3d6.ren`, which is `D3D.REN`. `d3d9.ren`
+is the same source as `D3D.REN`, compiled again with `/D LITHTECH_D3D9`
+and with `src/engine/d3d9/`: `build/mkd3d9.py` writes its compile rules
+from the rules of the `D3DRen` project (`icl-3.0`), and
+`d9_device.cpp` gets the DirectX 9 headers of
+`ext/toolchains/dxsdk-9.0`. Only the modern builds make it. `make
+test-renderers` compares the two renderers.
 
 The modern builds have no RAD binary. `build/ext.sh` builds OpenMiles
 (`ext/openmiles`, `-Dmss-version=5.0f`) and our Smacker player on FFmpeg
