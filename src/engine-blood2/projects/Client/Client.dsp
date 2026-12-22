@@ -7,6 +7,11 @@
 # /O2 /G5 (progress/COMPILERS.md, "The engine"). The sources are in
 # src/engine/, in the order of Client.dsp (the link order). The 42 files
 # of ..\shared are also in SERVER.DLL (../Server/Server.dsp, /O1).
+# fullintersectline.cpp is /O1 here too (its file has no optimization,
+# but the flag changes which inline functions it gives out of line):
+# then retail's sb_Allocate (0x424731, 70 bytes) is identical, and the
+# out-of-line ObjectBank<DLink>::Allocate and _CVector<float> constructor
+# come first in the file, as in SERVER.DLL (+1 identical, no loss).
 # The include path is shogosrc's, with Blood II's SDK headers
 # (src/Blood2/AppHeaders, the same as Shogo's but for generic_msg_de.h)
 # and Misc last: Blood II's Misc also holds StdLith headers, which must
@@ -203,6 +208,7 @@ SOURCE=..\..\..\engine\shared\ftserv.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\fullintersectline.cpp
+# ADD CPP /O1
 # End Source File
 # Begin Source File
 
