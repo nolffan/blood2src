@@ -158,6 +158,12 @@ BOOL d3d_DrawLMPoly(LMWorldPoly *pPoly)
 	int nVerts;
 	DWORD i;
 
+#ifdef LITHTECH_MODERN
+	// RETAIL BUG (common_draw.h, M-B10): no test of the vertex count.
+	if (pPoly->m_nVertices > CLIP_MAXVERTS)
+		return(FALSE);
+#endif
+
 	pBase = verts;
 	pOut = pBase;
 	pVert = pPoly->m_Vertices;
@@ -274,6 +280,12 @@ BOOL d3d_DrawLMOnlyPoly(LMWorldPoly *pPoly)
 	DWORD i;
 	int nVerts;
 	float tu, tv;
+
+#ifdef LITHTECH_MODERN
+	// RETAIL BUG (common_draw.h, M-B10): no test of the vertex count.
+	if (pPoly->m_nVertices > CLIP_MAXVERTS)
+		return(FALSE);
+#endif
 
 	pVert = pPoly->m_Vertices;
 	pOut = verts;

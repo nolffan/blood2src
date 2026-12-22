@@ -186,6 +186,16 @@ static void d3d_DrawLMTexGroup(PolyGroup *pGroup)
 
 		d3d_GetPolyVertices(pRef->m_pPoly, &pVert, &nVerts);
 
+#ifdef LITHTECH_MODERN
+		// RETAIL BUG (common_draw.h, M-B10): no test of the vertex count
+		// against verts[] and the clippers' inside[].
+		if (pRef->m_bTransform && nVerts > CLIP_MAXVERTS)
+		{
+			sb_Free(&g_DeferredPolyBank, pRef);
+			continue;
+		}
+#endif
+
 		if (pRef->m_bTransform)
 		{
 			pVerts = pBase;

@@ -224,10 +224,15 @@ inline float ClipEdgeFar(TLVec *a, TLVec *b, TLVec *dst)
 // plane into *ppOut. FALSE: nothing is left. The same as the clippers of
 // drawmodel_tri.cpp (ClipNear .. ClipFar), but it copies an inside
 // vertex as a structure (rep movsd).
+//
+// RETAIL BUG (common_draw.h): inside[] has 50 entries, and no clipper
+// tests the vertex count. CLIP_INSIDE is 50 in the legacy build; the
+// modern build (M-B10) gives room for a polygon of CLIP_MAXVERTS
+// vertices, and its callers skip a larger polygon.
 #define LM_CLIP_PLANE(NAME, INSIDE, EDGE) \
 inline int NAME(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut) \
 { \
-	unsigned long inside[50]; \
+	unsigned long inside[CLIP_INSIDE]; \
 	ClipVert *pV, *pEnd, *pPrev, *pCur, *pOutStart; \
 	unsigned long *pFlag; \
 	long nInside, i, iPrev; \

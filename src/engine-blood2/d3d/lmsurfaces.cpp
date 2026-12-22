@@ -199,6 +199,12 @@ void d3d_QueueLightmapPoly(WorldPoly *pPoly)
 	{
 		// Clipped: the vertices are made here. The texture pass uses
 		// them again only when the clip did not change them.
+#ifdef LITHTECH_MODERN
+		// RETAIL BUG (common_draw.h, M-B10): no test of the vertex count
+		// against verts[] and the clippers' inside[].
+		if (nVerts > CLIP_MAXVERTS)
+			return;
+#endif
 		pBase = verts;
 		pVerts = pBase;
 		d3d_SetupClipVertsLM(verts, pPolyVerts, nVerts);

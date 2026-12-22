@@ -107,9 +107,14 @@ inline BOOL d3d_BindTexture(SharedTexture *pTexture, DWORD stage)
 
 // The clippers of the 0x24-byte vertices (Shogo: lmclip.cpp). Blood II
 // has them as inline functions.
+//
+// RETAIL BUG (common_draw.h): inside[] has 50 entries, and no clipper
+// tests the vertex count. CLIP_INSIDE is 50 in the legacy build; the
+// modern build (M-B10) gives room for a polygon of CLIP_MAXVERTS
+// vertices, and its callers skip a larger polygon.
 inline int ClipLMNear(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut)
 {
-	unsigned long inside[50];
+	unsigned long inside[CLIP_INSIDE];
 	LMVert *pV, *pEnd, *pPrev, *pCur, *pOutStart;
 	unsigned long *pFlag;
 	long nInside, i, iPrev;
@@ -183,7 +188,7 @@ inline int ClipLMNear(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **pp
 
 inline int ClipLMLeft(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut)
 {
-	unsigned long inside[50];
+	unsigned long inside[CLIP_INSIDE];
 	LMVert *pV, *pEnd, *pPrev, *pCur, *pOutStart;
 	unsigned long *pFlag;
 	long nInside, i, iPrev;
@@ -257,7 +262,7 @@ inline int ClipLMLeft(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **pp
 
 inline int ClipLMTop(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut)
 {
-	unsigned long inside[50];
+	unsigned long inside[CLIP_INSIDE];
 	LMVert *pV, *pEnd, *pPrev, *pCur, *pOutStart;
 	unsigned long *pFlag;
 	long nInside, i, iPrev;
@@ -331,7 +336,7 @@ inline int ClipLMTop(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppO
 
 inline int ClipLMRight(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut)
 {
-	unsigned long inside[50];
+	unsigned long inside[CLIP_INSIDE];
 	LMVert *pV, *pEnd, *pPrev, *pCur, *pOutStart;
 	unsigned long *pFlag;
 	long nInside, i, iPrev;
@@ -405,7 +410,7 @@ inline int ClipLMRight(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **p
 
 inline int ClipLMBottom(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut)
 {
-	unsigned long inside[50];
+	unsigned long inside[CLIP_INSIDE];
 	LMVert *pV, *pEnd, *pPrev, *pCur, *pOutStart;
 	unsigned long *pFlag;
 	long nInside, i, iPrev;
@@ -479,7 +484,7 @@ inline int ClipLMBottom(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **
 
 inline int ClipLMFar(void *pUnused, LMVert **ppVerts, int *pnVerts, LMVert **ppOut)
 {
-	unsigned long inside[50];
+	unsigned long inside[CLIP_INSIDE];
 	LMVert *pV, *pEnd, *pPrev, *pCur, *pOutStart;
 	unsigned long *pFlag;
 	long nInside, i, iPrev;

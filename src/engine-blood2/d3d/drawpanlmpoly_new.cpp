@@ -67,6 +67,12 @@ BOOL d3d_DrawPanLMPoly(LMWorldPoly *pPoly)
 	DWORD i;
 	int nVerts;
 
+#ifdef LITHTECH_MODERN
+	// RETAIL BUG (common_draw.h, M-B10): no test of the vertex count.
+	if (pPoly->m_nVertices > CLIP_MAXVERTS)
+		return(FALSE);
+#endif
+
 	pVert = pPoly->m_Vertices;
 	pOut = verts;
 	for (i=pPoly->m_nVertices; i > 0; i--)
@@ -87,8 +93,13 @@ BOOL d3d_DrawPanLMPoly(LMWorldPoly *pPoly)
 		pOut++;
 	}
 
+#ifdef BLOOD2SRC_MODERN
+	// B-B13 (docs/MODERN.md): no console line for each polygon.
+#else
+	// RETAIL BUG: a console line for each polygon (docs/RETAIL_BUGS.md).
 	g_pStruct->ConsolePrint("X: %.3f, Y: %.3f, SX: %.7f, SY: %.7f",
 		g_fPanOffsetX, g_fPanOffsetZ, g_fPanScaleX, g_fPanScaleZ);
+#endif
 
 	pVerts = verts;
 	nVerts = pPoly->m_nVertices;
