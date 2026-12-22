@@ -8,8 +8,10 @@
 #                                       copied here yourself)
 #   ./linux-install.sh --verify        (checks the retail files here)
 #
-# The images are the two discs -- Blood II: The Chosen (Europe) and its
-# expansion The Nightmare Levels (Europe) -- in either order, each as any of
+# The images are the two discs -- Blood II: The Chosen and its expansion
+# The Nightmare Levels, of the European or the USA release (either USA
+# Blood II disc; the two discs can be of different releases) -- in either
+# order, each as any of
 #
 #   .iso   a plain image (2048-byte sectors), e.g. your own rip
 #   .bin   a raw image (2352-byte sectors), e.g. a redump dump, or its .cue
@@ -36,8 +38,10 @@
 # an installed game (docs/INSTALL.md, "Manual install").
 #
 # --verify: check each retail file here against RETAIL.sha256, and show
-# each file as OK, MISSING or DIFFERENT. The exit status is 0 only if each
-# file is OK. It needs no disc image.
+# each file as OK, MISSING or DIFFERENT. The files that are different on
+# the discs of the editions (SOUND.REZ) are in RETAIL-Europe.sha256 and
+# RETAIL-USA.sha256: all the files of one of them must be OK. The exit
+# status is 0 only if each file is OK. It needs no disc image.
 #
 # The setups of the two discs copy whole folders: each file is on a disc in
 # one piece. The script needs bash, python3, sha256sum, stat and sed (GNU
@@ -197,32 +201,61 @@ sys.exit(1 if bad else 0)
 PY
 }
 
-# verify: --verify. RETAIL.sha256 lists the retail files.
-verify() {
-    local sum path got ok=0 miss=0 diff=0
-    if [ ! -f "$HERE/RETAIL.sha256" ]; then
-        echo "$ME: RETAIL.sha256 is not here" >&2
-        return 1
-    fi
-    echo "RETAIL.sha256:"
+# verify: --verify. RETAIL.sha256 lists the retail files, but the files
+# that are different on the discs of the editions (SOUND.REZ: the first
+# USA Blood II disc has another one): RETAIL-<set>.sha256 lists those, as
+# each set gives them (RETAIL-Europe.sha256, RETAIL-USA.sha256; as
+# shogosrc). The first of these lists whose files are all OK is the one
+# shown; if none is, the first is shown.
+declare -A GOT
+# check <list> <show>: the counts of a list's files in OK, MISS and DIFF
+check() {
+    local sum path
+    OK=0 MISS=0 DIFF=0
     while read -r sum path; do
         path=${path%$'\r'}
         path=${path#\*}
         [ -n "$path" ] || continue
         if [ ! -f "$HERE/$path" ]; then
-            echo "  MISSING    $path"
-            miss=$((miss + 1))
+            [ "$2" = 0 ] || echo "  MISSING    $path"
+            MISS=$((MISS + 1))
             continue
         fi
-        got=$(sha256sum < "$HERE/$path")
-        if [ "${got%% *}" = "$sum" ]; then
-            echo "  OK         $path"
-            ok=$((ok + 1))
-        else
-            echo "  DIFFERENT  $path"
-            diff=$((diff + 1))
+        if [ -z "${GOT[$path]:-}" ]; then
+            GOT[$path]=$(sha256sum < "$HERE/$path")
+            GOT[$path]=${GOT[$path]%% *}
         fi
-    done < "$HERE/RETAIL.sha256"
+        if [ "${GOT[$path]}" = "$sum" ]; then
+            [ "$2" = 0 ] || echo "  OK         $path"
+            OK=$((OK + 1))
+        else
+            [ "$2" = 0 ] || echo "  DIFFERENT  $path"
+            DIFF=$((DIFF + 1))
+        fi
+    done < "$1"
+}
+
+verify() {
+    local ok miss diff list show= name
+    if [ ! -f "$HERE/RETAIL.sha256" ]; then
+        echo "$ME: RETAIL.sha256 is not here" >&2
+        return 1
+    fi
+    echo "RETAIL.sha256:"
+    check "$HERE/RETAIL.sha256" 1
+    ok=$OK miss=$MISS diff=$DIFF
+    for list in "$HERE"/RETAIL-*.sha256; do
+        [ -f "$list" ] || continue
+        [ -n "$show" ] || show=$list
+        check "$list" 0
+        if [ $((MISS + DIFF)) -eq 0 ]; then show=$list; break; fi
+    done
+    if [ -n "$show" ]; then
+        name=$(basename "$show" .sha256)
+        echo "$(basename "$show") (the files of the ${name#RETAIL-} discs):"
+        check "$show" 1
+        ok=$((ok + OK)) miss=$((miss + MISS)) diff=$((diff + DIFF))
+    fi
     echo "verify: $ok OK, $miss MISSING, $diff DIFFERENT"
     if [ $((miss + diff)) -ne 0 ]; then
         echo "Some retail files are not correct. docs/INSTALL.md (\"Manual install\") tells what to do." >&2
@@ -303,9 +336,9 @@ with open(sys.argv[3], "wb") as out:
             if not more:
                 sys.exit(f"linux-install.sh: {src}: not whole 2352-byte sectors")
             buf += more
-        # the user data: after the 16-byte sync and header (MODE1: Blood
-        # II's disc), and the 8-byte subheader of MODE2 (form 1: The
-        # Nightmare Levels' disc), the track's mode as its first sector's
+        # the user data: after the 16-byte sync and header (MODE1: the
+        # European Blood II disc), and the 8-byte subheader of MODE2 (form
+        # 1: the other discs), the track's mode as its first sector's
         # header gives it
         if k is None:
             k = 24 if buf[15] == 2 else 16
@@ -468,13 +501,31 @@ for l in lines:
 def ok(path, size, sha):
     return os.path.isfile(path) and os.path.getsize(path) == size and sha256(path) == sha
 
+def ok_any(path, accept):
+    """Is the file one of the (size, SHA-256) pairs? (It is read once.)"""
+    if not os.path.isfile(path):
+        return False
+    size = os.path.getsize(path)
+    sums = [h for s, h in accept if s == size]
+    return bool(sums) and sha256(path) in sums
+
 prepared = {}
 for l in lines:
     p = l.split(" ")
     if p[0] == "P":
         prepared[p[1]] = (int(p[2]), p[3])
 
+# A path can have more than one F: one for each content that the discs
+# give (an edition can have another one). The first that the images found
+# give is written; a file in place with the content of any F is kept.
+contents = {}
+for l in lines:
+    p = l.split(" ")
+    if p[0] == "F":
+        contents.setdefault(p[1], []).append((int(p[2]), p[3], p[5]))
+
 written = kept = 0
+done = set()
 skip, out = True, None
 for l in lines:
     p = l.split(" ")
@@ -482,7 +533,13 @@ for l in lines:
     if tag == "F":
         name, size, sha, flag, vid = p[1], int(p[2]), p[3], p[4], p[5]
         dest = os.path.join(here, name)
-        skip = ok(dest, size, sha) or (name in prepared and ok(dest, *prepared[name]))
+        skip = name in done or vid not in ways and any(v in ways for _s, _h, v in contents[name])
+        if skip:
+            continue
+        done.add(name)
+        accept = [(s, h) for s, h, _v in contents[name]] + \
+            ([prepared[name]] if name in prepared else [])
+        skip = ok_any(dest, accept)
         if skip:
             kept += 1
             continue

@@ -1,7 +1,8 @@
 # The retail game's layout, for ext/tools/retailextract.py (it reads this
-# file from build/; see its header): Blood II: The Chosen (Europe) with The
-# Nightmare Levels (Europe) installed over it, as build/discs.py installs it
-# from your own disc images (out/retail/blood2-nm-eu, build/retail.sh).
+# file from build/; see its header): Blood II: The Chosen with The
+# Nightmare Levels installed over it (2.1), as build/discs.py installs it
+# from your own images of the European or the USA discs
+# (out/retail/blood2-nm-eu, build/retail.sh).
 
 # The archives, in the order of the rez stack that the launcher (BLOOD2.EXE,
 # 0x4054c0) gives the engine: BLOOD2.REZ, SOUND.REZ, the "custom" directory,
@@ -85,7 +86,7 @@ MOVIES = ["MOVIES/MONOLITH.SMK", "MOVIES/GTI.SMK", "MOVIES/INTRO.SMK"]
 
 # --- the public archive's install scripts (build/mkinstall.py) ------------
 # The game's data is copied out of the player's own images of the two discs,
-# Blood II (Europe) and The Nightmare Levels (Europe), by
+# Blood II and The Nightmare Levels (European or USA), by
 # build/game-scripts/linux-install.sh, windows-install.ps1 and
 # mac-install.command, with the list that build/mkinstall.py writes from
 # build/retail-files.txt (each file is on a disc in one piece: "W copy").
@@ -101,8 +102,21 @@ MOVIES = ["MOVIES/MONOLITH.SMK", "MOVIES/GTI.SMK", "MOVIES/INTRO.SMK"]
 # the size is this number of sectors, the SHA-256 is the .iso's line in
 # isos/SHA256SUMS. (A D line of build/retail-files.txt gives the ISO 9660
 # volume only, which is shorter than the dump.)
-INSTALL_SETS = [("Europe", ["b2", "nm"])]
-INSTALL_SECTORS = {"b2": 335561, "nm": 275128}
+#
+# The European discs (redump 1883 and 34704) and the USA discs (Blood II:
+# 12130, or its "Rev 1", 31980; The Nightmare Levels: 20189) give the same
+# game: The Nightmare Levels' discs have the same files, and the Blood II
+# discs differ only in files that the game directory does not take, but the
+# first USA Blood II disc's SOUND.REZ (the same resources, other times in
+# its directory: build/retail-files.txt has both). Thus each pair of one
+# Blood II disc and one Nightmare Levels disc is a set.
+INSTALL_SETS = [("Europe", ["b2", "nm"]),
+                ("USA", ["b2us", "nmus"]),
+                ("USA-Rev-1", ["b2us1", "nmus"]),
+                ("Europe+USA", ["b2", "nmus"]),
+                ("USA+Europe", ["b2us", "nm"]),
+                ("USA-Rev-1+Europe", ["b2us1", "nm"])]
+INSTALL_SECTORS = {"b2": 335561, "nm": 275128, "b2us": 328125, "b2us1": 328131, "nmus": 274988}
 # INSTALL_TAG is the word in the scripts' data markers
 # (__BLOOD2_INSTALL_DATA__, #__BLOOD2_PS__, BLOOD2INSTALL);
 # INSTALL_BAT_HEADER is the .bat's header. The .bat gives the mode to the
@@ -112,8 +126,8 @@ INSTALL_TAG = "BLOOD2"
 INSTALL_BAT_HEADER = r"""@echo off
 rem windows-install.bat -- install the game data from your Blood II discs.
 rem
-rem   Drop the images of the two discs -- Blood II: The Chosen (Europe) and
-rem   The Nightmare Levels (Europe) -- onto this file, or put them in this
+rem   Drop the images of the two discs -- Blood II: The Chosen and The
+rem   Nightmare Levels, European or USA -- onto this file, or put them in this
 rem   folder or the one above it and double-click it. The Nightmare Levels'
 rem   disc has Blood II's 2.1 update: you need no update. An image is a plain
 rem   .iso, a raw .bin (or its .cue), or a .zip that holds the .bin; a .bin

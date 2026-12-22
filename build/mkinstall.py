@@ -25,8 +25,8 @@ player puts it back with one install script for each platform:
 Each script has three modes:
 
   (no option)  The full install from the player's images of the two discs
-               (Blood II: The Chosen (Europe) and The Nightmare Levels
-               (Europe): build/retail.py's INSTALL_SETS), as .iso images or
+               (Blood II: The Chosen and The Nightmare Levels, European or
+               USA: build/retail.py's INSTALL_SETS), as .iso images or
                as raw .bin/.cue images (or a .zip of one), which the scripts
                convert to the .iso first. It copies each retail file out of
                the images as it is, then does --prepare, then --verify.
@@ -37,8 +37,10 @@ Each script has three modes:
                archive of any edition), and it makes the live settings
                from the shipped ones if they are not there (O lines). A
                prepared file stays as it is.
-  --verify     Checks each retail file against RETAIL.sha256. It needs no
-               disc image.
+  --verify     Checks each retail file against RETAIL.sha256, and the
+               files that are different on the discs of the sets against
+               RETAIL-<set>.sha256 (one of the sets must agree). It needs
+               no disc image.
 
 The Nightmare Levels' disc has Blood II's last update, 2.1 (docs/PLAN.md,
 "The retail game"), thus the scripts ask for the two discs only.
@@ -57,8 +59,16 @@ archives --prepare zeroes (P) and the settings it makes (O).
   S <name> <id>...                    a set of discs
   V <n> <size> <SHA-256> <path>       a retail file
   W copy <id>:<offset>:<length>...    a way to read it: the ranges of the
-                                      .iso, joined, are the file
-  F <path> <size> <SHA-256> - <n>     a file of the game directory, from V n
+                                      .iso, joined, are the file (one W for
+                                      each disc that has it: the script
+                                      takes the first that it can read)
+  F <path> <size> <SHA-256> -|alt <n> a file of the game directory, from V n;
+                                      a path with variants (alt: the USA
+                                      discs can give another content) has
+                                      one F for each, and the script writes
+                                      the first that it can read from the
+                                      images found, and keeps a file in
+                                      place that is any of them
   C <length>                          its bytes
   E                                   its end: the script checks its size
                                       and SHA-256 before it moves it into
@@ -94,7 +104,12 @@ Writes <outdir>/linux-install.sh, <outdir>/windows-install.bat,
 <outdir>/mac-install.command; <outdir>/disc-files.txt, the game
 directory's paths the scripts write (the archive leaves them out); and
 <outdir>/RETAIL.sha256, the prepared retail files in `sha256sum` format,
-but the live settings (autoexec.cfg), which the game rewrites.
+but the live settings (autoexec.cfg), which the game rewrites, and the
+files that are different on the discs of the sets; and
+<outdir>/RETAIL-<set>.sha256, those files as the set gives them (one list
+for each different content: RETAIL-Europe.sha256 and RETAIL-USA.sha256, as
+shogosrc writes them). --verify checks RETAIL.sha256 and the first
+RETAIL-<set>.sha256 whose files are all correct.
 
 The table of retail files in docs/INSTALL.md ("Manual install") comes from
 the same data. This script compares it with the blocks between the
@@ -372,29 +387,46 @@ def main():
             sys.exit(f"mkinstall: build/retail-ranges.txt zeroes {rp}, which the game "
                      "directory does not take")
 
-    # Each retail file, and the way to read it from the discs.
+    # Each retail file, and the ways to read it from the discs: one V for
+    # each content of the file that the discs of INSTALL_SETS give (another
+    # edition can give another content: an A line of build/retail-files.txt),
+    # with a W for each disc that has it. Each set must give each file.
     used = {i for _name, ids in sets for i in ids}
-    sources, vlines = {}, []
+    sources, vlines = {}, []               # retail path -> [(V n, variant)]
     for rp in sorted(set(wanted.values()), key=str.lower):
         f = files[rp]
-        n = len(sources) + 1
-        sources[rp] = n
-        vlines.append(f"V {n} {f.size} {f.sha} {rp}")
-        if f.kind != "copy" or any(i not in used for i, _o, _k in f.ranges):
-            sys.exit(f"mkinstall: {rp}: no way to read it from the discs of build/retail.py's "
-                     "INSTALL_SETS")
-        vlines.append(f"W {f.kind} " + " ".join(f"{i}:{o}:{k}" for i, o, k in f.ranges))
+        for name, ids in sets:
+            if not f.choose(ids):
+                sys.exit(f"mkinstall: {rp}: the discs of the set {name} (build/retail.py's "
+                         "INSTALL_SETS) do not have it")
+        sources[rp] = []
+        for v in f.variants:
+            ways = [w for w in v.ways if all(i in used for i, _o, _k in w[1])]
+            if not ways:
+                continue
+            n = sum(len(s) for s in sources.values()) + 1
+            sources[rp].append((n, v))
+            vlines.append(f"V {n} {v.size} {v.sha} {rp}")
+            for kind, ranges in ways:
+                if kind != "copy":
+                    sys.exit(f"mkinstall: {rp}: a way to read it that the scripts do not know")
+                vlines.append(f"W {kind} " + " ".join(f"{i}:{o}:{k}" for i, o, k in ranges))
 
     # Each file of ours: the retail file as it is; the archives --prepare
     # zeroes; the settings it makes.
     records, preps, sums, written = [], [], [], []
+    set_sums = {name: [] for name, _ids in sets}    # the variant files, as each set gives them
     rows = {"game": [], "movies": [], "runtime": [], "legacy": []}    # INSTALL.md's tables
     crosschecked = 0
     for rel in sorted(wanted, key=str.lower):
         rp = wanted[rel]
         f = files[rp]
         path = os.path.join(game, rel)
+        contents = [v for _n, v in sources[rp]]
         if zero.get(rp):
+            if len(contents) != 1:
+                sys.exit(f"mkinstall: {rp}: --prepare zeroes it, and the discs give more "
+                         "than one content of it")
             if rp not in zsum:
                 sys.exit(f"mkinstall: build/retail-ranges.txt has no ZSUM of {rp}")
             psize, psha = zsum[rp]
@@ -427,13 +459,31 @@ def main():
             note = ""
         if rel in SETTINGS:
             note = f"`--prepare` makes `{SETTINGS[rel]}` from it"
-        if not nodiscs and (not os.path.isfile(path) or os.path.getsize(path) != psize
-                            or sha256(path) != psha):
+        # the prepared file, or each content of the file the discs give
+        accept = [(psize, psha)] if zero.get(rp) else [(v.size, v.sha) for v in contents]
+        many = len(contents) > 1
+        if many:
+            if rel in SETTINGS:
+                sys.exit(f"mkinstall: {rel}: a setting with variants")
+            other = sorted({lst.discs[w[1][0][0]].name for v in contents[1:] for w in v.ways
+                            if all(i in used for i, _o, _k in w[1])})
+            note = " ".join(filter(None, [note, "The disc " + " and ".join(f"*{d}*" for d in other)
+                                          + " has a different file (`RETAIL-<set>.sha256`)"]))
+        if not nodiscs and (not os.path.isfile(path) or
+                            (os.path.getsize(path), sha256(path)) not in accept):
             sys.exit(f"mkinstall: {rel} in {game} is not what the scripts would write "
                      "(build/retail-files.txt, build/retail-ranges.txt)")
-        records += [f"F {rel} {f.size} {f.sha} - {sources[rp]}", f"C {f.size}", "E"]
+        # one F record for each variant (the flag alt, as avp2src and
+        # shogosrc): the scripts write the first that the images found have
+        for n, v in sources[rp]:
+            records += [f"F {rel} {v.size} {v.sha} {'alt' if many else '-'} {n}", f"C {v.size}", "E"]
         written.append(rel)
-        sums.append(f"{psha}  {rel}")
+        if many:
+            for name, ids in sets:
+                v = f.choose(ids)[0]
+                set_sums[name].append(f"{v.sha}  {rel}")
+        else:
+            sums.append(f"{accept[0][1]}  {rel}")
         if rel in SETTINGS:
             records.append(f"O {SETTINGS[rel]} {rel}")
             written.append(SETTINGS[rel])
@@ -449,17 +499,16 @@ def main():
     check_doc({n: doc_table(r) for n, r in rows.items() if r}, write_doc)
 
     data = [f"{tag}INSTALL 3"]
-    for name, ids in sets:
-        for i in ids:
-            d = lst.discs[i]
-            if d.name not in isos:
-                sys.exit(f"mkinstall: isos/SHA256SUMS has no {d.name}.iso")
-            size = sectors[i] * SECTOR
-            if size < d.size:
-                sys.exit(f"mkinstall: {d.name}: INSTALL_SECTORS gives less than its volume")
-            data.append(f"D {i} {size} {isos[d.name]} {d.name}")
-            # its raw .bin: one 2352-byte sector for each 2048 bytes of the .iso
-            data.append(f"R {i} {sectors[i] * RAW_SECTOR}")
+    for i in [i for i in lst.discs if i in used]:      # each disc once
+        d = lst.discs[i]
+        if d.name not in isos:
+            sys.exit(f"mkinstall: isos/SHA256SUMS has no {d.name}.iso")
+        size = sectors[i] * SECTOR
+        if size < d.size:
+            sys.exit(f"mkinstall: {d.name}: INSTALL_SECTORS gives less than its volume")
+        data.append(f"D {i} {size} {isos[d.name]} {d.name}")
+        # its raw .bin: one 2352-byte sector for each 2048 bytes of the .iso
+        data.append(f"R {i} {sectors[i] * RAW_SECTOR}")
     for name, ids in sets:
         data.append(f"S {name} {' '.join(ids)}")
     data += vlines + records + preps
@@ -487,10 +536,24 @@ def main():
 
     with open(os.path.join(outdir, "disc-files.txt"), "w") as f:
         f.write("".join(rel + "\n" for rel in sorted(written, key=str.lower)))
-    with open(os.path.join(outdir, "RETAIL.sha256"), "w", newline="\n") as f:
-        f.write("".join(line + "\n" for line in sorted(sums, key=lambda l: l[66:].lower())))
+    # RETAIL.sha256: the files that are the same from each set;
+    # RETAIL-<set>.sha256: the others, as the set gives them. A set whose
+    # list is the same as the list of a set before it has no file of its
+    # own (thus RETAIL-Europe.sha256 and RETAIL-USA.sha256: the USA Rev 1
+    # Blood II disc gives the files of the European one).
+    lists = {"RETAIL.sha256": sums}
+    for name, _ids in sets:
+        if set_sums[name] and sorted(set_sums[name]) not in [sorted(l) for l in lists.values()]:
+            lists[f"RETAIL-{name}.sha256"] = set_sums[name]
+    for p in os.listdir(outdir):
+        if re.fullmatch(r"RETAIL-.+\.sha256", p) and p not in lists:
+            os.unlink(os.path.join(outdir, p))
+    for out, lines in lists.items():
+        with open(os.path.join(outdir, out), "w", newline="\n") as f:
+            f.write("".join(line + "\n" for line in sorted(lines, key=lambda l: l[66:].lower())))
     print(f"   install scripts: {len(written)} files from {len(sources)} retail files "
           f"on the discs (build/retail-files.txt); RETAIL.sha256: {len(sums)} files"
+          + "".join(f"; {n}: {len(l)}" for n, l in lists.items() if n != "RETAIL.sha256")
           + (f"; {crosschecked} archives zeroed by their directories match "
              "build/retail-ranges.txt" if crosschecked else "")
           + ("; no game data to check: built without the retail game" if nodiscs else ""))

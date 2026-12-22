@@ -3,7 +3,8 @@
 # own path and the files dropped on it). Windows PowerShell 5.1; ASCII
 # only, as it reads a .ps1 without a byte-order mark as the ANSI code page.
 #
-# What linux-install.sh does: find the two disc images (the arguments,
+# What linux-install.sh does: find the two disc images (European or USA;
+# the arguments,
 # or the files in the game folder or the one above it; a redump .bin, .cue
 # or .zip converted to a temporary .iso first), check their sizes and
 # SHA-256, then write each file
@@ -18,7 +19,12 @@
 # directory, thus it works on the archives of any edition) and makes the
 # live settings from the shipped ones (O <live> <shipped>); a prepared file
 # stays as it is. --verify checks each retail file against RETAIL.sha256,
-# and shows it as OK, MISSING or DIFFERENT. Neither needs a disc image.
+# and shows it as OK, MISSING or DIFFERENT; the files that are different on
+# the discs of the editions (SOUND.REZ) are in RETAIL-Europe.sha256 and
+# RETAIL-USA.sha256, and all the files of one of them must be OK. Neither
+# needs a disc image. A file with the flag `alt` has more than one variant
+# (one F record each): the first whose retail file the images found have is
+# written; any of them in place stays.
 param(
     [Parameter(Mandatory = $true)][string]$Self,
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$Images
@@ -227,32 +233,69 @@ function Invoke-Prepare {
     return ($bad -eq 0)
 }
 
-# --verify: RETAIL.sha256 lists the retail files.
-function Invoke-Verify {
+# --verify: RETAIL.sha256 lists the retail files, but the files that are
+# different on the discs of the editions (SOUND.REZ: the first USA Blood
+# II disc has another one): RETAIL-<set>.sha256 lists those, as each set
+# gives them (RETAIL-Europe.sha256, RETAIL-USA.sha256; as shogosrc). The
+# first of these lists whose files are all OK is the one shown; if none
+# is, the first is shown.
+$got = @{}
+function Read-List($list) {
+    $rows = @()
+    foreach ($l in [IO.File]::ReadAllLines($list)) {
+        $m = [regex]::Match($l, '^([0-9a-f]{64}) [ *](.+?)\r?$')
+        if ($m.Success) { $rows += , @($m.Groups[1].Value, $m.Groups[2].Value) }
+    }
+    return , $rows
+}
+# @(ok, missing, different) of a list's rows; -Show writes each file's state
+function Test-List($rows, [switch]$Show) {
     $ok = 0
     $miss = 0
     $diff = 0
+    foreach ($r in $rows) {
+        $rel = $r[1]
+        $path = Get-GamePath $rel
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+            if ($Show) { Write-Host "  MISSING    $rel" -ForegroundColor Red }
+            $miss++
+            continue
+        }
+        if (-not $got.ContainsKey($rel)) { $got[$rel] = Get-Sha256 $path }
+        if ($got[$rel] -ne $r[0]) {
+            if ($Show) { Write-Host "  DIFFERENT  $rel" -ForegroundColor Red }
+            $diff++
+        } else {
+            if ($Show) { Write-Host "  OK         $rel" }
+            $ok++
+        }
+    }
+    return @($ok, $miss, $diff)
+}
+function Invoke-Verify {
     $list = Join-Path $here 'RETAIL.sha256'
     if (-not (Test-Path -LiteralPath $list -PathType Leaf)) {
         Write-Host 'RETAIL.sha256 is not here' -ForegroundColor Red
         return $false
     }
     Write-Host 'RETAIL.sha256:'
-    foreach ($l in [IO.File]::ReadAllLines($list)) {
-        $m = [regex]::Match($l, '^([0-9a-f]{64}) [ *](.+?)\r?$')
-        if (-not $m.Success) { continue }
-        $rel = $m.Groups[2].Value
-        $path = Get-GamePath $rel
-        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
-            Write-Host "  MISSING    $rel" -ForegroundColor Red
-            $miss++
-        } elseif ((Get-Sha256 $path) -ne $m.Groups[1].Value) {
-            Write-Host "  DIFFERENT  $rel" -ForegroundColor Red
-            $diff++
-        } else {
-            Write-Host "  OK         $rel"
-            $ok++
-        }
+    $c = Test-List (Read-List $list) -Show
+    $ok = $c[0]
+    $miss = $c[1]
+    $diff = $c[2]
+    $show = $null
+    foreach ($f in @(Get-ChildItem -LiteralPath $here -Filter 'RETAIL-*.sha256' | Sort-Object Name)) {
+        if (-not $show) { $show = $f }
+        $r = Test-List (Read-List $f.FullName)
+        if ($r[1] + $r[2] -eq 0) { $show = $f; break }
+    }
+    if ($show) {
+        $set = $show.Name -replace '^RETAIL-(.*)\.sha256$', '$1'
+        Write-Host "$($show.Name) (the files of the $set discs):"
+        $c = Test-List (Read-List $show.FullName) -Show
+        $ok += $c[0]
+        $miss += $c[1]
+        $diff += $c[2]
     }
     Write-Host "verify: $ok OK, $miss MISSING, $diff DIFFERENT"
     if ($miss + $diff) {
@@ -307,8 +350,8 @@ function Open-Raw($path, [switch]$SizeOnly) {
 }
 
 # The .iso of a redump image: the 2048 bytes of user data of each sector,
-# after its 16-byte sync and header -- and, on a MODE2 track (The
-# Nightmare Levels' disc; Blood II's is MODE1), its 8-byte subheader.
+# after its 16-byte sync and header -- and, on a MODE2 track (all the discs
+# but the European Blood II disc, which is MODE1), its 8-byte subheader.
 function Convert-Raw($path, $out) {
     $r = Open-Raw $path
     $src = $r[1]
@@ -512,11 +555,30 @@ function Test-Done($path, $size, $sha) {
     return (Get-Sha256 $path) -eq $sha
 }
 
+# Is the file one of the @(size, SHA-256) pairs? (It is read once.)
+function Test-DoneAny($path, $accept) {
+    if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $false }
+    $len = ([IO.FileInfo]$path).Length
+    $sums = New-Object Collections.ArrayList
+    foreach ($a in $accept) { if ($a[0] -eq $len) { [void]$sums.Add($a[1]) } }
+    if ($sums.Count -eq 0) { return $false }
+    return $sums.Contains((Get-Sha256 $path))
+}
+
 $prepared = @{}
+# A path can have more than one F: one for each content that the discs give
+# (an edition can have another one). The first that the images found give
+# is written; a file in place with the content of any F is kept.
+$contents = @{}
 foreach ($l in $lines) {
     $p = $l.Split(' ')
     if ($p[0] -eq 'P') { $prepared[$p[1]] = @([int64]$p[2], $p[3]) }
+    if ($p[0] -eq 'F') {
+        if (-not $contents.ContainsKey($p[1])) { $contents[$p[1]] = @() }
+        $contents[$p[1]] += , @([int64]$p[2], $p[3], $p[5])
+    }
 }
+$done = @{}
 $out = $null
 $written = 0
 $kept = 0
@@ -530,9 +592,19 @@ try {
                 $size = [int64]$p[2]
                 $sha = $p[3]
                 $part = "$dest.part"
-                # an archive that --prepare prepared already (P) is in place too
-                $skip = (Test-Done $dest $size $sha) -or ($prepared.ContainsKey($name) -and
-                         (Test-Done $dest $prepared[$name][0] $prepared[$name][1]))
+                $other = $false
+                $accept = New-Object Collections.ArrayList
+                foreach ($c in $contents[$name]) {
+                    if ($ways.ContainsKey($c[2])) { $other = $true }
+                    [void]$accept.Add(@($c[0], $c[1]))
+                }
+                $skip = $done.ContainsKey($name) -or (-not $ways.ContainsKey($p[5]) -and $other)
+                if ($skip) { continue }
+                $done[$name] = $true
+                # a file in place with any content of the file, or an archive
+                # that --prepare prepared already (P), is kept
+                if ($prepared.ContainsKey($name)) { [void]$accept.Add($prepared[$name]) }
+                $skip = Test-DoneAny $dest $accept
                 if ($skip) { $kept++ } else {
                     Write-Host $name
                     if (-not $ways.ContainsKey($p[5])) { Fail "$name`: none of the images found has it" }

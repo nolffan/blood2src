@@ -23,8 +23,12 @@
 #                               SHA256SUMS` passes right after unpacking. Its
 #                               RETAIL.sha256 lists the retail files the
 #                               player provides, as the scripts' --prepare
-#                               leaves them; the scripts' --verify, or
-#                               `sha256sum -c RETAIL.sha256`, checks them
+#                               leaves them, but those that are different
+#                               on the discs of the editions:
+#                               RETAIL-Europe.sha256 and RETAIL-USA.sha256
+#                               list these. The scripts' --verify, or
+#                               `sha256sum -c RETAIL.sha256
+#                               RETAIL-<set>.sha256`, checks them
 #                               (docs/INSTALL.md).
 #
 # The input is any game directory that build/all.sh made (CI gives it the
@@ -95,11 +99,17 @@ fi
 PUB="$PARENT/$NAME-public.tar.gz"
 python3 "$HERE/mkinstall.py" "$OUT" "$PARENT/$STAGE"
 sed "s|^|$DIR/|" "$PARENT/$STAGE/disc-files.txt" > "$PARENT/$STAGE/exclude.txt"
+# RETAIL-<set>.sha256: the retail files that are different on the discs of
+# the editions (as shogosrc)
+SET_SUMS=()
+for f in "$PARENT/$STAGE"/RETAIL-*.sha256; do
+    [ -f "$f" ] && SET_SUMS+=("$STAGE/$(basename "$f")")
+done
 tar -C "$PARENT" -h -cf "$PARENT/$STAGE/public.tar" "${EXCLUDE[@]}" \
     --anchored --no-wildcards --exclude-from="$PARENT/$STAGE/exclude.txt" \
     "${NAMES[@]}" \
     "$DIR" "$STAGE/linux-install.sh" "$STAGE/windows-install.bat" \
-    "$STAGE/mac-install.command" "$STAGE/RETAIL.sha256"
+    "$STAGE/mac-install.command" "$STAGE/RETAIL.sha256" "${SET_SUMS[@]}"
 # Last, SHA256SUMS: every file of the archive (our files: none from the
 # discs). `sha256sum -c SHA256SUMS` in the unpacked directory checks them.
 python3 - "$PARENT/$STAGE/public.tar" > "$PARENT/$STAGE/SHA256SUMS" <<'PY'

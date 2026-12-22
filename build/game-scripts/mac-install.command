@@ -9,8 +9,10 @@
 #                                      copied here yourself)
 #   ./mac-install.command --verify    (checks the retail files here)
 #
-# The images are the two discs -- Blood II: The Chosen (Europe) and its
-# expansion The Nightmare Levels (Europe) -- in either order, each as any of
+# The images are the two discs -- Blood II: The Chosen and its expansion
+# The Nightmare Levels, of the European or the USA release (either USA
+# Blood II disc; the two discs can be of different releases) -- in either
+# order, each as any of
 #
 #   .iso   a plain image (2048-byte sectors), e.g. your own rip
 #   .bin   a raw image (2352-byte sectors), e.g. a redump dump, or its .cue
@@ -37,8 +39,10 @@
 # it is.
 #
 # --verify: check each retail file here against RETAIL.sha256, and show
-# each file as OK, MISSING or DIFFERENT. The exit status is 0 only if each
-# file is OK. It needs no disc image.
+# each file as OK, MISSING or DIFFERENT. The files that are different on
+# the discs of the editions (SOUND.REZ) are in RETAIL-Europe.sha256 and
+# RETAIL-USA.sha256: all the files of one of them must be OK. The exit
+# status is 0 only if each file is OK. It needs no disc image.
 #
 # The setups of the two discs copy whole folders: each file is on a disc in
 # one piece. This needs only the Perl every Mac has (/usr/bin/perl, with
@@ -228,23 +232,56 @@ sub prepare {
     return $bad == 0;
 }
 
-# --verify: RETAIL.sha256 lists the retail files.
-sub verify {
-    my ($ok, $miss, $diff) = (0, 0, 0);
-    open my $fh, '<', "$HERE/RETAIL.sha256"
-        or do { print STDERR "$ME: RETAIL.sha256 is not here\n"; return 0; };
+# --verify: RETAIL.sha256 lists the retail files, but the files that are
+# different on the discs of the editions (SOUND.REZ: the first USA Blood
+# II disc has another one): RETAIL-<set>.sha256 lists those, as each set
+# gives them (RETAIL-Europe.sha256, RETAIL-USA.sha256; as shogosrc). The
+# first of these lists whose files are all OK is the one shown; if none
+# is, the first is shown.
+my %got;
+sub read_list {   # read_list(file): ([sum, path]...), or undef
+    open my $fh, '<', $_[0] or return undef;
     my @rows;
     while (my $l = <$fh>) {
         $l =~ s/\r?\n\z//;
         push @rows, [$1, $2] if $l =~ /^([0-9a-f]{64}) [ *](.+)\z/;
     }
     close $fh;
-    print "RETAIL.sha256:\n";
-    for my $r (@rows) {
+    return \@rows;
+}
+sub check_list {   # check_list(rows, show): (ok, missing, different)
+    my ($rows, $show) = @_;
+    my ($ok, $miss, $diff) = (0, 0, 0);
+    for my $r (@$rows) {
         my ($sum, $path) = @$r;
-        if (!-f "$HERE/$path") { print "  MISSING    $path\n"; $miss++; }
-        elsif (sha256_file("$HERE/$path") ne $sum) { print "  DIFFERENT  $path\n"; $diff++; }
-        else { print "  OK         $path\n"; $ok++; }
+        if (!-f "$HERE/$path") { print "  MISSING    $path\n" if $show; $miss++; next; }
+        $got{$path} //= sha256_file("$HERE/$path");
+        if ($got{$path} ne $sum) { print "  DIFFERENT  $path\n" if $show; $diff++; }
+        else { print "  OK         $path\n" if $show; $ok++; }
+    }
+    return ($ok, $miss, $diff);
+}
+sub verify {
+    my $rows = read_list("$HERE/RETAIL.sha256")
+        or do { print STDERR "$ME: RETAIL.sha256 is not here\n"; return 0; };
+    print "RETAIL.sha256:\n";
+    my ($ok, $miss, $diff) = check_list($rows, 1);
+    my ($show, $show_rows);
+    opendir(my $dh, $HERE) or fail("$HERE: cannot read it");
+    my @lists = map { "$HERE/$_" } sort grep { /^RETAIL-.+\.sha256\z/ } readdir $dh;
+    closedir $dh;
+    for my $list (@lists) {
+        my $r = read_list($list) or next;
+        ($show, $show_rows) = ($list, $r) unless $show;
+        my (undef, $m, $d) = check_list($r, 0);
+        if ($m + $d == 0) { ($show, $show_rows) = ($list, $r); last; }
+    }
+    if ($show) {
+        my $name = basename($show);
+        (my $set = $name) =~ s/^RETAIL-(.*)\.sha256\z/$1/;
+        print "$name (the files of the $set discs):\n";
+        my ($o, $m, $d) = check_list($show_rows, 1);
+        ($ok, $miss, $diff) = ($ok + $o, $miss + $m, $diff + $d);
     }
     print "verify: $ok OK, $miss MISSING, $diff DIFFERENT\n";
     if ($miss + $diff) {
@@ -358,8 +395,8 @@ sub raw_reader {
 }
 
 # The .iso of a redump image: the 2048 bytes of user data of each sector,
-# after the 16-byte sync and header (MODE1: Blood II's disc) and the
-# 8-byte subheader of MODE2 (The Nightmare Levels'), the track's mode as
+# after the 16-byte sync and header (MODE1: the European Blood II disc)
+# and the 8-byte subheader of MODE2 (the other discs), the track's mode as
 # its first sector's header gives it.
 sub convert {
     my ($f, $to) = @_;
@@ -548,6 +585,20 @@ my ($out, $name, $dest, $part, $size, $sha, $src, $sbuf);
 # place too
 my %prepared;
 for (@data) { $prepared{$1} = [$2, $3] if /^P (\S+) (\d+) (\S+)/; }
+# A path can have more than one F: one for each content that the discs
+# give (an edition can have another one). The first that the images found
+# give is written; a file in place with the content of any F is kept.
+my (%contents, %done);
+for (@data) { push @{$contents{$1}}, [$2, $3, $4] if /^F (\S+) (\d+) (\S+) - (\S+)/; }
+sub ok_any {   # ok_any(path, [size, sha]...): is the file one of them? (read once)
+    my ($p, @accept) = @_;
+    return 0 unless -f $p;
+    my $len = -s $p;
+    my @sums = map { $_->[1] } grep { $_->[0] == $len } @accept;
+    return 0 unless @sums;
+    my $got = sha256_file($p);
+    return scalar grep { $_ eq $got } @sums;
+}
 # take n bytes of the retail file, and write them out
 sub consume {
     my ($n, $write) = @_;
@@ -570,7 +621,13 @@ for (@data) {
         my $v = $p[5];
         $dest = "$HERE/$name";
         $part = "$dest.part";
-        $skip = ok($dest, $size, $sha) || ($prepared{$name} && ok($dest, @{$prepared{$name}}));
+        my $other = grep { $ways{$_->[2]} } @{$contents{$name}};
+        $skip = $done{$name} || (!$ways{$v} && $other);
+        next if $skip;
+        $done{$name} = 1;
+        my @accept = map { [$_->[0], $_->[1]] } @{$contents{$name}};
+        push @accept, $prepared{$name} if $prepared{$name};
+        $skip = ok_any($dest, @accept);
         if ($skip) { $kept++; next; }
         print "$name\n";
         $ways{$v} or fail("$name: none of the images found has it");
