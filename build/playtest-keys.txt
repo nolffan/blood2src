@@ -1,0 +1,58 @@
+# The default keys of the modern build (docs/MODERN.md, B-7): a new game
+# from the main menu (as build/playtest-newgame.txt), then in the first
+# level W moves forward, Up does nothing, S moves back, A and D strafe,
+# the wheel changes the weapon. Then the main menu's Quit, so that the
+# engine saves autoexec.cfg (the bindings and KeyLayout). Run with world
+# "-":
+#   PLAYTEST_SCRIPT=build/playtest-keys.txt PLAYTEST_NAME=keys build/playtest.sh out/blood2-modern-release -
+window
+wait 15
+key Return
+wait 3
+key Return
+wait 3
+key Return
+wait 5
+key Return
+wait 40
+# god mode and all the weapons (the message line, T; docs/CONSOLE.md):
+# the first enemies come in a few seconds
+key t m p g o d Return
+wait 1
+key t m p k f a Return
+wait 2
+shot 01-level
+hold w 2
+wait 2
+shot 02-forward-w
+hold Up 2
+wait 2
+shot 03-up-nothing
+hold s 1
+wait 2
+shot 04-back-s
+hold a 1
+wait 2
+shot 05-strafe-a
+hold d 1
+wait 2
+shot 06-strafe-d
+# the wheel: down the next weapon, up the previous weapon
+click 5
+wait 2
+shot 07-wheel-down
+click 4
+wait 2
+shot 08-wheel-up
+# the main menu, Quit (the last of five items; the list wraps), yes
+key Escape
+wait 3
+shot 09-menu
+key Down Down Down Down
+wait 1
+shot 10-quit
+key Return
+wait 2
+shot 11-confirm
+key y
+quit 30

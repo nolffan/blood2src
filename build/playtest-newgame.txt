@@ -15,6 +15,7 @@ shot 04-difficulty
 key Return
 wait 40
 shot 05-level
-hold Up 2
+# Up+w: forward in the legacy build (Up) and in the modern build (W, B-7)
+hold Up+w 2
 wait 3
 shot 06-moved
