@@ -15,6 +15,7 @@
 //           cinematics          RestrictCinematicsTo4x3    B-3
 //           anisotropic filter  Anisotropic                M-8
 //           trilinear filter    Trilinear                  M-8
+//           antialiasing        Antialiasing               M-21
 //           frame rate limit    FramerateLimit             M-10
 //           vertical sync       VSync                      M-20
 //           HUD scale           HUDScale                   B-11 (M-22)
@@ -23,9 +24,10 @@
 //           pad look y axis     PadInvertY                 B-5
 //
 //           The page writes the values when it closes, with "+" (the
-//           engine keeps them in autoexec.cfg). When the window mode
-//           changes, the renderer starts again in the same mode (it reads
-//           the mode only when it starts), as the Display page does.
+//           engine keeps them in autoexec.cfg). When the window mode or
+//           the antialiasing changes, the renderer starts again in the
+//           same mode (it reads them only when it starts), as the Display
+//           page does. Only d3d9.ren (M-21) has antialiasing.
 //
 //           MenuOptions.cpp defines B4_MENU_IMPLEMENTATION before it
 //           includes this file, and so holds the code. MainMenus.h
@@ -44,7 +46,7 @@
 #define MENU_ID_B4_MODERN		64
 #define MENU_CMD_B4_MODERN		306
 
-#define B4_MAX_SETTINGS			11
+#define B4_MAX_SETTINGS			12
 #define B4_MAX_VALUES			12
 
 struct B4Setting
@@ -94,6 +96,7 @@ protected:
 #define __B4_MENUMODERN_IMPL__
 
 #include <stdio.h>
+#include <string.h>
 #include <memory.h>
 #include "MainMenus.h"
 
@@ -183,6 +186,14 @@ void CB4MenuModern::Build()
 	AddSetting("Trilinear filter", "Trilinear", 0.0f);
 	AddValue(0.0f, "off");
 	AddValue(1.0f, "on");
+
+	// M-21: multisample antialiasing (d3d9.ren). The renderer reads it
+	// when it starts: a change starts it again (OnFocus).
+	AddSetting("Antialiasing", "Antialiasing", 0.0f);
+	AddValue(0.0f, "off");
+	AddValue(2.0f, "2x");
+	AddValue(4.0f, "4x");
+	AddValue(8.0f, "8x");
 
 	AddSetting("Frame rate limit", "FramerateLimit", 240.0f);
 	AddValue(0.0f, "none");
@@ -324,7 +335,8 @@ void CB4MenuModern::OnFocus(DBOOL bFocus)
 	DBOOL bResetRenderer = DFALSE;
 	for (int i = 0; i < m_nSettings; i++)
 	{
-		if (SetValueIndex(i, m_nIndex[i]) && i == B4_SETTING_WINDOW)
+		if (SetValueIndex(i, m_nIndex[i]) &&
+			(i == B4_SETTING_WINDOW || strcmp(m_settings[i].pVar, "Antialiasing") == 0))
 		{
 			bResetRenderer = DTRUE;
 		}
@@ -332,8 +344,8 @@ void CB4MenuModern::OnFocus(DBOOL bFocus)
 
 	if (bResetRenderer)
 	{
-		// The renderer reads the window mode when it starts: start it
-		// again in the same mode.
+		// The renderer reads the window mode and the antialiasing when it
+		// starts: start it again in the same mode.
 		RMode mode;
 		memset(&mode, 0, sizeof(RMode));
 		if (m_pClientDE->GetRenderMode(&mode) == LT_OK)

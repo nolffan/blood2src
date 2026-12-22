@@ -45,7 +45,7 @@ DOCKER_RUN = docker run --rm --init --name $(CONTAINER) \
 # Parallel compile jobs inside the build (build/build.mk); empty: one per CPU
 JOBS ?=
 
-.PHONY: all game compile test debug modern modern-debug package check-toolchain image retail retail-list retail-ranges reference \
+.PHONY: all game compile test test-renderers debug modern modern-debug package check-toolchain image retail retail-list retail-ranges reference \
 	art art-check progress progress-update progress-ci ci check-tools check-ext shell clean distclean help
 
 all: game
@@ -60,6 +60,9 @@ help:
 	@echo "make test       run the game directory under Xvfb: the first level of each"
 	@echo "                game (build/playtest.sh) and each dedicated server hosting"
 	@echo "                a level (build/servertest.sh); GAME=<dir> another directory"
+	@echo "make test-renderers  the modern build's renderers, d3d9.ren and d3d6.ren, in the"
+	@echo "                menu and four levels at three screen sizes (build/test-renderers.sh;"
+	@echo "                RENDERER_GAME=<dir>, default out/blood2-modern-release)"
 	@echo "make debug      the same game with symbols and BLOOD2SRC_DEBUG, in out/blood2-legacy-debug/"
 	@echo "make modern     the same with BLOOD2SRC_MODERN, in out/blood2-modern-release/"
 	@echo "make modern-debug  both, in out/blood2-modern-debug/"
@@ -143,6 +146,14 @@ package: image
 GAME ?= out/blood2-legacy-release
 test: image
 	$(DOCKER_RUN) bash build/test.sh $(GAME)
+
+# The renderer regression set of the modern build (build/test-renderers.sh,
+# docs/MODERN.md M-21): the menu and four levels with d3d9.ren and d3d6.ren
+# at 640x480, 1280x720 and 3840x2160; out/play/renderers/.
+RENDERER_GAME ?= out/blood2-modern-release
+test-renderers: image
+	@[ -f $(RENDERER_GAME)/d3d9.ren ] || { echo "error: no $(RENDERER_GAME)/d3d9.ren -- make modern first" >&2; exit 1; }
+	$(DOCKER_RUN) bash build/test-renderers.sh $(RENDERER_GAME)
 
 check-toolchain:
 	@for f in $(TOOLCHAIN_FILES); do [ -f $$f ] || { echo "error: $$f is missing -- git submodule update --init, then build the trees (ext/toolchains/README.md)" >&2; exit 1; }; done

@@ -254,6 +254,21 @@ ENGINE=(CLIENT.EXE="$EP/Client/Release/CLIENT.EXE" SERVER.DLL="$EP/Server/Releas
         D3D.REN="$EP/D3DRen/Release/D3D.REN" SOFT.REN="$EP/SoftRen/Release/SOFT.REN"
         SOFTSND.DLL="$EP/SoftSnd/Release/SoftSnd.dll" IMA.DLL="$EP/IMA/Release/ima.dll"
         LAUNCH.DLL="$EP/Launch/Debug/Launch.dll")
+# M-21 (docs/MODERN.md, from shogosrc): the modern build's default renderer
+# is the Direct3D 9 renderer d3d9.ren; D3D.REN (DirectX 6) is d3d6.ren
+# beside it. The engine and the launcher read the name "d3d.ren" as
+# d3d9.ren. The legacy build has D3D.REN only.
+if [ -n "$MODERN" ]; then
+    for i in "${!ENGINE[@]}"; do
+        [ "${ENGINE[$i]%%=*}" = D3D.REN ] && ENGINE[$i]="d3d6.ren=$EP/D3DRen/Release/D3D.REN"
+    done
+    ENGINE+=(d3d9.ren="$EP/D3D9Ren/Release/d3d9.ren")
+    RENDERERS_REMOVED=(D3D.REN)
+else
+    RENDERERS_REMOVED=(d3d6.ren d3d9.ren)
+fi
+for f in "${RENDERERS_REMOVED[@]}"; do rm -f "$OUT/$f"; done
+REMOVED+=("${RENDERERS_REMOVED[@]}")
 INTERIM=()   # none: every engine binary, LAUNCH.DLL too, runs from source
 SHIPPED=("${PROGRAMS[@]}")
 for e in "${ENGINE[@]}"; do

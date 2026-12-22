@@ -416,6 +416,36 @@ $(P_D3DRen_OUT): $(P_EngineStdLith_OUT)
 # M-5 .. M-8: d3d_modern.obj (above), with icl-3.0 and the project's flags
 ifneq ($(MODERN),)
 $(eval $(call compile,$(ENGINE_PROJ)/D3DRen/Release/d3d_modern.obj,$(ENGINE_PROJ)/D3DRen,..\..\..\engine\d3d\d3d_modern.cpp,$(ENV_D3DRen),$(CL_D3DRen),/nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D BLOOD2 /FoRelease\d3d_modern.obj /c,wine-drives))
+# M-21 (docs/MODERN.md, from shogosrc): d3d9.ren, the modern build's
+# Direct3D 9 renderer. It is D3D.REN's source compiled again with
+# /D LITHTECH_D3D9: the same files (shogosrc's d3d files without
+# lmsurfaces.cpp, lmworld.cpp and lmclip.cpp, and the Blood II files of
+# src/engine-blood2/d3d/), compiler (icl-3.0), environment and flags.
+# build/mkd3d9.py writes these rules from the D3DRen rules. The objects go
+# to src/engine-blood2/projects/D3D9Ren/Release/. src/engine/d3d9/ has the
+# DirectDraw 6 and Direct3D 6 objects that do the work with Direct3D 9:
+# ddemu.cpp includes the DirectX 6 headers, as D3D.REN's files;
+# d9_device.cpp only the DirectX 9 headers (ext/toolchains/dxsdk-9.0; the
+# two sets have the same names). d3d9.ren loads d3d9.dll when it runs: it
+# imports neither ddraw.dll nor d3d9.dll.
+D3D9_PROJ := $(ENGINE_PROJ)/D3D9Ren
+D3D9_CL := /nologo /MT /W3 /O1 /D WIN32 /D NDEBUG /D _WINDOWS /D BLOOD2 /D LITHTECH_D3D9
+ENV_D3D9DX := WINEPREFIX=$(PFX) ICLCFG='$(call ws,$(ROOT)/build/icl30.cfg)' WINEPATH='$(call ws,$(ICL30))\BIN;$(call ws,$(V5))\BIN' \
+    INCLUDE='$(call ws,$(TC)/dxsdk-9.0)\Include;$(call ws,$(V5))\INCLUDE'
+D3D9_MK_OK := $(shell python3 build/mkd3d9.py $(DEPDIR)/Engine.mk $(DEPDIR)/d3d9.mk && echo ok)
+ifneq ($(D3D9_MK_OK),ok)
+$(error build/mkd3d9.py failed)
+endif
+include $(DEPDIR)/d3d9.mk
+$(eval $(call compile,$(D3D9_PROJ)/Release/d3d_modern.obj,$(ENGINE_PROJ)/D3DRen,..\..\..\engine\d3d\d3d_modern.cpp,$(ENV_D3DRen),$(CL_D3DRen),$(D3D9_CL) /Fo..\D3D9Ren\Release\d3d_modern.obj /c,wine-drives))
+$(eval $(call compile,$(D3D9_PROJ)/Release/ddemu.obj,$(ENGINE_PROJ)/D3DRen,..\..\..\engine\d3d9\ddemu.cpp,$(ENV_D3DRen),$(CL_D3DRen),$(D3D9_CL) /Fo..\D3D9Ren\Release\ddemu.obj /c,wine-drives))
+$(eval $(call compile,$(D3D9_PROJ)/Release/d9_device.obj,$(ENGINE_PROJ)/D3DRen,..\..\..\engine\d3d9\d9_device.cpp,$(ENV_D3D9DX),$(CL_D3DRen),$(D3D9_CL) /Fo..\D3D9Ren\Release\d9_device.obj /c,wine-drives))
+$(eval $(call rcfile,$(D3D9_PROJ)/Release/d3d9.res,$(ENGINE_PROJ)/D3DRen,..\..\..\engine\d3d9\d3d9.rc,src/engine/d3d9/d3d9.rc,/l 0x409 /d NDEBUG /fo..\D3D9Ren\Release\d3d9.res))
+D3D9_INPUTS := $(P_D3D9Ren_TWINS) $(addprefix $(D3D9_PROJ)/Release/,d3d_modern.obj ddemu.obj d9_device.obj d3d9.res)
+D3D9_LINK := dxguid.lib winmm.lib kernel32.lib user32.lib gdi32.lib ..\..\..\engine\lib\StdLith\Release\StdLith.lib /nologo /subsystem:windows /dll /machine:I386 /out:..\D3D9Ren\Release\d3d9.ren /def:..\..\..\engine\d3d9\d3d9.def
+$(eval $(call binary,$(D3D9_PROJ)/Release/d3d9.ren,$(ENGINE_PROJ)/D3DRen,$(D3D9_LINK),$(D3D9_INPUTS) src/engine/d3d9/d3d9.def,$(patsubst $(ENGINE_PROJ)/%,../%,$(D3D9_INPUTS)),,$(ENV_D3DRen),$(LINK)))
+$(D3D9_PROJ)/Release/d3d9.ren: $(P_EngineStdLith_OUT)
+D3DRen: $(D3D9_PROJ)/Release/d3d9.ren
 endif
 # CLIENT.EXE names Miles' import libraries on its link line (Client.dsp;
 # ENV_Client puts their directories on LIB)

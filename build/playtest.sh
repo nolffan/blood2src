@@ -86,7 +86,9 @@
 # Settings: PLAYTEST_ARGS="..." more engine arguments;
 # PLAYTEST_CONFIG=<file>: with a script, start from this autoexec.cfg (e.g.
 # the one that an earlier run saved), not from autoexec.cfg.retail;
-# PLAYTEST_RENDERER=SOFT.REN the software renderer; PLAYTEST_EXE=<program>
+# PLAYTEST_RENDERER=SOFT.REN the software renderer (default D3D.REN; a
+# modern game directory reads that name as d3d9.ren, and d3d6.ren is the
+# DirectX 6 renderer: docs/MODERN.md, M-21); PLAYTEST_EXE=<program>
 # the program to start (default: CLIENT.EXE, or in a modern game directory
 # Blood2.exe or Blood2NM.exe);
 # PLAYTEST_RES=1280x720 the screen mode's size (and the Xvfb screen's;
