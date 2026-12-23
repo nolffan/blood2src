@@ -63,6 +63,14 @@ the retail code. Ten more of its functions are identical (223), and they
 are large: 36.8% of its code bytes are now identical (before, 22.9%).
 There is no change in play.
 
+`D3D.REN` has 54 more identical functions (288 of 342), and 74.1% of its
+code bytes are now identical (before, 30.3%). The polygon clip, the
+sprites, the model triangles and shadows, the world models and the world
+polygons have the form of the retail code. One change shows in play: a
+model that is not in a world, such as a model in a menu, now gets the
+directional light and the light scale, as in retail. Before, it was too
+dark.
+
 ## The modern build, compared with retail
 
 This is what is done, and the plan ([`docs/MODERN.md`](docs/MODERN.md);
