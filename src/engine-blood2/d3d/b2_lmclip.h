@@ -38,7 +38,11 @@ struct ClipVert
 
 	TLVec			m_vPos;				// +0x00
 	float			m_fRHW;				// +0x0c
-	DWORD			m_Diffuse;			// +0x10
+	union
+	{
+		DWORD		m_Diffuse;			// +0x10
+		BYTE		m_Color[4];			// +0x10 (b, g, r, a)
+	};
 	DWORD			m_Specular;			// +0x14
 	float			m_fU;				// +0x18
 	float			m_fV;				// +0x1c
@@ -70,6 +74,7 @@ struct ViewParams
 	float		m_fProjOffsetZ;			// +0x230
 };
 
+#ifndef B2_LMCLIP_OWN_TEXTURE	// (a file of shogosrc has its own SharedTexture)
 struct TextureData;
 struct PolyGroup;
 
@@ -86,6 +91,7 @@ struct SharedTexture
 	BYTE			m_Pad1C[0x30 - 0x1c];
 	char			m_bTranslucent;			// +0x30 (?): draw in the second pass
 };
+#endif
 
 // Shogo's inline functions that icl did not expand (out-of-line copies
 // with callers in many files). The name of d3d_TransformToView is not

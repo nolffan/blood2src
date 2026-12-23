@@ -1,5 +1,5 @@
 // b2_lmvclip.h -- the inline functions of the 0x24-byte lightmapped
-// vertices (LMVert): the texture bind, the clippers and
+// vertices (LMVert): the clippers and
 // d3d_XFormClipLM (Blood II, D3D.REN).
 //
 // drawlightmaps_new.cpp (d3d_DrawLMPoly) and drawpanlmpoly_new.cpp
@@ -12,6 +12,8 @@
 
 #ifndef __B2_LMVCLIP_H__
 #define __B2_LMVCLIP_H__
+
+#include "b2_bindtexture.h"
 
 
 // Sets the coordinates of the first texture of a vertex. Shogo's
@@ -29,79 +31,6 @@ inline void d3d_ScaleUV1(LMVert *pVert, float v, float u)
 {
 	pVert->v1 = v;
 	pVert->u1 = u;
-}
-
-// Finds the render data of a texture for a texture stage.
-inline TextureData* d3d_FindTextureData(TextureData *pData, DWORD stage)
-{
-	while (pData)
-	{
-		if (pData->m_Stage == (BYTE)stage)
-			return(pData);
-
-		pData = pData->m_pNext;
-	}
-
-	return(NULL);
-}
-
-// Binds a texture to a texture stage (with d3d_FindTextureData). FALSE:
-// the texture cannot be loaded.
-//
-// The search: retail tests the list in a temporary register and goes
-// directly to the "else if" when the list is empty. When the search
-// fails, it puts NULL in a register and then copies the result to pData.
-// Only the "?:" with the local pList gives this code (also
-// "pData = NULL; if (pList) pData = ..."). With "pData = m_pRenderData;
-// if (pData) pData = d3d_FindTextureData(pData, ...)", icl puts the list
-// in pData before the search (3 instructions differ).
-inline BOOL d3d_BindTexture(SharedTexture *pTexture, DWORD stage)
-{
-	TextureData *pData, *pNew, *pList;
-	float *pScale;
-	float fUScale, fVScale;
-
-	pList = pTexture->m_pRenderData;
-	pData = pList ? d3d_FindTextureData(pList, stage) : NULL;
-	if (pData)
-	{
-		if (pData == (TextureData*)g_pCurTexture[stage])
-			return(TRUE);
-	}
-	else if (pData = pTexture->m_pRenderData)
-	{
-		pNew = (TextureData*)d3d_SetTexture(pTexture, stage, TRUE);
-		if (!pNew)
-			return(FALSE);
-
-		pNew->m_pNext = pData->m_pNext;
-		pData->m_pNext = pNew;
-		pData = pNew;
-	}
-	else
-	{
-		pData = (TextureData*)d3d_SetTexture(pTexture, stage, FALSE);
-		if (!pData)
-			return(FALSE);
-	}
-
-	g_pCurTexture[pData->m_Stage] = (RTexture*)pData;
-	if (pData->m_FrameCode != g_CurFrameCode)
-	{
-		dl_Remove(&pData->m_Link);
-		dl_Insert(g_TextureList.m_pPrev, &pData->m_Link);
-		g_pStruct->m_nTrisDrawn += pData->m_MemoryUse;
-		pData->m_FrameCode = g_CurFrameCode;
-	}
-
-	g_pD3DDevice->SetTexture(pData->m_Stage, pData->m_pD3DTexture);
-	fUScale = pData->m_UScale;
-	pScale = g_TextureScale[pData->m_Stage];
-	fVScale = pData->m_VScale;
-	pScale[0] = fUScale;
-	pScale[1] = fVScale;
-	++g_nTextureBinds;
-	return(TRUE);
 }
 
 

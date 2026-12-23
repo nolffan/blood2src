@@ -32,7 +32,7 @@
 //	The source is the same as d3d_LightLMPoly, with GouraudVert.
 // ----------------------------------------------------------------------- //
 
-void d3d_LightGouraudPoly(LMWorldPoly *pPoly, GouraudVert *pVerts)
+void d3d_LightGouraudPoly(LMWorldPoly *pPoly, GouraudVert *pVerts, int nVerts)
 {
 	GouraudVert *pOut;
 	DWORD i;
