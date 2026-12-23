@@ -1,33 +1,15 @@
 ## Known differences of our data tables from the retail ones: ext/tools/datatabcheck.py.
 ## <target><TAB><table, imm:<function>+0x<offset> or pair:<function>><TAB><reason>
 
-# Reviewed when the check was taken up (2026-12-22). No entry is a wrong
-# entry in a table of ours: each is a limit of the tool, with the retail
-# evidence in the reason.
-
-# A near row paired with the wrong look-alike. Retail 0x40d190 takes the
-# colour at [esp+0x14] and calls cis_WarpSurfaceToSurface (0x40cf80) with
-# cr_WarpTransparent: it is ci_WarpSurfaceToSurfaceTransparent, which our
 # cis_ScaleSurfaceToSurface calls as retail does.
 CLIENT.EXE	pair:?cis_ScaleSurfaceToSurface@@YAKPAUCisSurface@@0PAUDRect_t@@1HKK@Z	pairs.csv pairs the near row 0x40d190 with ci_ScaleSurfaceToSurfaceTransparent; its code is ci_WarpSurfaceToSurfaceTransparent, the callee of ours
 
-# Five CMoArray constructors with the same body. Retail's callers name them
-# as ours do: the members at +0x50, +0x115c, +0x1168 of the DirectPlay
-# driver (0x10008e8d, 0x10008ea0, 0x10008eab) call 0x1000a65a, 0x1000a678,
-# 0x1000a696 (ours: Session, Service, Conn); 0x10008f1f and 0x100098a0 call
-# 0x1000a63c (ours: KV); huffman's SaveTree (0x1000e722) calls 0x1000e865
 # (ours: CHuffBuildNode). The tool finds no clean assignment of five.
 SERVER.DLL	pair:??0?$CMoArray@PAVCDPlayConn@@VDefaultCache@@@@QAE@XZ	look-alike constructors: retail's callers name them as ours do (0x1000a63c KV, a65a Session, a678 Service, a696 Conn, e865 CHuffBuildNode); no clean assignment of the group
 SERVER.DLL	pair:??0?$CMoArray@PAVCDPlayService@@VDefaultCache@@@@QAE@XZ	look-alike constructors: retail's callers name them as ours do (0x1000a63c KV, a65a Session, a678 Service, a696 Conn, e865 CHuffBuildNode); no clean assignment of the group
 SERVER.DLL	pair:??0?$CMoArray@PAVCDPlaySession@@VDefaultCache@@@@QAE@XZ	look-alike constructors: retail's callers name them as ours do (0x1000a63c KV, a65a Session, a678 Service, a696 Conn, e865 CHuffBuildNode); no clean assignment of the group
 SERVER.DLL	pair:??0?$CMoArray@KVDefaultCache@@@@QAE@XZ	look-alike constructors: retail's callers name them as ours do (0x1000a63c KV, a65a Session, a678 Service, a696 Conn, e865 CHuffBuildNode); no clean assignment of the group
 
-# Retail SERVER.DLL has one CMoArray Insert for bytes (0x1000b6dd), with
-# the register order of our CMoArray<char>::Insert (streamsim.obj):
-# mov cl,[eax+ecx]. CPacket and SSMemStream both call it. Our link keeps
-# two copies: CMoArray<DBYTE>::Insert (ftserv.obj, mov cl,[ecx+eax]) for
-# CPacket, and CMoArray<char>::Insert for streamsim. The two copy bytes the
-# same way: no effect in play. Not a table: a code form to find (VC5
 # register choice, or the element type of CPacket::m_Data in the server).
 SERVER.DLL	pair:?DoWriteType@CPacket@@QAEXG@Z	retail has one byte Insert (0x1000b6dd, the form of our CMoArray<char>::Insert); our CPacket calls a second copy, CMoArray<DBYTE>::Insert, with another register order; same operation
 SERVER.DLL	pair:?DoWriteType@CPacket@@QAEXK@Z	retail has one byte Insert (0x1000b6dd, the form of our CMoArray<char>::Insert); our CPacket calls a second copy, CMoArray<DBYTE>::Insert, with another register order; same operation
@@ -35,22 +17,13 @@ SERVER.DLL	pair:?DoWriteType@CPacket@@QAEXD@Z	retail has one byte Insert (0x1000
 SERVER.DLL	pair:?DoWriteType@CPacket@@QAEXM@Z	retail has one byte Insert (0x1000b6dd, the form of our CMoArray<char>::Insert); our CPacket calls a second copy, CMoArray<DBYTE>::Insert, with another register order; same operation
 SERVER.DLL	pair:?WriteRaw@CPacket@@QAEXPAXG@Z	retail has one byte Insert (0x1000b6dd, the form of our CMoArray<char>::Insert); our CPacket calls a second copy, CMoArray<DBYTE>::Insert, with another register order; same operation
 
-# g_ObjTreeIn and g_ObjTreeOut are in .bss and have dynamic initializers
-# (_$E1 and _$E4, the same bytes). pairs.csv pairs them crosswise, so the
-# votes swap the two nodes. Retail is as ours: its initializer at
-# 0x10005b74 loads NODE_IN (0x100477e4) and fills 0x1004ecb8, and
-# g_pObjTreeIn (0x10047754) holds 0x1004ecb8; ours: _$E1 loads NODE_IN and
 # fills 0x1004eb78, g_pObjTreeIn holds 0x1004eb78.
 SERVER.DLL	?g_pObjTreeIn@@3PAUObjectTreeNode@@A	the votes come from the look-alike initializers _$E1/_$E4, paired crosswise; retail g_pObjTreeIn holds the node that NODE_IN fills (0x1004ecb8), as ours
 SERVER.DLL	?g_pObjTreeOut@@3PAUObjectTreeNode@@A	the votes come from the look-alike initializers _$E1/_$E4, paired crosswise; retail g_pObjTreeOut holds the node that NODE_OUT fills (0x1004ecd0), as ours
 
-# icl 3.0 static temporaries in .bss that our map does not list. Also in
 # shogosrc's list (shared engine).
-SOFT.REN	pair:?soft_TransformNode@@YAPAUDMatrix@@PAUAnimNode@@0PAU1@1@Z	icl's static temporaries of the interpolation (retail 0x1003ccec..0x1003ccf8, in sequence) are in another order in our .bss; the code is identical, the map does not name them
 SOFT.REN	pair:??0CRunTables@@QAE@XZ	the 93 stores go to g_DitherRuns, which is at another .bss address in our image (retail 0x10060800); the code is identical
 
-# A Debug build with an incremental link: retail calls go through the
-# linker's jmp table (0x10001005..0x1000104b, vtab-known.txt), which the
 # tool does not follow.
 LAUNCH.DLL	pair:?CheckCd@@YAHPAX@Z	retail calls through the incremental link's jmp table; the tool does not follow the jmp
 LAUNCH.DLL	pair:?FindCd@@YAHXZ	retail calls through the incremental link's jmp table; the tool does not follow the jmp
@@ -60,7 +33,6 @@ LAUNCH.DLL	pair:_GetLithTechCommandLine	retail calls through the incremental lin
 LAUNCH.DLL	pair:?ReadSettings@@YAHXZ	retail calls through the incremental link's jmp table; the tool does not follow the jmp
 LAUNCH.DLL	pair:?FindRezFiles@@YAHD@Z	retail calls through the incremental link's jmp table; the tool does not follow the jmp
 
-# s[len-1] compiles to the address of the array minus one, which the tool
 # gives to the symbol in front of it.
 BLOOD2.EXE	pair:_WinMain@16	g_sDir[len-1]: the operand is g_sDir-1 (ours 0x430bb7, retail 0x430b37), not g_hCursorClick+3
 AUTORUN.EXE	pair:_WinMain@16	g_sCurDir[len-1]: the operand is g_sCurDir-1 (ours 0x41ba47, retail 0x41ba2f), not g_hInst+7
@@ -71,10 +43,6 @@ Object.lto	pair:?Term@CInvTheEye@@UAEXXZ	SWAP: PAIR_SWAPS would put it right; Ob
 Object.lto	pair:?FirstUpdate@IshmaelREV@@AAEDXZ	pairs.csv has IshmaelREV's at 0x10021140; it is IshmaelAI's (the same bytes, m_bLoadAnims 0x100bdf10 and m_Anim_Sound 0x100dd568 as our IshmaelAI::FirstUpdate); identical either way
 Object.lto	pair:?FirstUpdate@IshmaelAI@@AAEDXZ	pairs.csv has IshmaelAI's at 0x100225b0; it is IshmaelREV's; identical either way
 
-# The pointer to the class's properties (+0x20) is equal in the two images,
-# byte for byte. The properties are .bss statics with dynamic initializers
-# that have the same bytes in IshmaelAI.obj and IshmaelREV.obj (and the
-# other pairs, and the nine classes of AmmoPickups.cpp); pairs.csv pairs
 # those initializers crosswise, so the votes give another address.
 Object.lto	?_GabriellaAI_Class__@@3UClassDef_t@@A	the props pointer is the same as retail's (0x100dc6d4); the votes come from look-alike initializers paired crosswise
 Object.lto	?_GabriellaREV_Class__@@3UClassDef_t@@A	the props pointer is the same as retail's (0x100dcd6c); the votes come from look-alike initializers paired crosswise
@@ -93,11 +61,6 @@ Object.lto	?_FuelAmmoPU_Class__@@3UClassDef_t@@A	the props pointer is the same a
 Object.lto	?_BatteryAmmoPU_Class__@@3UClassDef_t@@A	the props pointer is the same as retail's (0x100e5c24); the votes come from look-alike initializers paired crosswise
 Object.lto	?_CPlayerObj_Class__@@3UClassDef_t@@A	the props pointer is the same as retail's (0x100ed894); the votes for the props static name another .bss address (cause not found; the pointer itself agrees)
 
-# Retail NMObject.lto has one CDynArray<T*>::Grow (0x10096f40, in
-# Script.obj's place), which loads m_nArraySize (+4) before m_nGrowBy (+8).
-# AI_Mgr and PathMgr call it. Our AI_Mgr.obj gets its own Grow (+8 before
-# +4, folded with PathListData's), which retail NMObject.lto does not have.
-# Blood II 2.1's Object.lto has both forms. Same operation: no effect in
 # play. Not a table: a code form (VC5 register choice) to find.
 NMObject.lto	pair:??1AI_Mgr@@UAE@XZ	retail calls the one Grow of the image (0x10096f40, Script.obj's form); our AI_Mgr.obj has a second form of Grow; same operation
 NMObject.lto	pair:?SetFollowPathCmd@AI_Mgr@@IAEXXZ	retail calls the one Grow of the image (0x10096f40, Script.obj's form); our AI_Mgr.obj has a second form of Grow; same operation
@@ -106,7 +69,6 @@ NMObject.lto	pair:??1CBloodServerShell@@UAE@XZ	retail calls the one Grow of the 
 NMObject.lto	pair:?BuildPathList@PathMgr@@QAEDXZ	retail calls the one Grow of the image (0x10096f40, Script.obj's form); our AI_Mgr.obj has a second form of Grow; same operation
 NMObject.lto	pair:?GetPath@PathMgr@@QAEDPADPAVPathList@@@Z	retail calls the one Grow of the image (0x10096f40, Script.obj's form); our AI_Mgr.obj has a second form of Grow; same operation
 
-# As Object.lto's ClassDefs: each props pointer is equal to retail's, byte
 # for byte.
 NMObject.lto	?_GabriellaAI_Class__@@3UClassDef_t@@A	the props pointer is the same as retail's (0x100e2ea4); the votes come from look-alike initializers paired crosswise
 NMObject.lto	?_GabriellaREV_Class__@@3UClassDef_t@@A	the props pointer is the same as retail's (0x100e353c); the votes come from look-alike initializers paired crosswise
