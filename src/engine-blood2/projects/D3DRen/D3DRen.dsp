@@ -153,7 +153,7 @@ SOURCE=..\..\..\engine\d3d\drawlinesystem.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\d3d\drawmodelshadows.cpp
-# ADD CPP /Qip /Ot
+# ADD CPP /Qip /Ot -mIPOPT_inline_max_total_stats=2300
 # End Source File
 # Begin Source File
 
