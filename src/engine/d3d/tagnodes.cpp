@@ -731,8 +731,16 @@ NextPoly:;
 
 void d3d_DrawWorld()
 {
+#ifdef BLOOD2
+	if (g_pViewLeaf && g_pWorldBsp->m_nUnknown40 > 0 && !g_CV_DrawAll)
+		d3d_TagAndDrawWorld(FALSE);
+	else
+#else
 	if (!g_pViewLeaf || g_pWorldBsp->m_nUnknown40 <= 0 || g_CV_DrawAll)
+#endif
 		d3d_TagAndDrawWorld(TRUE);
+#ifndef BLOOD2
 	else
 		d3d_TagAndDrawWorld(FALSE);
+#endif
 }

@@ -295,6 +295,7 @@ void d3d_ListDeviceCaps()
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_GetDeviceCaps   [0x10013c50]
+//	Blood II: identical (the forms under BLOOD2). The note is for Shogo.
 //	NEAR: 848 of 736 bytes; retail uses lea for the stack addresses, ours uses mov+add.
 //
 //	PURPOSE:	Reads the caps of the device into g_D3DCaps. Only
@@ -311,7 +312,11 @@ static void d3d_GetDeviceCaps(LPDIRECT3DDEVICE3 pDevice, D3DCaps *pCaps)
 
 	memset(&halDesc, 0, sizeof(halDesc));
 	memset(&helDesc, 0, sizeof(helDesc));
+#ifdef BLOOD2
+	helDesc.dwSize = halDesc.dwSize = sizeof(D3DDEVICEDESC);
+#else
 	halDesc.dwSize = helDesc.dwSize = sizeof(D3DDEVICEDESC);
+#endif
 	IDirect3DDevice3_GetCaps(pDevice, &halDesc, &helDesc);
 
 	pDesc = &halDesc;
@@ -355,7 +360,11 @@ static void d3d_GetDeviceCaps(LPDIRECT3DDEVICE3 pDevice, D3DCaps *pCaps)
 	pCaps->m_dwTextureMem = texTotal;
 	pCaps->m_dwVideoMem = vidTotal;
 	pCaps->m_Desc = *pDesc;
+#ifdef BLOOD2
+	memcpy(&pCaps->m_TriCaps, pTriCaps, sizeof(pCaps->m_TriCaps));
+#else
 	pCaps->m_TriCaps = *pTriCaps;
+#endif
 
 	g_bZBufferEnable = TRUE;
 }
@@ -719,6 +728,7 @@ void* d3d_CreateContext(void *pParams)
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_InitDevice   [0x10014780]
+//	Blood II: identical (the forms under BLOOD2). The note is for Shogo.
 //	NEAR: 3359 of 3328 bytes; retail does not keep pInit in ebp, and some COM argument stores are in a different order.
 //
 //	PURPOSE:	Makes the DirectDraw object, the surfaces, the z-buffer,
@@ -793,7 +803,33 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 		INITDEVICE_ERROR("QueryInterface(IID_IDirect3D3) failed.. are you running NT 4.0?");
 
 	// The surfaces.
+#ifdef BLOOD2
+	if(g_bWindowed || g_bNoLightmaps)
+	{
+		// A window: the primary surface and a render surface.
+		memset(&ddsd, 0, sizeof(ddsd));
+		ddsd.dwSize = sizeof(ddsd);
+		ddsd.dwFlags = DDSD_CAPS;
+		ddsd.ddsCaps.dwCaps = DDSCAPS_PRIMARYSURFACE;
+		if(IDirectDraw4_CreateSurface(g_pDirectDraw, &ddsd, &g_pWindowPrimary, NULL) != DD_OK)
+			INITDEVICE_ERROR("Unable to create a primary surface.");
+
+		memset(&ddsd, 0, sizeof(ddsd));
+		ddsd.dwSize = sizeof(ddsd);
+		ddsd.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH;
+		ddsd.ddsCaps.dwCaps = g_SurfaceMemFlag | DDSCAPS_3DDEVICE;
+		ddsd.dwBackBufferCount = 0;
+		ddsd.dwWidth = pInit->m_Mode.m_Width;
+		ddsd.dwHeight = pInit->m_Mode.m_Height;
+		if(IDirectDraw4_CreateSurface(g_pDirectDraw, &ddsd, &g_pFrontBuffer, NULL) != DD_OK)
+			INITDEVICE_ERROR("Failed to make rendering surface.");
+
+		g_pBackBuffer = g_pFrontBuffer;
+	}
+	else
+#else
 	if(!g_bWindowed && !g_bNoLightmaps)
+#endif
 	{
 		// A flipping chain.
 		memset(&ddsd, 0, sizeof(ddsd));
@@ -817,6 +853,7 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 		IDirectDrawSurface4_EnumAttachedSurfaces(g_pFrontBuffer, NULL, d3d_EnumAttachedCallback);
 		if(!g_pBackBuffer)
 			INITDEVICE_ERROR("Couldn't get pointer to offscreen surface.");
+#ifndef BLOOD2
 	}
 	else
 	{
@@ -839,6 +876,7 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 			INITDEVICE_ERROR("Failed to make rendering surface.");
 
 		g_pBackBuffer = g_pFrontBuffer;
+#endif
 	}
 
 	if(FAILED(IDirectDrawSurface4_QueryInterface(g_pFrontBuffer, IID_IDirectDrawColorControl, (void**)&g_pColorControl)))
@@ -904,12 +942,17 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 
 	memset(&mat, 0, sizeof(mat));
 	mat.dwSize = sizeof(mat);
+#ifdef BLOOD2
+	mat.diffuse.r = mat.diffuse.g = mat.diffuse.b = 0.0f;
+	mat.ambient.r = mat.ambient.g = mat.ambient.b = 0.0f;
+#else
 	mat.diffuse.r = 0.0f;
 	mat.diffuse.g = 0.0f;
 	mat.diffuse.b = 0.0f;
 	mat.ambient.r = 0.0f;
 	mat.ambient.g = 0.0f;
 	mat.ambient.b = 0.0f;
+#endif
 	IDirect3DMaterial3_SetMaterial(g_pBackgroundMaterial, &mat);
 
 	if(IDirect3DMaterial3_GetHandle(g_pBackgroundMaterial, g_pD3DDevice, &hMat) != D3D_OK)
@@ -939,22 +982,48 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 		g_bLightAddPoly = FALSE;
 
 	// One or two passes for the lightmaps.
+#ifdef BLOOD2
+	g_CurTextureStage = g_b1PassLightmaps = 0;
+#endif
 	g_bForce1Pass = g_CV_Force1Pass;
+#ifdef BLOOD2
+	if(g_bForce1Pass)
+#else
 	g_CurTextureStage = g_b1PassLightmaps = 0;
 	if(!g_bForce1Pass)
 	{
 		AddDebugMessage(0, "Using 2 pass lightmapping.");
 	}
 	else
+#endif
 	{
 		d3d_SetLightmapTextureStages();
 
+#ifdef BLOOD2
+		if(IDirect3DDevice3_ValidateDevice(g_pD3DDevice, &nPasses) == D3D_OK &&
+			g_D3DCaps.m_Desc.wMaxSimultaneousTextures > 1)
+		{
+			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 1, D3DTSS_MINFILTER, D3DTFN_LINEAR);
+			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 1, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
+			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 1, D3DTSS_MIPFILTER, D3DTFP_POINT);
+			g_b1PassLightmaps = 1;
+			AddDebugMessage(0, "Using 1 pass lightmapping!");
+		}
+		else
+#else
 		if(IDirect3DDevice3_ValidateDevice(g_pD3DDevice, &nPasses) != D3D_OK ||
 			g_D3DCaps.m_Desc.wMaxSimultaneousTextures <= 1)
+#endif
 		{
 			g_bForce1Pass = FALSE;
 			AddDebugMessage(0, "Force1Pass doesn't work on this card.  Using 2 pass lightmapping.");
 		}
+#ifdef BLOOD2
+	}
+	else
+	{
+		AddDebugMessage(0, "Using 2 pass lightmapping.");
+#else
 		else
 		{
 			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 1, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
@@ -963,6 +1032,7 @@ BOOL d3d_InitDevice(D3DDeviceInfo *pDevice, RenderStructInit *pInit)
 			g_b1PassLightmaps = 1;
 			AddDebugMessage(0, "Using 1 pass lightmapping!");
 		}
+#endif
 	}
 
 	d3d_DetectCard();
