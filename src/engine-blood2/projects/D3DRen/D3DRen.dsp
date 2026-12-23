@@ -148,7 +148,7 @@ SOURCE=..\..\..\engine\d3d\drawlight.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\d3d\drawlinesystem.cpp
-# ADD CPP /Qip /Ot
+# ADD CPP /Qip /Ot -mIPOPT_inline_max_total_stats=2200
 # End Source File
 # Begin Source File
 
