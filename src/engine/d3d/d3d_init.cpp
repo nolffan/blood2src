@@ -87,7 +87,7 @@ DWORD					g_bInOptimized2D;		// 0x10046030
 
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_SetGamma   [0x10013240]
-//	NEAR: same size; the float compares (fcom/fcomps) and the order of the COM argument stores are different.
+//	Blood II: identical. Shogo is NEAR: same size; the float compares (fcom/fcomps) and the order of the COM argument stores are different.
 //
 //	PURPOSE:	Sets the render states that the console variables control
 //				(gamma, fog, mipmap bias, dither, bilinear), when they
@@ -138,7 +138,11 @@ void d3d_SetGamma()
 
 	fogNearZ = g_CV_FogNearZ;
 	fogFarZ = g_CV_FogFarZ;
+#ifdef BLOOD2
+	if(fogNearZ == fogFarZ)
+#else
 	if(fogFarZ == fogNearZ)
+#endif
 		g_CV_FogEnable = 0;
 
 	if(!g_bFogSet ||
@@ -153,10 +157,18 @@ void d3d_SetGamma()
 		g_FogValues[5] = (float)g_CV_FogG * (1.0f / 255.0f);
 		g_FogValues[6] = (float)g_CV_FogB * (1.0f / 255.0f);
 
+#ifdef BLOOD2
+		if(g_CV_CoolFog)
+			IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_NONE);
+		else
+#else
 		if(!g_CV_CoolFog)
+#endif
 			IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_LINEAR);
+#ifndef BLOOD2
 		else
 			IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_FOGTABLEMODE, D3DFOG_NONE);
+#endif
 
 		IDirect3DDevice3_SetRenderState(g_pD3DDevice, D3DRENDERSTATE_FOGCOLOR,
 			RGBA_MAKE((long)(g_FogValues[4] * 255.0f), (long)(g_FogValues[5] * 255.0f), (long)(g_FogValues[6] * 255.0f), 255));
@@ -202,8 +214,13 @@ void d3d_SetGamma()
 	{
 		if(g_pD3DDevice)
 		{
-			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 0, D3DTSS_MAGFILTER, g_CV_Bilinear ? D3DTFG_LINEAR : D3DTFG_POINT);
+#ifdef BLOOD2
 			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 0, D3DTSS_MINFILTER, g_CV_Bilinear ? D3DTFN_LINEAR : D3DTFN_POINT);
+#endif
+			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 0, D3DTSS_MAGFILTER, g_CV_Bilinear ? D3DTFG_LINEAR : D3DTFG_POINT);
+#ifndef BLOOD2
+			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 0, D3DTSS_MINFILTER, g_CV_Bilinear ? D3DTFN_LINEAR : D3DTFN_POINT);
+#endif
 			IDirect3DDevice3_SetTextureStageState(g_pD3DDevice, 0, D3DTSS_MIPFILTER, D3DTFP_POINT);
 			g_bBilinearSet = TRUE;
 			g_LastBilinear = g_CV_Bilinear;

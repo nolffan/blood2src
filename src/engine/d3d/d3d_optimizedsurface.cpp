@@ -408,7 +408,14 @@ int d3d_StartOptimized2D()
 
 void d3d_EndOptimized2D()
 {
+#ifdef BLOOD2
+	if(!g_pD3DDevice || !g_bIn3D)
+		return;
+
+	if(!g_bInOptimized2D)
+#else
 	if(!g_pD3DDevice || !g_bIn3D || !g_bInOptimized2D)
+#endif
 		return;
 
 	g_pD3DDevice->SetRenderState(D3DRENDERSTATE_ZENABLE, TRUE);
