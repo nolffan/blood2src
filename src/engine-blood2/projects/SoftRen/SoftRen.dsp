@@ -75,7 +75,7 @@ SOURCE=..\..\..\engine\soft\drawlight.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\drawsky.cpp
-# ADD CPP /Qip /Qoption,0,-mIPOPT_inline_max_total_stats=2300
+# ADD CPP /Qip /Qmem /Qoption,0,-mIPOPT_inline_max_total_stats=2300
 # End Source File
 # Begin Source File
 
@@ -139,7 +139,7 @@ SOURCE=..\..\..\engine\soft\soft_model.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\tagnodes.cpp
-# ADD CPP /Qip
+# ADD CPP /Qip /Qmem /Qoption,0,-mIPOPT_inline_max_total_stats=2200
 # End Source File
 # Begin Source File
 
@@ -159,6 +159,7 @@ SOURCE=..\..\..\engine\soft\drawmodel.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\drawmodel_tri.cpp
+# ADD CPP /Qoption,0,-mIPOPT_inline_max_total_stats=2300
 # End Source File
 # Begin Source File
 
@@ -172,7 +173,7 @@ SOURCE=..\..\..\engine\soft\drawparticles.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\drawpolygrid.cpp
-# ADD CPP /Qip
+# ADD CPP /Qip /Qmem
 # End Source File
 # Begin Source File
 
@@ -181,7 +182,7 @@ SOURCE=..\..\..\engine\soft\drawskyobjects.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\drawsprite.cpp
-# ADD CPP /Qip
+# ADD CPP /Qip /Qoption,0,-mIPOPT_inline_max_total_stats=2300
 # End Source File
 # Begin Source File
 
