@@ -117,9 +117,9 @@
   },
   "SOFT.REN": {
    "cmd": "e033ff6e721e2d68c5c6afe94aff6bced98d8d499406029fe04566faf3bf8425",
-   "image": "f368391fe81a53ebd38a3c73f40842bf58443194d855fdde072dd2555e104572",
+   "image": "543345c8f5bcbac35a0db2243bd04479e81b3b57ae83394fbed20332ed0d91c4",
    "link_command": "cd src/engine-blood2/projects/SoftRen && { printf '%s\\n' 'ddraw.lib' 'dxguid.lib' 'kernel32.lib' 'user32.lib' 'StdLith.lib' '/nologo' '/libpath:..\\..\\..\\lithshared\\StdLith\\Release' '/subsystem:windows' '/dll' '/machine:I386' '/out:Release/SOFT.REN' '/def:..\\..\\..\\engine\\soft\\soft.def' '/map:s:\\engine-blood2\\projects\\SoftRen\\Release\\SOFT.map' 'Release\\common_draw.obj' 'Release\\common_init.obj' 'Release\\common_stuff.obj' 'Release\\conparse.obj' 'Release\\counter.obj' 'Release\\soft_surface.obj' 'Release\\drawlight.obj' 'Release\\drawsky.obj' 'Release\\gdenum.obj' 'Release\\rast_gradients.obj' 'Release\\rast_affgrad.obj' 'Release\\rast_perspgrad.obj' 'Release\\intersect_line.obj' 'Release\\modelanim.obj' 'Release\\soft_transform.obj' 'Release\\rast_edge.obj' 'Release\\rast_affedge.obj' 'Release\\rast_perspedge.obj' 'Release\\rast_draw.obj' 'Release\\soft_model.obj' 'Release\\tagnodes.obj' 'Release\\soft_context.obj' 'Release\\soft_frame.obj' 'Release\\drawmodel.obj' 'Release\\drawmodel_tri.obj' 'Release\\drawobjects.obj' 'Release\\drawparticles.obj' 'Release\\drawpolygrid.obj' 'Release\\drawskyobjects.obj' 'Release\\drawsprite.obj' 'Release\\drawworldmodel.obj' 'Release\\soft_display.obj' 'Release\\soft_clip.obj' 'Release\\soft_texture.obj' 'Release\\soft_dither.obj' 'Release\\worldtree.obj' 'Release\\soft.res' > /repo/out/release-tree/src/engine-blood2/projects/SoftRen/Release/SOFT.REN.rsp; } && WINEPREFIX=/repo/out/release-tree/.wine/drives ICLCFG='z:\\repo\\out\\release-tree\\build\\icl30.cfg' WINEPATH='t:\\icl-3.0\\BIN;t:\\msvc-5.00-7303\\BIN' INCLUDE='t:\\dxsdk-6.0\\include;t:\\msvc-5.00-7303\\INCLUDE' LIB='t:\\dxsdk-6.0\\lib;t:\\icl-3.0\\LIB;t:\\msvc-5.00-7303\\LIB' WINEDLLOVERRIDES='mscoree,mshtml=;msvcrt=n' flock /repo/out/release-tree/.wine/drives/../link.lock wine /repo/out/release-tree/ext/toolchains/msvc-5.00-7303/BIN/link.exe '@s:\\engine-blood2\\projects\\SoftRen\\Release\\SOFT.REN.rsp'",
-   "map": "f31a9b973f8953abf8dcc282524c27bd6f811e20bd6566d0b55dd8b267cca302",
+   "map": "2e79688fbd9cc7a83942c52064d61dbb855dc5dd0d88ece434704f945eb0ee2b",
    "rsp": "e0f48bc2d58a0409782aed6208ca8957f3dcf8b4bb579012faa812ed9008e1d7"
   },
   "SOFTSND.DLL": {
@@ -166,8 +166,8 @@
   "out/reference/SRes.dll": "acbd1df00c38a3e1af070048cc09d4fe150c0c1c69b613734167e358797333e0"
  },
  "result": {
-  "out/progress/functions.csv": "ecb3306c54b96df0bcda524d750509732c41cb40f72a2d3cd503f0bb88fef45a",
-  "out/progress/summary.json": "dc0f03ecd055d800c4108a2059d4efec2835a427a1825768d4978bb278b17eff"
+  "out/progress/functions.csv": "455d1f0dcf794ee8252f90de4b55bbffbe7bd2d20a23a832ba65091eab71327c",
+  "out/progress/summary.json": "8978646d0dea0da0830c577005ac220365b7e0a77e431729a76296b4e273a921"
  },
  "source": {
   "revision": null

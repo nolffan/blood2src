@@ -130,7 +130,7 @@ SOURCE=..\..\..\engine\soft\rast_perspedge.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\rast_draw.cpp
-# ADD CPP /Qip /Qoption,0,-mIPOPT_inline_max_total_stats=1900
+# ADD CPP /Qip /Qoption,0,-mIPOPT_inline_max_total_stats=1860
 # End Source File
 # Begin Source File
 
