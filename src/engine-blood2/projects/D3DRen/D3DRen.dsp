@@ -62,6 +62,7 @@ SOURCE=..\..\..\engine\d3d\drawpsys_tri.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\d3d\d3d_matrix.cpp
+# ADD CPP /Qip
 # End Source File
 # Begin Source File
 
