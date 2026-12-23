@@ -966,6 +966,7 @@ int d3d_InitFrame(SceneDesc *pDesc, void *pClipScratch)
 	int iPos[3];
 #ifdef BLOOD2
 	float c[8], cY[2], cX[2], val;
+	DWORD yStride;
 #else
 	float c000, c100, c010, c110, c001, c101, c011, c111, val;
 #endif
@@ -1064,15 +1065,16 @@ int d3d_InitFrame(SceneDesc *pDesc, void *pClipScratch)
 #ifdef BLOOD2
 		// Blood II: the same blend with the order of d3d_GetLightGridColor
 		// (along y, then x, then z).
-		c[0] = pData[pTable->m_YStride];
+		yStride = pTable->m_YStride;
+		c[0] = pData[yStride];
 		c[2] = pData[0];
 		c[3] = pData[1];
-		c[1] = pData[pTable->m_YStride + 1];
+		c[1] = pData[yStride + 1];
 		pData += pTable->m_ZStride;
-		c[4] = pData[pTable->m_YStride];
+		c[4] = pData[yStride];
 		c[6] = pData[0];
 		c[7] = pData[1];
-		c[5] = pData[pTable->m_YStride + 1];
+		c[5] = pData[yStride + 1];
 
 		cY[0] = vLocal.y*c[0] + vInv.y*c[2];
 		cY[1] = vLocal.y*c[1] + vInv.y*c[3];
