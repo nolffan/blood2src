@@ -880,9 +880,9 @@ inline BOOL soft_XFormClip(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams
 //				ClipperPoly is not drawn.
 // ----------------------------------------------------------------------- //
 
-// RETAIL BUG: scaleX and scaleY are not used, thus the sprite size is
-// always the texture size. A sprite with a ClipperPoly is not drawn (the
-// d3d driver clips it to the poly).
+// scaleX and scaleY are not used: soft_SetupTransform applies the scale of
+// the object. A sprite with a ClipperPoly is not drawn (the d3d driver
+// clips it to the poly).
 static void soft_DrawRotatableSprite(LTObject *pObject, DVector *pPos,
 	float scaleX, float scaleY, SharedTexture *pTex)
 {

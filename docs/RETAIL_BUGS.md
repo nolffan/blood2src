@@ -521,6 +521,16 @@ bottom of the desktop.
 Fixed in the modern build: src/engine/soft/common_init.cpp, MODERN.md
 M-B07 (from shogosrc).
 
+### The software renderer does not test for a surface that it cannot allocate
+
+SOFT.REN 0x100114a0 (`CEdgeTable::AddPoly`, src/engine/soft/tagnodes.cpp).
+`sb_Allocate` gives NULL when there is no memory for a new page of
+surfaces. The code does not test the pointer. It gives it to
+`soft_InitSurf`, which writes through it. The renderer then stops with an
+access violation, only when the memory is full.
+
+Not fixed yet.
+
 ### A menu function that takes a text calls itself
 
 Both game DLL sets: `CMenuBase::AddLargeTextItemOption(char *, DWORD)`,
