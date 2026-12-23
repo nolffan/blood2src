@@ -103,7 +103,7 @@ SOURCE=..\..\..\engine\d3d\counter.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\d3d\d3d_draw.cpp
-# ADD CPP /Qip /O2
+# ADD CPP /Qip /O2 -mIPOPT_inline_max_total_stats=2500
 # End Source File
 # Begin Source File
 

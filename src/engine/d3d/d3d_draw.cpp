@@ -59,6 +59,11 @@
 
 // Types...
 
+#ifdef BLOOD2
+// Blood II: the inline clippers and the types that they use.
+#define B2_LMCLIP_OWN_TEXTURE
+#include "../../engine-blood2/d3d/b2_lmclip.h"
+#else
 struct TLVec
 {
 	float	x, y, z;
@@ -108,6 +113,7 @@ struct ViewParams
 	float		m_fProjScaleZ;			// +0x22c
 	float		m_fProjOffsetZ;			// +0x230
 };
+#endif
 
 // One vertex of a world polygon (0x18 bytes).
 struct WorldPolyVert
@@ -370,6 +376,7 @@ inline float FLOAT_DIFF(float a, float b)
 	return((a > b) ? (a - b) : (b - a));
 }
 
+#ifndef BLOOD2
 // Clips a polygon against the planes in nClipFlags, into the clip scratch
 // buffer. FALSE when nothing is left.
 inline BOOL ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
@@ -494,6 +501,7 @@ inline BOOL d3d_XFormClip(ClipVert **ppVerts, int *pnVerts)
 
 	return(TRUE);
 }
+#endif
 
 // Sets a D3D matrix to the identity.
 inline void D3DMat_Identity(D3DMATRIX *pMat)
@@ -517,6 +525,7 @@ inline void d3d_UnsetTexture()
 
 // Functions...
 
+#ifndef BLOOD2	// (no file of Blood II calls it)
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_ClipPoly   [0x100104b0]
 //
@@ -569,6 +578,7 @@ BOOL d3d_ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
 
 	return(FALSE);
 }
+#endif
 
 
 // ----------------------------------------------------------------------- //
@@ -677,6 +687,65 @@ void d3d_DeferPoly(WorldPoly *pPoly)
 //				g_fFillArea and draws the polygon later.
 // ----------------------------------------------------------------------- //
 
+#ifdef BLOOD2
+#ifdef LITHTECH_MODERN
+	#define MAX_FILLPOLY_VERTS	CLIP_MAXVERTS
+	#define MAX_FLATPOLY_VERTS	CLIP_MAXVERTS
+#else
+	#define MAX_FILLPOLY_VERTS	30		// the counts of the array constructor
+	#define MAX_FLATPOLY_VERTS	40
+#endif
+
+// Two times the screen area of a triangle (0x10017d80; the register
+// entry is 0x10017d8c).
+float d3d_GetTriArea2(ClipVert *pV0, ClipVert *pV1, ClipVert *pV2)
+{
+	return(pV0->m_vPos.x*pV1->m_vPos.y - pV1->m_vPos.x*pV0->m_vPos.y
+		+ pV0->m_vPos.y*pV2->m_vPos.x - pV0->m_vPos.x*pV2->m_vPos.y
+		+ pV2->m_vPos.y*pV1->m_vPos.x - pV2->m_vPos.x*pV1->m_vPos.y);
+}
+
+void d3d_DrawPolyFillInfo(WorldPoly *pPoly)
+{
+	ClipVert verts[MAX_FILLPOLY_VERTS], *pVerts, *pOut;
+	WorldPolyVert *pVert;
+	int nVerts;
+	WORD i;
+	float fArea;
+
+#ifdef LITHTECH_MODERN
+	// RETAIL BUG (common_draw.h, M-B10): no test of the vertex count.
+	if(pPoly->m_nVerts > CLIP_MAXVERTS)
+		return;
+#endif
+
+	nVerts = pPoly->m_nVerts;
+	pVerts = verts;
+	pVert = pPoly->m_Verts;
+	pOut = verts;
+	for(i=nVerts; i > 0; i--)
+	{
+		pOut->m_vPos.x = pVert->m_pVert->x;
+		pOut->m_vPos.y = pVert->m_pVert->y;
+		pOut->m_vPos.z = pVert->m_pVert->z;
+		pVert++;
+		pOut++;
+	}
+
+	if(d3d_XFormClipTL(&pVerts, &nVerts))
+	{
+		fArea = 0.0f;
+		for(i=0; i < nVerts-2; i++)
+			fArea += d3d_GetTriArea2(&pVerts[0], &pVerts[i+1], &pVerts[i+2]);
+
+		if(pPoly->m_pSurface->m_Flags & SURF_DOUBLESIDED)
+			fArea += fArea;
+
+		g_fFillArea += fArea * 0.5f;
+		d3d_DeferPoly(pPoly);
+	}
+}
+#else
 void d3d_DrawPolyFillInfo(WorldPoly *pPoly)
 {
 	ClipVert verts[32];
@@ -711,6 +780,7 @@ void d3d_DrawPolyFillInfo(WorldPoly *pPoly)
 	g_fFillArea += fArea * 0.5f;
 	d3d_DeferPoly(pPoly);
 }
+#endif
 
 
 // ----------------------------------------------------------------------- //
@@ -720,6 +790,57 @@ void d3d_DrawPolyFillInfo(WorldPoly *pPoly)
 //				(the address of its surface, or of the polygon).
 // ----------------------------------------------------------------------- //
 
+#ifdef BLOOD2
+// Transforms, clips and draws a polygon.
+inline void d3d_DrawTLPoly(ClipVert *pVerts, int nVerts)
+{
+	if(d3d_XFormClipTL(&pVerts, &nVerts))
+	{
+		g_pD3DDevice->DrawPrimitive(D3DPT_TRIANGLEFAN, D3DFVF_TLVERTEX, pVerts, nVerts,
+			D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
+		g_nWorldPoliesDrawn++;
+	}
+}
+
+struct SPolyVertex;
+void	d3d_GetPolyVertices(WorldPoly *pPoly, SPolyVertex **ppVerts, DWORD *pnVerts);		// 0x10008f20 (drawworldmodel.cpp)
+
+void d3d_DrawPolyFlat(WorldPoly *pPoly)
+{
+	ClipVert verts[MAX_FLATPOLY_VERTS], *pOut;
+	WorldPolyVert *pVert;
+	DWORD nPolyVerts;
+	int i;
+	DWORD color;
+
+	if(g_CV_ShowSplits)
+		color = (DWORD)pPoly;
+	else
+		color = (DWORD)pPoly->m_pSurface;
+
+	d3d_UnsetTexture();
+	d3d_GetPolyVertices(pPoly, (SPolyVertex**)&pVert, &nPolyVerts);
+#ifdef LITHTECH_MODERN
+	// RETAIL BUG (common_draw.h, M-B10): no test of the vertex count.
+	if(nPolyVerts > CLIP_MAXVERTS)
+		return;
+#endif
+
+	pOut = verts;
+	for(i=nPolyVerts; i > 0; i--)
+	{
+		pOut->m_vPos.x = pVert->m_pVert->x;
+		pOut->m_vPos.y = pVert->m_pVert->y;
+		pOut->m_vPos.z = pVert->m_pVert->z;
+		pOut->m_Diffuse = color;
+		pVert++;
+		pOut++;
+	}
+
+	g_nTrianglesDrawn += nPolyVerts - 2;
+	d3d_DrawTLPoly(verts, nPolyVerts);
+}
+#else
 void d3d_DrawPolyFlat(WorldPoly *pPoly)
 {
 	ClipVert verts[40];
@@ -767,6 +888,7 @@ void d3d_DrawPolyFlat(WorldPoly *pPoly)
 		D3DDP_DONOTCLIP | D3DDP_DONOTUPDATEEXTENTS | D3DDP_DONOTLIGHT);
 	g_nWorldPoliesDrawn++;
 }
+#endif
 
 
 // ----------------------------------------------------------------------- //

@@ -57,11 +57,17 @@ struct TLMatrix
 // the fields that the Blood II files use.
 struct ViewParams
 {
-	char		m_Pad00[0x88];
+	char		m_Pad00[0x1c];
+	int			m_Left;					// +0x1c
+	int			m_Top;					// +0x20
+	int			m_Right;				// +0x24
+	int			m_Bottom;				// +0x28
+	char		m_Pad2C[0x88 - 0x2c];
 	float		m_NearZ;				// +0x88
 	char		m_Pad8C[0x90 - 0x8c];
 	float		m_FarZ;					// +0x90 (Shogo: +0x8c)
-	char		m_Pad94[0x11c - 0x94];
+	char		m_Pad94[0xdc - 0x94];
+	TLMatrix	m_mProjection;			// +0xdc
 	TLMatrix	m_mWorldToCamera;		// +0x11c
 	TLMatrix	m_m15C;					// +0x15c
 	TLMatrix	m_m19C;					// +0x19c
