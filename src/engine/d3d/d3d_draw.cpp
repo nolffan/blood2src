@@ -373,7 +373,11 @@ inline void d3d_BuildLightTable(BYTE *pTable, float scale)
 // The difference of two numbers (not negative).
 inline float FLOAT_DIFF(float a, float b)
 {
+#ifdef BLOOD2
+	return((b < a) ? (a - b) : (b - a));
+#else
 	return((a > b) ? (a - b) : (b - a));
+#endif
 }
 
 #ifndef BLOOD2
@@ -1250,13 +1254,31 @@ void d3d_SetTransforms()
 //	ROUTINE:	d3d_RenderScene   [0x10011c50]
 //
 //	PURPOSE:	Draws the scene of a frame (RenderStruct 0x90).
+//
+//	NEAR (Blood II, D3D.REN 0x10019970): one stack slot. Retail puts bFlag
+//				after the clip scratch buffer, ours puts it in front.
+//				Tried: other types, scopes and orders of the locals, an
+//				inline function for the light table.
 // ----------------------------------------------------------------------- //
+
+// The mip of the model light table.
+#ifdef BLOOD2
+#define TABLE_MIP(field)	pTex->m_Mips[0].field
+#else
+#define TABLE_MIP(field)	pMip->field
+#endif
 
 int d3d_RenderScene(void *pContext)
 {
 	SceneDesc *pDesc = (SceneDesc*)pContext;
+#ifdef BLOOD2
+	BYTE frame[sizeof(FrameInfo)];
+	CBaseCounter counter;
+	FrameInfo *pFrame = (FrameInfo*)frame;
+#else
 	CBaseCounter counter;
 	FrameInfo frame;
+#endif
 	TextureData *pTex;
 	TexMip *pMip;
 	DBOOL bFlag;
@@ -1298,7 +1320,11 @@ int d3d_RenderScene(void *pContext)
 	g_100454f4 = g_CV_EnvPanSpeed * pDesc->m_Pos.z + 0.5f;
 	g_100454ec = g_100454f0 = (1.0f / 254.0f) / g_CV_EnvScale;
 
+#ifdef BLOOD2
+	if(d3d_InitFrame(pDesc, pFrame))
+#else
 	if(d3d_InitFrame(pDesc, &frame))
+#endif
 	{
 		// Make the model light table from the texture of the world.
 		if(g_pModelLightTableTexture != *(void**)g_pGlobalPan)
@@ -1316,25 +1342,30 @@ int d3d_RenderScene(void *pContext)
 				if(pTex)
 				{
 					pMip = &pTex->m_Mips[0];
-					g_pModelLightTable = (BYTE*)dalloc(pMip->m_Width * pMip->m_Height);
+					g_pModelLightTable = (BYTE*)dalloc(TABLE_MIP(m_Width) * TABLE_MIP(m_Height));
 					if(g_pModelLightTable)
 					{
 						pDestLine = g_pModelLightTable;
-						pSrcLine = pMip->m_Data;
-						y = pMip->m_Height;
+						pSrcLine = TABLE_MIP(m_Data);
+						y = TABLE_MIP(m_Height);
 						while(y--)
 						{
+#ifdef BLOOD2
+							pSrc = pSrcLine;
+							pDest = pDestLine;
+#else
 							pDest = pDestLine;
 							pSrc = pSrcLine;
-							x = pMip->m_Width;
+#endif
+							x = TABLE_MIP(m_Width);
 							while(x--)
 							{
 								pColor = &pTex->m_pPalette->m_Colors[*pSrc++];
 								*pDest++ = (BYTE)(((int)pColor->m_R + pColor->m_G + pColor->m_B) / 3);
 							}
 
-							pDestLine += pMip->m_Width;
-							pSrcLine += pMip->m_Pitch;
+							pDestLine += TABLE_MIP(m_Width);
+							pSrcLine += TABLE_MIP(m_Pitch);
 						}
 					}
 
