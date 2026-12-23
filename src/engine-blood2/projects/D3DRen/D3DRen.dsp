@@ -187,7 +187,7 @@ SOURCE=..\..\..\engine\d3d\drawsprite.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\d3d\drawworldmodel.cpp
-# ADD CPP /Qip /O2
+# ADD CPP /Qip /O2 -mIPOPT_inline_max_total_stats=2300
 # End Source File
 # Begin Source File
 
