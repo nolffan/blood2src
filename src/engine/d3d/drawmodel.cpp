@@ -606,19 +606,14 @@ void d3d_ApplyCloudShadow()
 #define CLAMP255(v) \
 	(v) = ((v) < 0.0f) ? 0.0f : (((v) > 255.0f) ? 255.0f : (v));
 
-// Blood II (D3D.REN 0x10010840, identical) adds the scene light and applies
-// the maximum when there is no render world also. The Shogo form below does
-// not, and it is near: register allocation, the clamp code and the colour
-// array address differ (145 lines). The Blood II form was not tried there.
+// With no render world, the scene light and the maximum also apply (Shogo:
+// the jump at 0x1000a5c1 to 0x1000a628). Identical in Blood II (D3D.REN
+// 0x10010840), near in Shogo.
 void d3d_LightModel()
 {
 	ModelInstance *pInstance;
 	DVector vDynamic, vMax;
-#ifdef BLOOD2
 	struct { unsigned char b, g, r, a; } color;
-#else
-	unsigned char color[4];
-#endif
 
 	pInstance = g_100453d8;
 	g_ModelAlpha = pInstance->m_ColorA;
@@ -671,7 +666,6 @@ void d3d_LightModel()
 		vMax.y = 255.0f - g_ModelLightAdd.y;
 		vMax.z = 255.0f - g_ModelLightAdd.z;
 
-#ifdef BLOOD2
 		if (g_pRenderWorld)
 		{
 			d3d_GetLightGridColor((LightGridInfo*)&g_pRenderWorld->m_LightGrid, &g_100453d8->m_Pos, (DVector*)&color);
@@ -702,34 +696,6 @@ void d3d_LightModel()
 
 		d3d_ApplyCloudShadow();
 		return;
-#else
-		if (g_pRenderWorld)
-		{
-			d3d_GetLightGridColor((LightGridInfo*)&g_pRenderWorld->m_LightGrid, &g_100453d8->m_Pos, (DVector*)color);
-			g_ModelAmbient.x = (float)(DWORD)color[2];
-			g_ModelAmbient.y = (float)(DWORD)color[1];
-			g_ModelAmbient.z = (float)(DWORD)color[0];
-
-			g_ModelAmbient.x = (g_ModelAmbient.x + g_pSceneDesc->m_ModelDirAdd.x) * g_vLightScale.x;
-			g_ModelAmbient.y = (g_ModelAmbient.y + g_pSceneDesc->m_ModelDirAdd.y) * g_vLightScale.y;
-			g_ModelAmbient.z = (g_ModelAmbient.z + g_pSceneDesc->m_ModelDirAdd.z) * g_vLightScale.z;
-
-			if (g_ModelAmbient.x > vMax.x)
-				g_ModelAmbient.x = vMax.x;
-			if (g_ModelAmbient.y > vMax.y)
-				g_ModelAmbient.y = vMax.y;
-			if (g_ModelAmbient.z > vMax.z)
-				g_ModelAmbient.z = vMax.z;
-		}
-		else
-		{
-			g_ModelAmbient.z = 0.0f;
-			g_ModelAmbient.y = 0.0f;
-			g_ModelAmbient.x = 0.0f;
-		}
-
-		d3d_ApplyCloudShadow();
-#endif
 	}
 }
 

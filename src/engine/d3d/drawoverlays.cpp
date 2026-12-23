@@ -202,10 +202,12 @@ int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	
 #define CPLANE_RIGHT	0x10
 #define CPLANE_BOTTOM	0x20
 
-#if defined(BLOOD2) && defined(LITHTECH_MODERN)
+#ifdef BLOOD2
+#ifdef LITHTECH_MODERN
 	#define MAX_PANPOLY_VERTS	CLIP_MAXVERTS
-#elif defined(BLOOD2)
+#else
 	#define MAX_PANPOLY_VERTS	30		// 0x100095b7: the count of the array constructor
+#endif
 #else
 	#define MAX_PANPOLY_VERTS	32
 #endif

@@ -184,9 +184,12 @@ int ClipFar(void *pUnused, ClipVert **ppVerts, int *pnVerts, ClipVert **ppOut);	
 #define CPLANE_RIGHT	0x10
 #define CPLANE_BOTTOM	0x20
 
-#if defined(BLOOD2) && defined(LITHTECH_MODERN)
+#ifdef BLOOD2
+#ifdef LITHTECH_MODERN
 	#define MAX_GOURAUD_VERTS	CLIP_MAXVERTS
-#else
+#endif
+#endif
+#ifndef MAX_GOURAUD_VERTS
 	#define MAX_GOURAUD_VERTS	40
 #endif
 

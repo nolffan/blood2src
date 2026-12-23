@@ -340,6 +340,43 @@ inline BOOL d3d_SetStageTexture(SharedTexture *pTexture, DWORD iStage)
 
 #else
 
+// Which frustum planes a triangle is fully outside of (1), cuts (2, with
+// the planes that are still to clip in *pOutMask), or is inside of (0).
+#define CLIP_TEST(bit, test, remaining) \
+	if(nClipMask & (bit)) \
+	{ \
+		nInside = test(pV0) + test(pV1) + test(pV2); \
+		if(nInside == 0) \
+			return 1; \
+		if(nInside != 3) \
+		{ \
+			*pOutMask = nClipMask & (remaining); \
+			return 2; \
+		} \
+	}
+
+#define INSIDE_NEAR(v)		((v)->m_vPos.z >= g_ViewParams.m_NearZ)
+#define INSIDE_LEFT(v)		(-(v)->m_vPos.z < (v)->m_vPos.x)
+#define INSIDE_TOP(v)		((v)->m_vPos.y < (v)->m_vPos.z)
+#define INSIDE_RIGHT(v)		((v)->m_vPos.x < (v)->m_vPos.z)
+#define INSIDE_BOTTOM(v)	(-(v)->m_vPos.z < (v)->m_vPos.y)
+#define INSIDE_FAR(v)		((v)->m_vPos.z <= g_ViewParams.m_FarZ)
+
+inline BYTE d3d_ClassifyTriangle(DWORD nClipMask, DWORD *pOutMask,
+	ClipVert *pV0, ClipVert *pV1, ClipVert *pV2)
+{
+	int nInside;
+
+	CLIP_TEST(CPLANE_NEAR,		INSIDE_NEAR,	0x3f)
+	CLIP_TEST(CPLANE_LEFT,		INSIDE_LEFT,	0x3e)
+	CLIP_TEST(CPLANE_TOP,		INSIDE_TOP,		0x3a)
+	CLIP_TEST(CPLANE_RIGHT,		INSIDE_RIGHT,	0x32)
+	CLIP_TEST(CPLANE_BOTTOM,	INSIDE_BOTTOM,	0x22)
+	CLIP_TEST(CPLANE_FAR,		INSIDE_FAR,		0x02)
+
+	return 0;
+}
+
 // Clips a polygon against the planes in nClipFlags, into the clip
 // scratch buffer. FALSE when nothing is left.
 inline BOOL ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
