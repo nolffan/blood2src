@@ -390,6 +390,26 @@ inline void d3d_ProjectShadowVert(DVector *pPos, ClipVert *pDest, float fZOffset
 	pDest->m_vPos.z = (m[2][0]*pPos->x + m[2][1]*pPos->y + m[2][2]*z + m[2][3]) * rhw;
 }
 
+// The same with a double offset, for d3d_DrawModelShadow: retail loads the
+// double again for each vertex there.
+inline void d3d_ProjectShadowVertInline(DVector *pPos, ClipVert *pDest, double fZOffset)
+{
+	float (*m)[4] = g_ViewParams.m_mTransform;
+	float z, rhw;
+
+	rhw = 1.0f / (m[3][0]*pPos->x + m[3][1]*pPos->y + m[3][2]*pPos->z + m[3][3]);
+	pDest->m_fRHW = rhw;
+	pDest->m_vPos.x = (m[0][0]*pPos->x + m[0][1]*pPos->y + m[0][2]*pPos->z + m[0][3]) * rhw;
+	pDest->m_vPos.y = (m[1][0]*pPos->x + m[1][1]*pPos->y + m[1][2]*pPos->z + m[1][3]) * rhw;
+	z = (float)(pPos->z + fZOffset);
+	rhw = 1.0f / (m[3][0]*pPos->x + m[3][1]*pPos->y + m[3][2]*z + m[3][3]);
+	pDest->m_fRHW = rhw;
+	pDest->m_vPos.z = (m[2][0]*pPos->x + m[2][1]*pPos->y + m[2][2]*z + m[2][3]) * rhw;
+}
+
+#define PROJECT_SHADOW_VERT_INLINE(pDest, pPos, fZOffset, color) \
+	d3d_ProjectShadowVertInline((pPos), (pDest), (fZOffset)); \
+	(pDest)->m_Diffuse = (color);
 #define PROJECT_SHADOW_VERT(pDest, pPos, fZOffset, color) \
 	d3d_ProjectShadowVert((pPos), (pDest), (float)(fZOffset)); \
 	(pDest)->m_Diffuse = (color);
@@ -401,6 +421,7 @@ typedef int TriClass;
 
 #define PROJECT_SHADOW_VERT(pDest, pPos, fZOffset, color) \
 	ProjectShadowVert((pDest), (pPos), (fZOffset), (color));
+#define PROJECT_SHADOW_VERT_INLINE	PROJECT_SHADOW_VERT
 #define CLASSIFY_TRI(pV0, pV1, pV2, nFlags, pnClip) \
 	ClassifyTri((pV0), (pV1), (pV2), (nFlags), (pnClip))
 typedef char TriClass;
@@ -1442,8 +1463,7 @@ CLIP_PLANE(ClipFar,		0x10006d10, (pV->m_vPos.z <= g_ViewParams.m_FarZ),	ClipEdge
 //	PURPOSE:	Draws the visible front triangles of the model piece flat in
 //				one color, with a z offset that grows for each triangle.
 //
-//	NEAR (Blood II, 0x10008990): 1280 of 1279 bytes. Retail loads fZOffset
-//	before the z of each vertex.
+//	Blood II (0x10008990, 1279 bytes): identical.
 //
 //	NEAR (Shogo): the float code is the same; retail puts pTriVerts after verts
 //	on the stack (ours before) and keeps the triangle count in a stack
@@ -1483,9 +1503,9 @@ void d3d_DrawModelShadow(DWORD color)
 			if ((pTriVerts[1]->m_vPos.x - pTriVerts[0]->m_vPos.x) * (pTriVerts[2]->m_vPos.y - pTriVerts[0]->m_vPos.y) -
 				(pTriVerts[1]->m_vPos.y - pTriVerts[0]->m_vPos.y) * (pTriVerts[2]->m_vPos.x - pTriVerts[0]->m_vPos.x) > 0.7f)
 			{
-				PROJECT_SHADOW_VERT(&pOut[0], &pTriVerts[0]->m_vPos, fZOffset, color)
-				PROJECT_SHADOW_VERT(&pOut[1], &pTriVerts[1]->m_vPos, fZOffset, color)
-				PROJECT_SHADOW_VERT(&pOut[2], &pTriVerts[2]->m_vPos, fZOffset, color)
+				PROJECT_SHADOW_VERT_INLINE(&pOut[0], &pTriVerts[0]->m_vPos, fZOffset, color)
+				PROJECT_SHADOW_VERT_INLINE(&pOut[1], &pTriVerts[1]->m_vPos, fZOffset, color)
+				PROJECT_SHADOW_VERT_INLINE(&pOut[2], &pTriVerts[2]->m_vPos, fZOffset, color)
 				fZOffset += fZStep;
 				pOut += 3;
 
