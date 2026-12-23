@@ -108,7 +108,7 @@ SOURCE=..\..\..\engine\d3d\d3d_draw.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\d3d\d3d_skyobjects.cpp
-# ADD CPP /Qip
+# ADD CPP /Qip -mIPOPT_inline_max_total_stats=2500
 # End Source File
 # Begin Source File
 

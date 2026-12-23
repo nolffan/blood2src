@@ -78,6 +78,8 @@ struct ViewParams
 	float		m_fProjCenterY;			// +0x228
 	float		m_fProjScaleZ;			// +0x22c
 	float		m_fProjOffsetZ;			// +0x230
+	char		m_Pad234[0x3b4 - 0x234];
+	TLVec		m_Pos;					// +0x3b4 (d3d_skyobjects.cpp)
 };
 
 #ifndef B2_LMCLIP_OWN_TEXTURE	// (a file of shogosrc has its own SharedTexture)
