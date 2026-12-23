@@ -10,6 +10,8 @@
 # lmclip.cpp and some functions of drawlightmaps.cpp and drawgouraud.cpp
 # (#ifndef BLOOD2). icl ignores -mIPOPT_ and -mGLOB_ options in /Qoption:
 # the files give them bare.
+# The files with the inline polygon clip (src/engine/d3d/clippoly.h) have
+# -mIPOPT_inline_max_total_stats=2300.
 
 # TARGTYPE "Win32 (x86) Dynamic-Link Library" 0x0102
 
@@ -47,7 +49,7 @@ LINK32=link.exe
 # Begin Source File
 
 SOURCE=..\..\..\engine\d3d\drawmodel_tri.cpp
-# ADD CPP /Qip /O2
+# ADD CPP /Qip /O2 -mIPOPT_inline_max_total_stats=2300
 # End Source File
 # Begin Source File
 
@@ -170,17 +172,17 @@ SOURCE=..\..\..\engine\d3d\drawparticles.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\d3d\drawpolygrid.cpp
-# ADD CPP /Qip /Ot /Oi
+# ADD CPP /Qip /Ot /Oi -mIPOPT_inline_max_total_stats=2300
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\..\engine\d3d\drawsky.cpp
-# ADD CPP /Qip /Ot
+# ADD CPP /Qip /Ot -mIPOPT_inline_max_total_stats=2300
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\..\engine\d3d\drawsprite.cpp
-# ADD CPP /Qip /Ot /Oi
+# ADD CPP /Qip /Ot /Oi -mIPOPT_inline_max_total_stats=2300
 # End Source File
 # Begin Source File
 
