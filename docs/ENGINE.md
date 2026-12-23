@@ -615,6 +615,44 @@ at +0x30).
 All the large Blood II-only rows are written, and they are in the
 build.
 
+#### The Blood II forms in shogosrc's `D3D.REN` files
+
+Many `D3D.REN` functions have the behaviour of Shogo's function but not
+its source form. Their Blood II form is in shogosrc's file, in `#ifdef
+BLOOD2`. Shogo's build compiles the same code as before.
+
+These source forms gave the retail code. Try them first for a near
+function:
+
+* The polygon drawers (`d3d_DrawPanPoly`, `d3d_DrawGouraudPoly`,
+  `d3d_DrawPolyFlat`, `d3d_DrawPolyFillInfo`, `d3d_DrawSkyPoly`) expand
+  the six clippers, the transform and the bank code. Shogo calls them.
+  The clippers are those of `b2_lmclip.h`, and the inline
+  `d3d_BindTexture` is in `b2_bindtexture.h`. The option
+  `-mIPOPT_inline_max_total_stats=2500` is necessary. The larger size
+  does not mean that Blood II draws more.
+* A small inline function that takes the address of a local vector
+  gives the retail stack addresses and stores.
+* The type of a local changes its stack address: a structure
+  (`DVector`) and an array (`float[3]`) get different places. The
+  order of the declarations does not change the addresses.
+* A value that retail reads one time is a local variable (the surface
+  flags in `d3d_TagAndDrawWorld`).
+* A value that retail reads many times has no local pointer (the vertex
+  in `d3d_ProcessLight`).
+* The order of the operands of `&` (`g_ClipFlags & (1 << j)`) selects
+  the registers.
+* The arm of an `if` that is next to the test in retail is the first
+  arm of the source.
+
+Three rows of the function table have a wrong boundary or name:
+
+* `d3d_DrawGouraudPoly` is one function of 5,632 bytes. The table has
+  the rows 0x10022ae0 and 0x10023f62.
+* 0x1001a440 is `d3d_DrawSkyPoly`.
+* `d3d_LightModel` (0x10010840) has 1,038 bytes. The next function
+  starts at 0x10010c50.
+
 ### `CLIENT.EXE`: no new code
 
 Package engine-client-new (2026-12-20) examined each of the 53 class c
@@ -981,9 +1019,9 @@ The gains of this synchronization (15): `CLTClient::StartHMessageWrite`
   retail, 0x01 in shogosrc's build) are a difference of the compiler
   version, not of the source (shogosrc). Blood II agrees: its `icl-3.0`
   code tests the flags with `sahf` and a jump, `d3d_LightModel` and
-  `d3d_TransformNode` have the same jumps as ours, and the main parts
-  of `d3d_DrawSkyPoly` and `d3d_DrawGouraudPoly` are identical. Keep
-  the `<` form.
+  `d3d_TransformNode` have the same jumps as ours, and
+  `d3d_DrawSkyPoly` and `d3d_DrawGouraudPoly` are identical. Keep the
+  `<` form.
 * `icl` ignores the `-mIPOPT_...` and `-mGLOB_...` options in
   `/Qoption`. `D3DRen.dsp` writes them bare on the `# ADD CPP` line of
   each file (`-mIPOPT_inline_max_total_stats`, `-mGLOB_opt_for_size`),
