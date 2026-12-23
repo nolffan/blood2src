@@ -58,6 +58,7 @@ SOURCE=..\..\..\engine\soft\common_stuff.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\conparse.cpp
+# ADD CPP /Qip /Qmem
 # End Source File
 # Begin Source File
 
@@ -105,7 +106,7 @@ SOURCE=..\..\..\engine\soft\intersect_line.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\modelanim.cpp
-# ADD CPP /Qip
+# ADD CPP /Qip /Qmem
 # End Source File
 # Begin Source File
 
@@ -149,7 +150,7 @@ SOURCE=..\..\..\engine\soft\soft_context.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\soft_frame.cpp
-# ADD CPP /Qip
+# ADD CPP /Qip /Qmem
 # End Source File
 # Begin Source File
 
@@ -201,12 +202,12 @@ SOURCE=..\..\..\engine\soft\soft_clip.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\soft_texture.cpp
-# ADD CPP /Qip
+# ADD CPP /Qip /Qmem
 # End Source File
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\soft_dither.cpp
-# ADD CPP /Qip
+# ADD CPP /Qip /Qmem
 # End Source File
 # Begin Source File
 
