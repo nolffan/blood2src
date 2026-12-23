@@ -529,7 +529,6 @@ inline void d3d_UnsetTexture()
 
 // Functions...
 
-#ifndef BLOOD2	// (no file of Blood II calls it)
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_ClipPoly   [0x100104b0]
 //
@@ -582,7 +581,6 @@ BOOL d3d_ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
 
 	return(FALSE);
 }
-#endif
 
 
 // ----------------------------------------------------------------------- //
