@@ -51,6 +51,12 @@ retail driver has this form: 13 more of its functions are identical
 as `SERVER.DLL` does: one more function is identical (1,893). There is
 no change in play.
 
+`D3D.REN` now compiles the dynamic arrays of its particle and visibility
+code with the renderer form of `StdLith`'s array helpers: the helpers are
+inline, and the delete helper does not test the array first. Three more
+of its functions are identical (234 of 342). `d3d_matrix.cpp` now
+compiles with `/Qip`. There is no change in play.
+
 ## The modern build, compared with retail
 
 This is what is done, and the plan ([`docs/MODERN.md`](docs/MODERN.md);

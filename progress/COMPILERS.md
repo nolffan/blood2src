@@ -335,6 +335,26 @@ engine, 2026-12):
   renderer between Blood II 1.0 and 2.1. Shogo's `d3d.ren` is `icl`
   2.4 `/G5` in all files, and its code is in link order. Blood II 2.1's
   `D3D.REN` code is not in the order of the files.
+
+  Per-file flags, tested with `flagrank.py` (2026-12-23). With `icl-3.0`,
+  `/O1 /Qip /Ot` (with or without `/Oi`) gives the same object as
+  `/O2 /Qip` for `drawsprite.cpp`, `drawpolygrid.cpp`,
+  `drawlinesystem.cpp`, `drawmodelshadows.cpp` and `drawsky.cpp`. Thus
+  their nears do not come from `/O1 /Ot`. These changes lose identical
+  functions, and the build does not use them: `/Qip` for `counter.cpp`
+  (`cnt_EndCounter`); `/O2 /Qip` or `/O1 /Qip` for `drawobjects.cpp`
+  (`d3d_DrawObjects`); the default inline budget (no `-mIPOPT_`, no
+  `-mGLOB_`) for `lmworld.cpp`, `drawlightmaps_new.cpp`,
+  `lightlmpoly_new.cpp` and `drawgouraud_new.cpp`. The default budget
+  also makes `d3d_DrawParticleSystem` (`drawpsys_tri.cpp`) and
+  `d3d_QueueLightmapPoly` (`lmsurfaces.cpp`) smaller than retail. These
+  changes do not change a near to identical: `/Qip` for
+  `intersect_line.cpp` and `drawparticles.cpp`; `/O2 /Qip` for
+  `drawlight.cpp` and `lightmap.cpp`. `/Qip` for `d3d_matrix.cpp` gives
+  `d3d_GetLightGridColor` (0x1000fde0) its retail size; the build uses
+  it. The same function compiled in `drawmodel.cpp`'s object is larger
+  (2080 bytes, with a second, register entry). No function of
+  `drawmodel.cpp` becomes identical there.
 * `SOFT.REN`: Intel C/C++ 3.0 build 98309 (`icl-3.0`, toolchains
   26b63b9), `/O2 /Qvc5` with the VC5 SP3 headers: 4 of 6 test functions
   are identical, and its `libm` gives `floor`, `ceil` and `modf`. Its
