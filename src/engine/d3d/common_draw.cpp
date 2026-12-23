@@ -244,7 +244,11 @@ struct VisNode
 // same overloads of acos and sin). VEC_MAG with this overload gives the
 // two copies of the argument (two inline levels: this function and
 // sqrtf of math.h) in the unoptimized d3d_InitViewParams.
+//
+// Blood II (0x10013e00) gives the sum directly to sqrt(double).
+#ifndef BLOOD2
 __inline float sqrt(float x) {return sqrtf(x);}
+#endif
 
 #define VEC_NORM(v) \
 	{\
