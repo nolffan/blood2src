@@ -18,7 +18,7 @@ without `@comp.id`" (tool 0, build 0).
 | `CLIENT.EXE` | 1999-02-24 | 507 | none; 5.10 | `msvc-5.00-7303` | Proven: `/O2`, probably `/G5` (see "The engine") |
 | `SERVER.DLL` | 1999-02-24 | 426 | 5.10.**7287**; 5.10 | `msvc-5.00-7303` | Proven: `/O1`, probably `/G5` (see "The engine") |
 | `D3D.REN` | 1999-02-24 | 261 | 5.10.7287; 5.10 | Intel C/C++ 3.0 (`icl-3.0`), `/O1` and the per-file flags of shogosrc's `d3d.dsp` | Proven (see "The renderers"); `icl-3.0` is Needed |
-| `SOFT.REN` | 1999-02-24 | 276 | 5.10.7287; 5.10 | Intel C/C++ 3.0 (`icl-3.0`), `/O2 /Qvc5` and the per-file flags of shogosrc's `soft.dsp` | Proven (see "The renderers"; 216 functions identical) |
+| `SOFT.REN` | 1999-02-24 | 276 | 5.10.7287; 5.10 | Intel C/C++ 3.0 (`icl-3.0`), `/O2 /Qvc5` and the per-file flags of `SoftRen.dsp` | Proven (see "The renderers"; 223 functions identical) |
 | `SOFTSND.DLL` | 1998-10-30 | 258 | 5.10.7287; 5.10 | `msvc-5.00-7303` | Proven (see "The engine") |
 | `IMA.DLL` | 1998-10-08 | 189 | 5.10.7287; 5.10 | `msvc-5.00-7303`, `/O2` | Proven (67 of 77 functions identical with shogosrc's `ima.cpp`) |
 | `LAUNCH.DLL` | 1998-09-13 | 210 | 5.10.7287; 5.10 | `msvc-5.00-7303`, Debug (`/Od /Z7`), an incremental link | Proven (28 of 28 functions identical; our link is not incremental) |
@@ -361,6 +361,44 @@ engine, 2026-12):
   `struct_bank.obj` is VC5. Shogo's `soft.ren` is a relink of
   Blood II's: all sections are byte-identical, but `.rdata` has 3
   different time-stamp bytes.
+
+  Per-file flags, tested with `flagrank.py` and the score of the image
+  (2026-12-23). `/Qmem` was tested on each file:
+
+  | Result of `/Qmem` | Files |
+  |---|---|
+  | More functions are identical; the build uses it | `modelanim`, `soft_dither`, `soft_frame`, `conparse` (with `/Qip`), `tagnodes` |
+  | Nearer to retail, no loss; the build uses it | `soft_texture`, `drawpolygrid`, `drawsky` |
+  | No effect, or a very small one; not used | `drawsprite`, `drawworldmodel`, `soft_context`, `drawskyobjects`, `common_init`, `common_stuff`, `counter`, `drawmodel`, `drawobjects`, `drawparticles`, `gdenum`, `intersect_line`, the `rast_` files, `soft_clip`, `soft_display`, `soft_surface`, `soft_transform`, `worldtree` |
+  | Farther from retail; not used | `common_draw`, `soft_model`, `drawmodel_tri` |
+  | Better and worse functions; not used | `drawlight` |
+
+  `/Qip` for the files that do not have it: `counter`, `drawmodel_tri`
+  and `worldtree` lose identical functions. The other files do not
+  change.
+
+  The inline budget (`-mIPOPT_inline_max_total_stats`; the default is
+  2000) is 2300 for `drawsky`, `drawsprite` and `drawmodel_tri`, 2200
+  for `drawworldmodel` and `tagnodes`, and 1860 for `rast_draw`. At the
+  default, these files are farther from retail. At 1900 `rast_draw` has
+  no copy of `CAffineEdge::Step`; retail has one (0x1000e050).
+  `drawpolygrid` uses the default. `drawsky` also gets the retail size
+  with the default budget if `RoundF` and the `ClipEdge` functions are
+  `static` and not `inline`. Thus the budgets are one solution, and they
+  do not prove Monolith's options.
+
+  The edge list of `tagnodes.cpp` and the span drawer of
+  `soft_context.cpp` were compiled as objects of their own. No more
+  functions became identical. Thus we have no evidence for a split.
+
+  Stack slots. In some functions only the places of the locals differ
+  from retail. The names, the order and the scope of the declarations do
+  not change the places. The number of inline levels can change them:
+  one more level made `CSpanDrawer::DrawLine` (0x100137b0) identical.
+  More levels, the linkage, other functions in the file and the debug
+  options do not help `soft_GetSkyPortalBox` (0x10005ed0),
+  `soft_DrawPolyGrid` (0x1001b240) and `soft_DrawModelClipped`
+  (0x10018130; 19,873 bytes in total for the three).
 * `SOFTSND.DLL`, `IMA.DLL`: Visual C++ 5.0 SP3. Shogo's `ima.dll` is the
   same file as Blood II's `IMA.DLL`.
 

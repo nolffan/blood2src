@@ -31,7 +31,7 @@ in a shared header moves the declaration-count ties of VC5
 | `Client` | `CLIENT.EXE` | `msvc-5.00-7303`, `/O2 /G5` | `src/engine/client`, `src/engine/shared` |
 | `Server` | `SERVER.DLL` (`server.DLL`, the retail name) | `msvc-5.00-7303`, `/O1 /G5` | `src/engine/server`, `src/engine/shared` |
 | `D3DRen` | `D3D.REN` | `icl-3.0`, `/O1` and the per-file flags of shogosrc's `d3d.dsp`; the files of `d3d/` give their inline and size options bare (`-mIPOPT_...`, `-mGLOB_...`: `icl` ignores them in `/Qoption`) | `src/engine/d3d` (not `lmsurfaces.cpp`, `lmworld.cpp`, `lmclip.cpp`), `d3d/` |
-| `SoftRen` | `SOFT.REN` | `icl-3.0`, `/O2` and the per-file flags of `soft.dsp` | `src/engine/soft` |
+| `SoftRen` | `SOFT.REN` | `icl-3.0`, `/O2` and per-file flags (`/Qip`, `/Qmem` and the inline budgets; `progress/COMPILERS.md`) | `src/engine/soft` |
 | `SoftSnd` | `SOFTSND.DLL` (`SoftSnd.dll`) | `msvc-5.00-7303`, `/O2` | `src/engine/softsnd` |
 | `IMA` | `IMA.DLL` (`ima.dll`) | `msvc-5.00-7303`, `/O2` | `src/engine/ima` |
 | `Launch` | `LAUNCH.DLL` (`Launch.dll`) | `msvc-5.00-7303`, Debug (`/Od /Z7`, `libcmtd.lib`; retail is an incremental link, ours is not: LNK4073, `docs/ENGINE.md`, "`LAUNCH.DLL`") | `src/engine/launch` |

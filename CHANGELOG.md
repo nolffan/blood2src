@@ -57,6 +57,12 @@ inline, and the delete helper does not test the array first. Three more
 of its functions are identical (234 of 342). `d3d_matrix.cpp` now
 compiles with `/Qip`. There is no change in play.
 
+`SOFT.REN` now compiles eleven of its files with other options of the Intel
+compiler, and the polygon clip and the triangle spans have the form of
+the retail code. Ten more of its functions are identical (223), and they
+are large: 36.8% of its code bytes are now identical (before, 22.9%).
+There is no change in play.
+
 ## The modern build, compared with retail
 
 This is what is done, and the plan ([`docs/MODERN.md`](docs/MODERN.md);

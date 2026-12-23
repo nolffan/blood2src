@@ -3,10 +3,10 @@
 # ** DO NOT EDIT **
 
 # Blood II's SOFT.REN: shogosrc's software renderer (src/engine/soft/, its
-# soft.dsp), compiled with Intel C/C++ 3.0 (icl-3.0) /O2 and the per-file
-# flags of soft.dsp. Shogo's soft.ren is a relink of Blood II's
-# (progress/COMPILERS.md, "The renderers"): the source and the flags are
-# the same.
+# soft.dsp), compiled with Intel C/C++ 3.0 (icl-3.0) /O2 and per-file flags:
+# those of soft.dsp, with /Qmem and other inline budgets where the retail
+# bytes show them (progress/COMPILERS.md, "The renderers"). Shogo's
+# soft.ren is a relink of Blood II's: the source is the same.
 
 # TARGTYPE "Win32 (x86) Dynamic-Link Library" 0x0102
 
