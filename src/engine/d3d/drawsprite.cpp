@@ -1214,7 +1214,7 @@ static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVec
 
 	pSprite = (SpriteInstance*)pObject;
 
-	if(!d3d_SetStageTexture(pTex, g_CurTextureStage))
+	if(!d3d_SetTextureStage(pTex, g_CurTextureStage))
 		return;
 
 	fWidth = (float)g_pCurTexture[g_CurTextureStage]->m_pSelf->m_Width;

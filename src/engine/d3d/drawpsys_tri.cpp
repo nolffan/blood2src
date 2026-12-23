@@ -408,7 +408,7 @@ void d3d_DrawParticleSystem(LTParticleSystem *pSystem)
 			mShadow.m[3][2] = 0.0f;
 			mShadow.m[3][3] = iPlane.m_Normal.y;
 
-			g_PSColorScale.x = g_PSColorScale.y = g_PSColorScale.z = 0.0f;
+			g_PSColorScale.z = g_PSColorScale.y = g_PSColorScale.x = 0.0f;
 
 			MatMul(&mTemp, &g_ViewParams.m_mProjection, &mShadow);
 			MatMul(&mShadow, &mTemp, &mObj);
