@@ -1443,7 +1443,183 @@ static BOOL d3d_CreateTextureSurface(TextureData *pData, TextureSurfaceInfo *pIn
 //				its RTexture.
 // ----------------------------------------------------------------------- //
 
-// NEAR: register allocation in the palette remap and the memory loop.
+#ifdef BLOOD2
+// Blood II (0x10020fb0, 1,114 bytes): the same size; 12 instructions
+// differ. Retail clears the two palette flags after the first test, and
+// it reads g_bUseMasterPalette before the store of m_pSelf.
+static RTexture* d3d_CreateRTexture(void *pSharedTexture, TextureData *pData,
+	DWORD stage, DWORD flags)
+{
+	TextureSurfaceInfo info;
+	RTexture *pTexture;
+	DWORD iFormat;
+	PaletteColor *pSrcColors, *pMasterColors;
+	DWORD i, j, best;
+	long r, g, b, dist, bestDist;
+	long mipOffset, startMip, nMips, nMipsLeft;
+	long group;
+	DWORD shift;
+	void *pMasterTex;
+	TextureSurfaceInfo *pInfo;
+	DWORD mem, dataFlags;
+
+	dataFlags = pData->m_Flags;
+	g_bUseMasterPalette = g_bRemapPalette = FALSE;
+	if(dataFlags & TD_ALPHA)
+	{
+		iFormat = TF_ALPHA;
+	}
+	else if(pData->m_Flags & TD_FULLBRITE)
+	{
+		if(g_bPowerVR)
+			iFormat = TF_NORMAL;
+		else if(g_TextureFormats[TF_NORMAL] && g_TextureFormats[TF_NORMAL]->m_nABits > 0)
+			iFormat = TF_NORMAL;
+		else
+			iFormat = TF_ALPHA;
+	}
+	else if(pData->m_Flags & TD_NOPALETTE)
+	{
+		iFormat = TF_NORMAL;
+	}
+	else
+	{
+		iFormat = TF_NORMAL;
+
+		if(g_TextureFormats[TF_PALETTIZED] && g_pMasterPalette)
+		{
+			pMasterTex = g_pMasterPalette->m_pSharedTexture;
+			if(pData->m_pSharedTexture == pMasterTex)
+			{
+				iFormat = TF_PALETTIZED;
+				g_bUseMasterPalette = TRUE;
+			}
+			else if(g_CV_MasterPaletteMode == 1)
+			{
+				pSrcColors = (PaletteColor*)g_pStruct->GetTextureRect(pData->m_pSharedTexture);
+				if(pSrcColors)
+				{
+					pMasterColors = (PaletteColor*)g_pStruct->GetTextureRect(pMasterTex);
+					if(pMasterColors)
+					{
+						// Find the nearest master palette color for each color.
+						for(i=0; i < 256; i++)
+						{
+							r = pSrcColors[i].r;
+							g = pSrcColors[i].g;
+							b = pSrcColors[i].b;
+
+							bestDist = 0x50000;
+							best = 0;
+							for(j=0; j < 256; j++)
+							{
+								dist = (pMasterColors[j].r - r) * (pMasterColors[j].r - r) +
+									(pMasterColors[j].g - g) * (pMasterColors[j].g - g) +
+									(pMasterColors[j].b - b) * (pMasterColors[j].b - b);
+
+								if(dist < bestDist)
+								{
+									best = j;
+									bestDist = dist;
+								}
+							}
+
+							g_PaletteRemap[i] = (BYTE)best;
+						}
+
+						iFormat = TF_PALETTIZED;
+						g_bRemapPalette = g_bUseMasterPalette = TRUE;
+					}
+				}
+			}
+		}
+	}
+
+	memset(&info, 0, sizeof(info));
+
+	// The first mipmap to use.
+	group = pData->m_Group;
+	if(group > 9)
+		group = 9;
+
+	mipOffset = (&g_CV_GroupOffset0)[group] + g_CV_MipmapOffset;
+	if(mipOffset < 0)
+		startMip = 0;
+	else if(mipOffset > 3)
+		startMip = 3;
+	else
+		startMip = mipOffset;
+
+	if(startMip < 0)
+		startMip = 0;
+	else if(startMip > pData->m_nMipmaps - 1)
+		startMip = pData->m_nMipmaps - 1;
+
+	nMips = pData->m_nMipsWanted;
+	if(!nMips)
+		nMips = 4;
+
+	nMipsLeft = pData->m_nMipmaps - startMip;
+	if(!nMipsLeft)
+		return(NULL);
+
+	if(nMips <= 0)
+		nMips = 1;
+	else if(nMips > nMipsLeft)
+		nMips = nMipsLeft;
+
+	if(!d3d_CreateTextureSurface(pData, &info, iFormat, startMip, nMips, stage))
+		return(NULL);
+
+	pTexture = (RTexture*)sb_Allocate(&g_RTextureBank);
+	if(!pTexture)
+	{
+		info.m_pSurface->Release();
+		info.m_pD3DTexture->Release();
+		return(NULL);
+	}
+
+	pTexture->m_pNext = NULL;
+	pTexture->m_Flags = flags;
+	pTexture->m_Stage = (BYTE)stage;
+	pInfo = &info;
+	pTexture->m_fInvWidth = pInfo->m_fInvWidth;
+	pTexture->m_fInvHeight = pInfo->m_fInvHeight;
+	pTexture->m_pD3DTexture = pInfo->m_pD3DTexture;
+	pTexture->m_pSurface = pInfo->m_pSurface;
+	pTexture->m_MemoryUse = pInfo->m_MemoryUse;
+	pTexture->m_FrameCode = pInfo->m_FrameCode;
+	pTexture->m_pSelf = pTexture;
+	pTexture->m_bMasterPalette = (WORD)g_bUseMasterPalette;
+
+	// 16-bit formats use two bytes for each pixel.
+	// 16-bit formats use two bytes for each pixel.
+	shift = !(g_TextureFormats[iFormat]->m_PF.dwFlags & DDPF_PALETTEINDEXED8);
+	pTexture->m_MemoryUse = 0;
+	for(i=startMip; i < (DWORD)(startMip + nMips); i++)
+	{
+		pTexture->m_MemoryUse += (pData->m_Mips[i].m_Width * pData->m_Mips[i].m_Height) << shift;
+	}
+
+	pTexture->m_pSharedTexture = pSharedTexture;
+	if(!(flags & RT_KEEP))
+		((SharedTexture*)pSharedTexture)->m_pRTexture = pTexture;
+
+	pTexture->m_bFullbrite = (pData->m_Flags & TD_FULLBRITE) != 0;
+	pTexture->m_Width = (WORD)pData->m_Mips[0].m_Width;
+	pTexture->m_Height = (WORD)pData->m_Mips[0].m_Height;
+
+	pTexture->m_Link.m_pData = pTexture;
+	dl_Insert(&g_TextureList, &pTexture->m_Link);
+
+	mem = pTexture->m_MemoryUse;
+	g_pStruct->m_Data48 += mem;
+	if(pTexture->m_bMasterPalette)
+		g_pStruct->m_Data4C += mem;
+
+	return(pTexture);
+}
+#else
 static RTexture* d3d_CreateRTexture(void *pSharedTexture, TextureData *pData,
 	DWORD stage, DWORD flags)
 {
@@ -1614,6 +1790,7 @@ static RTexture* d3d_CreateRTexture(void *pSharedTexture, TextureData *pData,
 
 	return(pTexture);
 }
+#endif // BLOOD2
 
 
 // Makes one lightmap texture. iSize indexes g_LMSizes: retail reads the
