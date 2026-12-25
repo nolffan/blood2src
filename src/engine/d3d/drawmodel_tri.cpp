@@ -240,6 +240,15 @@ struct ClipVertHead
 #define CLIPPOLY_PROJECTION	g_ViewParams.m_mTransform
 #define CLIPPOLY_PROJECTBIASED	d3d_ProjectBiasedVert
 #include "clippoly.h"
+#ifdef LITHTECH_DEBUG
+// d3d_ClipPoly (d3d_draw.cpp) calls the six clippers from outside. The
+// release build links to the copies that icl keeps of the inline functions;
+// with /Z7 icl keeps only the copies that a file uses. This table uses all.
+int (*g_ClipPolyPlanes[6])(void*, ClipVert**, int*, ClipVert**) =
+{
+	ClipNear, ClipLeft, ClipTop, ClipRight, ClipBottom, ClipFar
+};
+#endif
 
 #else
 
