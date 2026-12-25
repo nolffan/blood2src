@@ -60,6 +60,11 @@ class CCommLink
 
 		// Animation and drawing functions
 		void	Draw(DBOOL bDrawBar);
+#ifdef BLOOD2SRC_MODERN
+
+		// B-13: the player skips a cutscene
+		void	B13_Stop();
+#endif
 
 	protected:
 		// Private data members

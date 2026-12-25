@@ -50,6 +50,10 @@ class CinematicTrigger : public B2BaseClass
 
 		DBYTE		m_nCurMessage;
 		HSOUNDDE	m_hCurSound;
+#ifdef BLOOD2SRC_MODERN
+		DFLOAT		m_fB13SoundEnd;		// B-13: the game time at which the current line ends
+		DBOOL		m_bB13Killed;		// B-13: the skip stopped the line; the scene still waits for its end
+#endif
 };
 
 #endif // __CINEMATIC_TRIGGER_H__

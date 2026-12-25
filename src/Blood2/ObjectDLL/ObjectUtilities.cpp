@@ -31,6 +31,9 @@ extern int blood2src_pre1, blood2src_pre2, blood2src_pre3, blood2src_pre4,
 #include "AI_Mgr.h"
 #include "destructablebrush.h"
 #include "destructablemodel.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\object\b13_skip.h"
+#endif
 
 
 //-------------------------------------------------------------------------------------------
@@ -88,6 +91,9 @@ HSOUNDDE PlaySoundFromObject( HOBJECT hObject, char *pSoundName, DFLOAT fRadius,
 	playSoundInfo.m_fOuterRadius = fRadius;
 	playSoundInfo.m_fInnerRadius = fRadius * 0.1f;
 	playSoundInfo.m_nVolume = nVolume;
+#ifdef BLOOD2SRC_MODERN
+	B13_SkipSound( &playSoundInfo );
+#endif
 	g_pServerDE->PlaySound( &playSoundInfo );
 
 	return playSoundInfo.m_hSound;
@@ -131,6 +137,9 @@ HSOUNDDE PlaySoundFromPos( DVector *vPos, char *pSoundName, DFLOAT fRadius,
 	playSoundInfo.m_fOuterRadius = fRadius;
 	playSoundInfo.m_fInnerRadius = fRadius * 0.1f;
 	playSoundInfo.m_nVolume = nVolume;
+#ifdef BLOOD2SRC_MODERN
+	B13_SkipSound( &playSoundInfo );
+#endif
 	g_pServerDE->PlaySound( &playSoundInfo );
 
 	return playSoundInfo.m_hSound;
@@ -170,6 +179,9 @@ HSOUNDDE PlaySoundLocal(char *pSoundName, DBYTE nSoundPriority, DBOOL bLoop, DBO
 	_mbsncpy((unsigned char*)playSoundInfo.m_szSoundName, (const unsigned char*)pSoundName, _MAX_PATH );
 	playSoundInfo.m_nPriority = nSoundPriority;
 	playSoundInfo.m_nVolume = nVolume;
+#ifdef BLOOD2SRC_MODERN
+	B13_SkipSound( &playSoundInfo );
+#endif
 	g_pServerDE->PlaySound( &playSoundInfo );
 
 	return playSoundInfo.m_hSound;

@@ -25,6 +25,9 @@
 #include <stdio.h>
 #include <io.h>
 #include <fcntl.h>
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\object\b13_skip.h"
+#endif
 
 
 #define MAX_CLIENT_NAME_LENGTH		100
@@ -36,6 +39,11 @@ char g_szVarRevisiting[]		= "GAME_REVISITING";
 char g_szVarRestoring[]			= "GAME_RESTORING";
 char g_szVarGotoStartpoint[]	= "GAME_GOTOSTARTPOINT";
 char g_szVarWorldName[]			= "GAME_WORLDNAME";
+#ifdef BLOOD2SRC_MODERN
+
+// B-13 (src/modern/object/b13_skip.h): the player skips a cutscene
+DBOOL g_bB13Skip = DFALSE;
+#endif
 char g_szVarDifficulty[]		= "GAME_DIFFICULTY";
 char g_szVarGameType[]			= "GAME_GAMETYPE";
 char g_szSavePath[]				= "Save\\Current\\";
@@ -341,6 +349,14 @@ void CBloodServerShell::OnMessage(HCLIENT hSender, DBYTE messageID, HMESSAGEREAD
 			g_bNextLevel = DTRUE;
 			break;
 		}
+#ifdef BLOOD2SRC_MODERN
+		case CMSG_SKIPCINEMATIC:	// B-13
+		{
+			DBYTE bSkip = g_pServerDE->ReadFromMessageByte(hMessage);
+			g_bB13Skip = (DBOOL)(bSkip && !IsMultiplayerGame());
+			break;
+		}
+#endif
 		case CMSG_WEAPON_FIRE:
 		{
 			void *pData = g_pServerDE->GetClientUserData(hSender);
@@ -568,6 +584,9 @@ void CBloodServerShell::PreStartWorld(DBOOL bSwitchingWorlds)
 
 	// Reset global camera pointer
 	g_hActiveCamera = DNULL;
+#ifdef BLOOD2SRC_MODERN
+	g_bB13Skip = DFALSE;	// B-13
+#endif
 }
 	
 

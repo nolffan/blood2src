@@ -553,6 +553,27 @@ class CBloodClientShell : public CClientShellDE
 
 //		DBOOL			m_bUseExternalCamera;
 		CCameraFX*		m_pExternalCamera;
+#ifdef BLOOD2SRC_MODERN
+
+		// B-13: the skip of a cutscene
+		DBOOL			m_bB13Cinematic;	// a cutscene's camera was on in the last camera update
+		DBOOL			m_bB13Skip;			// the server runs the scene fast
+		DBOOL			m_bB13KeyDown;		// Space is down: a held key skips one thing
+		DFLOAT			m_fB13Start;		// CWinUtil::GetTime
+		unsigned short	m_nB13Volume;		// the sound volume to set back
+		int				m_nB13GapFrames;	// the frames since the last camera
+
+		DBOOL	B13_IsSkipState();
+		DBOOL	B13_CanSkip();
+		void	B13_StartSkip();
+		void	B13_StopSkip();
+		void	B13_SendSkip();
+		void	B13_UpdateSkip();
+	public:
+		DBOOL	B13_IsSkipping()	{ return m_bB13Skip; }
+	private:
+
+#endif
 		DBOOL			m_bRenderCamera;
 		DBOOL			m_bStoneView;
 		DBOOL			m_bAuraView;

@@ -1,0 +1,20 @@
+# The cutscene at the start of the first level of a game (docs/MODERN.md,
+# B-13): Space skips it. The shots: the scene, the black screen of the
+# skip, then the player's view; W then moves the player.
+#   PLAYTEST_SCRIPT=build/playtest-cutscene.txt PLAYTEST_NAME=skip build/playtest.sh out/blood2-modern-release
+#   (also PLAYTEST_GAME=nm)
+window
+wait 25
+key Return
+wait 2
+shot 1-scene
+key space
+wait 0.3
+shot 2-skip
+wait 3
+shot 3-after-3s
+wait 5
+shot 4-after-8s
+hold w 1
+wait 1
+shot 5-moved

@@ -170,6 +170,10 @@ void CCommLink::Term()
 char CCommLink::StartCommunication(DBYTE nPic, char *szFile, char *szText)
 {
 	if(!m_pClientDE || m_nCommLevel)	return	COMM_BUSY;
+#ifdef BLOOD2SRC_MODERN
+	// B-13: no communication from a cutscene that the player skips
+	if(g_pBloodClientShell->B13_IsSkipping())	return	COMM_BUSY;
+#endif
 
 	m_nCommLevel = COMMTAB_SCROLL_IN;
 	if( m_sCommSound )
@@ -228,6 +232,10 @@ char CCommLink::StartCommunication(DBYTE nPic, char *szFile, char *szText)
 char CCommLink::StartCommunication(char *szPic, char *szFile, char *szText)
 {
 	if(!m_pClientDE || m_nCommLevel)	return	COMM_BUSY;
+#ifdef BLOOD2SRC_MODERN
+	// B-13: no communication from a cutscene that the player skips
+	if(g_pBloodClientShell->B13_IsSkipping())	return	COMM_BUSY;
+#endif
 
 	m_nCommLevel = COMMTAB_SCROLL_IN;
 	if( m_sCommSound )
@@ -271,6 +279,28 @@ char CCommLink::StartCommunication(char *szPic, char *szFile, char *szText)
 	return	COMM_STARTED;
 }
 
+#ifdef BLOOD2SRC_MODERN
+//*************************************************************************
+//*****	Function:	B13_Stop()
+//*****	Details:	B-13: the player skips a cutscene: no voice and no text
+//*************************************************************************
+
+void CCommLink::B13_Stop()
+{
+	if(!m_pClientDE)	return;
+
+	if(m_sCommSound)
+	{
+		m_pClientDE->KillSound(m_sCommSound);
+		m_sCommSound = DNULL;
+	}
+
+	m_nCommLevel = COMMTAB_INVISIBLE;
+	m_nTextLevel = COMMTEXT_INVISIBLE;
+	m_fCommScrollRatio = 0.0f;
+}
+
+#endif
 //*************************************************************************
 //*****	Function:	Draw()
 //*****	Details:	Draw the picture and text

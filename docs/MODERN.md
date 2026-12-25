@@ -99,7 +99,7 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | M-20 | Frame rate: the 32-bit 2D of `D3D.REN` (M-7) uses video memory, a 2D function locks only the part of the screen that it draws to, and `VSync` (0 by default) lets the full screen flip at once. The frame-time log (`LITHTECH_PERFLOG`). Below | `src/engine/d3d/d3d_modern.cpp`, `d3d_modern.h`, `d3d_surface.cpp`, `common_init.cpp`; `src/engine/client/m20_screenlock.h`, `clientde_impl.cpp`, `text_mgr.cpp`, `interface_helpers.cpp`, `clientmgr.cpp`; `src/engine/inc/m20_perf.h` | shogosrc 9866e44 |
 | M-21 | `d3d9.ren`, a Direct3D 9 renderer, is the default. It is the drawing code of `D3D.REN` on Direct3D 9: the same source (shogosrc's d3d files and Blood II's light-map files), compiled again with `LITHTECH_D3D9`, over our own DirectDraw 6 and Direct3D 6 objects. Multisample antialiasing (`Antialiasing` 0, 2, 4, 8; Options > MODERN), the present through the Direct3D 9 swap chain (the Steam overlay under Proton), `VSync`, and M-5..M-9, M-20. `D3D.REN` ships as `d3d6.ren`; the engine and the launcher read the name `d3d.ren` as `d3d9.ren`. Below | `src/engine/d3d9/`; `src/engine/d3d/d3d_state.h`, `gdenum.cpp`, `d3d_modern.cpp`; `src/engine/client/render.cpp`; `src/Blood2/Launcher/dlgdisplay.cpp`; `src/modern/cshell/b4_menumodern.h`; `build/build.mk`, `build/mkd3d9.py`, `build/all.sh`, `build/test-renderers.sh`, `build/playtest.sh`, `Makefile` | shogosrc 26a94ca; Blood II's build, launcher and options page |
 | M-22 | The HUD and the menus scaled to the screen: the game draws them on a smaller "space" that the engine scales up onto the screen. The code is in a header that the game's client shell compiles; no file of the engine changes. B-11 is the game's part | `src/engine/client/m22_uiscale.h` | shogosrc 0c280c0 |
-| M-23 | The engine part of the cutscene skip: the client shell sets the variable `FastForward` in a frame, and the local server runs that number of extra ticks of 0.03 s in the next frame (50 at most). No code of Blood II sets it, so nothing changes in the game | `src/engine/client/clientshell.cpp`; `src/engine/inc/engine_vars.h`, `servermgr.h`; `src/engine/shared/engine_vars.cpp`, `servermgr.cpp` | shogosrc bfde7b5 |
+| M-23 | The engine part of the cutscene skip: the client shell sets the variable `FastForward` in a frame, and the local server runs that number of extra ticks of 0.03 s in the next frame (50 at most). B-13 is the game's part | `src/engine/client/clientshell.cpp`; `src/engine/inc/engine_vars.h`, `servermgr.h`; `src/engine/shared/engine_vars.cpp`, `servermgr.cpp` | shogosrc bfde7b5 |
 | M-B07 | `SOFT.REN`: the top of the window uses the heights of the desktop and the mode, not the widths (`RETAIL_BUGS.md`) | `src/engine/soft/common_init.cpp` | shogosrc dc14518 |
 | M-B09 | The warp tables have 12 bytes for each line (8192 lines, outside the stack), and a warp is clipped to them: a 4K mode does not stop the game when it loads a world (`RETAIL_BUGS.md`) | `src/engine/client/clientde_impl.cpp` | blood2src (bc6aad2); now shogosrc 9866e44, in shogosrc's form |
 | M-B10 | The light-map code of `d3d6.ren` and `d3d9.ren` skips a polygon of more than 64 vertices, and the clippers' arrays have room for one: retail does not test the vertex count against `inside[50]`, `verts[64]`, `verts[80]`, `clipBuffer[512]` and the clip scratch buffer of the frame (`g_pClipScratch`, 300 vertices; shogosrc 3b54651) (`RETAIL_BUGS.md`, three entries) | shogosrc's `src/engine/d3d/common_draw.h`, `drawlightmaps.cpp`, `drawmodel_tri.cpp`, `d3d_draw.cpp` (`lmclip.cpp`, `lmworld.cpp`: not in Blood II's build); Blood II's `src/engine-blood2/d3d/b2_lmclip.h`, `b2_lmvclip.h`, `lmsurfaces.cpp`, `lmworld.cpp`, `drawlightmaps_new.cpp`, `drawpanlmpoly_new.cpp` (all `LITHTECH_MODERN`, shogosrc's macros) | shogosrc 26a94ca; the Blood II files the same way |
@@ -113,6 +113,7 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | B-10 | Internet play through a master server (333networks): the dedicated servers' heartbeat and the client's server list (below) | `src/modern/gamespy/`; `src/Blood2/Blood2Serv/`, `src/Blood2/ClientShellDLL/NetStart.cpp` | Blood II |
 | B-11 | The HUD and the menus scaled to the screen (shogosrc's M-22 for Blood II): `HUDScale` and `MenuScale`, 0 (automatic, the height of the screen / 480) by default, 1 is the retail size (below) | `src/modern/cshell/b11_uiscale.h`; `BloodClientShell.cpp`, `MainMenus.cpp`, `NewStatusBar.cpp`, `CommLink.cpp`, `FragInfo.cpp`, `NetStart.cpp`; `src/modern/cshell/b4_menumodern.h` | Blood II |
 | B-12 | The first start uses the high detail level, not medium: one time (`DetailLayout`), the game sets `GlobalDetail 2` (below). shogosrc's M-24 for Blood II | `src/modern/cshell/b12_detail.h`; `BloodClientShell.cpp`; `src/Blood2/Launcher/launcher.cpp` | Blood II |
+| B-13 | Space (or A on a pad) skips a cutscene and each intro movie. The scene is not cut: the local server runs it fast behind a black screen until its last camera goes off, thus all its events occur. Single player only (below). shogosrc's M-23 for Blood II | `BloodClientShell.cpp`, `.h`, `CommLink.cpp`, `.h`; `src/modern/cshell/b5_pad.h`; `src/modern/object/b13_skip.h`; `src/Blood2/ObjectDLL/` (`BloodServerShell.cpp`, `CinematicTrigger.cpp`, `.h`, `ObjectUtilities.cpp`, `Anim_Sound.cpp`, `SoundFX.cpp`); `src/Blood2/Shared/SharedDefs.h`; `build/playtest-cutscene.txt` | Blood II |
 
 M-3 covers every user of `CRegMgr` in the modern build: `LAUNCH.DLL`, the
 launchers (B-1) and `AUTORUN.EXE`, which link `src/lithshared/RegMgr`.
@@ -674,6 +675,57 @@ sets `+DetailLayout 1`. The engine writes the two variables to
 start, 0 after a start with 0, 1 after a start with 1 and
 `DetailLayout 1`, and 0 with the launcher's arguments for low. The
 launcher's dialog itself was not operated.
+
+### B-13: skip the cutscenes and the movies
+
+**The keys.** Space skips. On a pad, A skips. Escape did stop an intro
+movie in retail, and still does. In a cutscene Escape opens the menu, as
+in retail. One push skips one movie or one scene: a held key does nothing
+more.
+
+**The scene is not cut.** The triggers of a scene open doors, move and
+remove characters, and end the level. Thus the skip runs the scene fast:
+
+* In each frame of the skip, the client shell sets the engine variable
+  `FastForward` to 10 (M-23). The local server then runs 10 more ticks of
+  0.03 seconds of game time.
+* The screen is black, there is no HUD, and the sound volume is 0. The
+  music plays on.
+* The client sends `CMSG_SKIPCINEMATIC` when the skip starts and stops.
+  Between the two, the sounds that the server starts have no volume, but
+  the server still times them (`b13_skip.h`): a `CinematicTrigger` waits
+  for the end of each line before the next. A line that plays when the
+  skip starts stops, and the trigger waits for the time at which it would
+  end. Loops keep their volume, because they play on after the scene. The
+  comm link (`CCommLink`) starts no message.
+* The skip stops when no camera is on. The next camera of a scene can
+  come on a little later than the last goes off, thus the skip goes on
+  for 3 more frames of 2 ticks.
+* The skip also stops when the menu or a message box opens, when the
+  level ends, and after 30 seconds of real time.
+
+A camera counts as a cutscene when it does not let the player move
+(`AllowPlayerMovement`). In the retail levels, all of the cameras but two
+(one in `05_CDM`, one in `18_TEMPLE`) are of this type. The skip does not
+operate in a multiplayer game or in the credits.
+
+**Tested** (2026-12-25, in the build container, under Wine, with
+`d3d9.ren`):
+
+* `build/playtest-cutscene.txt` in `01_SubwayA` and `Caleb1_CC_C`: Space
+  skips the scene and W then moves the player. The scene of `Caleb1_CC_C`
+  is more than two minutes long. The same level without the skip gives
+  the same view and the same health after the same step.
+* `24_AncientCity`, `Gabby_CC_G` and `Ishmael_CC_I`: the skip goes to the
+  player's view.
+* Escape in the skip opens the menu; after the menu, the scene goes on at
+  its usual speed, and A on the test pad skips the remainder.
+* The intro movies: Space, A and Space each stop one movie. The main menu
+  then shows (a key that is still down also stops the title picture).
+* The sound comes back after the skip.
+
+Not checked: all the other scenes, a scene that ends the level, and a
+real pad.
 
 ### B-10: Internet play through a master server
 

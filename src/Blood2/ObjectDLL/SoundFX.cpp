@@ -15,6 +15,9 @@
 #include "ObjectUtilities.h"
 #include <mbstring.h>
 #include "SoundTypes.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\object\b13_skip.h"
+#endif
 
 
 BEGIN_CLASS(SoundFX)
@@ -482,6 +485,9 @@ void SoundFX::UpdateSound()
 			playSoundInfo.m_dwFlags |= PLAYSOUND_FILESTREAM | PLAYSOUND_TIMESYNC;
 		}
 
+#ifdef BLOOD2SRC_MODERN
+		B13_SkipSound( &playSoundInfo );
+#endif
  		pServerDE->PlaySound( &playSoundInfo );
 		m_hsndSound = playSoundInfo.m_hSound;
 

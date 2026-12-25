@@ -416,6 +416,14 @@ CBloodClientShell::CBloodClientShell()
 
     m_bRenderCamera			= DFALSE;
 	m_pExternalCamera		= DNULL;
+#ifdef BLOOD2SRC_MODERN
+	m_bB13Cinematic			= DFALSE;
+	m_bB13Skip				= DFALSE;
+	m_bB13KeyDown			= DFALSE;
+	m_fB13Start				= 0.0f;
+	m_nB13Volume			= 0;
+	m_nB13GapFrames			= 0;
+#endif
 	m_hSeeingEyeObj			= DNULL;
 	m_hOrbObj				= DNULL;
 	m_hLastOrbObj			= DNULL;
@@ -2339,7 +2347,101 @@ void CBloodClientShell::UpdateCamera()
 
 	// Adjust camera for current resolution
 	SetCameraStuff(hPlayerObj, m_hCamera);
+#ifdef BLOOD2SRC_MODERN
+
+	// B-13: a camera that does not let the player move is a cutscene
+	m_bB13Cinematic = (DBOOL)(m_pExternalCamera && !m_pExternalCamera->GetPlayerMovement());
+	B13_UpdateSkip();
+#endif
 }
+#ifdef BLOOD2SRC_MODERN
+
+
+// --------------------------------------------------------------------------- //
+//
+//	B-13 (docs/MODERN.md): Space skips a cutscene (shogosrc's M-23). The
+//	scene is not cut: its triggers open doors, move and remove characters,
+//	and end the level. Thus the local server runs extra ticks (the engine's
+//	FastForward variable) until no camera of the scene is on, with no
+//	picture and no sound.
+//
+// --------------------------------------------------------------------------- //
+
+#define B13_TICKS		10			// in each frame, 0.03 s of game time each
+#define B13_GAPTICKS	2			// the same, with no camera on
+#define B13_GAPFRAMES	3			// the next camera of a scene comes on a little later than the last goes off
+#define B13_MAXTIME		30.0f		// s of real time: then the scene goes on as usual
+
+DBOOL CBloodClientShell::B13_IsSkipState()
+{
+	return (DBOOL)(GetGameState() == GS_PLAYING && m_bInWorld && !IsMultiplayerGame() &&
+		!m_bRollCredits && !m_bPaused && !m_bDead && !m_bInMessageBox &&
+		!m_MessageMgr.GetEditingState() && !g_bLevelChangeNoUpdate);
+}
+
+DBOOL CBloodClientShell::B13_CanSkip()
+{
+	return (DBOOL)(m_bB13Cinematic && B13_IsSkipState());
+}
+
+void CBloodClientShell::B13_StartSkip()
+{
+	CClientDE* pClientDE = GetClientDE();
+	if (!pClientDE || m_bB13Skip) return;
+
+	m_bB13Skip		= DTRUE;
+	m_nB13GapFrames	= 0;
+	m_fB13Start		= CWinUtil::GetTime();
+
+	m_nB13Volume = pClientDE->GetSoundVolume();
+	pClientDE->SetSoundVolume(0);
+
+	// Stop the voices of the client
+	GetVoiceMgr()->StopAll();
+	m_CommLink.B13_Stop();
+
+	B13_SendSkip();
+}
+
+void CBloodClientShell::B13_StopSkip()
+{
+	CClientDE* pClientDE = GetClientDE();
+	if (!pClientDE || !m_bB13Skip) return;
+
+	m_bB13Skip = DFALSE;
+	pClientDE->SetSoundVolume(m_nB13Volume);
+
+	if (m_bInWorld)
+		B13_SendSkip();
+}
+
+void CBloodClientShell::B13_SendSkip()
+{
+	CClientDE* pClientDE = GetClientDE();
+
+	HMESSAGEWRITE hMessage = pClientDE->StartMessage(CMSG_SKIPCINEMATIC);
+	pClientDE->WriteToMessageByte(hMessage, (DBYTE)m_bB13Skip);
+	pClientDE->EndMessage(hMessage);
+}
+
+void CBloodClientShell::B13_UpdateSkip()
+{
+	CClientDE* pClientDE = GetClientDE();
+	if (!pClientDE || !m_bB13Skip) return;
+
+	m_nB13GapFrames = B13_CanSkip() ? 0 : m_nB13GapFrames + 1;
+
+	if (m_nB13GapFrames > B13_GAPFRAMES || CWinUtil::GetTime() - m_fB13Start > B13_MAXTIME)
+	{
+		B13_StopSkip();
+		return;
+	}
+
+	char szCmd[32];
+	sprintf(szCmd, "FastForward %d", m_nB13GapFrames ? B13_GAPTICKS : B13_TICKS);
+	pClientDE->RunConsoleString(szCmd);
+}
+#endif
 
 
 
@@ -2556,6 +2658,10 @@ void CBloodClientShell::Update()
 			nB5Yes = m_Menu.GetYesVKeyCode();
 			nB5No = m_Menu.GetNoVKeyCode();
 		}
+		else if (GetGameState() == GS_MOVIES || B13_CanSkip())
+		{
+			nB5Mode = B5PAD_MODE_SKIP;		// B-13
+		}
 		else if (GetGameState() == GS_PLAYING)
 		{
 			nB5Mode = B5PAD_MODE_PLAY;
@@ -2565,12 +2671,21 @@ void CBloodClientShell::Update()
 		int nB5Keys = B5Pad_Update(nB5Mode, nB5Yes, nB5No, b5Keys);
 		for (int nB5Key = 0; nB5Key < nB5Keys; nB5Key++)
 		{
+			// B-13: the pad gives Space only when A goes down. Its release
+			// can come in another mode, which gives no key.
+			if (b5Keys[nB5Key].nCode == VK_SPACE)
+				m_bB13KeyDown = DFALSE;
+
 			if (b5Keys[nB5Key].bDown)
 				OnKeyDown(b5Keys[nB5Key].nCode, b5Keys[nB5Key].nRepeat);
 			else
 				OnKeyUp(b5Keys[nB5Key].nCode);
 		}
 	}
+
+	// B-13: the menu, a message box or a new level ends the skip
+	if (m_bB13Skip && !B13_IsSkipState())
+		B13_StopSkip();
 #endif
 
 	switch (GetGameState())
@@ -2814,6 +2929,18 @@ void CBloodClientShell::Update()
 	}
 
 	pClientDE->ClearScreen(DNULL, CLEARSCREEN_SCREEN | CLEARSCREEN_RENDER);
+#ifdef BLOOD2SRC_MODERN
+
+	// B-13: a black screen while the skipped cutscene runs fast
+	if (m_bB13Skip)
+	{
+		pClientDE->Start3D();
+		pClientDE->FillRect(pClientDE->GetScreenSurface(), DNULL, pClientDE->SetupColor1(0.0f, 0.0f, 0.0f, DFALSE));
+		pClientDE->End3D();
+		return;
+	}
+
+#endif
 	if (m_bRenderCamera)
 	{
 		pClientDE->Start3D();
@@ -3042,6 +3169,13 @@ void CBloodClientShell::PostUpdate()
 			return;
 		}
 #ifdef BLOOD2SRC_MODERN
+
+		// B-13: no HUD on the black screen of a skipped cutscene
+		if (m_bB13Skip)
+		{
+			pClientDE->FlipScreen(FLIPSCREEN_CANDRAWCONSOLE);
+			return;
+		}
 
 		// B-11: all of the HUD is drawn in the HUD's space, scaled
 		CM22Space b11Space(M22_SPACE_HUD);
@@ -3803,6 +3937,17 @@ void CBloodClientShell::OnKeyDown(int key, int rep)
 	// Track shift keys.
 	if (key == VK_SHIFT || key == VK_LSHIFT || key == VK_RSHIFT)
 		m_bShiftState = DTRUE;
+#ifdef BLOOD2SRC_MODERN
+
+	// B-13: Space skips one movie or cutscene for each push (a held key
+	// repeats)
+	DBOOL bB13Key = DFALSE;
+	if (key == VK_SPACE)
+	{
+		bB13Key = !m_bB13KeyDown;
+		m_bB13KeyDown = DTRUE;
+	}
+#endif
 
 	// The message box will receive all keyboard input if it is up
 	if (m_bInMessageBox)
@@ -3827,7 +3972,11 @@ void CBloodClientShell::OnKeyDown(int key, int rep)
 	}
 	else if (GetGameState() == GS_MOVIES)
 	{
+#ifdef BLOOD2SRC_MODERN
+		if (key == VK_ESCAPE || bB13Key)
+#else
 		if (key == VK_ESCAPE)
+#endif
 		{
 			AdvanceMovies(pClientDE);
 		}
@@ -3865,6 +4014,12 @@ void CBloodClientShell::OnKeyDown(int key, int rep)
 		// Process the keyboard commands in the menu class
 		m_Menu.HandleKeyDown(key, rep);
 	}
+#ifdef BLOOD2SRC_MODERN
+	else if (bB13Key && B13_CanSkip())
+	{
+		B13_StartSkip();
+	}
+#endif
 	else if (key == VK_ESCAPE)
 	{
 		if (GetGameState() == GS_MENU && m_bInWorld)
@@ -4170,6 +4325,11 @@ void CBloodClientShell::OnKeyUp(int key)
 	// Track shift keys.
 	if (key == VK_SHIFT || key == VK_LSHIFT || key == VK_RSHIFT)
 		m_bShiftState = DFALSE;
+#ifdef BLOOD2SRC_MODERN
+
+	if (key == VK_SPACE)
+		m_bB13KeyDown = DFALSE;		// B-13
+#endif
 
 	m_MessageMgr.HandleKeyUp(key);
 

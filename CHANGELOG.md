@@ -166,6 +166,9 @@ is made.
 - **High detail by default** (done, B-12): the first start uses the high
   detail level, not medium. The game sets this one time
   (`DetailLayout`); the level that you select later stays.
+- **Skip the cutscenes** (done, M-23, B-13): Space, or A on a pad, skips
+  a cutscene and each intro movie. Escape still stops a movie, and opens
+  the menu in a cutscene.
 - **The mouse wheel from raw input** (done, M-19): Wine's DirectInput
   gives the position of the wheel, not its change.
 

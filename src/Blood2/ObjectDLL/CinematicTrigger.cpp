@@ -16,6 +16,9 @@
 #include "ClientServerShared.h"
 #include <mbstring.h>
 #include "SoundTypes.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\object\b13_skip.h"
+#endif
 
 void SendTriggerMsgToObjects(LPBASECLASS pSender, HSTRING hName, HSTRING hMsg);
 
@@ -95,6 +98,10 @@ CinematicTrigger::CinematicTrigger()
 
 	m_nCurMessage	= 0;
 	m_hCurSound		= DNULL;
+#ifdef BLOOD2SRC_MODERN
+	m_fB13SoundEnd	= 0.0f;
+	m_bB13Killed	= DFALSE;
+#endif
 }
 
 
@@ -210,6 +217,34 @@ DBOOL CinematicTrigger::Update()
 {
 	if (!g_pServerDE) return DFALSE;
 
+#ifdef BLOOD2SRC_MODERN
+	// B-13: the player skips the cutscene in the middle of a line. The
+	// line stops, but the next one starts at its usual time.
+
+	if (g_bB13Skip && m_hCurSound && !m_bB13Killed)
+	{
+		g_pServerDE->KillSound(m_hCurSound);
+		m_hCurSound = DNULL;
+		m_bB13Killed = DTRUE;
+	}
+
+	if (m_bB13Killed && !m_hCurSound)
+	{
+		if (g_pServerDE->GetTime() < m_fB13SoundEnd)
+		{
+			g_pServerDE->SetNextUpdate(m_hObject, 0.001f);
+			return DTRUE;
+		}
+
+		m_bB13Killed = DFALSE;
+		m_nCurMessage++;
+		if (m_nCurMessage >= MAX_CT_MESSAGES) return DFALSE;
+
+		g_pServerDE->SetNextUpdate(m_hObject, m_fDelay[m_nCurMessage] + 0.0001f);
+		return DTRUE;
+	}
+
+#endif
 	// See if we are playing a sound...
 
 	if (m_hCurSound)
@@ -413,9 +448,22 @@ void CinematicTrigger::StartSound()
 	playSoundInfo.m_fInnerRadius = fRadius * 0.25f;
 	playSoundInfo.m_nVolume		 = 100;
 	
+#ifdef BLOOD2SRC_MODERN
+	B13_SkipSound(&playSoundInfo);
+#endif
 	g_pServerDE->PlaySound(&playSoundInfo);
 
 	m_hCurSound = playSoundInfo.m_hSound;
+#ifdef BLOOD2SRC_MODERN
+
+	// B-13: the end of the line, for a skip in the middle of it
+	if (m_hCurSound)
+	{
+		DFLOAT fDuration = 0.0f;
+		g_pServerDE->GetSoundDuration(m_hCurSound, &fDuration);
+		m_fB13SoundEnd = g_pServerDE->GetTime() + fDuration;
+	}
+#endif
 }
 
 // ----------------------------------------------------------------------- //

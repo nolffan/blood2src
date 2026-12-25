@@ -133,6 +133,9 @@ enum ClientServerMsgs
 	CMSG_NEXTLEVEL,
 	CMSG_MAXMESSAGES,
 	CMSG_RESETPLAYERINVENTORY
+#ifdef BLOOD2SRC_MODERN
+	, CMSG_SKIPCINEMATIC		// B-13 (docs/MODERN.md): a byte, the skip of a cutscene starts (1) or stops (0)
+#endif
 };
 
 

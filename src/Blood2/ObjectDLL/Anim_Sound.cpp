@@ -14,6 +14,9 @@
 #include "Anim_Sound.h"
 #include "basecharacter.h"
 #include "SoundTypes.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\object\b13_skip.h"
+#endif
 
 void BPrint(char*);
 
@@ -601,6 +604,9 @@ HSOUNDDE CAnim_Sound::PlaySound(HOBJECT hObject, char* szSound, DFLOAT fRadius, 
 	playSoundInfo.m_fInnerRadius = fRadius * 0.1f;
 	playSoundInfo.m_nVolume = nVol;
 	
+#ifdef BLOOD2SRC_MODERN
+	B13_SkipSound( &playSoundInfo );
+#endif
 	pServerDE->PlaySound( &playSoundInfo );
 
 	return playSoundInfo.m_hSound;

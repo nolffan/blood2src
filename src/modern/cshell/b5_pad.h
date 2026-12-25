@@ -64,7 +64,8 @@ enum
 {
 	B5PAD_MODE_PLAY,		// Start gives Escape
 	B5PAD_MODE_MENU,		// the arrow keys, Enter and Escape
-	B5PAD_MODE_YESNO		// A is yes, B is no
+	B5PAD_MODE_YESNO,		// A is yes, B is no
+	B5PAD_MODE_SKIP			// a movie or a cutscene (B-13): A gives Space, Start gives Escape
 };
 
 // A key that the pad gives: the client shell sends it to its OnKeyDown
@@ -179,6 +180,12 @@ namespace
 	{
 		if (nMode == B5PAD_MODE_PLAY)
 			return nKey == B5KEY_START ? VK_ESCAPE : 0;
+
+		if (nMode == B5PAD_MODE_SKIP)
+		{
+			if (nKey == B5KEY_A) return VK_SPACE;
+			return nKey == B5KEY_START ? VK_ESCAPE : 0;
+		}
 
 		if (nMode == B5PAD_MODE_YESNO)
 		{
