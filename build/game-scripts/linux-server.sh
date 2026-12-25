@@ -25,8 +25,8 @@
 # it): TCP/IP, deathmatch (GameType 1), a frag limit of 25 (EndType 1,
 # EndFrags 25), 8 players, the level Worlds\Multi\BB_Area15, UDP port 27888
 # (Port 0: the server's default), and no GameSpy registration (UseGameSpy
-# 0: the retail master server is gone; the modern build is to use OpenSpy,
-# docs/MODERN.md). Add levels as "Level1", "Level2" ... and set
+# 0: the retail master server is gone. In the modern build, UseGameSpy 1
+# lists the server on 333networks, docs/MODERN.md B-10). Add levels as "Level1", "Level2" ... and set
 # "NumLevels". Edit the file with a text editor, or use --wizard.
 #
 # Environment:

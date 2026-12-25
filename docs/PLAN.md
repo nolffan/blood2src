@@ -404,7 +404,7 @@ What the modern build is to have, besides the fixes in `RETAIL_BUGS.md`
 modern resolutions, borderless window, unlocked frame rate, FOV, 16x AF
 and 8x AA, raw mouse input, XInput, open-source replacements for Smacker
 and Miles, the launcher as `BLOOD2Launcher.exe`, 32-bit colour by
-default, settings beside the executable, and multiplayer through OpenSpy.
+default, settings beside the executable, and multiplayer through 333networks.
 
 ## Where things are
 

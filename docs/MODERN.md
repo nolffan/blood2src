@@ -53,9 +53,8 @@ first; `docs/PLAN.md`, package 9):
   Miles;
 * (done: M-15) the music on Windows NT and later and under Wine and
   Proton;
-* restored multiplayer through a service such as OpenSpy, in place of the
-  dead GameSpy master server (done: B-10, through 333networks, because
-  OpenSpy is gone too);
+* restored multiplayer in place of the dead GameSpy master server (done:
+  B-10, through 333networks);
 * (done: B-1) the launcher as `Blood2Launcher.exe`, and `Blood2.exe` and
   `Blood2NM.exe` starting the games directly;
 * (partly done: M-5, M-7) 32-bit colour in place of the 16-bit defaults:

@@ -662,8 +662,8 @@ console variables.
 ## Multiplayer
 
 Internet games used the GameSpy master server, which no longer exists.
-The modern build is to use a service such as OpenSpy
-([`MODERN.md`](MODERN.md)). A client that joins a server is not tested
+The modern build uses 333networks (`master.333networks.com`;
+[`MODERN.md`](MODERN.md), B-10). A client that joins a server is not tested
 yet (`docs/PLAN.md`, package 7).
 
 ## A dedicated server
