@@ -1248,6 +1248,10 @@ BOOL LaunchGame(char* sCmdLine, BOOL bMultiplayer)
 		CString csPerf;
 		csPerf.Format(" ++globaldetail %i", g_nPerformanceLevel);
 		csCmd += csPerf;
+#ifdef BLOOD2SRC_MODERN
+		// B-12: the player selected this level: the game keeps it
+		csCmd += " ++DetailLayout 1";
+#endif
 	}
 
 	csCmd += " ";

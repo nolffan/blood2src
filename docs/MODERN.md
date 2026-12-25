@@ -112,6 +112,7 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | B-7 | The default keys are W, A, S, D, and the mouse buttons and wheel, not the retail arrow keys: one time (`KeyLayout`), the game replaces the keyboard bindings and binds the mouse (below). shogosrc's M-19 for Blood II | `src/modern/cshell/b7_keys.h`; `BloodClientShell.cpp`, `WinUtil.cpp`, `MenuControls.cpp`; `build/playtest.sh`, `build/playtest-keys.txt`, `build/playtest-keys2.txt` | Blood II |
 | B-10 | Internet play through a master server (333networks): the dedicated servers' heartbeat and the client's server list (below) | `src/modern/gamespy/`; `src/Blood2/Blood2Serv/`, `src/Blood2/ClientShellDLL/NetStart.cpp` | Blood II |
 | B-11 | The HUD and the menus scaled to the screen (shogosrc's M-22 for Blood II): `HUDScale` and `MenuScale`, 0 (automatic, the height of the screen / 480) by default, 1 is the retail size (below) | `src/modern/cshell/b11_uiscale.h`; `BloodClientShell.cpp`, `MainMenus.cpp`, `NewStatusBar.cpp`, `CommLink.cpp`, `FragInfo.cpp`, `NetStart.cpp`; `src/modern/cshell/b4_menumodern.h` | Blood II |
+| B-12 | The first start uses the high detail level, not medium: one time (`DetailLayout`), the game sets `GlobalDetail 2` (below). shogosrc's M-24 for Blood II | `src/modern/cshell/b12_detail.h`; `BloodClientShell.cpp`; `src/Blood2/Launcher/launcher.cpp` | Blood II |
 
 M-3 covers every user of `CRegMgr` in the modern build: `LAUNCH.DLL`, the
 launchers (B-1) and `AUTORUN.EXE`, which link `src/lithshared/RegMgr`.
@@ -648,6 +649,31 @@ release build):
   sound of OpenMiles.
 * `make test GAME=out/blood2-modern-release`: 4/4. `make progress` (the
   legacy build): every function recorded as identical still is.
+
+### B-12: high detail
+
+The retail `autoexec.cfg` and `DEFAULTS.CFG` have `GlobalDetail 1`
+(medium). `B12_DefaultDetail` (`src/modern/cshell/b12_detail.h`) runs in
+`OnEngineInitialized`, before the game reads the variable. When
+`DetailLayout` is not 1, it changes medium to high (`GlobalDetail 2`) and
+sets `+DetailLayout 1`. The engine writes the two variables to
+`autoexec.cfg`, thus the player's later selection stays.
+
+* Low (0) does not change: no retail file has it, thus the player
+  selected it.
+* A player who selected medium before this change gets high one time.
+  Medium is also the retail default, and the game cannot see a
+  difference.
+* The launcher gives `++DetailLayout 1` with the level that the player
+  selects in its DETAIL dialog, thus the game keeps that level.
+* `DEFAULTS.CFG` has no `DetailLayout`, thus the launcher's "restore
+  defaults" gives high again, if the player does not select a level.
+
+**Tested** (2026-12-25, in the build container, under Wine): the
+`autoexec.cfg` that the game saved has `GlobalDetail 2` after a first
+start, 0 after a start with 0, 1 after a start with 1 and
+`DetailLayout 1`, and 0 with the launcher's arguments for low. The
+launcher's dialog itself was not operated.
 
 ### B-10: Internet play through a master server
 

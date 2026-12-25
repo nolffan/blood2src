@@ -38,6 +38,7 @@
 #include "..\..\modern\cshell\b3_widescreen.h"
 #include "..\..\modern\cshell\b5_pad.h"
 #include "..\..\modern\cshell\b7_keys.h"
+#include "..\..\modern\cshell\b12_detail.h"
 // B-11: the HUD and the menus scaled to the screen (this file holds the code)
 #define M22_UISCALE_IMPLEMENTATION
 #include "..\..\modern\cshell\b11_uiscale.h"
@@ -958,6 +959,11 @@ DRESULT CBloodClientShell::OnEngineInitialized(RMode *pMode, DGUID *pAppGuid)
 	hVar = pClientDE->GetConsoleVar ("EnableMultiTex");
 	if (hVar && pClientDE->GetVarValueFloat (hVar))		m_bAdvancedEnableMultiTexturing = DTRUE;
 
+#ifdef BLOOD2SRC_MODERN
+	// B-12: high detail, one time
+	B12_DefaultDetail(pClientDE);
+
+#endif
 	// Set the detail console variables
 	MenuSetDetail();
 #ifdef BLOOD2SRC_MODERN

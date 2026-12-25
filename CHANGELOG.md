@@ -163,6 +163,9 @@ is made.
   game sets this one time (`KeyLayout`); the changes that you make in
   the controls menu stay. The launcher's "restore defaults" gives this
   layout again. The retail `.cfg` files do not change.
+- **High detail by default** (done, B-12): the first start uses the high
+  detail level, not medium. The game sets this one time
+  (`DetailLayout`); the level that you select later stays.
 - **The mouse wheel from raw input** (done, M-19): Wine's DirectInput
   gives the position of the wheel, not its change.
 
