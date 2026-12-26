@@ -181,7 +181,8 @@ is made.
 - **The sound plays with OpenMiles** (`mss32.dll`), in place of RAD's
   Miles Sound System. The game directory has no Miles 3D providers and no
   16-bit Miles: OpenMiles has its own 3D provider, "OpenMiles Software
-  3D" (done, M-14).
+  3D". It ignores the Miles plugins (`MSS*.M3D`) of a retail install
+  (done, M-14).
 - **The music plays on Windows NT and later and under Wine and Proton**
   (done, M-15). It still uses Microsoft's Interactive Music Architecture,
   as in retail; the game directory has our `dslite.dll`, which the IMA
