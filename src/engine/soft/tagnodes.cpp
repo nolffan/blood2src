@@ -935,6 +935,11 @@ BOOL CEdgeTable::AddPoly(WorldPoly *pPoly, ViewParams *pParams, DWORD bGradients
 
 	// Make the surface.
 	pSurf = (SSurf*)sb_Allocate(&g_SurfBank);
+#ifdef LITHTECH_MODERN
+	// B-B19 (blood2src docs/MODERN.md): no memory for the surface
+	if(!pSurf)
+		return(FALSE);
+#endif
 	soft_InitSurf(pSurf, nVerts);
 	pSurf->m_bGradients = bGradients;
 	pSurf->m_Key = m_SurfKey;
