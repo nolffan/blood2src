@@ -40,10 +40,13 @@ and, from shogosrc, `RangeScale` (M-B01), the game speed and the
 animations at high frame rates (M-10), the silent music (M-15), the
 software renderer's window (M-B07), the warp tables (M-B09) and the
 vertex count of the light-map polygons (M-B10, in shogosrc's files and
-in the Blood II files of `D3D.REN`). The narrow Seeing Eye view is not
-fixed, on purpose. shogosrc fixes the bugs of the shared
-engine and of `src/lithshared/` (`MODERN.md`, "The engine's changes come
-from shogosrc").
+in the Blood II files of `D3D.REN`), and M-B22 to M-B92. The narrow
+Seeing Eye view is not fixed, on purpose.
+
+The bugs of the shared engine and of `src/lithshared/` are described in
+shogosrc's `docs/RETAIL_BUGS.md`. `MODERN.md` has a table of the ones
+that are fixed here (M-B22 to M-B92). This file has an entry only for
+those that we saw in Blood II itself.
 
 ## Format
 
@@ -628,3 +631,50 @@ Fixed in the modern build: clientde_impl.cpp (`LITHTECH_MODERN`): the
 tables have 12 bytes for each line, 8192 lines, outside the stack, and
 the warp is clipped to them. MODERN.md M-B09 (shogosrc has the same
 fix, 9866e44).
+
+### One bad network message stops the server
+
+Both games: BLOOD2SV.EXE and B2NMSRV.EXE through SERVER.DLL, and a game
+that a player hosts through CLIENT.EXE (`CPacket::ReadType`,
+src/engine/inc/packet.h; `OnSoundUpdatePacket`, SERVER.DLL 0x1001e728,
+CLIENT.EXE 0x448cd0, src/engine/shared/s_net.cpp). `ReadType` does not
+move the read position when there are not sufficient bytes. The loop of
+`OnSoundUpdatePacket` reads two bytes at a time until there are no bytes
+left. When one byte is left, the loop never stops. Thus one message of a
+client, of an odd length, makes the server hang. We saw this with
+`build/nettest.sh`. The list of the files in a file transfer
+(`fts_ProcessPacket`) has the same loop.
+
+Fixed in the modern build: src/engine/inc/packet.h and the files of
+MODERN.md M-B35 to M-B40 (`LITHTECH_MODERN`, from shogosrc).
+
+### Many arguments, or a long argument, overflow the stack of CLIENT.EXE
+
+Both games: CLIENT.EXE 0x403bf0 (`BuildCommandLine`,
+src/engine/client/client.cpp) and 0x40f340 (`cm_RunCommandLine`,
+src/engine/client/clientmgr.cpp; the name is ours). `BuildCommandLine`
+copies the arguments into an array for 150 arguments on the stack, and
+does not test their number. `cm_RunCommandLine` joins the name and the
+value of each "+name value" pair in a buffer of 256 bytes with `sprintf`,
+and does not test the length. The game stops at the start with more than
+400 arguments, and with one value of 300 characters. The launcher gives
+two arguments for each custom rez file.
+
+Fixed in the modern build: the same files (`LITHTECH_MODERN`), MODERN.md
+M-B23, from shogosrc. The arguments after the first 150 are not used, and
+a pair that is too long is not used.
+
+### The game can crash when it stops while the music system runs
+
+Both games: IMA.DLL and Monolith's AM18.DLL (`music_TermDriver`,
+CLIENT.EXE 0x43be60, src/engine/client/musicdriver.cpp). The engine frees
+IMA.DLL when the game stops, and MSYNTH25.DLL and AM18.DLL go out of
+memory with it. A timer thread of AM18.DLL can still be in its callback.
+It then uses code that is not there. Also, `CIMAMgr::Term` (IMA.DLL
+0x100020d0, src/engine/lib/IMAMgr/imamgr.cpp) releases the
+engine object of IMUSIC25.DLL while that thread can be in it. The game
+then crashes, or does not stop. The settings are already saved.
+
+Fixed in the modern build: src/engine/lib/IMAMgr/imamgr.cpp
+(`LITHTECH_MODERN`), MODERN.md M-B92 (the first part from shogosrc).
+The DLLs and the engine object stay until the process ends.

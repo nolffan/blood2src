@@ -45,6 +45,7 @@ first; `docs/PLAN.md`, package 9):
 * (done: B-3) a field-of-view setting;
 * (done: M-8, M-21) up to 16x anisotropic filtering, and up to 8x
   antialiasing with the Direct3D 9 renderer `d3d9.ren` (M-21);
+* (done: M-26) a gamma control in `d3d9.ren`;
 * (done: M-16) raw mouse input;
 * (done: M-17, B-5) controllers through XInput, in place of DirectInput
   joysticks;
@@ -82,6 +83,9 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 |---|---|---|---|
 | M-2 | `LAUNCH.DLL` (`CLIENT.EXE -launch`) does not look for the disc | `src/engine/launch/launch.cpp` | shogosrc 34ca4ff |
 | M-3 | `CRegMgr` keeps its values in `launcher.ini` beside the program, not in the registry. `CLIENT.EXE` makes its own directory the current directory, so `autoexec.cfg`, the saved games and the logs stay beside it (`-workingdir` can change it) | `src/lithshared/RegMgr/regmgr.cpp`, `regmgrfile.cpp`; `src/engine/client/client.cpp` | shogosrc 34ca4ff |
+| M-26 | `Gamma` in `d3d9.ren`, with a line on Options > MODERN (below) | `src/engine/d3d9/d9_device.cpp`, `d9.h`, `ddemu.cpp`; `src/modern/cshell/b4_menumodern.h` | shogosrc 184dcf4; Blood II's options page |
+| M-28 | `CLIENT.EXE`, `Blood2.exe` and `Blood2NM.exe` are aware of the DPI (below) | `src/engine/inc/m28_dpi.h`; `src/engine/client/client.cpp`; `src/engine/d3d/d3d_modern.cpp`; `src/modern/launcher/b1_entry.cpp` | shogosrc 184dcf4; Blood II's launchers |
+| M-B22..M-B92 | 67 fixes of retail bugs in the engine (their own table, below) | `src/engine/`, `src/lithshared/`, `src/engine-blood2/` | shogosrc 184dcf4 |
 | M-B01 | `RangeScale` needs the six arguments that it reads (`RETAIL_BUGS.md`) | `src/engine/client/consolecommands.cpp` | shogosrc 34ca4ff |
 | M-13 | The movies play with our `smackw32.dll`, a Smacker player on FFmpeg, in place of RAD's Smacker. The three movies are in the folder `MOVIES` of the game directory | `src/modern/smackw32/`, `build/ext.sh`, `build/all.sh`, `build/movies.py`, `build/retail.py`, `build/discs.py`, `ext/ffmpeg` | shogosrc e697450 |
 | M-14 | The sound plays with OpenMiles (`mss32.dll`, the Miles 5.0f export table) in place of RAD's Miles 5.0f. No Miles 3D provider (`.M3D`) and no 16-bit Miles in the game directory | `ext/openmiles`, `build/ext.sh`, `build/all.sh`, `build/retail.py` | shogosrc e697450 |
@@ -207,7 +211,158 @@ does:
 
 B-B14 to B-B16, B-B19 and B-B20 are in files of the shared engine, thus
 they test `LITHTECH_MODERN`. B-B14 to B-B16 are in Blood II's form of the
-functions (`BLOOD2`). shogosrc does not have these fixes yet.
+functions (`BLOOD2`). shogosrc has B-B14 and B-B19 also (as M-B22 and
+M-B68, 184dcf4); it does not have the others.
+
+### Retail-bug fixes of the engine, from shogosrc (M-B22..M-B92)
+
+shogosrc found these bugs in the engine, in Monolith's libraries and in
+the music DLLs. Its `docs/RETAIL_BUGS.md` describes each bug. They came
+here with shogosrc 184dcf4 (`a1b63c1..184dcf4`). All of them test
+`LITHTECH_MODERN`, thus the legacy build does not change. M-B20 and M-B21
+are fixes of Shogo's launcher. Blood II's launcher has the same fixes
+with ids of its own: B-B06, B-B07, B-B10 and B-B08.
+
+| Id | What | Files |
+|---|---|---|
+| M-B22 | `Launch.dll` gives `+DisableFog`, not `+DisableFox`, and terminates each argument (the first part is also our B-B14) | `src/engine/launch/launch.cpp` |
+| M-B23 | More than 150 arguments, or a long `+name value` pair, do not write past the stack buffers of `Client.exe` | `src/engine/client/client.cpp`, `clientmgr.cpp` |
+| M-B24 | The client compares the correct list of commands before it sends an update | `src/engine/client/c_net.cpp` |
+| M-B25 | Client: NULL tests of the shared texture and of the font memory, no disconnect bit in `OnEvent`, a name on all paths of `cfm_GetFileIdentifier`, the file ID information goes back to its struct bank, a font that fails releases its GDI object | `src/engine/client/c_util.cpp`, `client_filemgr.cpp`, `clientshell.cpp`, `text_mgr.cpp` |
+| M-B26 | ClientDE: a zero offset from `UpdateMovement` without physics, `GetObjectColor` in 0..1, NULL and clip tests, correct names in the error messages | `src/engine/client/clientde_impl.cpp` |
+| M-B27 | Smacker: a bad `smackw32.dll` is not freed twice, a video that does not open frees the library, a video larger than the screen has the correct offset | `src/engine/client/de_smacker.cpp` |
+| M-B28 | Demo playback: a failed read does not release the stream twice | `src/engine/client/demomgr.cpp` |
+| M-B29 | A sprite with a frame rate of 0, a short sprite file, or an impossible number of frames does not stop the game | `src/engine/client/sprite.cpp`, `setupobject.cpp` |
+| M-B30 | Input: NULL tests, and no leak of DirectInput interfaces, bindings and object lists | `src/engine/client/input.cpp` |
+| M-B31 | An input axis does not jump at a high frame rate: the time that the code divides by is always 1 ms or more | `src/engine/client/input.cpp` |
+| M-B32 | A bad PCX file does not write past its bitmap | `src/engine/client/load_pcx.cpp` |
+| M-B33 | The palette count decreases when a palette goes | `src/engine/shared/parse_world_info.cpp` |
+| M-B34 | A long key binding, or a '%' in one, does not crash the game or damage `autoexec.cfg` when the game saves it | `src/engine/client/input.cpp` |
+| M-B35 | A short or damaged network packet gives zeros and stops at its end: `ReadType`, `ReadRaw`, the strings and the messages in a message. Retail gives random values, and a loop that reads up to the end can run without end: one message of a client stops the server | `src/engine/inc/packet.h`; `src/engine/shared/packet.cpp`, `lmessage.cpp`, `netmgr.cpp`, `tcpdriver.cpp` |
+| M-B36 | The net manager and the Huffman decoder refuse damaged messages, and do not use a connection that a message in a packet group deleted | `src/engine/shared/netmgr.cpp`, `packet.cpp`, `huffman.cpp` |
+| M-B37 | TCP/IP driver: the host accepts a disconnect message, a bad datagram does not stop the reads after it, the socket closes after a time-out, a host name has a length limit | `src/engine/shared/tcpdriver.cpp` |
+| M-B38 | File transfer: files of more than 984 bytes finish, and the clock of the transfers moves while a level runs | `src/engine/shared/ftserv.cpp`, `servermgr.cpp` |
+| M-B39 | A server message that is too large for a packet group goes with its own id | `src/engine/shared/s_net.cpp` |
+| M-B40 | The server tests what a client sends: the command 255, messages before the hello, the length in the hello | `src/engine/shared/s_net.cpp` |
+| M-B41 | `DetachClient` with an object does not crash; the file info goes back to its struct bank | `src/engine/shared/s_client.cpp` |
+| M-B42 | A message of `BPrint` and `CPrint` is not a format string, and the print functions do not write past their buffers | `src/engine/shared/serverde_impl.cpp`, `servermgr.cpp`, `dsys_interface.cpp`, `concommand.cpp`, `debugging.cpp` |
+| M-B43 | DirectPlay driver: the receive size, a message that is too large, the results of the join functions | `src/engine/shared/dplaydriver.cpp` |
+| M-B44 | Limits for loops and arrays: the clip of a polygon, the standing objects, the object lists of a visit, the push loop of a world model, `RemoveAllObjectsFromWorld` | `src/engine/shared/collision.cpp`, `moveobject.cpp`, `visit_pvs.cpp`, `servermgr.cpp`, `s_client.cpp`; `src/engine/inc/visit_pvs.h` |
+| M-B45 | NULL tests in ServerDE and in the server interface; `GetModelCommandString` ends its string | `src/engine/shared/serverde_impl.cpp`; `src/engine/server/server_interface.cpp` |
+| M-B46 | A changed console variable calls `VarChange` | `src/engine/shared/concommand.cpp` |
+| M-B47 | The box intersection gives the plane of the face that the line hits; `GetForceIgnoreLimit`, the cone search and `SetupRotationAroundPoint` give correct results | `src/engine/shared/fullintersectline.cpp`, `serverde_impl.cpp` |
+| M-B48 | Common interface: the name of model node 0, the scale of the compressed vectors, positions on the side of the world box, error names | `src/engine/shared/impl_common.cpp` |
+| M-B49 | A saved game gives the animations of the models their time again; the file format does not change | `src/engine/shared/game_serialize.cpp` |
+| M-B50 | World and model memory statistics, the alpha of the light table, the light maps of the world models, a light property that is too long | `src/engine/shared/de_mainworld.cpp`, `model.cpp`, `parse_world_info.cpp` |
+| M-B51 | Small errors: wrong names in error messages, leaks of a file handle, a find handle and a Huffman tree, a failed allocation | `src/engine/shared/classmgr.cpp`, `bindmgr.cpp`, `csbase.cpp`, `de_file.cpp`, `dsys_interface.cpp`, `streamsim.cpp`, `huffman.cpp` |
+| M-B52 | LASM: leaks, the state after a bad opcode, `printf` with a '%' in a value, tokens that are too long | `src/engine/shared/lasm.cpp` |
+| M-B53 | The free list of the net manager stays in order | `src/engine/shared/netmgr.cpp` |
+| M-B54 | A demo file can not make the server use a pointer from the file | `src/engine/shared/server_demo.cpp` |
+| M-B55 | A debug message longer than 255 characters is cut; retail writes past a stack buffer | `src/engine/d3d/common_stuff.cpp`, `src/engine/soft/common_stuff.cpp` |
+| M-B56 | The projection of the sky view uses its own far Z | `src/engine/d3d/common_draw.cpp`, `src/engine/soft/common_draw.cpp` |
+| M-B57 | The warble table uses one clamped scale | `src/engine/d3d/drawmodel.cpp`, `src/engine/soft/soft_model.cpp` |
+| M-B58 | With `FixTJunc`, dynamic lights light all the vertices of a polygon | `src/engine/d3d/drawgouraud.cpp`, `drawoverlays.cpp`, `d3d_skyobjects.cpp`, `drawworldmodel.cpp`; `src/engine-blood2/d3d/drawgouraud_new.cpp` |
+| M-B59 | Model shadows use the light that they belong to, and blend between two animations as the model does | `src/engine/d3d/drawmodelshadows.cpp` |
+| M-B60 | Poly grids: the old index buffer is freed, and a grid in the sky is clipped and projected with the sky view | `src/engine/d3d/drawpolygrid.cpp` |
+| M-B61 | `GetTileSize` gives a tile of the same size, not the next larger one | `src/engine/d3d/d3d_optimizedsurface.cpp` |
+| M-B62 | Textures: the palette count, the light map system textures that leaked, the size table that wrote past its end, and the tiling of 8-bit textures | `src/engine/d3d/d3d_texture.cpp` |
+| M-B63 | The screen tint polygon has a Z and an RHW; the debug polygon functions and the deferred polygon test their limits | `src/engine/d3d/d3d_draw.cpp` |
+| M-B64 | A dynamic light does not make the light map one step darker | `src/engine/d3d/lightmap.cpp` |
+| M-B65 | A light map can use the free space of each page | `src/engine/d3d/lmpaging.cpp` |
+| M-B66 | The polygon functions test the vertex count (64) and the result of `sb_Allocate` | `src/engine/d3d/drawgouraud.cpp`, `drawoverlays.cpp`, `drawsky.cpp`, `drawworldmodel.cpp`, `d3d_skyobjects.cpp`; `src/engine-blood2/d3d/lmsurfaces.cpp` |
+| M-B67 | The visible object list stops at its 5000 entries | `src/engine/d3d/worldtree.cpp`, `tagnodes.cpp`; `src/engine/soft/worldtree.cpp`, `soft_display.cpp` |
+| M-B68 | `soft.ren`: the dither of particles uses the screen X; no NULL surface (this test is also our B-B19) | `src/engine/soft/drawparticles.cpp`, `tagnodes.cpp` |
+| M-B69 | `soft.ren`: `BrightRamps` green, small mipmaps, a NULL test, the vertex count of world models, the clip scratch pointer, the poly grid index buffer and the planes of the sky box | `src/engine/soft/soft_texture.cpp`, `drawworldmodel.cpp`, `tagnodes.cpp`, `drawpolygrid.cpp`, `drawskyobjects.cpp` |
+| M-B70 | Device names end with a zero, the message of `soft.ren` has its name, and node frame codes are reset one time | `src/engine/soft/common_stuff.cpp`, `common_draw.cpp`, `common_init.cpp`, `gdenum.cpp`; `src/engine/d3d/common_draw.cpp`, `common_init.cpp`, `gdenum.cpp` |
+| M-B75 | `RemoveList` of the play list that plays also clears the current list. Retail reads the deleted list at the end of the song | `src/engine/cdaudio/cdaudio.cpp`, `src/engine/ima/ima.cpp` |
+| M-B76 | `GetSongFromList` gives the song. In retail it is always NULL. Nothing in the game calls it | the same two files |
+| M-B77 | CD audio: a "superseded" or "aborted" MCI notification does not count as the end of the track | `src/engine/cdaudio/cdaudio.cpp` |
+| M-B78 | IMA music: `Init` fails if it gets no memory for the notify sink | `src/engine/lib/IMAMgr/imamgr.cpp` |
+| M-B79 | IMA music: a style with eight or more personalities does not write over the song-end callback | `src/engine/lib/IMAMgr/imamgr.cpp` |
+| M-B80 | IMA music: `GetMotif` gives NULL when it finds no motif | `src/engine/lib/IMAMgr/imamgr.cpp` |
+| M-B81 | The WAVE parsers skip each unused chunk ("fact", "LIST") and stay in the file. A streaming sound that cannot be read does not release its file twice (a crash in retail) | `src/engine/client/soundbuffer.cpp`, `src/engine/shared/sounddata.cpp`, `src/engine/softsnd/softsnd.cpp` |
+| M-B82 | SoftSnd: `sd_LoadSound` checks its three allocations | `src/engine/softsnd/softsnd.cpp` |
+| M-B83 | SoftSnd: the typed-channel search takes the farthest channel | `src/engine/softsnd/softsnd.cpp` |
+| M-B84 | DSndMgr: `hr` gets the DirectSound error code | `src/lithshared/DSndMgr/dsndmgr.cpp` |
+| M-B85 | DSndMgr: no leak in `CreateDuplicate`, the correct second part in `Fill`, no old primary buffer after `Term`, no endless loop in `RemoveNotifies` | `src/lithshared/DSndMgr/dsndmgr.cpp` |
+| M-B86 | DSndMgr: the errors of the stream thread; SoftSnd does not keep a buffer that a failed `Init` destroyed | `src/lithshared/DSndMgr/dsndmgr.cpp`, `src/engine/softsnd/softsnd.cpp` |
+| M-B87 | `CSoundMgr::Term` cannot loop without end on an empty entry | `src/engine/client/soundmgr.cpp` |
+| M-B88 | When a camera is the listener, sounds pan to their side. Retail pans them by their height | `src/engine/client/clientde_impl.cpp`, `src/engine/client/soundmgr.cpp` |
+| M-B89 | `GetReverbProperties` gives the damping for the damping flag | `src/engine/client/soundmgr.cpp` |
+| M-B90 | A server cannot overflow the music buffers of a player with a long directory or file name (`MusicDirectory`, `InstrumentFiles`, the play lists), and a long motif name has an end | `src/engine/lib/IMAMgr/imamgr.cpp`, `src/Blood2/ClientShellDLL/Music.cpp` |
+| M-B91 | The client stops at the end of a damaged object update from a server, and does not use a length or a file name that is too long | `src/engine/client/shellnet.cpp` |
+| M-B92 | The game does not crash or hang when it stops while the music runs. shogosrc keeps the DLLs of the music runtime in memory; Blood II also keeps the engine object of the runtime (below) | `src/engine/lib/IMAMgr/imamgr.cpp` |
+
+Blood II has its own form of some functions (`BLOOD2`, and the files in
+`src/engine-blood2/`), and shogosrc's change does not get to them. The
+fix is made there also: M-B22 (`GetLithTechCommandLine`), M-B58
+(`d3d_LightGouraudPoly`), M-B62 (the tiles of `d3d_UploadTexture`), M-B66
+(`d3d_QueueTexturePass`, `d3d_QueueTexturePassInline`,
+`d3d_QueueLightmapPoly`, `d3d_DrawPanPoly`), M-B88
+(`CSoundMgr::SetListener`) and M-B90 (`CMusic::HandleMusicMessage`).
+
+M-B26 changes the values that `GetObjectColor` gives, from 0..65025 to
+0..1. We read each call in Blood II's client. Almost all of them give the
+color back to `SetObjectColor`. All 256 values come back as the same byte,
+with 24-bit and with 53-bit precision, thus the picture does not change.
+`CSurfaceFragmentFX` ignores the alpha that it reads ("strange value"),
+and that is correct with the new values too.
+
+M-B92 has more here than in shogosrc 184dcf4. `CIMAMgr::Term` releases the
+engine object of `IMUSIC25.DLL`, and the timer thread of the runtime can
+be in that object at that time. The code stays in memory with shogosrc's
+change, but the object does not. The game then crashed on some quits, at
+address 0 or in the heap. The runtime has no call that waits for its
+thread. Thus the modern build does not release the engine and the
+synthesizer: `Term` stops the music and deletes the songs, and the next
+`Init` uses the two objects again.
+
+M-B25: Blood II's `OnEvent` does not use the value that changed.
+
+**Tested** (2026-12-27, in the build container, under Wine):
+
+* `build/nettest.sh` starts a dedicated server and sends it 42 kinds of
+  bad messages (32 made by hand, and 2000 random messages in 10 groups).
+  After each kind, the server must give its session name. The two modern
+  servers pass. The legacy `BLOOD2SV.EXE` hangs after a `CMSG_UPDATE`
+  with one byte of sound data (`RETAIL_BUGS.md`).
+* 400 more arguments, and an argument of 300 characters: the legacy
+  `CLIENT.EXE` stops with access violations, the modern one comes to the
+  main menu (M-B23).
+* The scenes of `build/test-renderers.sh` with `d3d9.ren`: no fault, and
+  the same look as the build before. The main menu is the same picture,
+  pixel for pixel.
+* Quits from the main menu with music and a limited CPU (M-B92): 264 with
+  no crash. The build before crashed on 2 of 48 in the same test. A test
+  program starts the music, stops it and frees `IMA.DLL`: 1440 times with
+  no fault. The build before crashed or did not stop in some of the runs,
+  and so did the build with only shogosrc's part of the fix.
+* `build/jointest.sh` in the two games, and the game and server tests on
+  the four variants: passed.
+
+The other fixes are only compiled and run in normal play. Most of them are
+for failures that normal play does not cause.
+
+### M-26: gamma, and M-28: the DPI
+
+`d3d9.ren` now has a gamma control (shogosrc 184dcf4; its
+`docs/MODERN.md`, "M-26"). `Gamma` is 100 for no change. A larger value is
+brighter, a smaller one is darker (40 to 250). A value below 10 is a
+factor: the retail `DEFAULTS.CFG` has 1.0, which is 100. A pixel shader
+does it in the present, thus it operates in each window mode, and the
+gamma ramp of the desktop does not change. Options > MODERN has the line
+"Gamma". `d3d6.ren` has the retail control, which many drivers ignore.
+
+`CLIENT.EXE`, `Blood2.exe` and `Blood2NM.exe` tell Windows that they are
+aware of the DPI, thus Windows does not scale the picture of the game on a
+screen with a scale of more than 100 percent
+(`src/engine/inc/m28_dpi.h`). `Blood2Launcher.exe` does not: its dialogs
+are bitmaps of a fixed size, which Windows must scale.
+
+**Tested** (2026-12-27, under Wine, 1280x720): the gamma line set to 160
+makes the menu brighter. The mean of a screenshot of the main menu is
+0.005 with `Gamma` 60, 0.015 with 1.0 and 0.036 with 160. With 1.0 it is
+the same picture as in the build before. The DPI is not tested on Windows.
 
 ### The display, the frame rate and the input (M-5..M-10, M-15..M-17, B-3..B-6)
 

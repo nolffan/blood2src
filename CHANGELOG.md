@@ -114,9 +114,13 @@ is made.
   Proton the Steam overlay shows with it (it does not show with the
   DirectX 6 renderer). The DirectX 6 renderer is `d3d6.ren` beside it;
   the launcher lists both. The name `d3d.ren` in `autoexec.cfg` (the
-  retail default) gives `d3d9.ren`. `d3d9.ren` has no gamma control yet.
+  retail default) gives `d3d9.ren`. `Gamma` sets its brightness (M-26).
   The scaled HUD (B-11) has clean edges with `d3d9.ren`; `d3d6.ren`
   under Wine gives it a thin magenta outline.
+- **Gamma**: `Gamma` 40 to 250, 100 for no change, on Options > MODERN
+  (`d3d9.ren`; done, M-26).
+- **High-DPI screens**: Windows does not scale the picture of the game
+  (done, M-28; not tested on Windows).
 - **Antialiasing**: `Antialiasing` 2, 4 or 8 (`d3d9.ren`; done, M-21).
 - **Anisotropic filtering up to 16x** and trilinear filtering (done,
   M-8).
@@ -210,9 +214,21 @@ is made.
 
 ### Bug fixes
 
-[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) lists 34 bugs. These are
+[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) lists 37 bugs. These are
 fixed in the modern build:
 
+- **A bad network message does not stop a server or a game** (M-B35 to
+  M-B40, M-B91, from shogosrc). In retail, one message of a client makes
+  the server hang (`build/nettest.sh`).
+- **67 fixes in the engine, the renderers, the sound and the music**
+  (M-B22 to M-B92, from shogosrc; `docs/MODERN.md` lists them). Some of
+  them: many or long command-line arguments do not stop the game, a
+  key binding with a '%' does not damage `autoexec.cfg`, bad sprite and
+  PCX files do not crash the game, saved games give the model animations
+  their time again, and sounds pan to the correct side when a camera is
+  the listener.
+- **The game does not crash or hang when it stops while the music plays**
+  (M-B92).
 - **A 4K screen mode does not stop the game when it loads a world**
   (M-B09): the engine's warp tables had space for 1000 lines each, and
   a warp of more than 2000 lines wrote past the stack.
