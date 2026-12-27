@@ -62,12 +62,14 @@ printf '%s\n' "${SERVERTEST_ARGS:-}" > "$RUN/args.txt"
 LEVELS="${SERVERTEST_LEVELS:-Worlds\\Multi\\BB_Area15}"
 # $SERVERTEST_USEGAMESPY=1 turns on "Communicate with GameSpy" (the master
 # server heartbeat; off by default, so that a test sends nothing to the
-# Internet), $SERVERTEST_SERVERNAME names the game, and $SERVERTEST_ARGS
+# Internet), $SERVERTEST_SERVERNAME names the game, $SERVERTEST_PORT is its
+# UDP port (default 0: the engine's, 27888), and $SERVERTEST_ARGS
 # goes on the server's command line (e.g. "-MasterServer 127.0.0.1" with
 # build/gamespy.py stub: docs/MODERN.md, B-10).
 {
     printf '"%s" "%s"\r\n' ServerName "${SERVERTEST_SERVERNAME:-servertest}" ServiceName "Internet TCP/IP" \
         NetService 0 GameType 1 EndType 1 EndFrags 25 MaxPlayers 8 \
+        Port "${SERVERTEST_PORT:-0}" \
         UseGameSpy "${SERVERTEST_USEGAMESPY:-0}" ServerReg 0 UpdateInfo 1 DashGoInfo 1
     n=0
     for l in $LEVELS; do printf '"Level%d" "%s"\r\n' $n "$l"; n=$((n+1)); done

@@ -52,6 +52,9 @@
 # the shipped autoexec.cfg (autoexec.cfg.retail).
 #   window [timeout]   wait (default 120 s) for the game's window, and focus
 #                      it; put it first
+#   dialog <word> [timeout]  wait (default 60 s) for a dialog box with
+#                      <word> in its title, and focus it (the multiplayer
+#                      dialogs: "dialog Wizard")
 #   wait <secs>        sleep (fractions allowed)
 #   key <keysym>...    tap keys (X keysyms: Up Down Left Right Return Escape
 #                      Control_L space F6 F7 ...)
@@ -251,6 +254,14 @@ if [ -f script.txt ]; then
                 [ -z "$WIN" ] && { STOPPED="no game window after ${t}s"; break; }
                 xdotool windowactivate "$WIN" 2>/dev/null; xdotool windowfocus "$WIN" 2>/dev/null
                 xdotool mousemove 320 240 ;;
+            dialog)
+                D=""
+                for _ in $(seq "${2:-60}"); do
+                    D=$(xdotool search --onlyvisible --name "$1" 2>/dev/null | head -1)
+                    [ -n "$D" ] && break; sleep 1
+                done
+                [ -z "$D" ] && { STOPPED="no dialog \"$1\" after ${2:-60}s"; break; }
+                xdotool windowfocus "$D" 2>/dev/null ;;
             wait) sleep "$1" ;;
             key)  for k in "$@"; do xdotool key --delay 100 "$k"; sleep 0.2; done ;;
             hold) xdotool keydown "$1"; sleep "$2"; xdotool keyup "$1" ;;
