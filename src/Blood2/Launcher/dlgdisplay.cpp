@@ -855,7 +855,11 @@ BOOL CDisplayModes::ReadDisplayConfig(const char* sFile)
 
 	strcpy(sWidth,  "640");
 	strcpy(sHeight, "480");
+#ifdef BLOOD2SRC_MODERN
+	strcpy(sDepth,  "32");		// B-14: 32-bit colour by default
+#else
 	strcpy(sDepth,  "16");
+#endif
 
 	// RETAIL BUG: a line can have 511 characters, but the value buffers
 	// have only 128 or 64. strcpy does not examine the length, so a long
@@ -1003,7 +1007,16 @@ BOOL CDisplayModes::ReadDisplayConfig(const char* sFile)
 			CCard* pCard = m_pCurRenderer->m_pCurCard;
 			if (pCard)
 			{
+#ifdef BLOOD2SRC_MODERN
+				// B-14: a 16-bit mode of an old autoexec.cfg that the
+				// renderer does not list: the 32-bit mode of that size
+				if (!pCard->SetCurMode(atoi(sWidth), atoi(sHeight), atoi(sDepth)))
+				{
+					pCard->SetCurMode(atoi(sWidth), atoi(sHeight), 32);
+				}
+#else
 				pCard->SetCurMode(atoi(sWidth), atoi(sHeight), atoi(sDepth));
+#endif
 			}
 		}
 	}
@@ -1171,6 +1184,16 @@ CString CDisplayModes::GetCommands()
 // expansion. Hardware cards start at 640 x 480, software cards at the
 // lowest mode.
 
+#ifdef BLOOD2SRC_MODERN
+// B-14 (docs/MODERN.md): the 32-bit mode of this size, or the 16-bit mode
+// if the card has no 32-bit mode of this size
+static CDisplayMode* B14FindMode(CCard* pCard, int nWidth, int nHeight)
+{
+	CDisplayMode* pMode = pCard->FindMode(nWidth, nHeight, 32);
+	return(pMode ? pMode : pCard->FindMode(nWidth, nHeight, 16));
+}
+
+#endif
 void CDisplayModes::SetDefaultModes()
 {
 	CRenderer* pRenderer = GetFirstRenderer();
@@ -1185,6 +1208,19 @@ void CDisplayModes::SetDefaultModes()
 			{
 				CDisplayMode* pMode;
 
+#ifdef BLOOD2SRC_MODERN
+				static const int nSoft[][2] = {{320, 200}, {320, 240}, {512, 384}, {640, 400}, {640, 480}};
+				static const int nHard[][2] = {{640, 480}, {512, 384}, {800, 600}};
+
+				const int (*pSizes)[2] = pCard->m_bHardware ? nHard : nSoft;
+				int nSizes = pCard->m_bHardware ? 3 : 5;
+
+				pMode = NULL;
+				for (int i = 0; i < nSizes && !pMode; i++)
+				{
+					pMode = B14FindMode(pCard, pSizes[i][0], pSizes[i][1]);
+				}
+#else
 				if (!pCard->m_bHardware)
 				{
 					pMode = pCard->FindMode(320, 200, 16);
@@ -1199,6 +1235,7 @@ void CDisplayModes::SetDefaultModes()
 					if (!pMode) pMode = pCard->FindMode(512, 384, 16);
 					if (!pMode) pMode = pCard->FindMode(800, 600, 16);
 				}
+#endif
 
 				pCard->m_pCurMode = pMode;
 			}
