@@ -70,7 +70,13 @@ void d3d_LightGouraudPoly(LMWorldPoly *pPoly, GouraudVert *pVerts, int nVerts)
 			radiusSqr = radius * radius;
 
 			pOut = pVerts;
+#ifdef LITHTECH_MODERN
+			// M-B58: the count that the caller gives. With FixTJunc it is
+			// not m_nVertices.
+			for (i=nVerts; i > 0; i--)
+#else
 			for (i=pPoly->m_nVertices; i > 0; i--)
+#endif
 			{
 				vDelta.x = pOut->x - vLightPos.x;
 				vDelta.y = pOut->y - vLightPos.y;

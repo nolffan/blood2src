@@ -146,6 +146,10 @@ inline DeferredPoly* d3d_QueueTexturePassInline(WorldPoly *pPoly, PolyGroup **pp
 	else
 	{
 		pGroup = (PolyGroup*)sb_AllocateInline(&g_PolyGroupBank);
+#ifdef LITHTECH_MODERN
+		if (!pGroup)		// M-B66
+			return(NULL);
+#endif
 		pGroup->m_pTexture = pTexture;
 		pTexture->m_pGroups[iGroup] = pGroup;
 		pGroup->m_pPolies = NULL;
@@ -154,6 +158,10 @@ inline DeferredPoly* d3d_QueueTexturePassInline(WorldPoly *pPoly, PolyGroup **pp
 	}
 
 	pRef = (DeferredPoly*)sb_AllocateInline(&g_DeferredPolyBank);
+#ifdef LITHTECH_MODERN
+	if (!pRef)			// M-B66
+		return(NULL);
+#endif
 	pRef->m_pNext = pGroup->m_pPolies;
 	pGroup->m_pPolies = pRef;
 	pRef->m_pPoly = pPoly;
@@ -247,6 +255,10 @@ void d3d_QueueLightmapPoly(WorldPoly *pPoly)
 				D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
 
 			pRef = d3d_QueueTexturePass(pPoly, &g_pPolyGroups, 0);
+#ifdef LITHTECH_MODERN
+			if (!pRef)			// M-B66
+				return;
+#endif
 			pRef->m_iVert = g_nTLVertPool14;
 			pRef->m_nVerts = nVerts;
 			if (pVerts != pBase)
@@ -303,6 +315,10 @@ void d3d_QueueLightmapPoly(WorldPoly *pPoly)
 			D3DDP_DONOTCLIP|D3DDP_DONOTUPDATEEXTENTS|D3DDP_DONOTLIGHT);
 
 		pRef = d3d_QueueTexturePassInline(pPoly, &g_pPolyGroups, 0);
+#ifdef LITHTECH_MODERN
+		if (!pRef)			// M-B66
+			return;
+#endif
 		pRef->m_iVert = g_nTLVertPool14;
 		pRef->m_nVerts = nVerts;
 		pRef->m_bTransform = FALSE;
@@ -343,6 +359,10 @@ DeferredPoly* d3d_QueueTexturePass(WorldPoly *pPoly, PolyGroup **ppGroups, DWORD
 	else
 	{
 		pGroup = (PolyGroup*)sb_Allocate(&g_PolyGroupBank);
+#ifdef LITHTECH_MODERN
+		if (!pGroup)		// M-B66
+			return(NULL);
+#endif
 		pGroup->m_pTexture = pTexture;
 		pTexture->m_pGroups[iGroup] = pGroup;
 		pGroup->m_pPolies = NULL;
@@ -351,6 +371,10 @@ DeferredPoly* d3d_QueueTexturePass(WorldPoly *pPoly, PolyGroup **ppGroups, DWORD
 	}
 
 	pRef = (DeferredPoly*)sb_Allocate(&g_DeferredPolyBank);
+#ifdef LITHTECH_MODERN
+	if (!pRef)			// M-B66
+		return(NULL);
+#endif
 	pRef->m_pNext = pGroup->m_pPolies;
 	pGroup->m_pPolies = pRef;
 	pRef->m_pPoly = pPoly;
