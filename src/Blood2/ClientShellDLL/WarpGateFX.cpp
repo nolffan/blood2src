@@ -133,7 +133,9 @@ DBOOL CWarpGateSpriteFX::Update()
 				{ VEC_SET(m_vScale, m_fMaxScale, m_fMaxScale, 0.0f); }
 
 			m_pClientDE->SetObjectScale(m_hObject, &m_vScale);
+#ifndef BLOOD2SRC_MODERN	// B-B18: no console lines
 			m_pClientDE->CPrint("Scale: %f %f %f", m_vScale.x, m_vScale.y, m_vScale.z);
+#endif
 
 			// Fade in the sprite
 			DFLOAT		r, g, b, a;
@@ -146,7 +148,9 @@ DBOOL CWarpGateSpriteFX::Update()
 			}
 
 			m_pClientDE->SetObjectColor(m_hObject, r, g, b, a);
+#ifndef BLOOD2SRC_MODERN	// B-B18: no console lines
 			m_pClientDE->CPrint("Alpha: %f %f %f %f", m_fAlpha, fTime, m_fRampUpTime, a);
+#endif
 		}
 		else
 		{
@@ -172,14 +176,20 @@ DBOOL CWarpGateSpriteFX::Update()
 			// Scale the sprite
 			if(m_nRampDownType & 0x0001)
 			{
+#ifdef BLOOD2SRC_MODERN
+				DFLOAT	scale = m_fMaxScale - ((m_fMaxScale - m_fMinScale) * (fTime / m_fRampDownTime));	// B-B17
+#else
 				DFLOAT	scale = m_fMaxScale - ((m_fMaxScale - m_fMinScale) * (fTime / m_fRampUpTime));
+#endif
 				VEC_SET(m_vScale, scale, scale, 0.0f);
 			}
 			else
 				{ VEC_SET(m_vScale, m_fMaxScale, m_fMaxScale, 0.0f); }
 
 			m_pClientDE->SetObjectScale(m_hObject, &m_vScale);
+#ifndef BLOOD2SRC_MODERN	// B-B18: no console lines
 			m_pClientDE->CPrint("Scale: %f %f %f", m_vScale.x, m_vScale.y, m_vScale.z);
+#endif
 
 			// Fade out the sprite
 			DFLOAT		r, g, b, a;
@@ -187,12 +197,18 @@ DBOOL CWarpGateSpriteFX::Update()
 			
 			if(m_nRampDownType & 0x0002)
 			{
+#ifdef BLOOD2SRC_MODERN
+				a = m_fAlpha - (m_fAlpha * (fTime / m_fRampDownTime));	// B-B17
+#else
 				a = m_fAlpha - (m_fAlpha * (fTime / m_fRampUpTime));
+#endif
 				if(a < 0.0f)	a = 0.0f;
 			}
 
 			m_pClientDE->SetObjectColor(m_hObject, r, g, b, a);
+#ifndef BLOOD2SRC_MODERN	// B-B18: no console lines
 			m_pClientDE->CPrint("Alpha: %f", a);
+#endif
 		}
 		else
 			m_bStarted = 0;
@@ -368,7 +384,11 @@ DBOOL CWarpGateParticleFX::Update()
 			
 			if(m_nRampDownType & 0x0001)
 			{
+#ifdef BLOOD2SRC_MODERN
+				a = m_fAlpha - (m_fAlpha * (fTime / m_fRampDownTime));	// B-B17
+#else
 				a = m_fAlpha - (m_fAlpha * (fTime / m_fRampUpTime));
+#endif
 				if(a < 0.0f)	a = 0.0f;
 			}
 
