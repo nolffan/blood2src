@@ -38,6 +38,22 @@ void		dprintf(char *pFormat, ...);					// 0x10012600 (dslist.cpp)
 #define DSMGR_DBTABLESIZE		101			// 0 .. 100 percent
 #define DSMGR_16TO8				(1<<0)		// CreateBufferFromWave dwOptions: 16 bit to 8 bit
 
+// The error check of a DirectSound call. M-B84: hr gets the error code; in
+// retail it gets the result of the comparison.
+#ifdef LITHTECH_MODERN
+#define DS_FAILS(call)			((hr = (call)) != DS_OK)
+#else
+#define DS_FAILS(call)			(hr = call != DS_OK)
+#endif
+
+// The 16 bit data of the second part, after n samples (Fill). M-B85: retail
+// takes n as a count of bytes. (A macro: Fill reports its line numbers.)
+#ifdef LITHTECH_MODERN
+#define DSMGR_SECONDPART(p, n)	((short*)(p) + (n))
+#else
+#define DSMGR_SECONDPART(p, n)	((short*)((BYTE*)(p) + (n)))
+#endif
+
 
 // Prototypes...
 
@@ -180,7 +196,7 @@ CDirectSoundBuffer::CDirectSoundBuffer(LPDIRECTSOUNDBUFFER pDSBuffer, CDirectSou
 		// RETAIL BUG: hr gets the comparison, not the error code.
 		if ((m_dwCaps & DSBCAPS_CTRLFREQUENCY) == DSBCAPS_CTRLFREQUENCY)
 		{
-			if (hr = pDSBuffer->GetFrequency(&m_dwOrigFreq) != DS_OK)
+			if (DS_FAILS(pDSBuffer->GetFrequency(&m_dwOrigFreq)))
 				DSMgrError(THIS_FILE, __LINE__, hr);
 		}
 
@@ -188,7 +204,7 @@ CDirectSoundBuffer::CDirectSoundBuffer(LPDIRECTSOUNDBUFFER pDSBuffer, CDirectSou
 
 		if ((m_dwCaps & DSBCAPS_CTRLPAN) == DSBCAPS_CTRLPAN)
 		{
-			if (hr = pDSBuffer->GetPan(&m_lPan) != DS_OK)
+			if (DS_FAILS(pDSBuffer->GetPan(&m_lPan)))
 				DSMgrError(THIS_FILE, __LINE__, hr);
 		}
 		else
@@ -196,7 +212,7 @@ CDirectSoundBuffer::CDirectSoundBuffer(LPDIRECTSOUNDBUFFER pDSBuffer, CDirectSou
 
 		if ((m_dwCaps & DSBCAPS_CTRLVOLUME) == DSBCAPS_CTRLVOLUME)
 		{
-			if (hr = pDSBuffer->GetVolume(&m_lVolume) != DS_OK)
+			if (DS_FAILS(pDSBuffer->GetVolume(&m_lVolume)))
 				DSMgrError(THIS_FILE, __LINE__, hr);
 		}
 		else
@@ -256,12 +272,12 @@ BOOL CDirectSoundBuffer::Stop()
 	if (!m_pMgr->m_bInitialized)
 		return(FALSE);
 
-	if (hr = m_pDSBuffer->Stop() != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->Stop()))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(FALSE);
 	}
-	if (hr = m_pDSBuffer->SetCurrentPosition(0) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->SetCurrentPosition(0)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 	}
@@ -285,7 +301,7 @@ BOOL CDirectSoundBuffer::IsPlaying()
 	if (!m_pMgr->m_bInitialized)
 		return(FALSE);
 
-	if (hr = m_pDSBuffer->GetStatus(&dwStatus) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->GetStatus(&dwStatus)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(FALSE);
@@ -353,7 +369,7 @@ BOOL CDirectSoundBuffer::SetVolumeDB(LONG lVolume)
 	if ((m_dwCaps & DSBCAPS_CTRLVOLUME) != DSBCAPS_CTRLVOLUME)
 		return(FALSE);
 
-	if (hr = m_pDSBuffer->SetVolume(lVolume) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->SetVolume(lVolume)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(FALSE);
@@ -396,7 +412,7 @@ LONG CDirectSoundBuffer::GetVolumeDB()
 	if (!m_pMgr->m_bInitialized)
 		return(0);
 
-	if (hr = m_pDSBuffer->GetVolume(&lVolume) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->GetVolume(&lVolume)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(0);
@@ -440,7 +456,7 @@ BOOL CDirectSoundBuffer::SetPanDB(LONG lPan)
 	if ((m_dwCaps & DSBCAPS_CTRLPAN) != DSBCAPS_CTRLPAN)
 		return(FALSE);
 
-	if (hr = m_pDSBuffer->SetPan(lPan) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->SetPan(lPan)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(FALSE);
@@ -485,7 +501,7 @@ LONG CDirectSoundBuffer::GetPanDB()
 	if (!m_pMgr->m_bInitialized)
 		return(0);
 
-	if (hr = m_pDSBuffer->GetPan(&lPan) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->GetPan(&lPan)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(0);
@@ -638,7 +654,7 @@ BOOL CDirectSoundBuffer::Unlock(void *p1, DWORD n1, void *p2, DWORD n2)
 	if (!m_pMgr->m_bInitialized)
 		return(FALSE);
 
-	if (hr = m_pDSBuffer->Unlock(p1, n1, p2, n2) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->Unlock(p1, n1, p2, n2)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(FALSE);
@@ -662,7 +678,7 @@ BOOL CDirectSoundBuffer::GetCurrentPosition(DWORD *pPlay, DWORD *pWrite)
 	if (!m_pMgr->m_bInitialized)
 		return(FALSE);
 
-	if (hr = m_pDSBuffer->GetCurrentPosition(pPlay, pWrite) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->GetCurrentPosition(pPlay, pWrite)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(FALSE);
@@ -686,7 +702,7 @@ BOOL CDirectSoundBuffer::SetCurrentPosition(DWORD dwPos)
 	if (!m_pMgr->m_bInitialized)
 		return(FALSE);
 
-	if (hr = m_pDSBuffer->SetCurrentPosition(dwPos) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->SetCurrentPosition(dwPos)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(FALSE);
@@ -747,9 +763,12 @@ CDirectSoundDupBuffer* CDirectSoundSourceBuffer::CreateDuplicate(BOOL bAvailable
 		return(NULL);
 
 	// RETAIL BUG: if the duplicate fails, pDup is not deleted (a leak).
-	if (hr = m_pMgr->m_pDS->DuplicateSoundBuffer(m_pDSBuffer, &pDup->m_pDSBuffer) != DS_OK)
+	if (DS_FAILS(m_pMgr->m_pDS->DuplicateSoundBuffer(m_pDSBuffer, &pDup->m_pDSBuffer)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
+#ifdef LITHTECH_MODERN
+		delete pDup;		// M-B85
+#endif
 		return(NULL);
 	}
 
@@ -853,7 +872,7 @@ BOOL CDirectSoundSourceBuffer::Fill(void *pData, DWORD dwBytes, BOOL b16To8)
 	if (!m_pMgr->m_bInitialized)
 		return(FALSE);
 
-	if (hr = m_pDSBuffer->Lock(0, dwBytes, &p1, &n1, &p2, &n2, DSBLOCK_ENTIREBUFFER) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->Lock(0, dwBytes, &p1, &n1, &p2, &n2, DSBLOCK_ENTIREBUFFER)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(FALSE);
@@ -882,14 +901,14 @@ BOOL CDirectSoundSourceBuffer::Fill(void *pData, DWORD dwBytes, BOOL b16To8)
 		if (n2 > 0)
 		{
 			pDst = (BYTE*)p2;
-			pSrc = (short*)((BYTE*)pData + n1);
+			pSrc = DSMGR_SECONDPART(pData, n1);
 			pEnd = pDst + n2;
 			while (pDst < pEnd)
 				*pDst++ = (BYTE)((DWORD)(*pSrc++ + 0x8000) >> 8);
 		}
 	}
 
-	if (hr = m_pDSBuffer->Unlock(p1, n1, p2, n2) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->Unlock(p1, n1, p2, n2)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(FALSE);
@@ -971,13 +990,13 @@ BOOL CDirectSoundBuffer::Play()
 
 	// RETAIL BUG: hr is 0 or 1, thus it is never DSERR_BUFFERLOST and the
 	// code never restores a lost buffer.
-	if (hr = m_pDSBuffer->Play(0, 0, m_dwPlayFlags) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->Play(0, 0, m_dwPlayFlags)))
 	{
 		if (hr == DSERR_BUFFERLOST)
 		{
 			if (((CDirectSoundDupBuffer*)this)->m_pSource->Restore())
 			{
-				if (hr = m_pDSBuffer->Play(0, 0, m_dwPlayFlags) != DS_OK)
+				if (DS_FAILS(m_pDSBuffer->Play(0, 0, m_dwPlayFlags)))
 				{
 					DSMgrError(THIS_FILE, __LINE__, hr);
 					return(FALSE);
@@ -1018,13 +1037,13 @@ BOOL CDirectSoundBuffer::Lock(DWORD dwPos, DWORD dwBytes, void **p1, DWORD *n1,
 		return(FALSE);
 
 	// RETAIL BUG: as in Play, the code never restores a lost buffer.
-	if (hr = m_pDSBuffer->Lock(dwPos, dwBytes, p1, n1, p2, n2, dwFlags) != DS_OK)
+	if (DS_FAILS(m_pDSBuffer->Lock(dwPos, dwBytes, p1, n1, p2, n2, dwFlags)))
 	{
 		if (hr == DSERR_BUFFERLOST)
 		{
 			if (((CDirectSoundDupBuffer*)this)->m_pSource->Restore())
 			{
-				if (hr = m_pDSBuffer->Lock(dwPos, dwBytes, p1, n1, p2, n2, dwFlags) != DS_OK)
+				if (DS_FAILS(m_pDSBuffer->Lock(dwPos, dwBytes, p1, n1, p2, n2, dwFlags)))
 				{
 					DSMgrError(THIS_FILE, __LINE__, hr);
 					return(FALSE);
@@ -1090,10 +1109,10 @@ BOOL CDirectSoundMgr::Init(HWND hWnd, DWORD dwCoopLevel, DWORD dwPrimaryFlags)
 {
 	HRESULT hr;
 
-	if (hr = DirectSoundCreate(NULL, &m_pDS, NULL) != DS_OK)
+	if (DS_FAILS(DirectSoundCreate(NULL, &m_pDS, NULL)))
 		return(FALSE);
 
-	if (hr = m_pDS->SetCooperativeLevel(hWnd, dwCoopLevel) != DS_OK)
+	if (DS_FAILS(m_pDS->SetCooperativeLevel(hWnd, dwCoopLevel)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		m_pDS->Release();
@@ -1146,6 +1165,9 @@ void CDirectSoundMgr::Term()
 
 		if (m_pPrimary)
 			m_pPrimary->Release();
+#ifdef LITHTECH_MODERN
+		m_pPrimary = NULL;	// M-B85
+#endif
 
 		m_pDS->Release();
 	}
@@ -1192,7 +1214,7 @@ CDirectSoundSourceBuffer* CDirectSoundMgr::CreateBuffer(WAVEFORMATEX *pFormat, D
 	dsbd.dwBufferBytes = dwBytes;
 	dsbd.lpwfxFormat = &wfx;
 
-	if (hr = m_pDS->CreateSoundBuffer(&dsbd, &pDSBuffer, NULL) != DS_OK)
+	if (DS_FAILS(m_pDS->CreateSoundBuffer(&dsbd, &pDSBuffer, NULL)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(NULL);
@@ -1315,8 +1337,16 @@ void CDSNotifyList::RemoveNotifies(CDirectSoundBuffer *pBuffer, DWORD dwID)
 
 		// RETAIL BUG: "continue" does not move to pNext. With an ID other
 		// than 0xFFFF, a notification of another ID makes an endless loop.
+#ifdef LITHTECH_MODERN
+		if (dwID != 0xFFFF && pNotify->m_dwID != dwID)
+		{
+			pNotify = pNext;	// M-B85
+			continue;
+		}
+#else
 		if (dwID != 0xFFFF && pNotify->m_dwID != dwID)
 			continue;
+#endif
 
 		if (pNotify->m_pBuffer == pBuffer)
 		{
@@ -1397,7 +1427,7 @@ BOOL CDirectSoundMgr::SetPrimaryFormat(WAVEFORMATEX *pFormat)
 	if (!CreatePrimary())
 		return(FALSE);
 
-	if (hr = m_pPrimary->SetFormat(pFormat) != DS_OK)
+	if (DS_FAILS(m_pPrimary->SetFormat(pFormat)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(FALSE);
@@ -1427,7 +1457,7 @@ BOOL CDirectSoundMgr::PlayPrimary()
 	if (!CreatePrimary())
 		return(FALSE);
 
-	if (hr = m_pPrimary->Play(0, 0, DSBPLAY_LOOPING) != DS_OK)
+	if (DS_FAILS(m_pPrimary->Play(0, 0, DSBPLAY_LOOPING)))
 	{
 		DSMgrError(THIS_FILE, __LINE__, hr);
 		return(FALSE);
@@ -1464,7 +1494,7 @@ BOOL CDirectSoundMgr::CreatePrimary()
 		dsbd.dwSize = sizeof(dsbd);
 		dsbd.dwFlags = m_dwPrimaryFlags | DSBCAPS_PRIMARYBUFFER;
 
-		if (hr = m_pDS->CreateSoundBuffer(&dsbd, &m_pPrimary, NULL) != DS_OK)
+		if (DS_FAILS(m_pDS->CreateSoundBuffer(&dsbd, &m_pPrimary, NULL)))
 		{
 			DSMgrError(THIS_FILE, __LINE__, hr);
 			return(FALSE);
@@ -1518,6 +1548,9 @@ BOOL CDirectSoundMgrStreamThread::InitThreading(DWORD dwSleep, DWORD dwStackSize
 	m_hThread = CreateThread(NULL, dwStackSize, ThreadProc, &m_Streams, 0, &m_dwThreadID);
 	if (!m_hThread)
 	{
+#ifdef LITHTECH_MODERN
+		m_bThreading = FALSE;	// M-B86
+#endif
 		DeleteCriticalSection(&m_CS);
 		return(FALSE);
 	}
@@ -1596,7 +1629,9 @@ BOOL CDirectSoundMgrStreamThread::Init(CDirectSoundMgr *pMgr, WAVEFORMATEX *pFor
 	// enter it.
 	if (!InitStream(pMgr, pFormat, dwBufferSize, dwFillSize, pBuffer, dwTime))
 	{
+#ifndef LITHTECH_MODERN		// M-B86
 		LeaveCriticalSection(&m_CS);
+#endif
 		return(FALSE);
 	}
 
@@ -1690,8 +1725,12 @@ CDirectSoundMgrStreamThread::~CDirectSoundMgrStreamThread()
 	// RETAIL BUG: TermStream does not remove the stream from m_Streams.
 	// If the stream is still in the list, the thread uses a deleted
 	// object.
+#ifdef LITHTECH_MODERN
+	Term(TRUE);				// M-B86
+#else
 	if (m_bInitialized)
 		TermStream(TRUE);
+#endif
 
 	m_pBuffer = NULL;
 }

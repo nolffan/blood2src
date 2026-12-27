@@ -30,6 +30,28 @@ IAASynth		*g_pSynth = NULL;			// 0x100106fc
 
 static HINSTANCE s_hIMRT = NULL;			// 0x10010700: IMRT25.DLL, loaded once
 
+#ifdef LITHTECH_MODERN
+// M-B92 (docs/MODERN.md): the timer thread of the music runtime can be in
+// the engine object when Term releases it. There is no call that waits for
+// the thread. Thus Term does not release the engine and the synthesizer:
+// they stay here, and the next Init uses them again.
+static IAAEngine	*s_pKeptEngine = NULL;
+static IAASynth		*s_pKeptSynth = NULL;
+
+// The code of the runtime must stay in memory too. This DLL imports
+// IMUSIC25.DLL and MSYNTH25.DLL (which loads AM18.DLL), so it is sufficient
+// to keep this DLL.
+static void ima_KeepLoaded()
+{
+	MEMORY_BASIC_INFORMATION info;
+	char szPath[MAX_PATH];
+
+	if (!VirtualQuery(&s_pKeptEngine, &info, sizeof(info))) return;
+	if (!GetModuleFileName((HINSTANCE)info.AllocationBase, szPath, sizeof(szPath))) return;
+	LoadLibrary(szPath);
+}
+#endif
+
 
 // ----------------------------------------------------------------------- //
 // 0x10001d50. Make the engine (when *ppEngine is NULL) and attach the
@@ -54,6 +76,10 @@ static HRESULT __stdcall ima_CreateEngine(IAAEngine **ppEngine, IAANotifySink *p
 		g_hIMRT = LoadLibrary("IMRT25");
 		s_hIMRT = g_hIMRT;
 		if (!g_hIMRT) return(E_FAIL);
+
+#ifdef LITHTECH_MODERN
+		ima_KeepLoaded();	// M-B92
+#endif
 	}
 
 	pfnAllocRealTime = (AllocAARealTimeFn)GetProcAddress(g_hIMRT, "_AllocAARealTime@4");
@@ -114,13 +140,38 @@ BOOL CIMAMgr::Init(HWND hWnd, BOOL bInitSynth, IMACallbackFn pfnSongEnd, IMACall
 
 	Term();
 
+#ifdef LITHTECH_MODERN
+	// M-B92: the engine of the Init before, if there was one.
+	if (!s_pKeptEngine)
+	{
+		if (FAILED(ima_CreateEngine(&g_pEngine, NULL, 0)))
+		{
+			g_pEngine = NULL;
+			return(FALSE);
+		}
+		s_pKeptEngine = g_pEngine;
+	}
+	g_pEngine = s_pKeptEngine;
+
+	if (bInitSynth && !s_pKeptSynth) SynthesizerSimpleInit(g_pEngine, &s_pKeptSynth, hWnd);
+	g_pSynth = s_pKeptSynth;
+#else
 	if (FAILED(ima_CreateEngine(&g_pEngine, NULL, 0))) return(FALSE);
 
 	if (bInitSynth) SynthesizerSimpleInit(g_pEngine, &g_pSynth, hWnd);
+#endif
 
 	for (int i = 0; i < 8; i++) m_pPersonalities[i] = NULL;
 
 	m_pNotifySink = new CNotifySink(this);
+#ifdef LITHTECH_MODERN
+	// M-B78: without the sink, no song could follow another.
+	if (!m_pNotifySink)
+	{
+		Term();
+		return(FALSE);
+	}
+#endif
 	m_pNotifySink->QueryInterface(IID_IMA_45, (void**)&pSink);
 	if (pSink)
 	{
@@ -136,12 +187,27 @@ BOOL CIMAMgr::Init(HWND hWnd, BOOL bInitSynth, IMACallbackFn pfnSongEnd, IMACall
 }
 
 
+#ifdef LITHTECH_MODERN
+// M-B90: do the directory and the file name fit in a path buffer (256)?
+static BOOL PathFits(const char *szDir, const char *szFile)
+{
+	return(szFile && strlen(szDir) + strlen(szFile) < 256);
+}
+#endif
+
+
 // ----------------------------------------------------------------------- //
 // 0x10002000. The loader of the engine finds the files in this directory.
 
 BOOL CIMAMgr::SetDataDirectory(char *szDir)
 {
 	if (!g_pEngine) return(FALSE);
+
+#ifdef LITHTECH_MODERN
+	// M-B90: the name comes from the server (its variable MusicDirectory).
+	// It must have room for a backslash.
+	if (szDir && strlen(szDir) + 2 > sizeof(m_szDataDir)) return(FALSE);
+#endif
 
 	if (szDir)
 	{
@@ -203,6 +269,11 @@ void CIMAMgr::Term()
 		m_pNotifySink = NULL;
 	}
 
+#ifdef LITHTECH_MODERN
+	// M-B92: s_pKeptSynth and s_pKeptEngine keep them.
+	g_pSynth = NULL;
+	g_pEngine = NULL;
+#else
 	if (g_pSynth)
 	{
 		g_pSynth->Release();
@@ -214,6 +285,7 @@ void CIMAMgr::Term()
 		g_pEngine->Release();
 		g_pEngine = NULL;
 	}
+#endif
 
 	m_hWnd = NULL;
 	m_pCurSong = NULL;
@@ -270,6 +342,9 @@ CSong* CIMAMgr::CreateSong(char *szFile)
 	char szPath[256];
 
 	if (!szFile) return(NULL);
+#ifdef LITHTECH_MODERN
+	if (!PathFits(m_szDataDir, szFile)) return(NULL);	// M-B90
+#endif
 
 	sprintf(szPath, "%s%s", m_szDataDir, szFile);
 
@@ -311,6 +386,9 @@ CSong* CIMAMgr::GetSong(char *szFile)
 	char szPath[256];
 
 	if (!szFile) return(NULL);
+#ifdef LITHTECH_MODERN
+	if (!PathFits(m_szDataDir, szFile)) return(NULL);	// M-B90
+#endif
 
 	sprintf(szPath, "%s%s", m_szDataDir, szFile);
 
@@ -388,6 +466,9 @@ BOOL CIMAMgr::InitInstruments(char *szDLSFile, char *szStyleFile)
 		m_hInstruments = 0;
 	}
 
+#ifdef LITHTECH_MODERN
+	if (!PathFits(m_szDataDir, szDLSFile) || !PathFits(m_szDataDir, szStyleFile)) return(FALSE);	// M-B90
+#endif
 	sprintf(szPath, "%s%s", m_szDataDir, szDLSFile);
 	if (FAILED(g_pSynth->LoadInstruments(szPath, &m_hInstruments))) return(FALSE);
 
@@ -413,6 +494,11 @@ BOOL CIMAMgr::InitInstruments(char *szDLSFile, char *szStyleFile)
 		{
 			IAAPersonality *pPrev = m_pPersonalities[iPersonality];
 			iPersonality++;
+#ifdef LITHTECH_MODERN
+			// M-B79: the array is full. (Retail writes one entry more,
+			// NULL or a ninth personality, into m_pfnSongEnd.)
+			if (iPersonality >= 8) break;
+#endif
 			m_pPersonalities[iPersonality] = pStyle->GetNextPersonality(pPrev);
 		}
 	}
@@ -528,7 +614,11 @@ CMotif* CIMAMgr::GetMotif(char *szName)
 
 	IAAMotif *pAAMotif = pStyle->FindMotif(szName);
 	pStyle->Release();
+#ifdef LITHTECH_MODERN
+	if (!pAAMotif) return(NULL);	// M-B80
+#else
 	if (!pAAMotif) return(pMotif);
+#endif
 
 	CMotif *pNew = new CMotif;
 	if (pNew && pNew->Init(pAAMotif))
