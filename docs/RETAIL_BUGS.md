@@ -672,9 +672,13 @@ IMA.DLL when the game stops, and MSYNTH25.DLL and AM18.DLL go out of
 memory with it. A timer thread of AM18.DLL can still be in its callback.
 It then uses code that is not there. Also, `CIMAMgr::Term` (IMA.DLL
 0x100020d0, src/engine/lib/IMAMgr/imamgr.cpp) releases the
-engine object of IMUSIC25.DLL while that thread can be in it. The game
+engine object of IMUSIC25.DLL while that thread can be in it. And the
+scheduler thread of IMUSIC25.DLL (0x35442c72) releases the events of a
+section while `Stop` (0x354439e5) releases the same list, with no lock.
+This can also occur when the music stops during the game. The game
 then crashes, or does not stop. The settings are already saved.
 
 Fixed in the modern build: src/engine/lib/IMAMgr/imamgr.cpp
-(`LITHTECH_MODERN`), MODERN.md M-B92 (the first part from shogosrc).
-The DLLs and the engine object stay until the process ends.
+and imasong.cpp (`LITHTECH_MODERN`), MODERN.md M-B92 (two of its three
+parts are from shogosrc). The DLLs and the engine object stay until the
+process ends, and a lock keeps the scheduler thread out of the lists.

@@ -227,7 +227,7 @@ fixed in the modern build:
   PCX files do not crash the game, saved games give the model animations
   their time again, and sounds pan to the correct side when a camera is
   the listener.
-- **The game does not crash or hang when it stops while the music plays**
+- **The game does not crash or hang when the music stops**, also on quit
   (M-B92).
 - **A 4K screen mode does not stop the game when it loads a world**
   (M-B09): the engine's warp tables had space for 1000 lines each, and

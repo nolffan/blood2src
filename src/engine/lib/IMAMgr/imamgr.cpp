@@ -50,6 +50,50 @@ static void ima_KeepLoaded()
 	if (!GetModuleFileName((HINSTANCE)info.AllocationBase, szPath, sizeof(szPath))) return;
 	LoadLibrary(szPath);
 }
+
+
+// M-B92: the scheduler thread of IMUSIC25.DLL plays and releases the events
+// of a section. Play, Stop and Release change the same lists in the thread
+// of the caller, and the runtime has no lock for this: a list can break,
+// and the game crashes or hangs. But the scheduler thread keeps a critical
+// section of the engine object (0x35442c99..0x35442efb) from the time when
+// it wakes to the time when it waits again. Thus we enter it too. The
+// position in the object is that of the version of 1997-05-08, which is the
+// one of the game. With a different version, there is no lock.
+#define IMUSIC_TIMESTAMP	0x3371340c
+#define IMUSIC_SIZEOFIMAGE	0x25000
+#define IMUSIC_LOCK			0xdc
+
+static BOOL ima_IsKnownRuntime()
+{
+	static int s_nKnown = -1;
+
+	if (s_nKnown < 0)
+	{
+		BYTE *pBase = (BYTE*)GetModuleHandle("IMUSIC25");
+		if (!pBase) return(FALSE);
+
+		IMAGE_NT_HEADERS *pNT = (IMAGE_NT_HEADERS*)(pBase + ((IMAGE_DOS_HEADER*)pBase)->e_lfanew);
+		s_nKnown = (pNT->FileHeader.TimeDateStamp == IMUSIC_TIMESTAMP &&
+			pNT->OptionalHeader.SizeOfImage == IMUSIC_SIZEOFIMAGE);
+	}
+
+	return(s_nKnown);
+}
+
+CEngineLock::CEngineLock()
+{
+	m_pLock = NULL;
+	if (!s_pKeptEngine || !ima_IsKnownRuntime()) return;
+
+	m_pLock = (CRITICAL_SECTION*)((BYTE*)s_pKeptEngine + IMUSIC_LOCK);
+	EnterCriticalSection(m_pLock);
+}
+
+CEngineLock::~CEngineLock()
+{
+	if (m_pLock) LeaveCriticalSection(m_pLock);
+}
 #endif
 
 
@@ -297,6 +341,9 @@ void CIMAMgr::Term()
 
 void CIMAMgr::DestroyAllSongs()
 {
+#ifdef LITHTECH_MODERN
+	CEngineLock lock;	// M-B92
+#endif
 	g_pEngine->Stop(3);
 
 	CIMALink *pCur = m_Songs.m_pHead;
@@ -318,6 +365,9 @@ void CIMAMgr::DestroyAllSongs()
 
 void CIMAMgr::DestroyAllMotifs()
 {
+#ifdef LITHTECH_MODERN
+	CEngineLock lock;	// M-B92
+#endif
 	g_pEngine->Stop(3);
 
 	CIMALink *pCur = m_Motifs.m_pHead;
@@ -423,6 +473,9 @@ BOOL CIMAMgr::PlaySong(char *szFile, BOOL bLoop, DWORD dwBoundary)
 
 BOOL CIMAMgr::Stop(DWORD dwBoundary)
 {
+#ifdef LITHTECH_MODERN
+	CEngineLock lock;	// M-B92
+#endif
 	DWORD dwFlags;
 
 	if (!m_pCurSong) return(FALSE);
@@ -642,6 +695,9 @@ CMotif* CIMAMgr::GetMotif(char *szName)
 
 BOOL CIMAMgr::PlayMotif(char *szName, BOOL bLoop)
 {
+#ifdef LITHTECH_MODERN
+	CEngineLock lock;	// M-B92
+#endif
 	if (!g_pEngine) return(FALSE);
 	if (!m_pCurSong) return(FALSE);
 	if (!m_pCurSong->IsPlaying()) return(FALSE);
@@ -659,6 +715,9 @@ BOOL CIMAMgr::PlayMotif(char *szName, BOOL bLoop)
 
 BOOL CIMAMgr::StopMotif(char *szName)
 {
+#ifdef LITHTECH_MODERN
+	CEngineLock lock;	// M-B92
+#endif
 	if (!g_pEngine) return(FALSE);
 
 	CMotif *pMotif;

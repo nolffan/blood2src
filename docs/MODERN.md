@@ -291,7 +291,7 @@ with ids of its own: B-B06, B-B07, B-B10 and B-B08.
 | M-B89 | `GetReverbProperties` gives the damping for the damping flag | `src/engine/client/soundmgr.cpp` |
 | M-B90 | A server cannot overflow the music buffers of a player with a long directory or file name (`MusicDirectory`, `InstrumentFiles`, the play lists), and a long motif name has an end | `src/engine/lib/IMAMgr/imamgr.cpp`, `src/Blood2/ClientShellDLL/Music.cpp` |
 | M-B91 | The client stops at the end of a damaged object update from a server, and does not use a length or a file name that is too long | `src/engine/client/shellnet.cpp` |
-| M-B92 | The game does not crash or hang when it stops while the music runs. shogosrc keeps the DLLs of the music runtime in memory; Blood II also keeps the engine object of the runtime (below) | `src/engine/lib/IMAMgr/imamgr.cpp` |
+| M-B92 | The game does not crash or hang when it stops while the music runs. The DLLs and the engine object of the music runtime stay in memory, and a lock keeps its scheduler thread out of the lists that change (below) | `src/engine/lib/IMAMgr/` (`imamgr.cpp`, `imamgr.h`, `imasong.cpp`) |
 
 Blood II has its own form of some functions (`BLOOD2`, and the files in
 `src/engine-blood2/`), and shogosrc's change does not get to them. The
@@ -308,7 +308,8 @@ with 24-bit and with 53-bit precision, thus the picture does not change.
 `CSurfaceFragmentFX` ignores the alpha that it reads ("strange value"),
 and that is correct with the new values too.
 
-M-B92 has more here than in shogosrc 184dcf4. `CIMAMgr::Term` releases the
+M-B92 has three parts. The first part (shogosrc 184dcf4) keeps the DLLs in
+memory. The second part is from Blood II. `CIMAMgr::Term` releases the
 engine object of `IMUSIC25.DLL`, and the timer thread of the runtime can
 be in that object at that time. The code stays in memory with shogosrc's
 change, but the object does not. The game then crashed on some quits, at
@@ -316,6 +317,14 @@ address 0 or in the heap. The runtime has no call that waits for its
 thread. Thus the modern build does not release the engine and the
 synthesizer: `Term` stops the music and deletes the songs, and the next
 `Init` uses the two objects again.
+
+The third part (shogosrc 2fc6db4) is a lock. The scheduler thread of
+`IMUSIC25.DLL` releases the events of a section while `Stop` releases the
+same list in the thread of the game, and the runtime has no lock for this.
+But the scheduler thread holds a critical section of the engine object
+(at +0xdc) during its work. Thus `CEngineLock` enters it around the calls
+that play, stop and release. It does this only with the known
+`IMUSIC25.DLL` (its time stamp and its image size).
 
 M-B25: Blood II's `OnEvent` does not use the value that changed.
 
@@ -336,7 +345,11 @@ M-B25: Blood II's `OnEvent` does not use the value that changed.
   no crash. The build before crashed on 2 of 48 in the same test. A test
   program starts the music, stops it and frees `IMA.DLL`: 1440 times with
   no fault. The build before crashed or did not stop in some of the runs,
-  and so did the build with only shogosrc's part of the fix.
+  and so did the build with only the first part of the fix.
+* The same, with a song in each round and 0.4 CPU for each container
+  (20 rounds in a run): with the first two parts, 18 of 798 runs crashed.
+  With the three parts, 792 runs had no fault, at the same time and load.
+  36 quits of the game from the main menu with music: no fault.
 * `build/jointest.sh` in the two games, and the game and server tests on
   the four variants: passed.
 
