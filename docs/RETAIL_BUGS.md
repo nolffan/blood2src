@@ -33,12 +33,15 @@ building wall ... a physics bug"). Add it here when its code is found.
 launcher and the autorun menu, B-B01 to B-B12 (`MODERN.md`); the two
 GameSpy bugs of the dedicated servers (B-10); the client's springs and
 head tilt (B-6); the console line of the pan texture polygons (B-B13);
+`LAUNCH.DLL` and `CLIENT.EXE -launch` (B-B14 to B-B16, B-B20); the
+registry manager (M-3); the warp gate
+effect (B-B17, B-B18); the surface test of the software renderer (B-B19);
 and, from shogosrc, `RangeScale` (M-B01), the game speed and the
 animations at high frame rates (M-10), the silent music (M-15), the
 software renderer's window (M-B07), the warp tables (M-B09) and the
 vertex count of the light-map polygons (M-B10, in shogosrc's files and
-in the Blood II files of `D3D.REN`). The warp gate bugs and the narrow
-Seeing Eye view are not fixed. shogosrc fixes the bugs of the shared
+in the Blood II files of `D3D.REN`). The narrow Seeing Eye view is not
+fixed, on purpose. shogosrc fixes the bugs of the shared
 engine and of `src/lithshared/` (`MODERN.md`, "The engine's changes come
 from shogosrc").
 
@@ -85,8 +88,8 @@ The string must be `+DisableFog`. Shogo's
 `Launch.dll` has the same bug (shogosrc, `docs/RETAIL_BUGS.md`, where its
 function is byte-identical).
 
-Not fixed yet. Our `LAUNCH.DLL` (src/engine/launch/launch.cpp) keeps the
-string, as retail has it.
+Fixed in the modern build: src/engine/launch/launch.cpp
+(`LITHTECH_MODERN`), MODERN.md B-B14.
 
 ### Blood II's LAUNCH.DLL reads Shogo's settings
 
@@ -99,7 +102,9 @@ launcher ("Disable Sound", "Commands" and the other settings). It gets
 the settings of Shogo, if Shogo is installed. `ReadSettings` must open
 `Monolith Productions\Blood2\1.0` (`LAUNCH_REG_APP`).
 
-Not fixed yet.
+Fixed in the modern build: src/engine/launch/launch.cpp
+(`LITHTECH_MODERN`), MODERN.md B-B15. There the settings are in the
+section `Blood2\1.0` of `launcher.ini` (M-3).
 
 ### CLIENT.EXE -launch starts the game without the 2.1 patch
 
@@ -111,7 +116,26 @@ src/engine/launch/launch.cpp; byte-identical). The command line has
 code of the 2.0 patch. `GetLithTechCommandLine` must give the same rez
 files as `BLOOD2.EXE`.
 
-Not fixed yet.
+Fixed in the modern build: src/engine/launch/launch.cpp
+(`LITHTECH_MODERN`), MODERN.md B-B16. `CLIENT.EXE -launch` starts Blood
+II, with `blood2p2.rez` and `blood2l.rez`. `Blood2NM.exe` starts The
+Nightmare Levels.
+
+### CLIENT.EXE -launch ignores the options that LAUNCH.DLL gives
+
+Both games: CLIENT.EXE 0x40fa40 (`cm_RunCommandLine`,
+src/engine/client/clientmgr.cpp; byte-identical). With `-launch`,
+`BuildCommandLine` (0x403d50, client.cpp; byte-identical) gets the full
+command line from `LAUNCH.DLL`. The engine uses it for the rez files and
+the window title. But `cm_RunCommandLine` reads the `+name value` options
+from `__argv`, the command line that Windows gave to `CLIENT.EXE`. Thus
+no option of the launcher (`+DisableMusic 1`, `+DisableFog 1`, the saved
+commands and the others) has an effect. This hides the two bugs of
+`LAUNCH.DLL` above. `cm_RunCommandLine` must read the command line that
+`BuildCommandLine` made.
+
+Fixed in the modern build: src/engine/client/client.cpp
+(`LITHTECH_MODERN`), MODERN.md B-B20.
 
 ### The registry manager says that it deleted a key when it did not
 
@@ -123,7 +147,9 @@ The functions must return `FALSE` when `RegDeleteKey` does not return
 `ERROR_SUCCESS`. Nothing in LAUNCH.DLL calls them, so the bug has no
 effect in the game.
 
-Not fixed yet.
+Fixed in the modern build: src/lithshared/RegMgr/regmgrfile.cpp,
+MODERN.md M-3. That file replaces these functions, and each one gives the
+result of its write to `launcher.ini`.
 
 ### The launcher starts the game when the user cancels the detail dialog
 
@@ -427,7 +453,8 @@ divide by `m_fRampDownTime`. Each warp gate object in the retail levels
 times (0.25, 1.0 or 0.5 seconds), thus the bug shows only in custom
 levels.
 
-Not fixed yet.
+Fixed in the modern build: src/Blood2/ClientShellDLL/WarpGateFX.cpp,
+MODERN.md B-B17.
 
 ### The warp gate sprite writes console lines on each frame of its fades
 
@@ -442,7 +469,8 @@ levels use this effect for magic and for the Singularity muzzle flash,
 thus each use puts many lines in the console. The function must not
 print the values.
 
-Not fixed yet.
+Fixed in the modern build: src/Blood2/ClientShellDLL/WarpGateFX.cpp,
+MODERN.md B-B18.
 
 ### The world goes faster than real time above 100 frames a second
 
@@ -529,7 +557,9 @@ surfaces. The code does not test the pointer. It gives it to
 `soft_InitSurf`, which writes through it. The renderer then stops with an
 access violation, only when the memory is full.
 
-Not fixed yet.
+Fixed in the modern build: src/engine/soft/tagnodes.cpp
+(`LITHTECH_MODERN`), MODERN.md B-B19. The renderer does not draw that
+polygon.
 
 ### A menu function that takes a text calls itself
 

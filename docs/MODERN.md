@@ -57,10 +57,10 @@ first; `docs/PLAN.md`, package 9):
   B-10, through 333networks);
 * (done: B-1) the launcher as `Blood2Launcher.exe`, and `Blood2.exe` and
   `Blood2NM.exe` starting the games directly;
-* (partly done: M-5, M-7) 32-bit colour in place of the 16-bit defaults:
-  the engine asks for 32 bits when `ScreenDepth` is not 16, and
-  `D3D.REN` lists the 32-bit modes first. The launcher's display dialog
-  is not changed yet (shogosrc's M-4 is Shogo's launcher);
+* (done: M-5, M-7, B-14) 32-bit colour in place of the 16-bit defaults:
+  the engine asks for 32 bits when `ScreenDepth` is not 16, `D3D.REN`
+  lists the 32-bit modes first, and the launcher's display dialog selects
+  a 32-bit mode;
 * (done: M-3, B-1, B-2) settings (`autoexec.cfg`, the launcher's
   registry values) and saved games beside the executable, never in the
   registry or `APPDATA`.
@@ -113,6 +113,7 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | B-11 | The HUD and the menus scaled to the screen (shogosrc's M-22 for Blood II): `HUDScale` and `MenuScale`, 0 (automatic, the height of the screen / 480) by default, 1 is the retail size (below) | `src/modern/cshell/b11_uiscale.h`; `BloodClientShell.cpp`, `MainMenus.cpp`, `NewStatusBar.cpp`, `CommLink.cpp`, `FragInfo.cpp`, `NetStart.cpp`; `src/modern/cshell/b4_menumodern.h` | Blood II |
 | B-12 | The first start uses the high detail level, not medium: one time (`DetailLayout`), the game sets `GlobalDetail 2` (below). shogosrc's M-24 for Blood II | `src/modern/cshell/b12_detail.h`; `BloodClientShell.cpp`; `src/Blood2/Launcher/launcher.cpp` | Blood II |
 | B-13 | Space (or A on a pad) skips a cutscene and each intro movie. The scene is not cut: the local server runs it fast behind a black screen until its last camera goes off, thus all its events occur. Single player only (below). shogosrc's M-23 for Blood II | `BloodClientShell.cpp`, `.h`, `CommLink.cpp`, `.h`; `src/modern/cshell/b5_pad.h`; `src/modern/object/b13_skip.h`; `src/Blood2/ObjectDLL/` (`BloodServerShell.cpp`, `CinematicTrigger.cpp`, `.h`, `ObjectUtilities.cpp`, `Anim_Sound.cpp`, `SoundFX.cpp`); `src/Blood2/Shared/SharedDefs.h`; `build/playtest-cutscene.txt` | Blood II |
+| B-14 | 32-bit colour in the launcher's display dialog: the default mode of each card is the 32-bit mode of the retail size (640x480 on a hardware card), or the 16-bit mode if the card has no 32-bit mode of that size. If `autoexec.cfg` has a 16-bit mode that the renderer does not list, the dialog selects the 32-bit mode of the same size. shogosrc's M-4 for Blood II | `src/Blood2/Launcher/dlgdisplay.cpp` | Blood II |
 
 M-3 covers every user of `CRegMgr` in the modern build: `LAUNCH.DLL`, the
 launchers (B-1) and `AUTORUN.EXE`, which link `src/lithshared/RegMgr`.
@@ -196,6 +197,17 @@ does:
 | B-B11 | A menu function that takes a text calls itself | `src/Blood2/ClientShellDLL/MenuBase.h` |
 | B-B12 | The joystick menu does not stop when the first joystick is not "Joystick 1" | `src/Blood2/ClientShellDLL/MenuJoystickAxis.cpp` |
 | B-B13 | The renderer writes a console line for each polygon of a pan texture surface (`d3d6.ren` and `d3d9.ren`; Shogo does not have this line) | `src/engine-blood2/d3d/drawpanlmpoly_new.cpp` |
+| B-B14 | "Disable Fog" in the launcher settings does not get to the engine (`CLIENT.EXE -launch`) | `src/engine/launch/launch.cpp` |
+| B-B15 | Blood II's LAUNCH.DLL reads Shogo's settings | `src/engine/launch/launch.cpp` |
+| B-B16 | CLIENT.EXE -launch starts the game without the 2.1 patch | `src/engine/launch/launch.cpp` |
+| B-B17 | The warp gate effect uses the ramp-up time when it ramps down | `src/Blood2/ClientShellDLL/WarpGateFX.cpp` |
+| B-B18 | The warp gate sprite writes console lines on each frame of its fades | `src/Blood2/ClientShellDLL/WarpGateFX.cpp` |
+| B-B19 | The software renderer does not test for a surface that it cannot allocate | `src/engine/soft/tagnodes.cpp` |
+| B-B20 | CLIENT.EXE -launch ignores the options that LAUNCH.DLL gives | `src/engine/client/client.cpp` |
+
+B-B14 to B-B16, B-B19 and B-B20 are in files of the shared engine, thus
+they test `LITHTECH_MODERN`. B-B14 to B-B16 are in Blood II's form of the
+functions (`BLOOD2`). shogosrc does not have these fixes yet.
 
 ### The display, the frame rate and the input (M-5..M-10, M-15..M-17, B-3..B-6)
 
@@ -832,9 +844,17 @@ Shogo's `ShogoServ` links the same `GameSpyMgr.lib` and can use
   client's list code.
 * `make test GAME=out/blood2-modern`: 4/4. `make progress` (the legacy
   build): 12,639 identical functions, as recorded; none new, none lost.
+* The join through the dialog of the game (2026-12-27,
+  `build/jointest.sh`): a local master, a dedicated server and the game,
+  in three containers on a private network. The server uses port 27999,
+  and the dialog's broadcast goes only to port 27888. Thus the game can
+  find the server only through the master. For Blood II and for The
+  Nightmare Levels, the dialog showed the server, "Finished" started the
+  level, and the server's `\status\` answer named the player
+  (`numplayers` 1, `Caleb`). The control for Blood II, with
+  `MasterServer none`: the list stayed empty.
 
-Not tested: a join through the dialog of the game (the client's list
-code was tested in a test program, and the engine's query of the listed
-addresses is the retail one); `\statechanged\2` (the tests stop the
+Not tested: a join over the Internet, more than one player, and a
+connection through a router; `\statechanged\2` (the tests stop the
 server with `wineserver -k`, so the master removes the server only when
 its entry expires).

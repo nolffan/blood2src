@@ -95,8 +95,8 @@ is made.
 - **No disc check.** The launcher and `CLIENT.EXE -launch` do not ask for
   a disc (B-1, M-2).
 - **32-bit colour by default**, in place of the 16-bit defaults: the
-  engine asks for 32 bits unless `ScreenDepth` is 16 (done, M-5, M-7).
-  The launcher's display dialog is not changed yet.
+  engine asks for 32 bits unless `ScreenDepth` is 16, and the launcher's
+  display dialog selects a 32-bit mode (done, M-5, M-7, B-14).
 
 ### Display
 
@@ -200,7 +200,9 @@ is made.
   The Nightmare Levels share one list. The `MasterServer` setting changes
   the master (one or more hosts, or `none`): a console variable of the
   game (`autoexec.cfg`), and of the servers (their configuration file,
-  or `-MasterServer <hosts>` on their command line). Games that a player
+  or `-MasterServer <hosts>` on their command line). A join through the
+  dialog is tested in the two games, on a private network with a local
+  master server (`build/jointest.sh`). Games that a player
   hosts from the game are not listed (as in retail).
 - **Two GameSpy bugs of the dedicated servers are fixed**: a long
   "secure" challenge from the network overflowed the server's stack, and
@@ -208,7 +210,7 @@ is made.
 
 ### Bug fixes
 
-[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) lists 31 bugs. These are
+[`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md) lists 34 bugs. These are
 fixed in the modern build:
 
 - **A 4K screen mode does not stop the game when it loads a world**
@@ -246,7 +248,15 @@ fixed in the modern build:
 - **The two GameSpy bugs of the dedicated servers** (B-10): a long
   "secure" challenge no longer overflows the stack, and the frag limit
   is `fraglimit`.
+- **`CLIENT.EXE -launch` starts the 2.1 game with Blood II's settings.**
+  In retail, it started the game code of the 2.0 patch, read the launcher
+  settings of Shogo, had a wrong name for "Disable Fog", and ignored all
+  the launcher's options (B-B14 to B-B16, B-B20).
+- **The warp gate effect fades out in its ramp-down time** (B-B17), and
+  its sprite no longer writes lines in the console on each frame (B-B18).
+- **The software renderer does not stop when it has no memory for a
+  surface** (B-B19).
+- **The registry manager gives the correct result of a delete** (M-3).
 
-These are to be fixed: in `LAUNCH.DLL`, which `CLIENT.EXE -launch` uses
-(the "Disable Fog" setting, Shogo's settings, no 2.1 patch), and in the
-registry manager.
+One bug stays as in retail, on purpose: the narrow view of the Seeing Eye
+and of the orbs.
