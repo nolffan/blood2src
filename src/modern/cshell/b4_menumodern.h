@@ -16,6 +16,7 @@
 //           anisotropic filter  Anisotropic                M-8
 //           trilinear filter    Trilinear                  M-8
 //           antialiasing        Antialiasing               M-21
+//           gamma               Gamma                      M-26
 //           frame rate limit    FramerateLimit             M-10
 //           vertical sync       VSync                      M-20
 //           HUD scale           HUDScale                   B-11 (M-22)
@@ -46,7 +47,7 @@
 #define MENU_ID_B4_MODERN		64
 #define MENU_CMD_B4_MODERN		306
 
-#define B4_MAX_SETTINGS			12
+#define B4_MAX_SETTINGS			13
 #define B4_MAX_VALUES			12
 
 struct B4Setting
@@ -195,6 +196,21 @@ void CB4MenuModern::Build()
 	AddValue(4.0f, "4x");
 	AddValue(8.0f, "8x");
 
+	// M-26: the gamma of d3d9.ren. 100 is no change (retail).
+	AddSetting("Gamma", "Gamma", 100.0f);
+	AddValue(60.0f, "60");
+	AddValue(80.0f, "80");
+	AddValue(90.0f, "90");
+	AddValue(100.0f, "100 (normal)");
+	AddValue(110.0f, "110");
+	AddValue(120.0f, "120");
+	AddValue(130.0f, "130");
+	AddValue(140.0f, "140");
+	AddValue(160.0f, "160");
+	AddValue(180.0f, "180");
+	AddValue(200.0f, "200");
+	AddValue(250.0f, "250");
+
 	AddSetting("Frame rate limit", "FramerateLimit", 240.0f);
 	AddValue(0.0f, "none");
 	AddValue(60.0f, "60");
@@ -279,6 +295,11 @@ int CB4MenuModern::GetValueIndex(int nSetting)
 	else
 	{
 		fValue = B4_GetConsoleFloat(m_pClientDE, pSetting->pVar, pSetting->fDefault);
+
+		// M-26: the renderer reads a gamma below 10 as a factor (retail's
+		// autoexec.cfg has 1.0).
+		if (strcmp(pSetting->pVar, "Gamma") == 0 && fValue < 10.0f)
+			fValue = (fValue > 0.0f) ? fValue * 100.0f : 100.0f;
 	}
 
 	// The value in the list, or the nearest one below it.
