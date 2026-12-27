@@ -229,6 +229,11 @@ DBOOL CMusic::HandleMusicMessage( HMESSAGEREAD hMessage )
 
 	DBYTE nCommand = m_pClientDE->ReadFromMessageByte( hMessage );
 
+#ifdef BLOOD2SRC_MODERN
+	// M-B90: _mbsncpy does not write the end of a long string.
+	msg[50] = 0;
+#endif
+
 	switch( nCommand )
 	{
 		// Handle music level change...

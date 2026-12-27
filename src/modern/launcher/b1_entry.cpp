@@ -19,6 +19,7 @@
 // type here, or the name of ModernLauncherMain is not the same
 #define STRICT
 #include <windows.h>
+#include "..\..\engine\inc\m28_dpi.h"
 
 #ifndef B1_DIRECT
 #error B1_DIRECT must be 0, 1 or 2 (build/build.mk)
@@ -28,5 +29,11 @@ int ModernLauncherMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmd
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
 {
+#if B1_DIRECT
+	// M-28: Blood2.exe and Blood2NM.exe show only message boxes.
+	// Blood2Launcher.exe does not do this: its dialogs are bitmaps of a
+	// fixed size, which Windows must scale (docs/MODERN.md).
+	M28_SetDpiAware();
+#endif
 	return ModernLauncherMain(hInstance, hPrevInstance, lpCmdLine, nCmdShow, B1_DIRECT);
 }

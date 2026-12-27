@@ -169,6 +169,9 @@ DRESULT CDemoMgr::StartPlayback(char *pFilename, char *pWorldName, DDWORD maxWor
 		// RETAIL BUG: m_pStream keeps the pointer to the released
 		// stream. The next Term releases it again.
 		m_pStream->Release();
+#ifdef LITHTECH_MODERN
+		m_pStream = 0;	// M-B28 (docs/MODERN.md)
+#endif
 		return DE_ERROR;
 	}
 
@@ -314,7 +317,12 @@ DRESULT CDemoMgr::ProcessInput(DDWORD *pChanged, DDWORD *pnChanged, DDWORD *pOn,
 			++(*pnOn);
 		}
 
+#ifdef LITHTECH_MODERN
+		// M-25: the value is 1, 2 or 3 (input.cpp). Only on and off count.
+		if (!pNew[i] != !pOld[i])
+#else
 		if (pNew[i] != pOld[i])
+#endif
 		{
 			pChanged[*pnChanged] = i;
 			++(*pnChanged);
