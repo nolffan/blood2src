@@ -151,6 +151,33 @@ extern "C" __declspec(dllexport) BOOL GetLithTechCommandLine(int argc, char** ar
 			nCount++;
 		}
 
+#ifdef LITHTECH_MODERN
+		// B-B16 (blood2src docs/MODERN.md): the 2.1 patch and the
+		// language file too, in the order of BLOOD2.EXE
+
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "-rez", nMaxArgLen);
+			nCount++;
+		}
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "blood2p2.rez", nMaxArgLen);
+			nCount++;
+		}
+
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "-rez", nMaxArgLen);
+			nCount++;
+		}
+		if (nCount < nMaxArgs)
+		{
+			strncpy(pArgs[nCount], "blood2l.rez", nMaxArgLen);
+			nCount++;
+		}
+#endif
+
 
 		// Single player, in a window with the game's title...
 
@@ -269,7 +296,11 @@ extern "C" __declspec(dllexport) BOOL GetLithTechCommandLine(int argc, char** ar
 			{
 				if (nCount < nMaxArgs)
 				{
+#ifdef LITHTECH_MODERN
+					strncpy(pArgs[nCount], "+DisableFog", nMaxArgLen);	// B-B14
+#else
 					strncpy(pArgs[nCount], "+DisableFox", nMaxArgLen);
+#endif
 					nCount++;
 				}
 				if (nCount < nMaxArgs)
@@ -734,7 +765,12 @@ BOOL ReadSettings()
 {
 	CRegMgr regMgr;
 
+#ifdef LITHTECH_MODERN
+	// B-B15 (blood2src docs/MODERN.md): the settings of this game
+	if (!regMgr.Init("Monolith Productions", LAUNCH_REG_APP, "1.0", NULL, HKEY_LOCAL_MACHINE, NULL))
+#else
 	if (!regMgr.Init("Monolith Productions", "Shogo", "1.0", NULL, HKEY_LOCAL_MACHINE, NULL))
+#endif
 	{
 		return(FALSE);
 	}

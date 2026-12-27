@@ -705,7 +705,26 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		return -1;
 	}
 
+#ifdef LITHTECH_MODERN
+	// B-B20 (blood2src docs/MODERN.md): cm_RunCommandLine takes the
+	// "+name value" options from __argv. With -launch, give it the
+	// command line that launch.dll made. (Without it, __argv stays: args
+	// has only the first MAX_ARG_LEN characters of each argument.)
+	int oldArgc = __argc;
+	char **oldArgv = __argv;
+	if (GetCommandLineParameter("launch"))
+	{
+		__argc = args.m_Argc;
+		__argv = args.m_Argv;
+	}
+#endif
+
 	ret = RunClientApp(hInstance, &args);
+
+#ifdef LITHTECH_MODERN
+	__argc = oldArgc;
+	__argv = oldArgv;
+#endif
 
 	if (args.m_Argv)
 		free(args.m_Argv);
