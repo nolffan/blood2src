@@ -33,10 +33,10 @@ size, that these functions make.
 
 | Binary | | Byte-identical functions | Byte-identical code | | Unwritten | Unplaced |
 |---|---|--:|--:|---|--:|--:|
-| `CLIENT.EXE` | the engine | 1,893 / 2,250 | 253,204 / 422,568 bytes | `███████████░░░░░░░░░` 59.9% | 14 | 10 |
-| `SERVER.DLL` | the engine's server | 1,345 / 1,516 | 134,107 / 188,854 bytes | `██████████████░░░░░░` 71.0% | 6 | 9 |
-| `D3D.REN` | the Direct3D renderer | 288 / 329 | 195,732 / 263,975 bytes | `██████████████░░░░░░` 74.1% | 15 | 5 |
-| `SOFT.REN` | the software renderer | 223 / 291 | 59,419 / 161,647 bytes | `███████░░░░░░░░░░░░░` 36.7% | 15 | 6 |
+| `CLIENT.EXE` | the engine | 1,902 / 2,240 | 256,159 / 421,709 bytes | `████████████░░░░░░░░` 60.7% | 0 | 4 |
+| `SERVER.DLL` | the engine's server | 1,354 / 1,514 | 137,032 / 188,847 bytes | `██████████████░░░░░░` 72.5% | 0 | 1 |
+| `D3D.REN` | the Direct3D renderer | 288 / 314 | 195,732 / 262,497 bytes | `██████████████░░░░░░` 74.5% | 0 | 0 |
+| `SOFT.REN` | the software renderer | 227 / 282 | 59,479 / 161,175 bytes | `███████░░░░░░░░░░░░░` 36.9% | 1 | 1 |
 | `SOFTSND.DLL` | the software sound driver | 143 / 165 | 13,772 / 19,736 bytes | `█████████████░░░░░░░` 69.7% | 0 | 0 |
 | `IMA.DLL` | the music driver (Interactive Music Architecture) | 69 / 77 | 5,825 / 6,751 bytes | `█████████████████░░░` 86.2% | 0 | 0 |
 | `LAUNCH.DLL` | the launcher's command-line DLL | 28 / 28 | 6,051 / 6,051 bytes | `████████████████████` 100.0% | 0 | 0 |
@@ -53,7 +53,7 @@ size, that these functions make.
 | `SRes.dll` | the game's server resources (a copy of CRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMCRes.dll` | The Nightmare Levels' client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMSRes.dll` | The Nightmare Levels' server resources (a copy of NMCRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **12,783 / 14,682** | **3,309,740 / 3,742,391 bytes** | `█████████████████░░░` **88.4%** | **50** | **32** |
+| **All** | | **12,805 / 14,646** | **3,315,680 / 3,739,575 bytes** | `█████████████████░░░` **88.6%** | **1** | **8** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make
@@ -304,8 +304,8 @@ Know these limits:
 | `datatab-known.txt` | the data-table differences that `ext/tools/datatabcheck.py` finds and that are known, each with its reason (`<target><TAB><table, imm:<function>+0x<offset> or pair:<function>><TAB><reason>`) |
 | `evidence.json` | what the recorded run used (`ext/tools/evidence.py`) |
 | `hashes/` | what each check compared against, as hashes, for `make progress-ci` ("The check without the retail game"). Written by `make progress-update` |
-| `<STEM>-screen-exclude.csv` | for each image, addresses of the enumeration that were examined by hand (`BLOOD2-`: `BLOOD2.EXE`; `CLIENT-`: `CLIENT.EXE`). A reason that starts `NOT A FUNCTION` or `NOT GAME CODE` removes the row from the count; another reason marks the address `attempted` |
-| `extent-splits.csv` | (none yet) function starts that the enumeration misses, with the evidence |
+| `<STEM>-screen-exclude.csv` | for each image, addresses of the enumeration that were examined by hand (`<STEM>`: `stem` in `targets.py`). A reason that starts `NOT A FUNCTION` or `NOT GAME CODE` removes the row from the count; another reason marks the address `attempted` |
+| `extent-splits.csv` | function starts that the enumeration misses, with the evidence (`image` is the label in `targets.py`). The rows of `SOFT.REN` are those of shogosrc: the `.text` of the two files is byte-identical |
 | `engine/<BINARY>.csv` | the survey of each engine function against Shogo's engine (`CLIENT`, `SERVER`, `D3D`, `SOFT`, `SOFTSND`, `IMA`): address, size, class (a: same source, b: changed, c: Blood II only), the Shogo address, file and status (`docs/ENGINE.md`). Not read by the scoring |
 | `engine-blood2/D3D-c-icl30.csv` | the c rows of `D3D.REN` (Blood II only) compiled again with `icl-3.0` against shogosrc's functions (`docs/ENGINE.md`, "The compiler is `icl-3.0`"). Not read by the scoring |
 | `engine-blood2/d3d-new.csv` | one row for each Blood II-only function of `D3D.REN` in `src/engine-blood2/d3d/`, with its status (`build/score_d3d_new.py`; `docs/ENGINE.md`, "The Blood II files of `D3D.REN`"). Not read by the scoring |

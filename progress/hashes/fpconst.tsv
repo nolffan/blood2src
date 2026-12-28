@@ -117,7 +117,11 @@ CLIENT.EXE	de_mainworld.obj	?w_InitLightTable@@YAXPAULightTable@@PAVWorldBsp@@PA
 CLIENT.EXE	de_mainworld.obj	?w_InitLightTable@@YAXPAULightTable@@PAVWorldBsp@@PAV?$_CVector@M@@@Z	208	4	bfdc115a065d54c11547d050bc55134b079bc62fcb88bff853d2fad5f136b711
 CLIENT.EXE	de_mainworld.obj	?w_InitLightTable@@YAXPAULightTable@@PAVWorldBsp@@PAV?$_CVector@M@@@Z	216	4	f366d876787008770202fd165888aa1dc70d28d92907d9a1e270f03a52282de7
 CLIENT.EXE	de_mainworld.obj	?w_InitLightTable@@YAXPAULightTable@@PAVWorldBsp@@PAV?$_CVector@M@@@Z	224	4	f366d876787008770202fd165888aa1dc70d28d92907d9a1e270f03a52282de7
+CLIENT.EXE	fullintersectline.obj	?i_IntersectSegment@@YAHPAVIntersectQuery@@PAUIntersectInfo_t@@PAVWorldBsp@@H@Z	344	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+CLIENT.EXE	fullintersectline.obj	?i_IntersectSegment@@YAHPAVIntersectQuery@@PAUIntersectInfo_t@@PAVWorldBsp@@H@Z	358	4	d88c86f15bbea365d658ad95a81d45367c465f7af6f7264fb077f01747ddc77d
+CLIENT.EXE	fullintersectline.obj	?i_IntersectSegment@@YAHPAVIntersectQuery@@PAUIntersectInfo_t@@PAVWorldBsp@@H@Z	458	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 CLIENT.EXE	fullintersectline.obj	?MatVMul_H@@YAMPAV?$_CVector@M@@PAUDMatrix@@0@Z	51	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
+CLIENT.EXE	fullintersectline.obj	?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z	53	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 CLIENT.EXE	impl_common.obj	?GetRotationVectors@CLTCommonShared@@UAEKAAUDRotation_t@@AAV?$_CVector@M@@11@Z	72	4	d88c86f15bbea365d658ad95a81d45367c465f7af6f7264fb077f01747ddc77d
 CLIENT.EXE	impl_common.obj	?GetRotationVectors@CLTCommonShared@@UAEKAAUDRotation_t@@AAV?$_CVector@M@@11@Z	244	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 CLIENT.EXE	impl_common.obj	?GetRotationVectors@CLTCommonShared@@UAEKAAUDRotation_t@@AAV?$_CVector@M@@11@Z	326	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
@@ -337,6 +341,9 @@ SERVER.DLL	de_objects.obj	?pg_LinkIntoWorld@@YAXPAVWorldBsp@@PAVLTPolyGrid@@@Z	7
 SERVER.DLL	de_objects.obj	?pg_LinkIntoWorld@@YAXPAVWorldBsp@@PAVLTPolyGrid@@@Z	136	4	6bf148e9b76013042dd9144925d79f6def7bdc53681f3067f007ffe1b5114caa
 SERVER.DLL	de_objects.obj	?pg_LinkIntoWorld@@YAXPAVWorldBsp@@PAVLTPolyGrid@@@Z	201	4	6bf148e9b76013042dd9144925d79f6def7bdc53681f3067f007ffe1b5114caa
 SERVER.DLL	de_objects.obj	?MatVMul_InPlace_H@@YAMPAUDMatrix@@PAV?$_CVector@M@@@Z	38	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
+SERVER.DLL	fullintersectline.obj	?i_IntersectSegment@@YAHPAVIntersectQuery@@PAUIntersectInfo_t@@PAVWorldBsp@@H@Z	344	4	d99e58435243d9fef9c88273b8d553b4fba4d0baf8009d29eae74fa99e0d9f57
+SERVER.DLL	fullintersectline.obj	?i_IntersectSegment@@YAHPAVIntersectQuery@@PAUIntersectInfo_t@@PAVWorldBsp@@H@Z	358	4	d88c86f15bbea365d658ad95a81d45367c465f7af6f7264fb077f01747ddc77d
+SERVER.DLL	fullintersectline.obj	?i_IntersectSegment@@YAHPAVIntersectQuery@@PAUIntersectInfo_t@@PAVWorldBsp@@H@Z	458	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 SERVER.DLL	fullintersectline.obj	?MatVMul_H@@YAMPAV?$_CVector@M@@PAUDMatrix@@0@Z	51	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
 SERVER.DLL	impl_common.obj	?quat_ConvertToMatrix@@YAXPAMQAY03M@Z	44	4	d88c86f15bbea365d658ad95a81d45367c465f7af6f7264fb077f01747ddc77d
 SERVER.DLL	impl_common.obj	?quat_ConvertToMatrix@@YAXPAMQAY03M@Z	145	4	e00e5eb9444182f352323374ef4e08ebcb784725fdd4fd612d7730540b3e0c8c
@@ -389,6 +396,8 @@ SERVER.DLL	intersect_line.obj	?i_IntersectLineNode@@YAHPAVNode@@PAULineQuery@@@Z
 SERVER.DLL	intersect_line.obj	?i_IntersectLineNode@@YAHPAVNode@@PAULineQuery@@@Z	156	4	fb360f7241a770dc32cade9a1d1273c92b13bd4959b1c130931312b7fe95e63f
 SERVER.DLL	intersect_line.obj	?i_IntersectLineNode@@YAHPAVNode@@PAULineQuery@@@Z	167	4	fb360f7241a770dc32cade9a1d1273c92b13bd4959b1c130931312b7fe95e63f
 SERVER.DLL	intersect_line.obj	?i_IntersectLineNode@@YAHPAVNode@@PAULineQuery@@@Z	190	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
+SERVER.DLL	localdriver.obj	??0CLocalDriver@@QAE@XZ	21	4	814e223b91cb65a962256b15f351f22ac7bcbb3c2b82d2a4b3ecf174db8de764
+SERVER.DLL	localdriver.obj	??0CLocalDriver@@QAE@XZ	203	4	b1d4fbb2cb52cdff543490ae00622c61b63b712a344d68e8dabfccdd419eaae8
 SERVER.DLL	lttimer.obj	?Update@LTTimer@@QAEHXZ	14	4	df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119
 SERVER.DLL	lttimer.obj	?Update@LTTimer@@QAEHXZ	48	4	0835a5c87ba00a93f8d84fb3bdf20866024a13fc710fc1225e3d67073543bba0
 SERVER.DLL	model.obj	?model_Create@@YAPAVModel@@XZ	27	4	531ad685bf4dd31ed89c6b99e76c2b9451d6a6d04d82de7d4b1a73217f55e551

@@ -101,10 +101,15 @@ TARGETS = [
     dict(label="CLIENT.EXE", what="the engine", kind="image",
          shipped=REFERENCE + "/CLIENT.EXE", stem="CLIENT",
          built="src/engine-blood2/projects/Client/Release/CLIENT.EXE", optional=True,
-         # provisional: libcmt.lib from malloc.obj (0x46c340) to .text's
-         # end. A lone 31-byte hit of strftime.obj at 0x40aa50 is a
-         # look-alike, not the runtime.
-         app=[(0x00401000, 0x0046c340)]),
+         # Pinned from our map (CLIENT.map) and retail's bytes. The code of
+         # the engine ends at 0x4683c0: there are the import thunks of
+         # dplayx.dll and dinput.dll (`jmp [ ]`, 0x4683c0 .. 0x4683d8) and
+         # the data tables of dinput.lib (the DIDATAFORMATs, to 0x4686b8).
+         # Then StdLith and Monolith's other libraries, from 0x4686c0, and
+         # libcmt.lib from fpinit.obj's _fpmath (0x46c2c0: calls
+         # _cfltcvt_init, then fnclex) to .text's end. A lone 31-byte hit
+         # of strftime.obj at 0x40aa50 is a look-alike, not the runtime.
+         app=[(0x00401000, 0x004683c0), (0x004686c0, 0x0046c2c0)]),
     dict(label="SERVER.DLL", what="the engine's server", kind="image",
          shipped=REFERENCE + "/SERVER.DLL", stem="SERVER",
          built="src/engine-blood2/projects/Server/Release/server.DLL", optional=True,
@@ -113,22 +118,34 @@ TARGETS = [
          # a second run from strupr.obj (0x100406e0). What is between the
          # two runs is RezMgr and Lith (0x1003d3b0..0x100406d0; the link
          # order is StdLith libcmt Lith RezMgr, Server.dsp), then the
-         # import thunk of one KERNEL32 function (0x100406d0).
-         app=[(0x10001000, 0x1002c280), (0x1003d3b0, 0x100406d0)]),
+         # import thunk of one KERNEL32 function (0x100406d0). The three
+         # import thunks of dplayx.dll are at 0x1002bc5c .. 0x1002bc6e,
+         # before StdLith (0x1002bc70).
+         app=[(0x10001000, 0x1002bc5c), (0x1002bc70, 0x1002c280),
+              (0x1003d3b0, 0x100406d0)]),
     dict(label="D3D.REN", what="the Direct3D renderer", kind="image",
          shipped=REFERENCE + "/D3D.REN", stem="D3D",
          built="src/engine-blood2/projects/D3DRen/Release/D3D.REN", optional=True,
          # icl 3.0 /Qip: a stack entry X. and its register entry X are one
          # function (ext/tools guides/14_progress.md).
          icl_stack_entries=True,
-         # provisional: libcmt.lib from strcmp.obj (0x10041850)
-         app=[(0x10001000, 0x10041850)]),
+         # Pinned from our map (D3D.map) and retail's bytes: the objects
+         # end at 0x10041070, where the import thunks of ddraw.dll are
+         # (`jmp [ ]`, 0x10041070 .. 0x1004107c). Then StdLith's
+         # struct_bank.obj (0x10041080 .. 0x100411ae), then Intel's
+         # libmmt.lib (sqrt, floor, sin, cos, modf) from 0x100411b0 and
+         # libcmt.lib from 0x10041450 to .text's end.
+         app=[(0x10001000, 0x10041070), (0x10041080, 0x100411b0)]),
     dict(label="SOFT.REN", what="the software renderer", kind="image",
          shipped=REFERENCE + "/SOFT.REN", stem="SOFT",
          built="src/engine-blood2/projects/SoftRen/Release/SOFT.REN", optional=True,
          icl_stack_entries=True,
-         # provisional: libcmt.lib from malloc.obj (0x100288c0)
-         app=[(0x10001000, 0x100288c0)]),
+         # Pinned from our map and retail's bytes: the objects end at
+         # 0x100284b0, where the import thunks of ddraw.dll are (`jmp [ ]`,
+         # 0x100284b0 .. 0x100284bc). Then StdLith's struct_bank.obj
+         # (0x100284c0 .. 0x1002862e), then Intel's libmmt.lib from
+         # 0x10028630 and libcmt.lib from 0x10028810 to .text's end.
+         app=[(0x10001000, 0x100284b0), (0x100284c0, 0x10028630)]),
     dict(label="SOFTSND.DLL", what="the software sound driver", kind="image",
          shipped=REFERENCE + "/SOFTSND.DLL", stem="SOFTSND",
          built="src/engine-blood2/projects/SoftSnd/Release/SoftSnd.dll", optional=True,

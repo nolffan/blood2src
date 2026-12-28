@@ -1,0 +1,2 @@
+addr,reason
+0x100173d9,"NOT A FUNCTION: interior bytes of 0x100173b0 (CheckIntersectOnMovement; called at 0x10016ab9): decoded from that start, 0x100173d8 is a 2-byte `jmp`, so 0x100173d9 is inside it; the only ""call"" of 0x100173d9 is the byte e8 at 0x100173d3, inside `mov DWORD PTR [ebp-0x18],0x1`"
