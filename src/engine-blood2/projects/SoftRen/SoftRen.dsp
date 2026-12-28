@@ -72,6 +72,7 @@ SOURCE=..\..\..\engine\soft\soft_surface.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\drawlight.cpp
+# ADD CPP /Qip /Qmem
 # End Source File
 # Begin Source File
 
@@ -212,6 +213,7 @@ SOURCE=..\..\..\engine\soft\soft_dither.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\soft\worldtree.cpp
+# ADD CPP /Qip /Qmem
 # End Source File
 # Begin Source File
 

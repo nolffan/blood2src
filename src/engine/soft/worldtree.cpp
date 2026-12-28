@@ -9,6 +9,9 @@
 // Evidence: The function sizes are those of d3d.ren worldtree.cpp (112,
 // 16, 16, 1280, 912). A new pool at .data1 0x10064680. .bss 0x10060f90 .. 0x10060f9f (statics) and 0x10061564 .. 0x1006156f (common symbols). The source is that of d3d.ren worldtree.cpp.
 //
+// FLAGS: this file needs /Qip and /Qmem: then icl expands the __inline walk
+// one time in wt_FindObjectsInVisibleArea, as retail.
+//
 // Related source: d3d.ren worldtree.cpp; PH worldtree.cpp
 //
 // Functions (retail address, size, name):
@@ -126,7 +129,6 @@ void	wt_DefaultObjectFn(LTObject *pObject, void *pUser);
 void	wt_DefaultLeafFn(Leaf *pLeaf, void *pUser);
 void	wt_AddNodeObjects(ObjectTreeNode *pNode, LTObject ***pppList, int *pnObjects);
 BOOL	wt_ReturnTrue(WorldPortal *pPortal);
-void wt_RecurseTree(ObjectTreeNode *pNode, LTObject **pList, int nObjects);
 
 // What the walk calls back (0x20 bytes). tagnodes.cpp makes them.
 struct FindObjInfo
@@ -160,14 +162,12 @@ struct FindObjInfo
 
 // Globals... (.bss is in the reverse order of definition)
 
-static BYTE			*g_pVisBits;		// 0x10060f9c
-static DWORD		g_iVisBit;			// 0x10060f98
-FindObjInfo			*g_pFindInfo;		// 0x10060f94 (soft_display.cpp uses it)
-#ifdef LITHTECH_MODERN
-LTObject		**g_pObjListEnd;			// soft_display.cpp uses it too
-#else
-static LTObject		**g_pObjListEnd;	// 0x10060f90
-#endif
+// These are not static: with static globals, /Qip gives different code.
+
+BYTE				*g_pVisBits = NULL;		// 0x10060f9c
+DWORD				g_iVisBit = 0;			// 0x10060f98
+FindObjInfo			*g_pFindInfo = NULL;		// 0x10060f94 (soft_display.cpp uses it)
+LTObject			**g_pObjListEnd = NULL;	// 0x10060f90 (soft_display.cpp uses it in the modern build)
 
 LTObject			**g_pNewObjList;	// 0x10061564
 LTObject			**g_pCurObj;		// 0x10061568
@@ -293,13 +293,80 @@ static __inline BYTE wt_NextVisBit()
 
 
 // ----------------------------------------------------------------------- //
+//	ROUTINE:	wt_FilterBackObjects
+//
+//	PURPOSE:	Copies the objects of pCur that touch the back side of
+//				pPlane to pNewList. nNewObjects gets their number. It
+//				returns pNewList. It does nothing if the list can go
+//				past the end of the object list.
+// ----------------------------------------------------------------------- //
+
+static __inline LTObject** wt_FilterBackObjects(DPlane *pPlane, LTObject **pCur, int i, int &nNewObjects)
+{
+	LTObject **pNewList = pCur;
+
+	nNewObjects = 0;
+	if (&pNewList[i] >= g_pObjListEnd)
+		return(pNewList);
+
+	while (i--)
+	{
+		if ((*pCur)->m_FrameCode != g_pFindInfo->m_FrameCode)
+		{
+			if (pPlane->m_Normal.x*(*pCur)->m_Pos.x + pPlane->m_Normal.y*(*pCur)->m_Pos.y + pPlane->m_Normal.z*(*pCur)->m_Pos.z - pPlane->m_Dist > -(*pCur)->m_Radius)
+				pNewList[nNewObjects++] = *pCur;
+		}
+
+		pCur++;
+	}
+
+	return(pNewList);
+}
+
+
+// ----------------------------------------------------------------------- //
+//	ROUTINE:	wt_FilterFrontObjects
+//
+//	PURPOSE:	The same for the front side. The new list goes after the
+//				objects if the back side is visible too, else in place.
+// ----------------------------------------------------------------------- //
+
+static __inline LTObject** wt_FilterFrontObjects(DPlane *pPlane, LTObject **pCur, int i, DWORD bBack, int &nNewObjects)
+{
+	LTObject **pNewList = pCur;
+	if (bBack)
+		pNewList = &pCur[i];
+
+	nNewObjects = 0;
+	if (&pNewList[i] >= g_pObjListEnd)
+		return(pNewList);
+
+	while (i--)
+	{
+		if ((*pCur)->m_FrameCode != g_pFindInfo->m_FrameCode)
+		{
+			if (pPlane->m_Normal.x*(*pCur)->m_Pos.x + pPlane->m_Normal.y*(*pCur)->m_Pos.y + pPlane->m_Normal.z*(*pCur)->m_Pos.z - pPlane->m_Dist < (*pCur)->m_Radius)
+				pNewList[nNewObjects++] = *pCur;
+		}
+
+		pCur++;
+	}
+
+	return(pNewList);
+}
+
+
+// ----------------------------------------------------------------------- //
 //	ROUTINE:	wt_RecurseTree   [0x10028120]
 //
 //	PURPOSE:	Walks a node of the object tree. pList has the objects
-//				that can be in the node.
+//				that can be in the node. The front side goes to a new
+//				list after the objects (if the back side is visible
+//				too) or in place.
+//
 // ----------------------------------------------------------------------- //
 
-static __inline void wt_RecurseNode(ObjectTreeNode *pNode, LTObject **pList, int nObjects)
+static __inline void wt_RecurseTree(ObjectTreeNode *pNode, LTObject **pList, int nObjects)
 {
 	DWORD bBack;
 	DPlane *pPlane;
@@ -339,35 +406,15 @@ static __inline void wt_RecurseNode(ObjectTreeNode *pNode, LTObject **pList, int
 			if (wt_NextVisBit())
 			{
 				pPlane = pNode->m_pNode->m_pPlane;
-				pCur = pList;
-
-				pNewList = bBack ? &pList[nObjects] : pList;
-
-				g_nNewObjects = 0;
-				if (&pNewList[nObjects] < g_pObjListEnd)
-				{
-					i = nObjects;
-					while (i--)
-					{
-						if ((*pCur)->m_FrameCode != g_pFindInfo->m_FrameCode)
-						{
-							if (pPlane->m_Normal.x*(*pCur)->m_Pos.x + pPlane->m_Normal.y*(*pCur)->m_Pos.y + pPlane->m_Normal.z*(*pCur)->m_Pos.z - pPlane->m_Dist < (*pCur)->m_Radius)
-								pNewList[g_nNewObjects++] = *pCur;
-						}
-
-						pCur++;
-					}
-				}
-
-				g_pNewObjList = pNewList;
+				g_pNewObjList = wt_FilterFrontObjects(pPlane, pList, nObjects, bBack, g_nNewObjects);
 				if (bBack)
 				{
 					wt_RecurseTree(pNode->m_Sides[0], g_pNewObjList, g_nNewObjects);
 				}
 				else
 				{
-					nObjects = g_nNewObjects;
 					pList = g_pNewObjList;
+					nObjects = g_nNewObjects;
 					pNode = pNode->m_Sides[0];
 					continue;
 				}
@@ -379,24 +426,7 @@ static __inline void wt_RecurseNode(ObjectTreeNode *pNode, LTObject **pList, int
 			if (wt_NextVisBit())
 			{
 				pPlane = pNode->m_pNode->m_pPlane;
-				pCur = pList;
-
-				i = nObjects;
-				nObjects = 0;
-				if (&pList[i] < g_pObjListEnd)
-				{
-					while (i--)
-					{
-						if ((*pCur)->m_FrameCode != g_pFindInfo->m_FrameCode)
-						{
-							if (pPlane->m_Normal.x*(*pCur)->m_Pos.x + pPlane->m_Normal.y*(*pCur)->m_Pos.y + pPlane->m_Normal.z*(*pCur)->m_Pos.z - pPlane->m_Dist > -(*pCur)->m_Radius)
-								pList[nObjects++] = *pCur;
-						}
-
-						pCur++;
-					}
-				}
-
+				pList = wt_FilterBackObjects(pPlane, pList, nObjects, nObjects);
 				pNode = pNode->m_Sides[1];
 				continue;
 			}
@@ -410,22 +440,9 @@ static __inline void wt_RecurseNode(ObjectTreeNode *pNode, LTObject **pList, int
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	wt_FindObjectsInVisibleArea   [0x10027c20]
 //
-//	NEAR: ours 1232 bytes, retail 1280 (d3d.ren: ours 1312). The loop
-//		without a PVS is the same. The inline copy of wt_RecurseTree
-//		differs: the pNewList select (retail: test ebx / je, ours:
-//		jne / jmp) and the registers and spills after it. Tried: the
-//		two tests as one (i==0 ||), i > 0, if (i), an empty i == 0
-//		branch, pNewList as an if (pList + nObjects, +=). A plain
-//		(not inline) wt_RecurseTree gets nearer for 0x10028120 (912
-//		bytes, 11 blocks), but then our icl does not put it in line
-//		here (retail does).
-//
-//	The loop without a PVS reads objectList[j], not pList[j]: retail
-//	uses the start of objectList after the callback. (The callbacks
-//	add to the list, thus the two are the same.)
-//
 //	PURPOSE:	Walks the object tree of the world. It uses the PVS of
 //				the viewer's leaf if there is one.
+//
 // ----------------------------------------------------------------------- //
 
 void wt_FindObjectsInVisibleArea(FindObjInfo *pInfo)
@@ -438,15 +455,14 @@ void wt_FindObjectsInVisibleArea(FindObjInfo *pInfo)
 	LeafList *pLeafList;
 	WorldPortal *pPortal;
 
-	g_pFindInfo = pInfo;
 	g_pObjListEnd = &objectList[MAX_VISIBLE_OBJECTS];
+	g_pFindInfo = pInfo;
 
 	if (pInfo->m_pViewLeaf && pInfo->m_pViewLeaf->m_nLeafLists > 0)
 	{
 		for (i=0; i < pInfo->m_pViewLeaf->m_nLeafLists; i++)
 		{
 			pLeafList = &pInfo->m_pViewLeaf->m_LeafLists[i];
-
 			if (i != 0)
 			{
 				pPortal = &pInfo->m_pWorld->m_Portals[pLeafList->m_iPortal];
@@ -457,9 +473,9 @@ void wt_FindObjectsInVisibleArea(FindObjInfo *pInfo)
 					continue;
 			}
 
-			g_iVisBit = 0;
 			g_pVisBits = pLeafList->m_pData;
-			wt_RecurseNode(pInfo->m_pWorld->m_ObjRootNode, objectList, 0);
+			g_iVisBit = 0;
+			wt_RecurseTree(pInfo->m_pWorld->m_ObjRootNode, objectList, 0);
 		}
 	}
 	else
@@ -471,32 +487,7 @@ void wt_FindObjectsInVisibleArea(FindObjInfo *pInfo)
 			pInfo->m_ObjListCB(&pInfo->m_pWorld->m_ObjNodes[i], &pList, &nObjects);
 
 			for (j=0; j < nObjects; j++)
-				pInfo->m_ObjectCB(objectList[j], pInfo->m_pUser);
+				pInfo->m_ObjectCB(pList[j], pInfo->m_pUser);
 		}
 	}
-}
-
-
-// ----------------------------------------------------------------------- //
-//	ROUTINE:	wt_RecurseTree   [0x10028120]
-//
-//	NEAR: 896 vs 912 (the same in d3d.ren) (the inline body in this wrapper).
-//		Retail uses the addresses of its own arguments (lea esi,[esp+0x14]):
-//		the body is not a copy. With the body here (not inline): 912
-//		bytes, 11 blocks (the pNewList select, esi+4 against esp+0x34
-//		for pList), but wt_FindObjectsInVisibleArea then calls it. The pNewList
-//		compare and the loop counter (retail: mov ecx,eax / dec eax; ours:
-//		lea) differ. Tried: __inline (it inlines into itself), static, a
-//		definition after the caller, a plain loop (912 bytes, 13 blocks).
-//		Also tried: the body here (plain) with /Qip and
-//		-mIPOPT_inline_max_stats=300 for this file (the plain body is 278
-//		statements+expressions, above the limit 230). Then icl puts it in
-//		line in wt_FindObjectsInVisibleArea and the function order is
-//		that of retail, but 0x10027b90 is not identical (the /Qip
-//		register entries) and the two functions do not get nearer.
-// ----------------------------------------------------------------------- //
-
-void wt_RecurseTree(ObjectTreeNode *pNode, LTObject **pList, int nObjects)
-{
-	wt_RecurseNode(pNode, pList, nObjects);
 }

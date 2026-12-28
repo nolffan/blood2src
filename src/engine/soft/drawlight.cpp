@@ -179,14 +179,11 @@ public:
 //	PURPOSE:	Adds a visible light to the dynamic light list (for the
 //				models), and finds the world polygons that it lights.
 //
-// NEAR: 1136 vs 1120. One test for the two early returns gives the
-// retail tail (one epilogue for them). Two differences stay: our loop
-// sets the EH state again (state 0) on each jump back to the loop start,
-// and the blocks after the loop are in a different order; our funclet
-// keeps "this" in a stack slot and reads m_pNum through it, retail reads
-// cntAdd.m_pNum from the frame (ebp-0x8c). Tried: break for return, the
-// d3d.ren order of the locals, CountAdder derived from CBaseCounter,
-// while(1), an inner while for the stack pop.
+// NEAR: 1120 bytes, the same size (/Qip /Qmem). Our loop sets the EH state
+// again on the jump back to the loop start, and thus the blocks after the
+// loop differ. Tried: break for return, the d3d.ren body and its order of the
+// locals, CountAdder derived from CBaseCounter, while(1), an inner while for
+// the stack pop.
 // This file needs /GX (the destructor of cntAdd).
 // ----------------------------------------------------------------------- //
 
@@ -243,8 +240,8 @@ void soft_ProcessLight(LTObject *pObject)
 
 		// The light touches the node's plane: test the box of the polygon.
 		pPoly = pNode->m_pPoly;
-		vMin.x = vMin.y = vMin.z = 100000.0f;
-		vMax.x = vMax.y = vMax.z = -100000.0f;
+		vMin.z = vMin.y = vMin.x = 100000.0f;
+		vMax.z = vMax.y = vMax.x = -100000.0f;
 
 		pVert = pPoly->m_Vertices;
 		nVerts = pPoly->m_nVertices;

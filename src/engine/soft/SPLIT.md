@@ -117,7 +117,7 @@ not certain when the comment of the file says so.
 | 0x10024840 .. 0x10024f20 | soft_clip.cpp | 4 | the portal and view clipping (name not known) | new pool 0x100644f0; register entry 0x10024aa8 |
 | 0x10024f20 .. 0x10025f20 | soft_texture.cpp | 12 | textures and palette lookups | texture slots; register entry 0x100255c4; string |
 | 0x10025f20 .. 0x10027b90 | soft_dither.cpp | 8 | the dither and palette tables (name not known) | vtables 0x10037b90, 0x10037ba0; dither strings |
-| 0x10027b90 .. 0x100284b0 | worldtree.cpp | 5 | the world tree walk | d3d.ren sizes; 3 of 5 identical |
+| 0x10027b90 .. 0x100284b0 | worldtree.cpp | 5 | the world tree walk | d3d.ren sizes; 5 of 5 identical |
 
 The .data order agrees with this map: the vtables of rast_spans1.cpp
 (0x10037900 .. 0x10037920), the .data of modelanim.cpp (0x10037930),
@@ -216,11 +216,10 @@ These are identical to retail (fndiff, the tree build `build/one.sh`):
 | common_init.cpp | soft_FreeDeviceList, soft_IsNullRender, soft_GetHook, FreeModeList, RenderDLLSetup |
 | soft_surface.cpp | soft_DeleteSurface, soft_GetSurfaceInfo, soft_LockSurface, soft_UnlockSurface, soft_GetScreenFormat |
 | soft_context.cpp | soft_DeleteContext, soft_GetInfoFlags, soft_Start3D, soft_End3D, soft_IsIn3D, soft_StartOptimized2D, soft_EndOptimized2D, soft_IsInOptimized2D, Unknown58 |
-| worldtree.cpp | wt_AddNodeObjects, soft_DoNothing, wt_ReturnTrue |
+| worldtree.cpp | wt_AddNodeObjects, soft_DoNothing, wt_ReturnTrue, wt_FindObjectsInVisibleArea, wt_RecurseTree |
 
 NEAR (see the comments): MyStrUpr (one lea encoding),
-CBaseCounter::CountTicks (no stack entry), wt_FindObjectsInVisibleArea
-(1248 vs 1280 bytes), wt_RecurseTree (896 vs 912 bytes). Not written
+CBaseCounter::CountTicks (no stack entry). Not written
 yet: AddConsoleVariables, ReadConsoleVariables (link stubs).
 
 ## 7. Data layout notes (integration)
