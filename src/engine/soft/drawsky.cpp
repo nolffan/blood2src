@@ -509,12 +509,7 @@ BOOL soft_GetSkyPortalBox()
 //	The ViewBox of common_draw.cpp (m_WindowSize is an array) gives the
 //	retail pointer to the window size in ebx.
 //
-//	NEAR: 480 vs 464 (as in d3d.ren). The FPU schedule is different:
-//		retail completes the y values (and stores the half height) before
-//		it starts on x. Ours starts x earlier, thus it needs edi (saved
-//		on the stack) for the far Z. The order of the statements has no
-//		effect. Tried: the division and reciprocal forms, the old form
-//		(view rectangle, then lerp), y before x, the box stores between.
+//	The order of the statements is that of d3d_DrawSky.
 // ----------------------------------------------------------------------- //
 
 void soft_DrawSky()
@@ -530,29 +525,32 @@ void soft_DrawSky()
 	if(!soft_GetSkyPortalBox())
 		return;
 
+	// The screen box of the sky portals, in the view window.
+	xMinPrev = g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0];
+	yMinPrev = g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1];
+	xMaxPrev = g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0];
+	yMaxPrev = g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1];
+
+	xMin = (g_SkyPortalMinX - (float)g_ViewParams.m_Left) / (float)(g_ViewParams.m_Right - g_ViewParams.m_Left);
+	yMin = (g_SkyPortalMinY - (float)g_ViewParams.m_Top) / (float)(g_ViewParams.m_Bottom - g_ViewParams.m_Top);
+	xMax = (g_SkyPortalMaxX - (float)g_ViewParams.m_Left) / (float)(g_ViewParams.m_Right - g_ViewParams.m_Left);
+	yMax = (g_SkyPortalMaxY - (float)g_ViewParams.m_Top) / (float)(g_ViewParams.m_Bottom - g_ViewParams.m_Top);
+
+	xMin = xMinPrev + (xMaxPrev - xMinPrev) * xMin;
+	yMin = -(yMinPrev + (yMaxPrev - yMinPrev) * yMin);
+	xMax = xMinPrev + (xMaxPrev - xMinPrev) * xMax;
+	yMax = -(yMinPrev + (yMaxPrev - yMinPrev) * yMax);
+
+	box.m_COP.z = 1.0f;
+	box.m_COP.x = xMin + (xMax - xMin) * 0.5f;
+	box.m_COP.y = yMin + (yMax - yMin) * 0.5f;
+	box.m_WindowSize[0] = (xMax - xMin) * 0.5f;
+	box.m_WindowSize[1] = -(yMax - yMin) * 0.5f;
+
 	box.m_NearZ = SKY_NEARZ;
 	box.m_FarZ = g_pSceneDesc->m_FarZ;
-	box.m_COP.z = 1.0f;
 
-	yMinPrev = g_ViewParams.m_ViewBox.m_COP.y - g_ViewParams.m_ViewBox.m_WindowSize[1];
-	yMaxPrev = g_ViewParams.m_ViewBox.m_COP.y + g_ViewParams.m_ViewBox.m_WindowSize[1];
-	yMin = (g_SkyPortalMinY - (float)g_ViewParams.m_Top) / (float)(g_ViewParams.m_Bottom - g_ViewParams.m_Top);
-	yMax = (g_SkyPortalMaxY - (float)g_ViewParams.m_Top) / (float)(g_ViewParams.m_Bottom - g_ViewParams.m_Top);
-	yMin = -(yMinPrev + (yMaxPrev - yMinPrev) * yMin);
-	yMax = -(yMinPrev + (yMaxPrev - yMinPrev) * yMax);
-	box.m_WindowSize[1] = -(yMax - yMin) * 0.5f;
-	box.m_COP.y = yMin + (yMax - yMin) * 0.5f;
-
-	xMinPrev = g_ViewParams.m_ViewBox.m_COP.x - g_ViewParams.m_ViewBox.m_WindowSize[0];
-	xMaxPrev = g_ViewParams.m_ViewBox.m_COP.x + g_ViewParams.m_ViewBox.m_WindowSize[0];
-	xMin = (g_SkyPortalMinX - (float)g_ViewParams.m_Left) / (float)(g_ViewParams.m_Right - g_ViewParams.m_Left);
-	xMax = (g_SkyPortalMaxX - (float)g_ViewParams.m_Left) / (float)(g_ViewParams.m_Right - g_ViewParams.m_Left);
-	xMin = xMinPrev + (xMaxPrev - xMinPrev) * xMin;
-	xMax = xMinPrev + (xMaxPrev - xMinPrev) * xMax;
-	box.m_WindowSize[0] = (xMax - xMin) * 0.5f;
-	box.m_COP.x = xMin + box.m_WindowSize[0];
-
-	vScale.x = vScale.y = vScale.z = g_CV_SkyScale;
+	VEC_SET(vScale, g_CV_SkyScale, g_CV_SkyScale, g_CV_SkyScale);
 
 	soft_InitViewParams(&g_SkyViewParams, &box,
 		g_SkyPortalMinX, g_SkyPortalMinY, g_SkyPortalMaxX, g_SkyPortalMaxY,

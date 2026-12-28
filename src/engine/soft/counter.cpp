@@ -70,5 +70,5 @@ DWORD CBaseCounter::CountTicks()
 	LARGE_INTEGER curTime;
 
 	QueryPerformanceCounter(&curTime);
-	return((DWORD)(curTime.QuadPart - m_Data.QuadPart));
+	return(curTime.LowPart - m_Data[0]);
 }

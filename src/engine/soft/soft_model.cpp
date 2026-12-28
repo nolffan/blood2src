@@ -425,7 +425,10 @@ RastVert		*g_pModelVerts;					// 0x1003cf74
 DWORD			g_nModelVerts;					// 0x1003cf70
 unsigned char	g_ModelColor[4];				// 0x1003cf6c
 ModelNodeXForm	*g_pNodeXForms2;				// 0x1003cf68
+// icl stores to the globals in the order of their definitions (soft_InitModels).
+static DMatrix	*g_pNodeMats;					// 0x1003cf24
 ModelNodeXForm	*g_pNodeXForms;					// 0x1003cf64
+static DWORD			g_nNodeXForms;					// 0x1003cf2c
 long			*g_NodeNormals[3];				// 0x1003cf58
 RastVert		**g_ppModelVerts;				// 0x1003cf54
 DWORD			g_nModelVertPtrs;				// 0x1003cf50
@@ -433,9 +436,7 @@ unsigned char	g_ModelAlpha;					// 0x1003cf4c
 DVector			g_ModelLightAdd(0.0f, 0.0f, 0.0f);	// 0x1003cf40
 DVector			g_ModelAmbient;					// 0x1003cf34
 DWORD			g_Unused1003cf30;				// 0x1003cf30 (no reference in the code)
-DWORD			g_nNodeXForms;					// 0x1003cf2c
 static DWORD	g_nNodeMats;					// 0x1003cf28
-static DMatrix	*g_pNodeMats;					// 0x1003cf24
 static DMatrix	*g_pNodeXFormsCur;				// 0x1003cf20 (the node transforms for the normals)
 
 
@@ -652,9 +653,9 @@ struct ModelColor
 #define CLAMP255(v) \
 	(v) = ((v) < 0.0f) ? 0.0f : (((v) > 255.0f) ? 255.0f : (v));
 
-// NEAR: the stack slots of vDynamic and vMax are exchanged (retail:
-// vDynamic at esp+0xc, vMax at esp+0x18). The order of the declarations
-// has no effect. Tried: vMax in the inner block, vMax as three floats.
+// The return at the end of the last block decides the stack slots of vDynamic
+// and vMax: without it, icl exchanges them. The order of the declarations has
+// no effect.
 // The color as a structure (not a byte array) stops icl from keeping its
 // address in ebp.
 void soft_LightModel()
@@ -743,6 +744,7 @@ void soft_LightModel()
 			g_ModelAmbient.z = vMax.z;
 
 		soft_ApplyCloudShadow();
+		return;
 	}
 }
 
@@ -1440,9 +1442,8 @@ static int soft_ClipModel(ModelInstance *pInstance, DWORD *pClipFlags)
 //	ROUTINE:	soft_DrawModel   [0x10010c60]
 // ----------------------------------------------------------------------- //
 
-// NEAR: only the frame differs: icl gives 0x14 bytes and the counter at
-// esp+0xc; retail has 0x0c bytes and the counter at esp+8. Tried: one
-// condition, early returns, a local for the ticks.
+// The frame is that of retail because CBaseCounter has a 4 byte alignment
+// (counter.h).
 void soft_DrawModel(ModelInstance *pInstance)
 {
 	CBaseCounter cnt;
@@ -1552,11 +1553,15 @@ void soft_TermModels()
 //	ROUTINE:	soft_InitModels   [0x10010eb0]
 // ----------------------------------------------------------------------- //
 
-// NEAR: icl keeps g_CV_WarbleScale in a stack double for the loop; retail
-// reads it from memory in each pass (14 small blocks, the size is the same).
+// The loop (not a memset) stops icl from keeping g_CV_WarbleScale in a stack
+// double for the loop of soft_InitWarbleTable.
 void soft_InitModels()
 {
-	memset(g_NodeNormals, 0, sizeof(g_NodeNormals));
+	int i;
+
+	for (i=0; i < 3; i++)
+		g_NodeNormals[i] = NULL;
+
 	soft_InitWarbleTable();
 
 	g_pNodeMats = NULL;

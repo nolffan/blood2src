@@ -12,18 +12,20 @@
 	#define CSTART_MILLI	2
 
 
-	// A counter is one QueryPerformanceCounter value (8 bytes).
+	// A counter is one QueryPerformanceCounter value (8 bytes). It is not a
+	// LARGE_INTEGER: that has an 8 byte alignment, and soft_DrawModel then
+	// gets a larger stack frame than retail.
 	class CBaseCounter
 	{
 	public:
 
 						CBaseCounter(DWORD startMode=CSTART_NONE);	// 0x10004e40
 
-		void			StartMicro()	{QueryPerformanceCounter(&m_Data);}
-		void			StartMilli()	{QueryPerformanceCounter(&m_Data);}
+		void			StartMicro()	{QueryPerformanceCounter((LARGE_INTEGER*)m_Data);}
+		void			StartMilli()	{QueryPerformanceCounter((LARGE_INTEGER*)m_Data);}
 		DWORD			CountTicks();								// 0x10004e80
 
-		LARGE_INTEGER	m_Data;
+		DWORD			m_Data[2];
 	};
 
 
