@@ -43,6 +43,109 @@ char g_szVarWorldName[]			= "GAME_WORLDNAME";
 
 // B-13 (src/modern/object/b13_skip.h): the player skips a cutscene
 DBOOL g_bB13Skip = DFALSE;
+
+#define B13_GAPTICKS	15			// the next camera of a scene can come on a little (0.45 s) after the last goes off
+#define B13_RIDEDIST	24.0f		// how far the floor below the player moves in one frame
+#define B13_RIDERAY		40.0f		// how far below the player's feet the floor is
+
+static int		s_nB13Gap;			// the ticks since the last camera
+static DVector	s_vB13Player;		// the player's position, which the client sets once each frame
+static HOBJECT	s_hB13Floor;		// what the player stood on then
+static DVector	s_vB13Floor;		// and its position
+
+void B13_Start()
+{
+	g_bB13Skip = DTRUE;
+	s_nB13Gap = 0;
+	s_hB13Floor = DNULL;
+	VEC_INIT(s_vB13Player);
+}
+
+void B13_Finish()
+{
+	if (!g_bB13Skip) return;
+
+	g_bB13Skip = DFALSE;
+	g_pServerDE->SetGameConVar("FastForward", "-1");
+
+	HMESSAGEWRITE hMessage = g_pServerDE->StartMessage(DNULL, SMSG_SKIPDONE);
+	g_pServerDE->EndMessage(hMessage);
+}
+
+static HOBJECT B13_FindFloor(HOBJECT hPlayer, DVector* pPos)
+{
+	DVector vDims;
+	g_pServerDE->GetObjectDims(hPlayer, &vDims);
+
+	IntersectQuery iq;
+	IntersectInfo ii;
+	VEC_COPY(iq.m_From, *pPos);
+	VEC_COPY(iq.m_To, *pPos);
+	iq.m_To.y -= vDims.y + B13_RIDERAY;
+	iq.m_Flags = INTERSECT_OBJECTS | IGNORE_NONSOLID;
+
+	return g_pServerDE->IntersectSegment(&iq, &ii) ? ii.m_hObject : DNULL;
+}
+
+// The client moves the player, once each frame. When a lift carries the
+// player, its ticks must wait for that: if not, it goes away below the
+// player, who then does not touch the triggers on the way.
+static DBOOL B13_IsFloorAway(HOBJECT hPlayer)
+{
+	DVector vPos, vFloor;
+	g_pServerDE->GetObjectPos(hPlayer, &vPos);
+	HOBJECT hFloor = B13_FindFloor(hPlayer, &vPos);
+
+	if (vPos.x != s_vB13Player.x || vPos.y != s_vB13Player.y || vPos.z != s_vB13Player.z)
+	{
+		VEC_COPY(s_vB13Player, vPos);
+		s_hB13Floor = hFloor;
+		if (hFloor) g_pServerDE->GetObjectPos(hFloor, &s_vB13Floor);
+		return DFALSE;
+	}
+
+	if (!s_hB13Floor) return DFALSE;
+
+	if (hFloor != s_hB13Floor)
+	{
+		s_hB13Floor = DNULL;
+		return DTRUE;
+	}
+
+	g_pServerDE->GetObjectPos(hFloor, &vFloor);
+	VEC_SUB(vFloor, vFloor, s_vB13Floor);
+	return (DBOOL)(VEC_MAG(vFloor) > B13_RIDEDIST);
+}
+
+void B13_Update()
+{
+	if (!g_bB13Skip) return;
+
+	DBOOL bCamera = DFALSE;
+	DLink* pLink = CameraObj::m_CameraHead.m_pNext;
+	while (pLink && pLink != &CameraObj::m_CameraHead)
+	{
+		CameraObj* pCam = (CameraObj*)pLink->m_pData;
+		if (pCam && pCam->IsActive() && !pCam->AllowPlayerMovement())
+		{
+			bCamera = DTRUE;
+			break;
+		}
+		pLink = pLink->m_pNext;
+	}
+
+	s_nB13Gap = bCamera ? 0 : s_nB13Gap + 1;
+	if (s_nB13Gap > B13_GAPTICKS)
+	{
+		B13_Finish();
+		return;
+	}
+
+	HCLIENT hClient = g_pServerDE->GetNextClient(DNULL);
+	CPlayerObj* pPlayer = hClient ? (CPlayerObj*)g_pServerDE->GetClientUserData(hClient) : DNULL;
+	if (pPlayer && pPlayer->m_hObject && B13_IsFloorAway(pPlayer->m_hObject))
+		g_pServerDE->SetGameConVar("FastForward", "-1");
+}
 #endif
 char g_szVarDifficulty[]		= "GAME_DIFFICULTY";
 char g_szVarGameType[]			= "GAME_GAMETYPE";
@@ -353,7 +456,10 @@ void CBloodServerShell::OnMessage(HCLIENT hSender, DBYTE messageID, HMESSAGEREAD
 		case CMSG_SKIPCINEMATIC:	// B-13
 		{
 			DBYTE bSkip = g_pServerDE->ReadFromMessageByte(hMessage);
-			g_bB13Skip = (DBOOL)(bSkip && !IsMultiplayerGame());
+			if (bSkip && !IsMultiplayerGame())
+				B13_Start();
+			else
+				g_bB13Skip = DFALSE;
 			break;
 		}
 #endif
@@ -1472,6 +1578,10 @@ void CBloodServerShell::SetupGameInfo()
 
 void CBloodServerShell::Update(DFLOAT timeElapsed)
 {
+#ifdef BLOOD2SRC_MODERN
+	if (g_pServerDE) B13_Update();	// B-13
+
+#endif
 	// Sanity checks...
 
 	if (!g_pServerDE || GetGameType() == GAMETYPE_SINGLE) return;

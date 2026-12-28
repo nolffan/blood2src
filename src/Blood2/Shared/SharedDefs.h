@@ -104,6 +104,9 @@ enum ServerClientMsgs
 	SMSG_SERVERSHUTDOWN,		// Server has been shutdown
 	SMSG_SOCCERGOAL,			// A player scored a goal
 	SMSG_TRAPPED,				// The client is being held still by something (flayer)
+#ifdef BLOOD2SRC_MODERN
+	SMSG_SKIPDONE,				// B-13 (docs/MODERN.md): the skipped cutscene ended
+#endif
 	SMSG_MAXMESSAGES
 };
 

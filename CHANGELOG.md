@@ -172,9 +172,8 @@ is made.
   (`DetailLayout`); the level that you select later stays.
 - **Skip the cutscenes** (done, M-23, B-13): Space, or A on a pad, skips
   a cutscene and each intro movie. Escape still stops a movie, and opens
-  the menu in a cutscene. A long scene now skips faster at 60 frames a
-  second (3.8 seconds in place of 7 for the longest), and the black
-  screen shows "Skipping...".
+  the menu in a cutscene. The skip is almost immediate (0.7 seconds for
+  the longest scene, 7 seconds before), and there is no black screen.
 - **Blood that spreads** (done, B-15): the blood of a hit is a cloud of
   drops, not one or two thin trails.
 - **The mouse wheel from raw input** (done, M-19): Wine's DirectInput

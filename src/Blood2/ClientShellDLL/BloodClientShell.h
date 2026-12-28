@@ -561,7 +561,8 @@ class CBloodClientShell : public CClientShellDE
 		DBOOL			m_bB13KeyDown;		// Space is down: a held key skips one thing
 		DFLOAT			m_fB13Start;		// CWinUtil::GetTime
 		unsigned short	m_nB13Volume;		// the sound volume to set back
-		int				m_nB13GapFrames;	// the frames since the last camera
+		DBOOL			m_bB13Done;			// the server found the end of the scene
+		int				m_nB13EndFrames;	// the frames since then
 
 		DBOOL	B13_IsSkipState();
 		DBOOL	B13_CanSkip();
@@ -571,7 +572,6 @@ class CBloodClientShell : public CClientShellDE
 		void	B13_UpdateSkip();
 	public:
 		DBOOL	B13_IsSkipping()	{ return m_bB13Skip; }
-		void	B13_DrawText();
 	private:
 
 #endif

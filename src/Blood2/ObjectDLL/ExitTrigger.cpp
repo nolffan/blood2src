@@ -15,6 +15,9 @@
 #include "PlayerObj.h"
 #include "ObjectUtilities.h"
 #include "ClientServerShared.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\object\b13_skip.h"
+#endif
 
 
 BEGIN_CLASS(ExitTrigger)
@@ -199,6 +202,11 @@ void ExitTrigger::SendMessages()
 	pServerDE->WriteToMessageHString(hMsg, m_hstrNextWorld);
 	pServerDE->WriteToMessageByte(hMsg, m_nExitType);
 	pServerDE->EndMessage(hMsg);
+#ifdef BLOOD2SRC_MODERN
+
+	// B-13: no more fast ticks in the level that ends
+	B13_Finish();
+#endif
 }
 
 

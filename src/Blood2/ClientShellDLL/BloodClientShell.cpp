@@ -422,7 +422,8 @@ CBloodClientShell::CBloodClientShell()
 	m_bB13KeyDown			= DFALSE;
 	m_fB13Start				= 0.0f;
 	m_nB13Volume			= 0;
-	m_nB13GapFrames			= 0;
+	m_nB13EndFrames			= 0;
+	m_bB13Done				= DFALSE;
 #endif
 	m_hSeeingEyeObj			= DNULL;
 	m_hOrbObj				= DNULL;
@@ -2363,20 +2364,13 @@ void CBloodClientShell::UpdateCamera()
 //	scene is not cut: its triggers open doors, move and remove characters,
 //	and end the level. Thus the local server runs extra ticks (the engine's
 //	FastForward variable) until no camera of the scene is on, with no
-//	picture and no sound.
+//	sound. The last picture of the scene stays on the screen.
 //
 // --------------------------------------------------------------------------- //
 
-#define B13_SPEED		40.0f		// s of game time in each s of real time
-#define B13_TICKTIME	0.03f		// s of game time in each tick (the engine's FASTFORWARD_TICKTIME)
-#define B13_MINTICKS	10			// in each frame
-#define B13_MAXTICKS	30			// the same: the scene goes on at most 0.9 s after its last camera
-#define B13_GAPTICKS	2			// the same, with no camera on
-#define B13_GAPFRAMES	3			// the next camera of a scene comes on a little later than the last goes off
-#define B13_MAXTIME		12.0f		// s of real time: then the scene goes on as usual
-
-// The font of the text on the black screen, only while a skip runs
-static CoolFont* s_pB13Font = DNULL;
+#define B13_MAXTICKS	10000		// in each frame: the engine's time limit stops them before
+#define B13_ENDFRAMES	5			// after the end of the scene, its camera can stay on for a frame or two
+#define B13_MAXTIME		5.0f		// s of real time: then the scene goes on as usual
 
 DBOOL CBloodClientShell::B13_IsSkipState()
 {
@@ -2396,18 +2390,12 @@ void CBloodClientShell::B13_StartSkip()
 	if (!pClientDE || m_bB13Skip) return;
 
 	m_bB13Skip		= DTRUE;
-	m_nB13GapFrames	= 0;
+	m_nB13EndFrames	= 0;
+	m_bB13Done		= DFALSE;
 	m_fB13Start		= CWinUtil::GetTime();
 
 	m_nB13Volume = pClientDE->GetSoundVolume();
 	pClientDE->SetSoundVolume(0);
-
-	s_pB13Font = new CoolFont();
-	if (s_pB13Font)
-	{
-		s_pB13Font->Init(pClientDE, "interface/statusbar/fonts/stat_font_1.pcx");
-		s_pB13Font->LoadXWidths("interface/statusbar/fonts/stat_font_1.fnt");
-	}
 
 	// Stop the voices of the client
 	GetVoiceMgr()->StopAll();
@@ -2423,13 +2411,6 @@ void CBloodClientShell::B13_StopSkip()
 
 	m_bB13Skip = DFALSE;
 	pClientDE->SetSoundVolume(m_nB13Volume);
-
-	if (s_pB13Font)
-	{
-		s_pB13Font->Free();
-		delete s_pB13Font;
-		s_pB13Font = DNULL;
-	}
 
 	if (m_bInWorld)
 		B13_SendSkip();
@@ -2449,42 +2430,23 @@ void CBloodClientShell::B13_UpdateSkip()
 	CClientDE* pClientDE = GetClientDE();
 	if (!pClientDE || !m_bB13Skip) return;
 
-	m_nB13GapFrames = B13_CanSkip() ? 0 : m_nB13GapFrames + 1;
+	// The server found the end of the scene (SMSG_SKIPDONE)
+	if (m_bB13Done)
+		m_nB13EndFrames++;
 
-	if (m_nB13GapFrames > B13_GAPFRAMES || CWinUtil::GetTime() - m_fB13Start > B13_MAXTIME)
+	if ((m_bB13Done && (!m_bB13Cinematic || m_nB13EndFrames > B13_ENDFRAMES)) ||
+		CWinUtil::GetTime() - m_fB13Start > B13_MAXTIME)
 	{
 		B13_StopSkip();
 		return;
 	}
 
-	// About the same speed from 45 to 130 frames a second
-	int nTicks = (int)(pClientDE->GetFrameTime() * B13_SPEED / B13_TICKTIME);
-	if (nTicks < B13_MINTICKS) nTicks = B13_MINTICKS;
-	if (nTicks > B13_MAXTICKS) nTicks = B13_MAXTICKS;
-
-	char szCmd[32];
-	sprintf(szCmd, "FastForward %d", m_nB13GapFrames ? B13_GAPTICKS : nTicks);
-	pClientDE->RunConsoleString(szCmd);
-}
-
-// A text on the black screen: without it, a long scene looks like a hang.
-void CBloodClientShell::B13_DrawText()
-{
-	CClientDE* pClientDE = GetClientDE();
-	if (!pClientDE || !s_pB13Font) return;
-
-	CM22Space b11Space(M22_SPACE_MENU);
-
-	HSURFACE hScreen = pClientDE->GetScreenSurface();
-	DDWORD dwWidth = 0, dwHeight = 0;
-	pClientDE->GetSurfaceDims(hScreen, &dwWidth, &dwHeight);
-
-	CoolFontCursor cursor;
-	cursor.SetFont(s_pB13Font);
-	cursor.SetDest(hScreen);
-	cursor.SetJustify(CF_JUSTIFY_CENTER);
-	cursor.SetLoc((short)(dwWidth / 2), (short)(dwHeight - s_pB13Font->height * 2));
-	cursor.Draw("Skipping...");
+	if (!m_bB13Done)
+	{
+		char szCmd[32];
+		sprintf(szCmd, "FastForward %d", B13_MAXTICKS);
+		pClientDE->RunConsoleString(szCmd);
+	}
 }
 #endif
 
@@ -2973,19 +2935,13 @@ void CBloodClientShell::Update()
 		break;
 	}
 
-	pClientDE->ClearScreen(DNULL, CLEARSCREEN_SCREEN | CLEARSCREEN_RENDER);
 #ifdef BLOOD2SRC_MODERN
-
-	// B-13: a black screen while the skipped cutscene runs fast
+	// B-13: no new picture while the skipped cutscene runs fast
 	if (m_bB13Skip)
-	{
-		pClientDE->Start3D();
-		pClientDE->FillRect(pClientDE->GetScreenSurface(), DNULL, pClientDE->SetupColor1(0.0f, 0.0f, 0.0f, DFALSE));
-		pClientDE->End3D();
 		return;
-	}
 
 #endif
+	pClientDE->ClearScreen(DNULL, CLEARSCREEN_SCREEN | CLEARSCREEN_RENDER);
 	if (m_bRenderCamera)
 	{
 		pClientDE->Start3D();
@@ -3215,13 +3171,9 @@ void CBloodClientShell::PostUpdate()
 		}
 #ifdef BLOOD2SRC_MODERN
 
-		// B-13: no HUD on the black screen of a skipped cutscene
+		// B-13: the last picture of a skipped cutscene stays
 		if (m_bB13Skip)
-		{
-			B13_DrawText();
-			pClientDE->FlipScreen(FLIPSCREEN_CANDRAWCONSOLE);
 			return;
-		}
 
 		// B-11: all of the HUD is drawn in the HUD's space, scaled
 		CM22Space b11Space(M22_SPACE_HUD);
@@ -5445,6 +5397,12 @@ void CBloodClientShell::OnMessage(DBYTE messageID, HMESSAGEREAD hMessage)
          
 
 
+#ifdef BLOOD2SRC_MODERN
+		case SMSG_SKIPDONE:		// B-13
+			m_bB13Done = m_bB13Skip;
+		break;
+
+#endif
 		case SMSG_SCREENFADE:
         {
 			DBYTE m_nFadeMode = pClientDE->ReadFromMessageByte(hMessage);

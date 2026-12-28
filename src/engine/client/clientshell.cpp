@@ -533,10 +533,19 @@ DRESULT CClientShell::Update()
 		// player skips. They are for one frame only.
 		long nFastTicks = g_CV_FastForward;
 		g_CV_FastForward = 0;
+#ifdef BLOOD2
+		// Blood II: as many ticks as go in FASTFORWARD_MAXMS. The server
+		// shell sets the variable to -1 to stop them.
+		const DWORD FASTFORWARD_MAXMS = 50;
+		DWORD dwFastStart = GetTickCount();
+		for (; nFastTicks > 0 && updateFlags == 0 && g_CV_FastForward >= 0 &&
+			GetTickCount() - dwFastStart < FASTFORWARD_MAXMS; nFastTicks--)
+#else
 		if (nFastTicks > FASTFORWARD_MAXTICKS)
 			nFastTicks = FASTFORWARD_MAXTICKS;
 
 		for (; nFastTicks > 0 && updateFlags == 0; nFastTicks--)
+#endif
 		{
 			if (!m_pServerMgr->Update(UPDATEFLAG_FASTFORWARD, m_pClientMgr->m_CurTime))
 			{
@@ -546,6 +555,7 @@ DRESULT CClientShell::Update()
 			}
 		}
 #endif
+#line 549
 	}
 	g_Ticks_ServerUpdate += cnt_EndCounter(cServerCounter);
 
