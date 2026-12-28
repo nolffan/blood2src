@@ -369,12 +369,12 @@ engine, 2026-12):
   |---|---|
   | More functions are identical; the build uses it | `modelanim`, `soft_dither`, `soft_frame`, `conparse` (with `/Qip`), `tagnodes` |
   | Nearer to retail, no loss; the build uses it | `soft_texture`, `drawpolygrid`, `drawsky` |
-  | No effect, or a very small one; not used | `drawsprite`, `drawworldmodel`, `soft_context`, `drawskyobjects`, `common_init`, `common_stuff`, `counter`, `drawmodel`, `drawobjects`, `drawparticles`, `gdenum`, `intersect_line`, the `rast_` files, `soft_clip`, `soft_display`, `soft_surface`, `soft_transform`, `worldtree` |
+  | No effect, or a very small one; not used | `drawsprite`, `drawworldmodel`, `soft_context`, `drawskyobjects`, `common_init`, `common_stuff`, `counter`, `drawmodel`, `drawobjects`, `drawparticles`, `gdenum`, `intersect_line`, the `rast_` files, `soft_clip`, `soft_display`, `soft_surface`, `soft_transform` |
   | Farther from retail; not used | `common_draw`, `soft_model`, `drawmodel_tri` |
-  | Better and worse functions; not used | `drawlight` |
+  | With `/Qip` and the source forms of `D3D.REN` (2026-12-28), more functions are identical or nearer; the build uses the two flags | `worldtree`, `drawlight` |
 
-  `/Qip` for the files that do not have it: `counter`, `drawmodel_tri`
-  and `worldtree` lose identical functions. The other files do not
+  `/Qip` for the files that do not have it: `counter` and
+  `drawmodel_tri` lose identical functions. The other files do not
   change.
 
   The inline budget (`-mIPOPT_inline_max_total_stats`; the default is
@@ -399,6 +399,29 @@ engine, 2026-12):
   options do not help `soft_GetSkyPortalBox` (0x10005ed0),
   `soft_DrawPolyGrid` (0x1001b240) and `soft_DrawModelClipped`
   (0x10018130; 19,873 bytes in total for the three).
+
+  Rules for `icl-3.0` (2026-12-28; both renderers):
+
+  - A `return;` at the end of the last block of a function can exchange
+    two stack slots, and it does not change an instruction. It made
+    `soft_LightModel` (0x1000ed60) identical. The same change had no
+    effect, or a bad effect, in the other functions that we tested.
+  - `icl` stores zeros to a group of globals in an order that comes from
+    the definitions in the file, not from the statements. For
+    `soft_InitModels` (0x10010eb0) it is the order of the definitions.
+    For the two list heads of `soft_SpritePreFrame` (0x10021850) and
+    `d3d_SpritePreFrame` (0x10030580), the list that is defined last is
+    first.
+  - `icl` puts the `static` variables of a file at lower addresses than
+    its global variables. Thus a "wrong" operand with the correct bytes
+    can show that a variable is `static`.
+  - The alignment of a class member changes the stack frame.
+    `CBaseCounter` is two `DWORD`s, not a `LARGE_INTEGER`.
+  - The output is not always the same. In 28 compiles of the same
+    `common_draw.cpp`, one stopped with an internal error, and 4 gave a
+    different `0x10002340`. In 48 later compiles, the output was always the
+    same. The cause is not known. Compile a file again before you decide
+    that a change made a function worse.
 * `SOFTSND.DLL`, `IMA.DLL`: Visual C++ 5.0 SP3. Shogo's `ima.dll` is the
   same file as Blood II's `IMA.DLL`.
 
