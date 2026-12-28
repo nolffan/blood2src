@@ -5,6 +5,19 @@ Levels* (1999), rebuilt from source, for preservation. The legacy build is
 to compile to exactly the machine code of the retail game; the modern
 build is to make it playable on modern machines.
 
+<p align="center">
+  <img src="screenshots/00-main-menu.jpg" alt="The main menu" width="49%">
+  <img src="screenshots/01-handgun.jpg" alt="With a handgun, in a dark gothic courtyard at night" width="49%">
+  <img src="screenshots/02-combat.jpg" alt="A fight in a yard at night: an assault rifle fires at an enemy beside a green portal" width="49%">
+  <img src="screenshots/03-orb.jpg" alt="A ball of blue energy flies down a concrete corridor" width="49%">
+  <img src="screenshots/04-nightmare-cutscene.jpg" alt="The Nightmare Levels, a cut-scene: Caleb sits in the light of a fire" width="49%">
+  <img src="screenshots/05-nightmare-ice.jpg" alt="The Nightmare Levels: a knife in hand, beside ice floes and stone walls at night" width="49%">
+  <img src="screenshots/06-tunnels.jpg" alt="In the steam tunnels: an enemy hits the player, and the screen goes red" width="49%">
+  <img src="screenshots/07-final.jpg" alt="A cut-scene: Caleb looks up at three people who hang in the air among flames" width="49%">
+</p>
+
+<p align="center"><sub>The modern build at 3840x2160.</sub></p>
+
 Monolith released Blood II's game code in April 1999 -- the client and
 server game DLLs, the client resources, the dedicated server and the
 engine's SDK headers, at version 2.1, the game's last patch, with build
@@ -24,7 +37,7 @@ shogosrc, our reconstruction of Shogo. As for
   that can be done -- with the compilers Monolith used, Visual C++ 5.0
   and Intel C/C++ 3.0, under Wine;
 - **modern**: the same source with fixes and new features
-  (`BLOOD2SRC_MODERN`). It is planned, not made yet.
+  (`BLOOD2SRC_MODERN`): `make modern`.
 
 Compiling back to the retail bytes means compiling the retail game's bugs
 as well; their fixes go behind `BLOOD2SRC_MODERN`, into the modern build
@@ -71,9 +84,9 @@ explains the build in detail.
 There is no release to download yet. See
 [`docs/INSTALL.md`](docs/INSTALL.md) for what there is now, and
 [`docs/BUILDING.md`](docs/BUILDING.md#playing-your-build) to play a build
-of your own. What the modern build is to change is listed in
+of your own. What the modern build changes is listed in
 [`CHANGELOG.md`](CHANGELOG.md), and in detail in
-[`docs/MODERN.md`](docs/MODERN.md). The retail bugs that it is to fix are
+[`docs/MODERN.md`](docs/MODERN.md). The retail bugs that it fixes are
 in [`docs/RETAIL_BUGS.md`](docs/RETAIL_BUGS.md). The console and its
 commands are in [`docs/CONSOLE.md`](docs/CONSOLE.md), and the console
 variables in [`docs/VARIABLES.md`](docs/VARIABLES.md).
