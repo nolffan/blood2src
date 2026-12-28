@@ -18,8 +18,8 @@ SERVER.DLL	pair:?DoWriteType@CPacket@@QAEXM@Z	retail has one byte Insert (0x1000
 SERVER.DLL	pair:?WriteRaw@CPacket@@QAEXPAXG@Z	retail has one byte Insert (0x1000b6dd, the form of our CMoArray<char>::Insert); our CPacket calls a second copy, CMoArray<DBYTE>::Insert, with another register order; same operation
 
 # fills 0x1004eb78, g_pObjTreeIn holds 0x1004eb78.
-SERVER.DLL	?g_pObjTreeIn@@3PAUObjectTreeNode@@A	the votes come from the look-alike initializers _$E1/_$E4, paired crosswise; retail g_pObjTreeIn holds the node that NODE_IN fills (0x1004ecb8), as ours
-SERVER.DLL	?g_pObjTreeOut@@3PAUObjectTreeNode@@A	the votes come from the look-alike initializers _$E1/_$E4, paired crosswise; retail g_pObjTreeOut holds the node that NODE_OUT fills (0x1004ecd0), as ours
+SERVER.DLL	pair:_$E1	the look-alike initializers _$E1/_$E4 are paired crosswise; retail g_pObjTreeIn holds the node that NODE_IN fills (0x1004ecb8), as ours
+SERVER.DLL	pair:_$E4	the look-alike initializers _$E1/_$E4 are paired crosswise; retail g_pObjTreeOut holds the node that NODE_OUT fills (0x1004ecd0), as ours
 
 # shogosrc's list (shared engine).
 SOFT.REN	pair:??0CRunTables@@QAE@XZ	the 93 stores go to g_DitherRuns, which is at another .bss address in our image (retail 0x10060800); the code is identical

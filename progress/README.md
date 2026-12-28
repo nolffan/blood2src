@@ -33,8 +33,8 @@ size, that these functions make.
 
 | Binary | | Byte-identical functions | Byte-identical code | | Unwritten | Unplaced |
 |---|---|--:|--:|---|--:|--:|
-| `CLIENT.EXE` | the engine | 1,902 / 2,240 | 256,159 / 421,709 bytes | `████████████░░░░░░░░` 60.7% | 0 | 4 |
-| `SERVER.DLL` | the engine's server | 1,354 / 1,514 | 137,032 / 188,847 bytes | `██████████████░░░░░░` 72.5% | 0 | 1 |
+| `CLIENT.EXE` | the engine | 1,967 / 2,240 | 280,787 / 421,709 bytes | `█████████████░░░░░░░` 66.5% | 0 | 4 |
+| `SERVER.DLL` | the engine's server | 1,386 / 1,514 | 145,334 / 188,847 bytes | `███████████████░░░░░` 76.9% | 0 | 1 |
 | `D3D.REN` | the Direct3D renderer | 288 / 314 | 195,732 / 262,497 bytes | `██████████████░░░░░░` 74.5% | 0 | 0 |
 | `SOFT.REN` | the software renderer | 227 / 282 | 59,479 / 161,175 bytes | `███████░░░░░░░░░░░░░` 36.9% | 1 | 1 |
 | `SOFTSND.DLL` | the software sound driver | 143 / 165 | 13,772 / 19,736 bytes | `█████████████░░░░░░░` 69.7% | 0 | 0 |
@@ -53,7 +53,7 @@ size, that these functions make.
 | `SRes.dll` | the game's server resources (a copy of CRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMCRes.dll` | The Nightmare Levels' client resources, not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
 | `NMSRes.dll` | The Nightmare Levels' server resources (a copy of NMCRes.dll), not in the total | 93 / 93 resources | 106,095 / 106,095 bytes | `████████████████████` 100.0% | 0 | -- |
-| **All** | | **12,805 / 14,646** | **3,315,680 / 3,739,575 bytes** | `█████████████████░░░` **88.6%** | **1** | **8** |
+| **All** | | **12,902 / 14,646** | **3,348,610 / 3,739,575 bytes** | `█████████████████░░░` **89.5%** | **1** | **8** |
 <!-- progress:end -->
 
 Every function in that table is recorded in `identical.txt`. `make

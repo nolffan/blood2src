@@ -25,6 +25,10 @@ T	CLIENT.EXE	?g_ExtraInitFns@@3PAP6AKPAVCClientMgr@@PAVLTObject@@PAUInternalObje
 T	CLIENT.EXE	?g_TCPErrorStrings@@3PAUTCPErrorString@@A	376	3c66c6b1857b520d3cd0d1c7fa486b3ec31e86aefcb1ac588bc96a3e1e754b85	tcpdriver.obj
 T	SERVER.DLL	?g_ReturnErrString@@3PADA	4	ad70368ff374c314613382901002f4f23c409813f2986fd00b368d26866c4b3d	bindmgr.obj
 T	SERVER.DLL	?g_ClassifyFns@@3PAP6AHPAUClassifyPoints@@@ZA	28	746a3b8c5bc3d148db252cc723f9dd839ebc21eff88cf68c503c3deb67b09723	collision.obj
+T	SERVER.DLL	?g_pObjTreeIn@@3PAUObjectTreeNode@@A	4	1c93e79563cf134cf6f962a0d5e690e5d4cb91f9a02c35496ec782a233d6805a	de_mainworld.obj
+T	SERVER.DLL	?g_pObjTreeOut@@3PAUObjectTreeNode@@A	4	bac9d91f20219713f09a283984c90705d7c7e00b52971be4757cdecfb7b238c4	de_mainworld.obj
+T	SERVER.DLL	?NODE_IN@@3PAVNode@@A	4	a636ae80192087523ef6987cba656c0cd6a1606aba3ac434ca942dec42112c6b	de_objects.obj
+T	SERVER.DLL	?NODE_OUT@@3PAVNode@@A	4	8c79026598f3d9fcea25339526a4d52ca1f8f1f62aff35a5c766416a4eb33cd5	de_objects.obj
 T	SERVER.DLL	?g_EngineVars@@3PAULTEngineVar@@A	1400	b34eddc632382165ff1a072c54de44806f96d63f451691100bce607ddb0c98f0	engine_vars.obj
 T	SERVER.DLL	?g_ObjectMgrs@@3VDLink@@A	16	177e07043a90ba79cd7ab4a0d359d47b6f881105d889705ab000fee76af13bbf	objectmgr.obj
 T	SERVER.DLL	?g_ObjectTypeFns@@3PAUObjectTypeFns@@A	160	81c69b15500adcad60229d6d26f1a6637428011c5d5635d215144f34d08a6c86	objectmgr.obj
