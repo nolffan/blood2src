@@ -720,6 +720,18 @@ DPlane_t::DPlane_t()
 //	PURPOSE:	The default transform callback: transforms and projects.
 // ----------------------------------------------------------------------- //
 
+#ifdef BLOOD2
+void __fastcall d3d_TransformVert(ModelVert *pSrc, TLVertex *pDest, ModelNodeXForm *pNode)
+{
+	float w;
+
+	w = 1.0f / (pNode->m[12]*pSrc->m_Vec.x + pNode->m[13]*pSrc->m_Vec.y + pNode->m[14]*pSrc->m_Vec.z + pNode->m[15]);
+	pDest->sx = (pNode->m[0]*pSrc->m_Vec.x + pNode->m[1]*pSrc->m_Vec.y + pNode->m[2]*pSrc->m_Vec.z + pNode->m[3]) * w;
+	pDest->sy = (pNode->m[4]*pSrc->m_Vec.x + pNode->m[5]*pSrc->m_Vec.y + pNode->m[6]*pSrc->m_Vec.z + pNode->m[7]) * w;
+	pDest->sz = (pNode->m[8]*pSrc->m_Vec.x + pNode->m[9]*pSrc->m_Vec.y + pNode->m[10]*pSrc->m_Vec.z + pNode->m[11]) * w;
+	pDest->rhw = w;
+}
+#else
 void __fastcall d3d_TransformVert(ModelVert *pSrc, TLVertex *pDest, ModelNodeXForm *pNode)
 {
 	float *m = pNode->m;
@@ -731,6 +743,7 @@ void __fastcall d3d_TransformVert(ModelVert *pSrc, TLVertex *pDest, ModelNodeXFo
 	pDest->sz = (m[8]*pSrc->m_Vec.x + m[9]*pSrc->m_Vec.y + m[10]*pSrc->m_Vec.z + m[11]) * w;
 	pDest->rhw = w;
 }
+#endif
 
 
 // ----------------------------------------------------------------------- //

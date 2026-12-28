@@ -328,8 +328,11 @@ DWORD		g_SpriteBackOrder[4] = {3, 2, 1, 0};	// 0x10037ae0
 
 // The sprite queues (.bss is in the reverse order of definition).
 DWORD		g_bChromakeySprites;	// 0x1005c1e8 (written, not read)
+// The order and the static give the retail soft_SpritePreFrame: icl stores to
+// the list that is defined last first, and puts the statics at the lower
+// addresses.
+static DLink	g_ChromakeySprites;		// 0x1005c1d0 (FLAG_SPRITECHROMAKEY)
 DLink		g_Sprites;				// 0x1005c1dc
-DLink		g_ChromakeySprites;		// 0x1005c1d0 (FLAG_SPRITECHROMAKEY)
 
 
 // Inline functions...

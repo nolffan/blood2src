@@ -220,7 +220,10 @@ inline BOOL d3d_ClipSphere(DVector *pPos, float radius, DPlane *pPlanes, DWORD *
 //
 //	PURPOSE:	Puts a visible particle system in the queue.
 //
-// NEAR: the same size (336 bytes). In the second DMAX(y, z), retail
+// Blood II (0x10029f70): identical, with an early return (the form under
+// BLOOD2).
+//
+// NEAR (Shogo): the same size (336 bytes). In the second DMAX(y, z), retail
 // compares the two loaded values ("fcom st(1)"); ours compares with the
 // memory operand ("fxch; fcoms"). Then the branches are in a different
 // order. Tried: all the orders of the DMAX operands, the inverted
@@ -228,6 +231,33 @@ inline BOOL d3d_ClipSphere(DVector *pPos, float radius, DPlane *pPlanes, DWORD *
 // flags /Ot, /Qip, /Qip /Ot and /Oi.
 // ----------------------------------------------------------------------- //
 
+#ifdef BLOOD2
+void d3d_ProcessParticles(LTObject *pObject)
+{
+	LTParticleSystem *pSystem;
+	DLink *pList;
+	ObjectLink *pLink;
+	DWORD clipFlags;
+	float radius;
+
+	if(!g_CV_DrawParticles || g_ParticleIndices.GetSize() != PARTICLE_INDICES)
+		return;
+
+	pSystem = (LTParticleSystem*)pObject;
+
+	radius = DMAX(pSystem->m_Scale.x, DMAX(pSystem->m_Scale.y, pSystem->m_Scale.z)) * pSystem->m_SystemRadius;
+	if(d3d_ClipSphere(&pSystem->m_SystemCenter, radius, g_ViewParams.m_ClipPlanes, &clipFlags))
+	{
+		pObject->m_Flags |= FLAG_INTERNAL1;
+
+		pList = &g_ParticleSystems;
+		pLink = (ObjectLink*)sb_Allocate(&g_ObjectLinkBank);
+		pLink->m_pObject = pObject;
+		pLink->m_Link.m_pData = pLink;
+		dl_Insert(pList, &pLink->m_Link);
+	}
+}
+#else
 void d3d_ProcessParticles(LTObject *pObject)
 {
 	LTParticleSystem *pSystem;
@@ -253,6 +283,7 @@ void d3d_ProcessParticles(LTObject *pObject)
 		}
 	}
 }
+#endif
 
 
 // ----------------------------------------------------------------------- //

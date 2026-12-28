@@ -516,8 +516,15 @@ DWORD		g_SpriteFrontOrder[4] = {0, 1, 2, 3};	// 0x10041a70
 DWORD		g_SpriteBackOrder[4] = {3, 2, 1, 0};	// 0x10041a80
 
 // The sprite queues (.bss is in the reverse order of definition).
+#ifdef BLOOD2
+// The order and the static give the retail d3d_SpritePreFrame: icl stores to the
+// list that is defined last first, and puts the statics at the lower addresses.
+static DLink	g_Sprites;			// 0x100547b0
+DLink		g_NoZSprites;		// 0x100547bc (FLAG_SPRITE_NOZ)
+#else
 DLink		g_NoZSprites;		// 0x1004779c (FLAG_SPRITE_NOZ)
 DLink		g_Sprites;			// 0x10047790
+#endif
 
 
 // Inline functions...
@@ -1395,7 +1402,8 @@ static void d3d_DrawRotatableSprite(ViewParams *pParams, LTObject *pObject, DVec
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_SpritePreFrame   [0x10025e70]
 //
-//	NEAR (data only): the bytes are the same as retail, but the scorer
+//	Blood II (0x10030580): identical (see the definitions of the lists).
+//	NEAR (Shogo, data only): the bytes are the same as retail, but the scorer
 //	maps the operands. Retail puts the higher list (g_NoZSprites,
 //	0x1004779c) in eax. icl 2.4 always puts the list at the lower
 //	address in eax (tests: the order of the calls, of the definitions,
