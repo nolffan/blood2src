@@ -194,7 +194,12 @@ void		dsi_RelinquishRenderModes(RMode *pModes);			// Client 0x420aa0
 DRESULT		dsi_GetRenderMode(RMode *pMode);					// Client 0x420ac0
 DRESULT		dsi_SetRenderMode(RMode *pMode);					// Client 0x420ae0
 DRESULT		dsi_ShutdownRender(DDWORD flags);					// Client 0x420c40
+#ifdef BLOOD2
+static float	ci_GetVarValueFloat(HCONSOLEVAR hVar);				// 0x408ea0, in this file
+#else
 float		ci_GetVarValueFloat(HCONSOLEVAR hVar);				// Client 0x4424f0
+#endif
+#line 198
 void		ci_StartCounter(struct DCounter_t *pCounter);		// Client 0x427c40
 DDWORD		ci_EndCounter(struct DCounter_t *pCounter);			// Client 0x427c50
 DRESULT		ci_InterpolateRotation(DRotation *pDest, DRotation *pRot1, DRotation *pRot2, float t);	// Client 0x427c60
@@ -217,7 +222,15 @@ void		ci_SetLineInfo(HDELINE hLine, DELine *pLine);		// Client 0x4315a0
 HDELINE		ci_AddLine(HLOCALOBJ hObj, DELine *pLine);			// Client 0x431850
 void		ci_RemoveLine(HLOCALOBJ hObj, HDELINE hLine);		// Client 0x431b60
 DDWORD		si_GetObjectFlags(HOBJECT hObj);					// Client 0x450680 (serverde_impl.cpp)
+#ifdef BLOOD2
+// RETAIL: unused declarations, the tie of ci_SetListener (0x4086f0; blood2src)
+extern int blood2src_pad0;
+extern int blood2src_pad1;
+static float	ci_GetLightRadius(HLOCALOBJ hObj);				// 0x40aab0, in this file
+#else
 float		si_GetLightRadius(HOBJECT hObj);					// Client 0x450fb0 (serverde_impl.cpp)
+#endif
+#line 221
 
 
 // concommand.cpp. Client 0x415010.
@@ -1737,7 +1750,12 @@ void ci_SetupClientDE(ClientDE *pClientDE)
 	pClientDE->FitPolyGrid = ci_FitPolyGrid;
 	pClientDE->GetLightColor = ci_GetLightColor;
 	pClientDE->SetLightColor = ci_SetLightColor;
+#ifdef BLOOD2
+	pClientDE->GetLightRadius = ci_GetLightRadius;
+#else
 	pClientDE->GetLightRadius = si_GetLightRadius;
+#endif
+#line 1741
 	pClientDE->SetLightRadius = ci_SetLightRadius;
 	pClientDE->GetContainerCode = ci_GetContainerCode;
 	pClientDE->GetPointContainers = ci_GetPointContainers;
@@ -2802,6 +2820,18 @@ HCONSOLEVAR ci_GetConsoleVar(char *pName)
 }
 
 
+#ifdef BLOOD2	// Blood II's client has its own copy here (0x408ea0).
+static float ci_GetVarValueFloat(HCONSOLEVAR hVar)
+{
+	if (hVar)
+		return ((LTCommandVar*)hVar)->floatVal;
+
+	return 0.0f;
+}
+
+
+#endif
+#line 2805
 // Client 0x408c40.
 char* ci_GetVarValueString(HCONSOLEVAR hVar)
 {
@@ -3826,6 +3856,23 @@ void ci_SetLightColor(HLOCALOBJ hObj, float r, float g, float b)
 }
 
 
+#ifdef BLOOD2	// Blood II's client has its own copy here (0x40aab0).
+// RETAIL BUG: hObj is not tested for NULL (as si_GetLightRadius).
+static float ci_GetLightRadius(HLOCALOBJ hObj)
+{
+#ifdef LITHTECH_MODERN
+	if (!hObj)	// M-B45.
+		return 1.0f;
+#endif
+	if (hObj->m_ObjectType == OT_LIGHT)
+		return ((DynamicLight*)hObj)->m_LightRadius;
+
+	return 1.0f;
+}
+
+
+#endif
+#line 3829
 // Client 0x40a700.
 // RETAIL BUG: hObj is not tested for NULL.
 void ci_SetLightRadius(HLOCALOBJ hObj, float radius)
