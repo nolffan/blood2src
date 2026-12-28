@@ -508,6 +508,10 @@ inline void d3d_UnsetTexture()
 	}
 }
 
+#ifdef BLOOD2
+// The texture bind (Blood II: inline functions of a header).
+#include "../../engine-blood2/d3d/b2_texstage.h"
+#else
 // The texture of the stage in the chain of texture copies.
 inline RTexture* d3d_FindStageTexture(RTexture *pTexture, DWORD iStage)
 {
@@ -550,7 +554,7 @@ inline void d3d_SetStageTextureDirect(RTexture *pTexture)
 
 // The same as d3d_SetTextureStage (0x10007d10, texstage.cpp): puts the
 // texture on the stage. Returns FALSE if it cannot make the RTexture.
-inline BOOL d3d_SetStageTexture(SharedTexture *pTexture, DWORD iStage)
+inline BOOL d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage)
 {
 	RTexture *pRenderData, *pCur, *pNew;
 
@@ -580,6 +584,7 @@ inline BOOL d3d_SetStageTexture(SharedTexture *pTexture, DWORD iStage)
 	d3d_SetStageTextureDirect(pCur);
 	return(TRUE);
 }
+#endif
 
 // 0x1002a1c0 (Blood II; it keeps the copy of drawpolygrid.cpp). Returns FALSE
 // if the sphere is outside a view plane. Clears the bit of each plane that
@@ -896,7 +901,7 @@ inline void d3d_SetupModelTexture(BOOL *pbFullbrite)
 
 	if(g_100453d8->m_pSkin && g_CV_TextureModels && (g_ModelHookData.m_Flags & MHF_USETEXTURE))
 	{
-		if(!d3d_SetStageTexture((SharedTexture*)g_100453d8->m_pSkin, g_CurTextureStage))
+		if(!d3d_SetTextureStage((SharedTexture*)g_100453d8->m_pSkin, g_CurTextureStage))
 			d3d_UnsetTexture();
 	}
 	else
@@ -952,13 +957,13 @@ void d3d_DrawModelPart(DMatrix *pMat)
 
 	if(g_CV_EnvMapAll && g_pStruct->m_DataDC)
 	{
-		d3d_SetStageTexture((SharedTexture*)g_pStruct->m_DataDC, g_CurTextureStage);
+		d3d_SetTextureStage((SharedTexture*)g_pStruct->m_DataDC, g_CurTextureStage);
 		((DrawModelTrisFn)d3d_DrawModelTris)(FALSE, TRUE, 0);
 	}
 	else if(g_bModelEnvMap)
 	{
 		pEnvMap = (SharedTexture*)g_pStruct->m_DataDC;
-		d3d_SetStageTexture(pEnvMap, g_CurTextureStage);
+		d3d_SetTextureStage(pEnvMap, g_CurTextureStage);
 		((DrawModelTrisFn)d3d_DrawModelTris)(FALSE, TRUE, 0);
 
 		g_pD3DDevice->GetRenderState(D3DRENDERSTATE_ALPHABLENDENABLE, &oldAlphaBlend);

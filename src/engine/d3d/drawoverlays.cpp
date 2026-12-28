@@ -504,6 +504,10 @@ __inline void d3d_CopyDWords(void *pDest, void *pSrc, DWORD nCount)
 	}
 }
 
+#ifdef BLOOD2
+// The texture bind (Blood II: inline functions of a header).
+#include "../../engine-blood2/d3d/b2_texstage.h"
+#else
 // The copy of a texture for a texture stage, or NULL.
 inline RTexture* d3d_FindStageTexture(RTexture *pTexture, DWORD iStage)
 {
@@ -546,7 +550,7 @@ inline void d3d_SetPolyTextureDirect(RTexture *pTexture)
 
 // Binds a texture to a texture stage (as d3d_SetTextureStage, texstage.cpp
 // 0x10007d10). It gives FALSE when the texture cannot be loaded.
-inline BOOL d3d_SetPolyTexture(SharedTexture *pTexture, DWORD iStage)
+inline BOOL d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage)
 {
 	RTexture *pRenderData, *pCur, *pNew;
 
@@ -576,6 +580,7 @@ inline BOOL d3d_SetPolyTexture(SharedTexture *pTexture, DWORD iStage)
 	d3d_SetPolyTextureDirect(pCur);
 	return(TRUE);
 }
+#endif
 
 
 // Globals...
@@ -609,7 +614,7 @@ void d3d_DrawOverlays()
 
 	if(g_pPanPolies)
 	{
-		d3d_SetPolyTexture(g_pGlobalPan->m_pTexture, g_CurTextureStage);
+		d3d_SetTextureStage(g_pGlobalPan->m_pTexture, g_CurTextureStage);
 		d3d_SetupPanCoords();
 
 		for(pRef=g_pPanPolies; pRef; pRef=pNext)

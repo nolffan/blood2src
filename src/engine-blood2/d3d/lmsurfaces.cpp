@@ -474,6 +474,8 @@ static void d3d_SetupClipVertsLMUV(WorldPoly *pPoly, ClipVert *pOut, SPolyVertex
 
 BOOL d3d_XFormClipView(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DWORD unused)
 {
+	// A direct call of LMClipPoly (0x10009290), not expanded here.
+	BOOL (*const pClipPoly)(DWORD, ClipVert**, int*) = LMClipPoly;
 	ClipVert *pVert;
 	int i;
 
@@ -496,7 +498,7 @@ BOOL d3d_XFormClipView(ClipVert **ppVerts, int *pnVerts, ViewParams *pParams, DW
 			pVert++;
 		}
 
-		if (!d3d_ClipPoly(g_ClipFlags, ppVerts, pnVerts))
+		if (!pClipPoly(g_ClipFlags, ppVerts, pnVerts))
 			return(FALSE);
 
 		pVert = *ppVerts;

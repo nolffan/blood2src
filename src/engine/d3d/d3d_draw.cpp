@@ -529,6 +529,8 @@ inline void d3d_UnsetTexture()
 
 // Functions...
 
+#ifndef BLOOD2	// Blood II's D3D.REN has only LMClipPoly (0x10009290)
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_ClipPoly   [0x100104b0]
 //
@@ -581,6 +583,8 @@ BOOL d3d_ClipPoly(DWORD nClipFlags, ClipVert **ppVerts, int *pnVerts)
 
 	return(FALSE);
 }
+
+#endif // !BLOOD2
 
 
 // ----------------------------------------------------------------------- //

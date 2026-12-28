@@ -700,6 +700,7 @@ void d3d_LightModel()
 }
 
 
+#ifndef BLOOD2	// Blood II: a COMDAT of another file (0x1000c380; drawsprite.cpp)
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	DPlane::DPlane   [0x1000a810]
 //
@@ -710,6 +711,7 @@ void d3d_LightModel()
 DPlane_t::DPlane_t()
 {
 }
+#endif // !BLOOD2
 
 
 // ----------------------------------------------------------------------- //

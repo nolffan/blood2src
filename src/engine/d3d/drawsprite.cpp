@@ -56,7 +56,11 @@ typedef struct
 // The tag is not the SDK's DPlane_t: with the empty constructor of
 // DVector, icl makes an unused DPlane_t constructor here, and the one of
 // drawmodel.cpp (0x1000a810) is not a COMDAT. The layout is the SDK's.
+#ifdef BLOOD2	// one name: drawmodel.cpp calls this file's constructor
+typedef struct DPlane_t
+#else
 typedef struct DPlaneSprite_t
+#endif
 {
 	DVector		m_Normal;
 	float		m_Dist;
@@ -518,6 +522,7 @@ DLink		g_Sprites;			// 0x10047790
 
 // Inline functions...
 
+#ifndef BLOOD2
 // A texture's copy for a stage.
 inline RTexture* d3d_FindStageTexture(RTexture *pTexture, DWORD iStage)
 {
@@ -531,67 +536,12 @@ inline RTexture* d3d_FindStageTexture(RTexture *pTexture, DWORD iStage)
 
 	return NULL;
 }
+#endif
 
 #ifdef BLOOD2
 
-// The same as d3d_SetTextureDirect (0x10007c60, texstage.cpp): puts the
-// texture on its stage.
-inline void d3d_SetStageTextureDirect(RTexture *pTexture)
-{
-	float *pScale;
-	float fInvWidth, fInvHeight;
-
-	g_pCurTexture[pTexture->m_Stage] = pTexture;
-	if(pTexture->m_FrameCode != g_CurFrameCode)
-	{
-		dl_Remove(&pTexture->m_Link);
-		dl_Insert(g_TextureList.m_pPrev, &pTexture->m_Link);
-		g_pStruct->m_nTrisDrawn += pTexture->m_MemoryUse;
-		pTexture->m_FrameCode = g_CurFrameCode;
-	}
-
-	g_pD3DDevice->SetTexture(pTexture->m_Stage, pTexture->m_pD3DTexture);
-
-	fInvWidth = pTexture->m_fInvWidth;
-	pScale = g_TextureScale[pTexture->m_Stage];
-	fInvHeight = pTexture->m_fInvHeight;
-	pScale[0] = fInvWidth;
-	pScale[1] = fInvHeight;
-	g_nTextureBinds++;
-}
-
-// The same as d3d_SetTextureStage (0x10007d10, texstage.cpp): puts the
-// texture on the stage. Returns FALSE if it cannot make the RTexture.
-inline BOOL d3d_SetStageTexture(SharedTexture *pTexture, DWORD iStage)
-{
-	RTexture *pRenderData, *pCur, *pNew;
-
-	pRenderData = pTexture->m_pRenderData;
-	if(pRenderData && (pCur = d3d_FindStageTexture(pRenderData, iStage)))
-	{
-		if(pCur == g_pCurTexture[iStage])
-			return(TRUE);
-	}
-	else if(pRenderData = pTexture->m_pRenderData)
-	{
-		pNew = (RTexture*)d3d_SetTexture(pTexture, iStage, TRUE);
-		if(!pNew)
-			return(FALSE);
-
-		pNew->m_pNext = pRenderData->m_pNext;
-		pRenderData->m_pNext = pNew;
-		pCur = pNew;
-	}
-	else
-	{
-		pCur = (RTexture*)d3d_SetTexture(pTexture, iStage, FALSE);
-		if(!pCur)
-			return(FALSE);
-	}
-
-	d3d_SetStageTextureDirect(pCur);
-	return(TRUE);
-}
+// The texture bind.
+#include "../../engine-blood2/d3d/b2_texstage.h"
 
 #else
 
@@ -1588,7 +1538,7 @@ inline void d3d_DrawFlatSprite(ViewParams *pParams, LTObject *pObject, DVector *
 	if(vCamPos.z <= SPRITE_MINZ)
 		return;
 
-	if(!d3d_SetStageTexture(pTex, g_CurTextureStage))
+	if(!d3d_SetTextureStage(pTex, g_CurTextureStage))
 		return;
 
 	pTexture = g_pCurTexture[g_CurTextureStage];

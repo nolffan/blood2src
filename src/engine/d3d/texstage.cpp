@@ -208,6 +208,13 @@ void d3d_SetupTransform(DVector *pPos, float *pRot, DVector *pScale, DMatrix *pM
 }
 
 
+#ifdef BLOOD2
+
+// Blood II: inline functions of a header.
+#include "../../engine-blood2/d3d/b2_texstage.h"
+
+#else
+
 // ----------------------------------------------------------------------- //
 //	ROUTINE:	d3d_SetTextureDirect   [0x10007c60]
 //
@@ -268,40 +275,6 @@ inline RTexture* d3d_FindStageTexture(RTexture *pTexture, DWORD iStage)
 //		the order of the locals.
 // ----------------------------------------------------------------------- //
 
-#ifdef BLOOD2
-// Blood II (0x1000ae40): identical with this form.
-int d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage)
-{
-	RTexture *pRenderData, *pCur, *pNew;
-
-	pRenderData = pTexture->m_pRenderData;
-
-	if(pRenderData && (pCur = d3d_FindStageTexture(pRenderData, iStage)))
-	{
-		if(pCur == g_pCurTexture[iStage])
-			return(TRUE);
-	}
-	else if(pRenderData = pTexture->m_pRenderData)
-	{
-		pNew = (RTexture*)d3d_SetTexture(pTexture, iStage, TRUE);
-		if(!pNew)
-			return(FALSE);
-
-		pNew->m_pNext = pRenderData->m_pNext;
-		pRenderData->m_pNext = pNew;
-		pCur = pNew;
-	}
-	else
-	{
-		pCur = (RTexture*)d3d_SetTexture(pTexture, iStage, FALSE);
-		if(!pCur)
-			return(FALSE);
-	}
-
-	d3d_SetTextureDirect(pCur);
-	return(TRUE);
-}
-#else
 int d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage)
 {
 	RTexture *pRenderData, *pCur;

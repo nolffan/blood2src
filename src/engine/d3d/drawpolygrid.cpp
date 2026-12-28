@@ -260,6 +260,9 @@ inline BOOL d3d_ClipSphere(DVector *pPos, float radius, DPlane *pPlanes, DWORD *
 	return TRUE;
 }
 
+#ifdef BLOOD2
+int		d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage);		// 0x1000ae40 (b2_texstage.h)
+#else
 // The texture of the stage in the chain of texture copies.
 inline RTexture* d3d_FindStageTexture(RTexture *pTexture, DWORD iStage)
 {
@@ -302,7 +305,7 @@ inline void d3d_SetStageTextureDirect(RTexture *pTexture)
 
 // The same as d3d_SetTextureStage (0x10007d10, texstage.cpp): puts the
 // texture on the stage. Returns FALSE if it cannot make the RTexture.
-inline BOOL d3d_SetStageTexture(SharedTexture *pTexture, DWORD iStage)
+inline BOOL d3d_SetTextureStage(SharedTexture *pTexture, DWORD iStage)
 {
 	RTexture *pRenderData, *pCur, *pNew;
 
@@ -332,6 +335,7 @@ inline BOOL d3d_SetStageTexture(SharedTexture *pTexture, DWORD iStage)
 	d3d_SetStageTextureDirect(pCur);
 	return(TRUE);
 }
+#endif
 
 #ifdef BLOOD2
 
@@ -603,7 +607,7 @@ void d3d_DrawPolyGrid(LTObject *pObject, ViewParams *pParams, DWORD bForceClip)
 	// The texture.
 	if(!pGrid->m_pSprite || !pGrid->m_SpriteTracker.m_pCurFrame ||
 		!pGrid->m_SpriteTracker.m_pCurFrame->m_pTex ||
-		!d3d_SetStageTexture(pGrid->m_SpriteTracker.m_pCurFrame->m_pTex, g_CurTextureStage))
+		!d3d_SetTextureStage(pGrid->m_SpriteTracker.m_pCurFrame->m_pTex, g_CurTextureStage))
 	{
 		d3d_UnsetTexture();
 	}
@@ -826,7 +830,7 @@ void d3d_DrawPolyGrid(LTObject *pObject, ViewParams *pParams, DWORD bForceClip)
 
 		// A second pass with the environment map.
 		if(!pGrid->m_pEnvMap || bEnvPass ||
-			!d3d_SetStageTexture(pGrid->m_pEnvMap, g_CurTextureStage))
+			!d3d_SetTextureStage(pGrid->m_pEnvMap, g_CurTextureStage))
 			return;
 
 		bEnvPass = TRUE;
