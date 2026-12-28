@@ -299,6 +299,11 @@ wineserver -k 2>/dev/null
 RUNNER
 
 export WINEPREFIX="$REPO/out/play/prefix"
+# One run at a time: all the runs use this prefix, and the "wineserver -k" at
+# the end of a run stops the games of the other runs too. A second run waits
+# here. Wine must not get the descriptor, or the lock stays after the run.
+exec 9> "$REPO/out/play/prefix.lock"
+flock 9
 # The test controller of the modern build (M-17), only for a script that
 # uses it: the file is made by the script's first `pad`; Wine passes the
 # variable on to the game. Else the game uses XInput (no pad here).
@@ -308,7 +313,7 @@ fi
 export WINEDEBUG="${PLAYTEST_WINEDEBUG:--all,+seh}"
 export WINEDLLOVERRIDES="mscoree,mshtml=;winedbg.exe=d"
 if [ ! -d "$WINEPREFIX" ]; then
-    wineboot -i >/dev/null 2>&1; wineserver -w
+    wineboot -i >/dev/null 2>&1 9>&-; wineserver -w 9>&-
 fi
 cd "$RUN"
 if [ -n "${PLAYTEST_AUDIO:-}" ]; then
@@ -320,7 +325,7 @@ else
 fi
 export ALSA_CONFIG_PATH="$RUN/asound.conf"
 echo "== $NAME: $EXE $(tr '\n' ' ' < argv.txt)"
-xvfb-run -a -s "-screen 0 ${PLAYTEST_SCREEN:-${RES_W}x${RES_H}}x24" bash runner.sh "$SECS"
+xvfb-run -a -s "-screen 0 ${PLAYTEST_SCREEN:-${RES_W}x${RES_H}}x24" bash runner.sh "$SECS" 9>&-
 cat result.txt
 if [ -n "${PLAYTEST_AUDIO:-}" ]; then
     # Wine's ALSA driver writes 32-bit float samples here
