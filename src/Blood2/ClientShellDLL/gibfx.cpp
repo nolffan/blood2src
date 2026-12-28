@@ -17,6 +17,9 @@
 #include "bloodsplatfx.h"
 #include "ParticleExplosionFX.h"
 #include "SoundTypes.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\cshell\b15_blood.h"
+#endif
 
 #define GIBS_FLESH		8
 #define GIBS_WOOD		4
@@ -523,6 +526,9 @@ DBOOL CGibFX::CreateBloodSpurt(DVector *pvDir)
 	pe.bBounce			= DFALSE;
 
 
+#ifdef BLOOD2SRC_MODERN
+	B15_SpreadBlood(&pe);
+#endif
 	CSpecialFX* pFX = psfxMgr->CreateSFX(SFX_PARTICLEEXPLOSION_ID, &pe, DFALSE, this);
 	if (pFX) 
 	{

@@ -26,6 +26,9 @@
 #include "SplashFX.h"
 #include "RippleFX.h"
 #include "SoundTypes.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\cshell\b15_blood.h"
+#endif
 
 extern CBloodClientShell* g_pBloodClientShell;
 
@@ -312,6 +315,9 @@ void CWeaponFX::CreateBloodSpurt()
 	pe.bBounce			= DFALSE;
 
 
+#ifdef BLOOD2SRC_MODERN
+	B15_SpreadBlood(&pe);
+#endif
 	CSpecialFX* pFX = psfxMgr->CreateSFX(SFX_PARTICLEEXPLOSION_ID, &pe, DFALSE, this);
 	if (pFX) 
 	{
@@ -334,6 +340,9 @@ void CWeaponFX::CreateBloodSpurt()
 	pe.fLifeTime		= 1.2f;
 	pe.fFadeTime		= 0.8f;
 
+#ifdef BLOOD2SRC_MODERN
+	B15_SpreadBlood(&pe);
+#endif
 	pFX = psfxMgr->CreateSFX(SFX_PARTICLEEXPLOSION_ID, &pe, DFALSE, this);
 	if (pFX) pFX->Update();
 }

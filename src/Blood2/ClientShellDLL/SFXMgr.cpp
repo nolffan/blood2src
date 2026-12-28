@@ -51,6 +51,9 @@
 #include "FlashlightFX.h"
 #include "IKChainFX.h"
 #include "BloodclientShell.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\cshell\b15_blood.h"
+#endif
 
 
 // ----------------------------------------------------------------------- //
@@ -826,6 +829,9 @@ void CSFXMgr::HandleSFXMsg(HLOCALOBJ hObj, HMESSAGEREAD hMessage, DBYTE nId)
 			pe.nSurfaceType		= SURFTYPE_FLESH;
 			pe.nNumSteps		= 6;
 			pe.bBounce			= DFALSE;
+#ifdef BLOOD2SRC_MODERN
+			B15_SpreadBlood(&pe);
+#endif
 			CreateSFX(nId, &pe);
 		}
 		break;

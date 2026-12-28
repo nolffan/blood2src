@@ -18,6 +18,9 @@
 #include "bloodclientshell.h"
 #include "bloodsplatfx.h"
 #include "SoundTypes.h"
+#ifdef BLOOD2SRC_MODERN
+#include "..\..\modern\cshell\b15_blood.h"
+#endif
 
 extern DVector g_vWorldWindVel;
 
@@ -206,7 +209,12 @@ DBOOL CParticleExplosionFX::Update()
 
 			if (bBounced = UpdateEmmitter(&m_Emitters[i], &info))
 			{
+#ifdef BLOOD2SRC_MODERN
+				// B-15: one sound and one splat for each spurt, as in retail
+				if(m_nSurfaceType == SURFTYPE_FLESH && i == 0)
+#else
 				if(m_nSurfaceType == SURFTYPE_FLESH)
+#endif
 				{
 					CBloodClientShell *pShell = (CBloodClientShell*)g_pClientDE->GetClientShell();
 					if (!pShell) return DTRUE;
@@ -373,6 +381,9 @@ void CParticleExplosionFX::AddParticles(MovingObject* pObject)
 	DFLOAT fLifeTimeOffset = fTimeOffset / float(m_nNumSteps);
 
 	DFLOAT fOffset = 0.5f;
+#ifdef BLOOD2SRC_MODERN
+	if (m_nSurfaceType == SURFTYPE_FLESH) fOffset = B15_OFFSET;	// B-15
+#endif
 
 	if (m_bSmall)
 	{
