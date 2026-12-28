@@ -87,6 +87,11 @@ struct TextureMip
 	BYTE			*m_pData;
 };
 
+struct PaletteLookup
+{
+	WORD			m_Colors[32][256];	// 256 colors for each light level
+};
+
 struct TextureData
 {
 	BYTE			m_Pad00[0x10];
@@ -315,13 +320,12 @@ void soft_DrawSolidSpans(SpanEdge *pSpans, int y, int yEnd, WORD color, BYTE alp
 //				is set and the alpha (with the alpha of the texture) is
 //				less than 255, a dither mask draws only some pixels.
 // ----------------------------------------------------------------------- //
-// NEAR: same size (2608 bytes). Retail makes the palette row pointer with
-// "shl 6; lea [base+x*8]", ours with "shl 9; add" (3 places). The first
-// "u = fU * q" loads the FPU operands in the other order. The dither row
-// load uses cl, ours dl. The alignment fill bytes differ. Tried for the
-// row pointer: "<< 8", "pPalette + ... * 256", "((light >> 14) << 6) * 4",
-// an __int64 index (icl makes "shl 9" of each one).
-
+// NEAR: same size (2608 bytes). The first "u = fU * q" loads the FPU
+// operands in the other order. The dither row load uses cl, ours dl. The
+// opaque half has u, v, du, dv and the row in other stack slots. The array
+// in PaletteLookup gives the "shl 6; lea [base+x*8]" of retail (a WORD
+// pointer gives "shl 9"), and the order of the four values from pMip gives
+// the slots of pRows and pTexels.
 void soft_DrawTexturedSpans(SpanEdge *pSpans, int y, int yEnd, WORD color, BYTE alpha,
 	int bAlpha, SpanGradients *pGrad)
 {
@@ -330,7 +334,8 @@ void soft_DrawTexturedSpans(SpanEdge *pSpans, int y, int yEnd, WORD color, BYTE 
 	long dz;
 	TextureData *pData;
 	TextureMip *pMip;
-	WORD *pPalette, *pPal;
+	PaletteLookup *pPalette;
+	WORD *pPal;
 	BYTE *pTexels;
 	DWORD *pRows;
 	int wMask, hMask, bTranslucent;
@@ -363,11 +368,11 @@ void soft_DrawTexturedSpans(SpanEdge *pSpans, int y, int yEnd, WORD color, BYTE 
 
 	pData = g_pCurTexture->m_pData;
 	pMip = &pData->m_Mipmaps[g_pCurTexture->m_iMipmap];
-	pPalette = pData->m_pPalette;
-	pRows = g_TexRowOffsets[(BYTE)g_TexWidthShift[pMip->m_Width]];
+	pPalette = (PaletteLookup*)pData->m_pPalette;
 	wMask = pMip->m_Width - 1;
 	hMask = pMip->m_Height - 1;
 	pTexels = pMip->m_pData;
+	pRows = g_TexRowOffsets[(BYTE)g_TexWidthShift[pMip->m_Width]];
 
 	bTranslucent = FALSE;
 	if(bAlpha)
@@ -436,7 +441,7 @@ void soft_DrawTexturedSpans(SpanEdge *pSpans, int y, int yEnd, WORD color, BYTE 
 					if(z < *pZ && ((1 << (x & 7)) & g_DitherRow))
 					{
 						*pZ = z;
-						*pScreen = pPalette[pTexels[g_TexColOffsets[(u >> 16) & wMask] + pRows[(v >> 16) & hMask]] + ((light >> 14) << 8)];
+						*pScreen = pPalette->m_Colors[0][pTexels[g_TexColOffsets[(u >> 16) & wMask] + pRows[(v >> 16) & hMask]] + ((light >> 14) << 8)];
 					}
 
 					x++;
@@ -459,7 +464,7 @@ void soft_DrawTexturedSpans(SpanEdge *pSpans, int y, int yEnd, WORD color, BYTE 
 				if(z < *pZ && ((1 << (x & 7)) & g_DitherRow))
 				{
 					*pZ = z;
-					*pScreen = pPalette[pTexels[g_TexColOffsets[(u >> 16) & wMask] + pRows[(v >> 16) & hMask]] + ((light >> 14) << 8)];
+					*pScreen = pPalette->m_Colors[0][pTexels[g_TexColOffsets[(u >> 16) & wMask] + pRows[(v >> 16) & hMask]] + ((light >> 14) << 8)];
 				}
 
 				light += lightStep;
@@ -478,7 +483,7 @@ void soft_DrawTexturedSpans(SpanEdge *pSpans, int y, int yEnd, WORD color, BYTE 
 				fW += dWdX16;
 				q = 65536.0f / fW;
 
-				pPal = &pPalette[(light >> 14) * 256];
+				pPal = pPalette->m_Colors[light >> 14];
 				for(i=8; i; i--)
 				{
 					if(z < *pZ)
@@ -495,7 +500,7 @@ void soft_DrawTexturedSpans(SpanEdge *pSpans, int y, int yEnd, WORD color, BYTE 
 				}
 
 				light += lightStep4 * 2;
-				pPal = &pPalette[(light >> 14) * 256];
+				pPal = pPalette->m_Colors[light >> 14];
 				for(i=8; i; i--)
 				{
 					if(z < *pZ)
@@ -518,7 +523,7 @@ void soft_DrawTexturedSpans(SpanEdge *pSpans, int y, int yEnd, WORD color, BYTE 
 				light += lightStep8;
 			}
 
-			pPal = &pPalette[(light >> 14) * 256];
+			pPal = pPalette->m_Colors[light >> 14];
 			while(nRem--)
 			{
 				if(z < *pZ)

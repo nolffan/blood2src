@@ -194,22 +194,20 @@ static PaletteLookup* soft_GetPaletteLookup(void *pTexture)
 
 
 // 0x10024fd0 (RenderStruct 0x5c): makes the RTexture of a texture.
-// NEAR: 1508 bytes, retail 1528. The blocks are in the retail order:
-// icl puts the else block first, so the tests are "if(m_AlphaData)",
-// "if(width < 4 || height < 4)" and "if(alpha < alphaRef)", and each
-// branch of the alpha test has its own store (as retail). Retail keeps
-// more addresses of the mip arrays in stack slots and has a second index
-// (iMip*3) for the RTexture mips. Tried with no gain: pData->m_Mips[iMip]
-// in place of the pMip local; DMIN(DCLAMP(...), m_nMipmaps) for the mip
-// count.
+// NEAR: 1510 bytes, retail 1515. The blocks and the start (the two clamps
+// of the mip count) are those of retail: icl puts the else block first, so
+// the tests are "if(m_AlphaData)", "if(width < 4 || height < 4)" and
+// "if(alpha < alphaRef)" (signed), and each branch of the alpha test has its
+// own store. Retail keeps pTexture in ebp and pData in ebx, ours in ebx and
+// edi; then all the registers of the mip loop are different.
 void soft_BindTexture(void *pTexture)
 {
 	TextureData *pData;
 	PaletteLookup *pLookup;
 	RTexture *pRTex;
-	TextureMip *pMip;
 	BYTE *pDest, *pSrc, *pDestLine, *pSrcLine, *pAlpha, *pAlphaLine;
-	DWORD alphaRef, nMips, size, iMip, x, y, shift, alphaTotal, alpha;
+	int alphaRef, alpha;
+	DWORD mips, nMips, size, iMip, x, y, x1, shift, alphaTotal;
 	BYTE texel;
 
 	pData = (TextureData*)g_pStruct->GetTexture(pTexture, FALSE);
@@ -224,17 +222,17 @@ void soft_BindTexture(void *pTexture)
 	pLookup = soft_GetPaletteLookup(pData->m_pSharedTexture);
 	if(pLookup)
 	{
-		nMips = pData->m_nMipsWanted;
-		if(nMips == 0)
-			nMips = MAX_SOFT_MIPS;
+		mips = pData->m_nMipsWanted;
+		if(mips == 0)
+			mips = MAX_SOFT_MIPS;
 		else
-			nMips = DCLAMP(nMips, 1, MAX_SOFT_MIPS);
-		nMips = DMIN(nMips, pData->m_nMipmaps);
+			mips = DCLAMP(mips, 1, MAX_SOFT_MIPS);
+		nMips = DCLAMP(mips, 1, pData->m_nMipmaps);
 
 		// The header, 3 bytes more, and the texels.
 		size = sizeof(RTexture) + 3;
 		for(iMip=0; iMip < nMips; iMip++)
-			size += pData->m_Mips[iMip].m_Height * pData->m_Mips[iMip].m_Width;
+			size += pData->m_Mips[iMip].m_Width * pData->m_Mips[iMip].m_Height;
 
 		pRTex = (RTexture*)dalloc(size);
 		if(pRTex)
@@ -245,20 +243,20 @@ void soft_BindTexture(void *pTexture)
 			pDest = (BYTE*)(pRTex + 1);
 			for(iMip=0; iMip < nMips; iMip++)
 			{
-				pMip = &pData->m_Mips[iMip];
-
 				pRTex->m_Mips[iMip].m_pData = pDest;
-				pRTex->m_Mips[iMip].m_Width = pMip->m_Width;
-				pRTex->m_Mips[iMip].m_Height = pMip->m_Height;
-				pSrc = pMip->m_Data;
+				pRTex->m_Mips[iMip].m_Width = pData->m_Mips[iMip].m_Width;
+				pRTex->m_Mips[iMip].m_Height = pData->m_Mips[iMip].m_Height;
+				pSrc = pData->m_Mips[iMip].m_Data;
+				pDestLine = pDest;
+				pSrcLine = pSrc;
 
-				if(pMip->m_AlphaData)
+				if(pData->m_Mips[iMip].m_AlphaData)
 				{
 					// A texel with an alpha below the reference is 0.
 					shift = (BYTE)g_TexWidthShift[pRTex->m_Mips[iMip].m_Width];
 					alphaTotal = 0;
-					pAlphaLine = pMip->m_AlphaData;
-					for(y=0; y < pMip->m_Height; y++)
+					pAlphaLine = pData->m_Mips[iMip].m_AlphaData;
+					for(y=0; y < pData->m_Mips[iMip].m_Height; y++)
 					{
 						pAlpha = pAlphaLine;
 						for(x=0; x < pRTex->m_Mips[iMip].m_Width; x += 2)
@@ -271,18 +269,19 @@ void soft_BindTexture(void *pTexture)
 								pDest[((y >> 2) << shift) + ((x >> 2) << 4) + (x & 3) + ((y & 3) << 2)] =
 									pSrc[y*pRTex->m_Mips[iMip].m_Width + x];
 
+							x1 = x + 1;
 							alpha = *pAlpha >> 4;
 							alphaTotal += alpha;
 							if(alpha < alphaRef)
-								pDest[((y >> 2) << shift) + (((x+1) >> 2) << 4) + ((x+1) & 3) + ((y & 3) << 2)] = 0;
+								pDest[((y >> 2) << shift) + ((x1 >> 2) << 4) + (x1 & 3) + ((y & 3) << 2)] = 0;
 							else
-								pDest[((y >> 2) << shift) + (((x+1) >> 2) << 4) + ((x+1) & 3) + ((y & 3) << 2)] =
-									pSrc[y*pRTex->m_Mips[iMip].m_Width + x + 1];
+								pDest[((y >> 2) << shift) + ((x1 >> 2) << 4) + (x1 & 3) + ((y & 3) << 2)] =
+									pSrc[y*pRTex->m_Mips[iMip].m_Width + x1];
 
 							pAlpha++;
 						}
 
-						pAlphaLine += pMip->m_Width >> 1;
+						pAlphaLine += pData->m_Mips[iMip].m_Width >> 1;
 					}
 
 					if(iMip == 0)
@@ -298,17 +297,15 @@ void soft_BindTexture(void *pTexture)
 					{
 						// RETAIL BUG: The destination goes forward by the pitch
 						// of the source, and the source by the width.
-						pDestLine = pDest;
-						pSrcLine = pSrc;
-						for(y=0; y < pMip->m_Height; y++)
+						for(y=0; y < pData->m_Mips[iMip].m_Height; y++)
 						{
-							memcpy(pDestLine, pSrcLine, pMip->m_Width);
+							memcpy(pDestLine, pSrcLine, pData->m_Mips[iMip].m_Width);
 #ifdef LITHTECH_MODERN
-							pDestLine += pMip->m_Width;
-							pSrcLine += pMip->m_Pitch;
+							pDestLine += pData->m_Mips[iMip].m_Width;
+							pSrcLine += pData->m_Mips[iMip].m_Pitch;
 #else
-							pDestLine += pMip->m_Pitch;
-							pSrcLine += pMip->m_Width;
+							pDestLine += pData->m_Mips[iMip].m_Pitch;
+							pSrcLine += pData->m_Mips[iMip].m_Width;
 #endif
 						}
 					}
@@ -316,7 +313,7 @@ void soft_BindTexture(void *pTexture)
 					{
 						// Put the texels in 4x4 tiles.
 						shift = (BYTE)g_TexWidthShift[pRTex->m_Mips[iMip].m_Width];
-						for(y=0; y < pMip->m_Height; y++)
+						for(y=0; y < pData->m_Mips[iMip].m_Height; y++)
 						{
 							for(x=0; x < pRTex->m_Mips[iMip].m_Width; x++)
 							{
@@ -327,7 +324,7 @@ void soft_BindTexture(void *pTexture)
 					}
 				}
 
-				pDest += pMip->m_Height * pMip->m_Width;
+				pDest += pData->m_Mips[iMip].m_Width * pData->m_Mips[iMip].m_Height;
 			}
 
 			((SharedTexture*)pTexture)->m_pRTexture = pRTex;
@@ -508,7 +505,7 @@ void soft_UpdatePaletteLookups()
 static void soft_MakePaletteLookup(PaletteLookup *pLookup, PalColor *pColors)
 {
 	CBaseCounter counter;
-	int colors[256][3], steps[256][3];
+	struct { int r, g, b; } colors[256], steps[256];	// 24.8 fixed point
 	DWORD rShift, gMask, rMask, gShift;
 	WORD *pOut;
 	PalColor *pColor;
@@ -521,25 +518,26 @@ static void soft_MakePaletteLookup(PaletteLookup *pLookup, PalColor *pColors)
 	{
 		// 5-5-5
 		rShift = 7;
+		gShift = 2;
 		rMask = 0x7c00;
 		gMask = 0x3e0;
-		gShift = 2;
 	}
 	else
 	{
 		// 5-6-5
 		rShift = 8;
+		gShift = 3;
 		rMask = 0xf800;
 		gMask = 0x7e0;
-		gShift = 3;
 	}
 
 	if(g_CV_BrightRamps)
 	{
 		// All the shades are the full color.
 		// RETAIL BUG: Green comes from the blue byte.
-		for(pOut=pLookup->m_Colors[0]; pOut < pLookup->m_Colors[NUM_SHADES]; pOut += 256)
+		for(shade=0; shade < NUM_SHADES; shade++)
 		{
+			pOut = pLookup->m_Colors[shade];
 			for(i=0; i < 256; i++)
 			{
 				pOut[i] = (WORD)(((pColors[i].m_R << rShift) & rMask) |
@@ -556,25 +554,23 @@ static void soft_MakePaletteLookup(PaletteLookup *pLookup, PalColor *pColors)
 	}
 
 	// The colors in 24.8 fixed point. A dark color gets a larger scale.
-	pColor = pColors;
 	for(i=0; i < 256; i++)
 	{
-		scale = (float)(765 - (pColor->m_R + pColor->m_G + pColor->m_B)) * (g_CV_SoftBrightScale * 0.0013071895f);
+		scale = (float)(765 - (pColors[i].m_R + pColors[i].m_G + pColors[i].m_B)) * (g_CV_SoftBrightScale * 0.0013071895f);
 		if(scale < 1.0f)
 			scale = 1.0f;
 		scale *= 256.0f;
 
-		colors[i][0] = (DWORD)(pColor->m_R * scale);
-		colors[i][1] = (DWORD)(pColor->m_G * scale);
-		colors[i][2] = (DWORD)(pColor->m_B * scale);
-		pColor++;
+		colors[i].r = (DWORD)(pColors[i].m_R * scale);
+		colors[i].g = (DWORD)(pColors[i].m_G * scale);
+		colors[i].b = (DWORD)(pColors[i].m_B * scale);
 	}
 
 	for(i=0; i < 256; i++)
 	{
-		steps[i][0] = -colors[i][0] >> 5;
-		steps[i][1] = -colors[i][1] >> 5;
-		steps[i][2] = -colors[i][2] >> 5;
+		steps[i].r = -colors[i].r >> 5;
+		steps[i].g = -colors[i].g >> 5;
+		steps[i].b = -colors[i].b >> 5;
 	}
 
 	for(shade=0; shade < NUM_SHADES; shade++)
@@ -582,9 +578,9 @@ static void soft_MakePaletteLookup(PaletteLookup *pLookup, PalColor *pColors)
 		pOut = pLookup->m_Colors[(NUM_SHADES-1) - shade];
 		for(i=0; i < 256; i++)
 		{
-			r = (colors[i][0] >> 8) & 0xffff;
-			g = (colors[i][1] >> 8) & 0xffff;
-			b = (colors[i][2] >> 8) & 0xffff;
+			r = (WORD)(colors[i].r >> 8);
+			g = (WORD)(colors[i].g >> 8);
+			b = (WORD)(colors[i].b >> 8);
 			if(r > 255)
 				r = 255;
 			if(g > 255)
@@ -597,9 +593,9 @@ static void soft_MakePaletteLookup(PaletteLookup *pLookup, PalColor *pColors)
 
 		for(i=0; i < NUM_SHADED_COLORS; i++)
 		{
-			colors[i][1] += steps[i][1];
-			colors[i][0] += steps[i][0];
-			colors[i][2] += steps[i][2];
+			colors[i].r += steps[i].r;
+			colors[i].g += steps[i].g;
+			colors[i].b += steps[i].b;
 		}
 	}
 

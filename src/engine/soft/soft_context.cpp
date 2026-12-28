@@ -1056,7 +1056,7 @@ static void soft_SetVertBrightness(SoftWorldBsp *pBsp)
 		for(j=0; j < pPoly->m_nVerts; j++)
 		{
 			pVert = &pPoly->m_Verts[j];
-			pVert->m_Color[2] = (BYTE)(pVert->m_Color[2] * 0.2968 + pVert->m_Color[1] * 0.585 + pVert->m_Color[0] * 0.109);
+			pVert->m_Color[2] = (BYTE)(pVert->m_Color[0] * 0.109 + pVert->m_Color[1] * 0.585 + pVert->m_Color[2] * 0.2968);
 		}
 	}
 }
@@ -1069,11 +1069,11 @@ static void soft_SetVertBrightness(SoftWorldBsp *pBsp)
 //				colors of the world polygons to one brightness value
 //				(in the third byte), and makes the six sky polygons.
 //
-//	NEAR:		896 bytes, retail 880. Retail multiplies the color bytes
-//				in the order of the source (m_Color[2] first) and keeps
-//				pContext in a stack slot. Our icl starts with m_Color[0]. The
-//				pool has an unused copy of the three constants before the
-//				used ones (0x10063fb0): evidence of an inline helper as
+//	NEAR:		The same size (880 bytes). Retail loads the color bytes in
+//				the order [2], [1], [0], ours from [0]; the loop of the sky
+//				vertices compares the pointer (ours: the counter). The pool
+//				has an unused copy of the three constants before the used
+//				ones (0x10063fb0): evidence of an inline helper as
 //				soft_SetVertBrightness.
 // ----------------------------------------------------------------------- //
 
@@ -1103,11 +1103,10 @@ void* soft_CreateContext(SoftContextInit *pParams)
 		pContext->m_pSkyPolies[i] = (SoftPoly*)dalloc_z(sizeof(SoftPoly) - sizeof(SoftVert) + sizeof(SoftVert)*4);
 		if(pContext->m_pSkyPolies[i])
 		{
-			pPoly = pContext->m_pSkyPolies[i];
-			pPoly->m_nVerts = 4;
-			for(j=0; j < 4; j++)
+			pContext->m_pSkyPolies[i]->m_nVerts = 4;
+			pVert = pContext->m_pSkyPolies[i]->m_Verts;
+			for(j=0; j < 4; j++, pVert++)
 			{
-				pVert = &pPoly->m_Verts[j];
 				pVert->m_pVec = pVec;
 				pVec += 4;
 				pVert->m_Color[0] = pVert->m_Color[1] = pVert->m_Color[2] = 0xFF;
@@ -1115,7 +1114,7 @@ void* soft_CreateContext(SoftContextInit *pParams)
 				pVert->m_Data04 = 0.0f;
 			}
 
-			pPoly->m_pSurface = &pContext->m_SkySurfaces[i];
+			pContext->m_pSkyPolies[i]->m_pSurface = &pContext->m_SkySurfaces[i];
 			pContext->m_SkySurfaces[i].m_pPlane = &pContext->m_SkyPlanes[i];
 		}
 	}
@@ -1123,23 +1122,18 @@ void* soft_CreateContext(SoftContextInit *pParams)
 	pContext->m_SkyPlanes[0].m_Normal.x = 1.0f;
 	pContext->m_SkyPlanes[0].m_Normal.y = 0.0f;
 	pContext->m_SkyPlanes[0].m_Normal.z = 0.0f;
-
 	pContext->m_SkyPlanes[1].m_Normal.x = -1.0f;
 	pContext->m_SkyPlanes[1].m_Normal.y = 0.0f;
 	pContext->m_SkyPlanes[1].m_Normal.z = 0.0f;
-
 	pContext->m_SkyPlanes[2].m_Normal.x = 0.0f;
 	pContext->m_SkyPlanes[2].m_Normal.y = 1.0f;
 	pContext->m_SkyPlanes[2].m_Normal.z = 0.0f;
-
 	pContext->m_SkyPlanes[3].m_Normal.x = 0.0f;
 	pContext->m_SkyPlanes[3].m_Normal.y = -1.0f;
 	pContext->m_SkyPlanes[3].m_Normal.z = 0.0f;
-
 	pContext->m_SkyPlanes[4].m_Normal.x = 0.0f;
 	pContext->m_SkyPlanes[4].m_Normal.y = 0.0f;
 	pContext->m_SkyPlanes[4].m_Normal.z = 1.0f;
-
 	pContext->m_SkyPlanes[5].m_Normal.x = 0.0f;
 	pContext->m_SkyPlanes[5].m_Normal.y = 0.0f;
 	pContext->m_SkyPlanes[5].m_Normal.z = -1.0f;
