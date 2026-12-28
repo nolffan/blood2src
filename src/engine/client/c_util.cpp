@@ -858,6 +858,14 @@ ClientRecord* cm_FindRecord(CClientMgr *pClientMgr, D_WORD id)
 // ------------------------------------------------------------------ //
 
 // Client 0x4024a0. The 3.x CClientMgr::ScaleObject.
+#ifdef BLOOD2	// the world comes from an inline function (name ours)
+inline MainWorld* cm_GetWorld(CClientMgr *pClientMgr)
+{
+	return pClientMgr->m_pCurShell ? pClientMgr->m_pCurShell->m_pWorld : DNULL;
+}
+
+#endif
+#line 837
 void cm_ScaleObject(CClientMgr *pClientMgr, LTObject *pObj, DVector *pNewScale)
 {
 	int bDifferent;
@@ -869,7 +877,13 @@ void cm_ScaleObject(CClientMgr *pClientMgr, LTObject *pObj, DVector *pNewScale)
 
 	pObj->m_Scale = *pNewScale;
 
+#ifdef BLOOD2
+	if ((pWorld = cm_GetWorld(pClientMgr)) != DNULL)
+#else
+#line 848
 	if (pClientMgr->m_pCurShell && (pWorld = pClientMgr->m_pCurShell->m_pWorld))
+#endif
+#line 849
 	{
 		radius = g_ObjectTypeFns[pObj->m_ObjectType].m_GetRadiusFn(pObj);
 		pCenter = g_ObjectTypeFns[pObj->m_ObjectType].m_GetCenterFn(pObj);
@@ -982,7 +996,13 @@ void cm_RotateObject(CClientMgr *pClientMgr, LTObject *pObj, DRotation *pNewRot)
 {
 	ROT_COPY(pObj->m_Rotation, *pNewRot);
 
+#ifdef BLOOD2
+	if (!cm_GetWorld(pClientMgr))
+#else
+#line 961
 	if (!pClientMgr->m_pCurShell || !pClientMgr->m_pCurShell->m_pWorld)
+#endif
+#line 962
 		return;
 
 	// Do special stuff if it is a world model.
@@ -1004,7 +1024,13 @@ void cm_MoveAndRotateObject(CClientMgr *pClientMgr, LTObject *pObj, DVector *pNe
 	VEC_COPY(pObj->m_Pos, *pNewPos);
 	ROT_COPY(pObj->m_Rotation, *pNewRot);
 
+#ifdef BLOOD2
+	if ((pWorld = cm_GetWorld(pClientMgr)) != DNULL)
+#else
+#line 983
 	if (pClientMgr->m_pCurShell && (pWorld = pClientMgr->m_pCurShell->m_pWorld))
+#endif
+#line 984
 	{
 		// Do special stuff if it is a world model.
 		if ((pObj->m_ObjectType == OT_WORLDMODEL || pObj->m_ObjectType == OT_CONTAINER) &&

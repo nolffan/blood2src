@@ -510,7 +510,13 @@ Client* sm_OnNewConnection(CServerMgr *pServerMgr, CBaseConn *connID, int bIsLoc
 	CPacketRef packet;
 	Client *pClient;
 	DDWORD i;
+#ifdef BLOOD2	// unsigned (Client 0x446230, server 0x1001babc)
+	DDWORD j;
+#else
+#line 513
 	int j;
+#endif
+#line 514
 	DDWORD flags;
 	ClientPacketSlot *pSlot;
 	FTSInitStruct initStruct;
@@ -1370,11 +1376,21 @@ inline BOOL ShouldSendToClient(LTObject *pObject)
 {
 	if (!((pObject->m_Flags & FLAG_FORCECLIENTUPDATE) ||
 		((pObject->m_Flags & FLAG_VISIBLE) &&
+#ifdef BLOOD2	// three tests (Client 0x448b30, 0x447820)
+			(pObject->m_ObjectType != OT_NORMAL || pObject->sd->m_cSpecialEffectMsg.m_pPacket))))
+		return FALSE;
+
+	if (!(pObject->m_InternalFlags & IFLAG_INWORLD))
+		return FALSE;
+#else
+#line 1373
 			(pObject->m_ObjectType != OT_NORMAL || pObject->sd->m_cSpecialEffectMsg.m_pPacket))) ||
 		!(pObject->m_InternalFlags & IFLAG_INWORLD))
 	{
 		return FALSE;
 	}
+#endif
+#line 1378
 
 	return pObject->m_FrameCode != g_pVisitRequest->m_FrameCode;
 }
@@ -1467,9 +1483,16 @@ void sm_WriteObjectRemoves(UpdateInfo *pInfo, SentList *pPrevList)
 				}
 				else
 				{
+#ifdef BLOOD2	// the flags have no pointer variable (Client 0x448160)
+					if (!(pInfo->m_pClient->m_ObjInfos[*pID].m_nSoundFlags & OBJINFOSOUNDF_CLIENTDONE))
+						((CSoundTrack*)pRecord->m_pRecordData)->Release(&pInfo->m_pClient->m_ObjInfos[*pID].m_nSoundFlags);
+#else
+#line 1470
 					pSoundFlags = &pInfo->m_pClient->m_ObjInfos[*pID].m_nSoundFlags;
 					if (!(*pSoundFlags & OBJINFOSOUNDF_CLIENTDONE))
 						((CSoundTrack*)pRecord->m_pRecordData)->Release(pSoundFlags);
+#endif
+#line 1473
 
 					pInfo->m_pClient->m_ObjInfos[*pID].m_ChangeFlags = 3;
 				}

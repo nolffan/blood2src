@@ -344,6 +344,11 @@ BOOL model_LoadFile(Model *pModel, DStream *pStream)
 // NEAR (server): pTri is in a stack slot and the index pointers of the
 // inner loops are in ebx; the shipped code has the opposite (register
 // allocation). Tried: the order of the declarations.
+#if defined(BLOOD2) && defined(LT_CLIENT_BUILD)	// RETAIL: unused declarations, the tie of model_CalcTriUVs (Client 0x436730; blood2src)
+extern int blood2src_mid20;
+extern int blood2src_mid21;
+#endif
+#line 347
 void model_CalcTriUVs(Model *pModel, DDWORD iAnim, DDWORD iKey)
 {
 	ModelAnim *pAnim;
@@ -1126,7 +1131,14 @@ char* model_AddString(Model *pModel, char *pString)
 			return pCur->m_String;
 	}
 
+#ifdef BLOOD2	// the length is in a local variable (server 0x1001516e)
+	int len = strlen(pString) + 1;
+	size = len + sizeof(ModelString) - 1;
+#else
+#line 1129
 	size = strlen(pString) + sizeof(ModelString);
+#endif
+#line 1130
 	pCur = (ModelString*)dalloc(size);
 	pModel->m_AnimationMemory += size;
 

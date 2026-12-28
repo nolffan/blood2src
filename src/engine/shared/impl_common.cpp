@@ -668,8 +668,15 @@ inline void quat_Slerp(DRotation *pDest, DRotation *pQ1, DRotation *pQ2, float t
 	float scale0, scale1;
 	int i;
 
+#ifdef BLOOD2	// server 0x1000f939
+	cosom = pQ1->m_Vec.x*pQ2->m_Vec.x + pQ1->m_Vec.y*pQ2->m_Vec.y +
+		pQ1->m_Vec.z*pQ2->m_Vec.z + pQ1->m_Spin*pQ2->m_Spin;
+#else
+#line 671
 	cosom = pQ1->m_Spin*pQ2->m_Spin + pQ1->m_Vec.z*pQ2->m_Vec.z +
 		pQ1->m_Vec.y*pQ2->m_Vec.y + pQ1->m_Vec.x*pQ2->m_Vec.x;
+#endif
+#line 673
 
 	// Use the shortest path.
 	if (cosom < 0.0f)
@@ -1142,7 +1149,13 @@ inline void ic_UncompressSuperRotation(char *bytes, DVector *pUp, DVector *pForw
 void ic_CompressRotation(DRotation *pRot, CompRot *pCompRot)
 {
 	DMatrix mat;
+#ifdef BLOOD2	// a BOOL (server 0x1000ff47)
+	BOOL bSuperCompressed;
+#else
+#line 1105
 	DBOOL bSuperCompressed;
+#endif
+#line 1106
 	DVector testUp, testForward;
 	DVector realUp;
 	float dot;
@@ -1212,6 +1225,11 @@ void ic_WriteCompRotation(CPacket *pPacket, DRotation *pRot)
 
 
 // Client 0x4299d0, server 0x1001011c.
+#if defined(BLOOD2) && defined(LT_CLIENT_BUILD)	// RETAIL: unused declarations, the tie of ic_UncompressRotation (Client 0x42b1e0; blood2src)
+extern int blood2src_mid20;
+extern int blood2src_mid21;
+#endif
+#line 1175
 void ic_UncompressRotation(char *bytes, DRotation *pRot)
 {
 	DMatrix mat;
@@ -1595,5 +1613,15 @@ void ci_FreeFileList(FileEntry *pHead)
 // Client 0x42a810, server 0x10010933.
 DFLOAT ci_Random(DFLOAT min, DFLOAT max)
 {
+#ifdef BLOOD2	// server 0x10010a55
+	float r, d;
+
+	r = (float)rand() / RAND_MAX;
+	d = max - min;
+	return r * d + min;
+#else
+#line 1538
 	return ((float)rand() / RAND_MAX) * (max - min) + min;
+#endif
+#line 1539
 }

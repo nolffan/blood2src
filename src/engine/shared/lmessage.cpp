@@ -102,6 +102,14 @@ DRESULT LMessageImpl::Release()
 
 
 // Client 0x431bc0, server 0x100128d8.
+#if defined(BLOOD2) && defined(LT_CLIENT_BUILD)	// RETAIL: unused declarations, the tie of ReadByteFL (Client 0x433940; blood2src)
+extern int blood2src_mid20;
+extern int blood2src_mid21;
+extern int blood2src_mid22;
+extern int blood2src_mid23;
+extern int blood2src_mid24;
+#endif
+#line 105
 DRESULT LMessageImpl::ReadByteFL(DBYTE &val)
 {
 	val = m_pPacket->ReadType((DBYTE)0);
@@ -202,6 +210,16 @@ DRESULT LMessageImpl::ReadHStringFL(HSTRING &hString)
 
 
 // Client 0x432010, server 0x10012a51.
+#if defined(BLOOD2) && defined(LT_CLIENT_BUILD)	// RETAIL: unused declarations, the tie of ReadRawFL (Client 0x433d90; blood2src)
+extern int blood2src_mid25;
+extern int blood2src_mid26;
+extern int blood2src_mid27;
+extern int blood2src_mid28;
+extern int blood2src_mid29;
+extern int blood2src_mid30;
+extern int blood2src_mid31;
+#endif
+#line 205
 DRESULT LMessageImpl::ReadRawFL(void *pData, DDWORD len)
 {
 	m_pPacket->ReadRaw(pData, (D_WORD)len);

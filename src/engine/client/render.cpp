@@ -505,7 +505,14 @@ DRESULT r_InitRender(CClientMgr *pClientMgr, RMode *pMode)
 	g_RenderStruct.m_Data34 = pMode->m_Width;
 	g_RenderStruct.m_Data38 = pMode->m_Height;
 
+#ifdef BLOOD2	// the result is in a local variable (Client 0x445230)
+	int nResult = g_RenderStruct.Init(&init);
+	if (nResult != 0)
+#else
+#line 508
 	if (g_RenderStruct.Init(&init) != 0)
+#endif
+#line 509
 	{
 		FreeLibrary(g_hRenderDLL);
 		g_hRenderDLL = DNULL;

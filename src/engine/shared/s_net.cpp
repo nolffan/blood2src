@@ -617,10 +617,22 @@ SMessage* sm_AllocateMessage(CServerMgr *pServerMgr, void *pType)
 		pNode = (SMessageNode*)sb_Allocate(&pServerMgr->m_MessageNodeBank);
 		dl_AddHead(&pRet->m_Clients, &pNode->m_MessageLink, pNode);
 		dl_AddHead(&pClient->m_Messages, &pNode->m_ClientLink, pRet);
-		pRet->m_RefCount++;
+#if !defined(BLOOD2) || defined(LITHTECH_MODERN)
+		pRet->m_RefCount++;	// B-B21 (Blood II)
 	}
 
 	pRet->m_pUnknown_0x0 = pType;
+#else
+	}
+
+	pRet->m_pUnknown_0x0 = pType;
+
+	// RETAIL BUG: the count is the number of all clients, and not of the
+	// clients that got the message (server 0x1001e350). If a client is
+	// not in the world, the last Release does not come.
+	pRet->m_RefCount = pServerMgr->m_Clients.m_nElements;
+#endif
+#line 624
 	return pRet;
 }
 
@@ -987,9 +999,17 @@ static DRESULT OnSoundUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cli
 static DRESULT OnClientUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Client *pClient)
 {
 	DBYTE changed[255];
+#ifdef BLOOD2	// a pointer to the new command (Client 0x44be70)
+	DDWORD nChanged, nCommands, i;
+	float rate;
+	DBYTE *pOld, *pNew, *pTemp;
+#else
+#line 990
 	DBYTE *pOld, *pNew;
 	float rate;
 	DDWORD nCommands, nChanged, i;
+#endif
+#line 993
 
 	if (!pClient)
 		return LT_OK;
@@ -1027,7 +1047,14 @@ static DRESULT OnClientUpdatePacket(CServerMgr *pServerMgr, CPacket *pPacket, Cl
 	nChanged = 0;
 	for (i=0; i < 255; i++)
 	{
+#ifdef BLOOD2
+		pTemp = &pNew[i];
+		if (*pTemp != pOld[i])
+#else
+#line 1030
 		if (pNew[i] != pOld[i])
+#endif
+#line 1031
 			changed[nChanged++] = (DBYTE)i;
 	}
 

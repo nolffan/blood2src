@@ -555,7 +555,14 @@
 		float			m_fReverbDamping;		// +0x634
 		DDWORD			m_dwCurTime;			// +0x638
 		DDWORD			m_dwCommitTime;			// +0x63c
+#ifdef BLOOD2	// an accessor that gives a BOOL (Client 0x45f8f7)
+		BOOL			CommitChanges()	{return m_bCommitChanges;}
+		char			m_bCommitChanges;		// +0x640 (Client 0x45c3a5)
+#else
+#line 558
 		DBYTE			m_bCommitChanges;		// +0x640 (Client 0x45c3a5)
+#endif
+#line 559
 	};
 
 	typedef char __check_CSoundMgr[(sizeof(CSoundMgr) == 0x644) ? 1 : -1];

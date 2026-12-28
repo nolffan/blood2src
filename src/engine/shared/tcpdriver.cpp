@@ -468,7 +468,14 @@ void TCPDriver::Term()
 // Client 0x461330, server 0x100299c9. TRUE if all the data went.
 BOOL TCPDriver::SendTo(SOCKET sock, void *pData, DDWORD len, sockaddr_in *pAddr)
 {
+#ifdef BLOOD2	// the result is in a local variable (server 0x10029cba)
+	int nSent = sendto(sock, (char*)pData, len, 0, (sockaddr*)pAddr, sizeof(sockaddr_in));
+	return nSent == (int)len;
+#else
+#line 471
 	return sendto(sock, (char*)pData, len, 0, (sockaddr*)pAddr, sizeof(sockaddr_in)) == (int)len;
+#endif
+#line 472
 }
 
 

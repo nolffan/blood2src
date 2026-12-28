@@ -352,7 +352,14 @@ static BOOL StartClient(ClientGlob *pGlob, CommandLineArgs *pArgs)
 		fldcw	control
 	}
 
+#ifdef BLOOD2	// the result is in a local variable (Client 0x403590)
+	char *pHost = GetParameter("host", pArgs->m_Argc, pArgs->m_Argv);
+	pGlob->m_bHost = pHost != DNULL;
+#else
+#line 355
 	pGlob->m_bHost = GetParameter("host", pArgs->m_Argc, pArgs->m_Argv) != DNULL;
+#endif
+#line 356
 	pGlob->m_pWorldName = GetParameter("world", pArgs->m_Argc, pArgs->m_Argv);
 
 	// Find all the resource trees.

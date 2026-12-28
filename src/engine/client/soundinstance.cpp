@@ -761,7 +761,14 @@ DRESULT CSoundInstance::Reload()
 	if (!m_pSoundBuffer)
 		return 1;
 
+#ifdef BLOOD2	// the flags are in a local variable (Client 0x45f7c0)
+	DDWORD dwFlags = m_pSoundBuffer->m_dwFlags;
+	if (dwFlags & SOUNDBUFFERFLAG_STREAM)
+#else
+#line 751
 	if (m_pSoundBuffer->m_dwFlags & SOUNDBUFFERFLAG_STREAM)
+#endif
+#line 752
 	{
 		m_pStream = g_SoundStreamBank.Allocate();
 		if (m_pStream->Init((CStreamingSoundBuffer*)m_pSoundBuffer, this))
@@ -810,7 +817,7 @@ DRESULT CLocalSoundInstance::UpdateOutput(DDWORD dwFrameTime)
 	if (!m_hSample && !m_h3DSample)
 		return 1;
 
-	if (GetSoundMgr()->m_bCommitChanges || !(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
+	if (GetSoundMgr()->CommitChanges() || !(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
 	{
 		if (m_hSample)
 		{
@@ -931,7 +938,7 @@ DRESULT CAmbientSoundInstance::UpdateOutput(DDWORD dwFrameTime)
 	if (!m_hSample && !m_h3DSample)
 		return 1;
 
-	if (GetSoundMgr()->m_bCommitChanges || !(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
+	if (GetSoundMgr()->CommitChanges() || !(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
 	{
 		if (m_hSample)
 		{
@@ -1096,7 +1103,7 @@ DRESULT C3DSoundInstance::UpdateOutput(DDWORD dwFrameTime)
 	if (!m_hSample && !m_h3DSample)
 		return 1;
 
-	if (GetSoundMgr()->m_bCommitChanges || !(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
+	if (GetSoundMgr()->CommitChanges() || !(m_dwSoundInstanceFlags & SOUNDINSTANCEFLAG_PLAYING))
 	{
 		// The velocity, in units per millisecond.
 		VEC_SUB(m_vVelocity, m_vPosition, m_vLastPosition);

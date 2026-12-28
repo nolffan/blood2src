@@ -1956,7 +1956,14 @@ DBOOL si_CastRay(IntersectQuery *pQuery, IntersectInfo *pInfo)
 		return FALSE;
 
 	mag = 10000.0f / mag;
+#ifdef BLOOD2	// Client 0x450550
+	VEC_MULSCALAR(pQuery->m_To, pQuery->m_Direction, mag);
+	VEC_ADD(pQuery->m_To, pQuery->m_To, pQuery->m_From);
+#else
+#line 1959
 	VEC_ADDSCALED(pQuery->m_To, pQuery->m_From, pQuery->m_Direction, mag);
+#endif
+#line 1960
 	return si_IntersectSegment(pQuery, pInfo);
 }
 
@@ -3625,6 +3632,14 @@ void si_SetNextUpdate(HOBJECT hObj, DFLOAT nextUpdate)
 
 
 // Server 0x10024ca2, Client 0x450590.
+#ifdef BLOOD2	// an inline DBOOL (Client 0x453800, server 0x10024ea3)
+inline DBOOL IsInWorld(LTObject *pObj)
+{
+	return pObj->m_pObjNode != DNULL;
+}
+
+#endif
+#line 3628
 void si_SetDeactivationTime(HOBJECT hObj, DFLOAT fDeactivationTime)
 {
 	if (!hObj)
@@ -3636,7 +3651,13 @@ void si_SetDeactivationTime(HOBJECT hObj, DFLOAT fDeactivationTime)
 	if (hObj->m_InternalFlags & IFLAG_INACTIVE_UNKNOWN)
 		sm_SetObjectStateFlags(g_pServerMgr, hObj, hObj->m_InternalFlags & (IFLAG_INACTIVE|IFLAG_INACTIVE_TOUCH));
 
+#ifdef BLOOD2
+	if (g_CV_AutoDeactivate && !IsInWorld(hObj))
+#else
+#line 3639
 	if (g_CV_AutoDeactivate && !hObj->m_pObjNode)
+#endif
+#line 3640
 		obj_LinkIntoWorld(g_pServerMgr->m_pWorldData->m_pWorldBsp, hObj, &hObj->m_Pos, hObj->m_Radius);
 }
 
@@ -3681,6 +3702,15 @@ DDWORD si_GetObjectFlags(HOBJECT hObj)
 
 
 // Server 0x10024d8c, Client 0x450690.
+#ifdef BLOOD2	// HasWorldModel is inline and gives a DBOOL
+inline DBOOL HasWorldModel(LTObject *pObj)
+{
+	return pObj->m_ObjectType == OT_WORLDMODEL || pObj->m_ObjectType == OT_CONTAINER;
+}
+
+
+#endif
+#line 3684
 void si_SetObjectFlags(HOBJECT hObj, DDWORD flags)
 {
 	DDWORD oldFlags;
@@ -3694,12 +3724,21 @@ void si_SetObjectFlags(HOBJECT hObj, DDWORD flags)
 	if ((hObj->m_Flags ^ flags) & 0xFFFF)
 		sm_SetObjectChangeFlags(g_pServerMgr, hObj, OCF_FLAGS);
 
+#ifndef BLOOD2
 	type = hObj->m_ObjectType;
+#endif
+#line 3698
 	oldFlags = hObj->m_Flags;
 	hObj->m_Flags = flags;
 
 	// A world model that loses box physics gets its transform again.
+#ifdef BLOOD2
+	if (HasWorldModel(hObj) &&
+#else
+#line 3702
 	if ((type == OT_WORLDMODEL || type == OT_CONTAINER) &&
+#endif
+#line 3703
 		(oldFlags & FLAG_BOXPHYSICS) && !(flags & FLAG_BOXPHYSICS))
 	{
 		RetransformWorldModel(hObj);

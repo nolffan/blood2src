@@ -1756,12 +1756,27 @@ DRESULT cm_AddObjectToClientWorld(CClientMgr *pClientMgr, D_WORD objectID, Inter
 
 
 // Removes a client object (name ours). Client 0x40f930.
+#ifdef BLOOD2	// HasWorldModel is inline and gives a DBOOL
+inline DBOOL HasWorldModel(LTObject *pObj)
+{
+	return pObj->m_ObjectType == OT_WORLDMODEL || pObj->m_ObjectType == OT_CONTAINER;
+}
+
+
+#endif
+#line 1759
 DRESULT cm_RemoveObject(CClientMgr *pClientMgr, LTObject *pObject)
 {
 	DetachObjectStanding(pObject);
 	DetachObjectsStandingOn(pObject);
 
+#ifdef BLOOD2
+	if (HasWorldModel(pObject))
+#else
+#line 1764
 	if (pObject->m_ObjectType == OT_WORLDMODEL || pObject->m_ObjectType == OT_CONTAINER)
+#endif
+#line 1765
 	{
 		BSP_WORLDMODEL(((WorldModelInstance*)pObject)->m_pWorldData->m_pOriginalBsp) = DNULL;
 	}

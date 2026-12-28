@@ -72,7 +72,13 @@ CMessageObjectHelper::CMessageObjectHelper(CServerMgr *pServerMgr)
 DRESULT CMessageObjectHelper::ReadObject(LMessageImpl *pMsg, HOBJECT &hObj)
 {
 	D_WORD id;
+#ifdef BLOOD2	// unsigned (Client 0x45ce70, server 0x10028aa8)
+	DDWORD i;
+#else
+#line 75
 	int i;
+#endif
+#line 76
 	DLink *pListHead, *pCur;
 	LTObject *pObj;
 	LTRecord *pRecord;

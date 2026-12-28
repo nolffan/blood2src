@@ -91,7 +91,14 @@ void sfm_AddResources(ServerFileMgr *pMgr, char **pTrees, int nTrees, TreeType *
 	nLoaded = 0;
 	for (i=0; i < nTrees; i++)
 	{
+#ifdef BLOOD2	// the result is in a local variable (Client 0x44df30)
+		int nResult = df_OpenTree(pTrees[i], hTree);
+		if (nResult == 0)
+#else
+#line 94
 		if (df_OpenTree(pTrees[i], hTree) == 0)
+#endif
+#line 95
 		{
 			pLink = (FileTreeLink*)dalloc(sizeof(FileTreeLink));
 			pLink->m_Link.m_pData = pLink;

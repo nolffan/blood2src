@@ -821,7 +821,14 @@ BOOL CServerMgr::AddResources(char **pResources, DDWORD nResources)
 		return FALSE;
 	}
 
+#ifdef BLOOD2	// the result is in a local variable
+	DRESULT dResult = LoadServerBinaries(&m_ClassMgr);
+	return dResult == DE_OK;
+#else
+#line 824
 	return LoadServerBinaries(&m_ClassMgr) == DE_OK;
+#endif
+#line 825
 }
 
 
@@ -1271,7 +1278,14 @@ BOOL CServerMgr::Update(long flags, float curTime)
 	g_SphereFindTicks = 0;
 	g_SphereFindCount = 0;
 
+#ifdef BLOOD2	// the result is in a local variable
+	DRESULT dResult = ProcessIncomingPackets(this);
+	if (dResult != DE_OK)
+#else
+#line 1274
 	if (ProcessIncomingPackets(this) != DE_OK)
+#endif
+#line 1275
 		return FALSE;
 
 	if (m_State == SERV_RUNNINGWORLD)
@@ -1460,7 +1474,14 @@ DRESULT CServerMgr::LoadWorld(DStream *pStream, char *pWorldName)
 #endif
 	loadInfo.m_pCallback = sm_LoadWorldCallback;
 
+#ifdef BLOOD2	// the result is in a local variable
+	DRESULT dResult = w_LoadWorld(&loadInfo);
+	if (dResult != DE_OK)
+#else
+#line 1463
 	if (w_LoadWorld(&loadInfo) != DE_OK)
+#endif
+#line 1464
 	{
 		sm_SetupError(this, DE_INVALIDWORLDFILE, pWorldName);
 		RETURN_ERROR_PARAM(1, CServerMgr::LoadWorld, DE_INVALIDWORLDFILE, pWorldName);
@@ -1607,6 +1628,15 @@ void sm_FreeObjectScript(CServerMgr *pServerMgr, LTObject *pObject)
 
 // Makes the engine object of a game object and puts it in the world.
 // Client 0x453770, server 0x100270ca.
+#ifdef BLOOD2	// HasWorldModel is inline and gives a DBOOL
+inline DBOOL HasWorldModel(LTObject *pObj)
+{
+	return pObj->m_ObjectType == OT_WORLDMODEL || pObj->m_ObjectType == OT_CONTAINER;
+}
+
+
+#endif
+#line 1610
 DRESULT sm_AddObjectToWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass, ClassDef *pClass,
 	ObjectCreateStruct *pStruct, D_WORD objectID, float initialUpdateReason, LTObject **ppOut)
 {
@@ -1669,7 +1699,13 @@ DRESULT sm_AddObjectToWorld(CServerMgr *pServerMgr, LPBASECLASS pBaseClass, Clas
 	pObject->sd->m_pObject = pBaseClass;
 
 	// Transform it if it's a world model.
+#ifdef BLOOD2
+	if (HasWorldModel(pObject))
+#else
+#line 1672
 	if (pObject->m_ObjectType == OT_WORLDMODEL || pObject->m_ObjectType == OT_CONTAINER)
+#endif
+#line 1673
 		InitialWorldModelRotate(pObject);
 
 	// Add it to the BSP.
@@ -2069,8 +2105,11 @@ void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
 	CPacket *pPacket;
 	int i, j;
 
+#ifndef BLOOD2	// the store is at the end of the function (server 0x10027c2d)
 	// The world is not loaded.
 	m_Unknown_0x1a0 = FALSE;
+#endif
+#line 2074
 
 	// Empty the packets of each client.
 	for (pCur=m_Clients.m_Head.m_pNext; pCur != &m_Clients.m_Head; pCur=pCur->m_pNext)
@@ -2123,6 +2162,10 @@ void CServerMgr::DoEndWorld(BOOL bKeepGeometryAround)
 		}
 	}
 
+#ifdef BLOOD2
+	m_Unknown_0x1a0 = FALSE;
+#endif
+#line 2126
 	m_State = SERV_NOSTATE;
 	dsi_PrintToConsole("World ended");
 
@@ -2267,6 +2310,12 @@ DBOOL CServerMgr::PlaySound(PlaySoundInfo *pPlaySoundInfo)
 		pMessage = sm_AllocateMessage(this, 0);
 		memcpy(&pMessage->m_PlaySoundInfo, pPlaySoundInfo, sizeof(PlaySoundInfo));
 		pMessage->m_pFile = pFile;
+#if defined(BLOOD2) && defined(LITHTECH_MODERN)
+		// B-B21: no client is in the world, thus no client releases it.
+		if (pMessage->m_RefCount == 0)
+			sb_Free(&m_MessageBank, pMessage);
+#endif
+#line 2270
 	}
 
 	return TRUE;
@@ -2338,9 +2387,16 @@ void sm_BroadcastPrint(char *pMsg, ...)
 	char str[500];
 	va_list marker;
 
+#ifdef BLOOD2	// no early return (server 0x10027f6e)
+	if (g_pServerMgr)
+	{
+#else
+#line 2341
 	if (!g_pServerMgr)
 		return;
 
+#endif
+#line 2344
 	va_start(marker, pMsg);
 #ifdef LITHTECH_MODERN
 	// M-B42.
@@ -2355,6 +2411,10 @@ void sm_BroadcastPrint(char *pMsg, ...)
 	cPacket->WriteType((DBYTE)STC_BPRINT);
 	cPacket->WriteString(str);
 	sm_SendToAllClients(g_pServerMgr, SMSG_MESSAGE, cPacket, MESSAGE_GUARANTEED);
+#ifdef BLOOD2
+	}
+#endif
+#line 2358
 }
 
 

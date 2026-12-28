@@ -179,6 +179,12 @@ int cr_ClipScaleRects(
 
 
 // Client 0x42e3d0. 3.x: cis_ClipRectsNonScaled.
+#if defined(BLOOD2) && defined(LT_CLIENT_BUILD)	// RETAIL: unused declarations, the tie of cr_ClipRect (Client 0x42ffd0; blood2src)
+extern int blood2src_mid20;
+extern int blood2src_mid21;
+extern int blood2src_mid22;
+#endif
+#line 182
 int cr_ClipRect(
 	int srcWidth, int srcHeight, int sLeft, int sTop, int sRight, int sBottom,
 	int destWidth, int destHeight, int dLeft, int dTop, DRect *pSrcRect, CisPoint *pDestPt)

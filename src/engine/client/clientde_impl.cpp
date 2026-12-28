@@ -1233,6 +1233,22 @@ DRESULT ci_SetPolyHideStatus(HPOLY hPoly, DBOOL bHide)
 
 	CHECK_PARAMS2(1, hPoly, ClientDE::SetPolyHideStatus);
 
+#ifdef BLOOD2	// Client 0x4067d0, 0x4069f0
+	CClientShell *pShell = g_pClientMgr->m_pCurShell;
+	if (pShell && pShell->m_pWorld)
+	{
+	pPoly = w_GetPolyFromHPoly(pShell->m_pWorld, hPoly);
+	if (pPoly)
+	{
+		if (bHide)
+			pPoly->m_pSurface->m_Flags |= SURF_INVISIBLE;
+		else
+			pPoly->m_pSurface->m_Flags &= ~SURF_INVISIBLE;
+
+		return DE_OK;
+	}
+#else
+#line 1223
 	pPoly = ci_GetPolyFromHPoly(hPoly);
 	if (pPoly)
 	{
@@ -1242,6 +1258,8 @@ DRESULT ci_SetPolyHideStatus(HPOLY hPoly, DBOOL bHide)
 			pPoly->m_pSurface->m_Flags &= ~SURF_INVISIBLE;
 
 		return DE_OK;
+#endif
+#line 1232
 	}
 
 	RETURN_ERROR(1, ClientDE::SetPolyHideStatus, DE_ERROR);
@@ -1293,11 +1311,25 @@ DRESULT ci_GetPolyTextureFlags(HPOLY hPoly, DDWORD *pFlags)
 
 	*pFlags = 0;
 
+#ifdef BLOOD2
+	CClientShell *pShell = g_pClientMgr->m_pCurShell;
+	if (pShell && pShell->m_pWorld)
+	{
+	pPoly = w_GetPolyFromHPoly(pShell->m_pWorld, hPoly);
+	if (pPoly)
+	{
+		*pFlags = pPoly->m_pSurface->m_Unknown_0x54;
+		return DE_OK;
+	}
+#else
+#line 1283
 	pPoly = ci_GetPolyFromHPoly(hPoly);
 	if (pPoly)
 	{
 		*pFlags = pPoly->m_pSurface->m_Unknown_0x54;
 		return DE_OK;
+#endif
+#line 1288
 	}
 
 	RETURN_ERROR(2, ClientDE::GetPolyTextureFlags, DE_ERROR);
@@ -2679,7 +2711,14 @@ DBOOL ci_CastRay(ClientIntersectQuery *pQuery, ClientIntersectInfo *pInfo)
 		return FALSE;
 
 	mag = 10000.0f / mag;
+#ifdef BLOOD2	// Client 0x408ac0
+	VEC_MULSCALAR(pQuery->m_To, pQuery->m_Direction, mag);
+	VEC_ADD(pQuery->m_To, pQuery->m_To, pQuery->m_From);
+#else
+#line 2664
 	VEC_ADDSCALED(pQuery->m_To, pQuery->m_From, pQuery->m_Direction, mag);
+#endif
+#line 2665
 	return ci_IntersectSegment(pQuery, pInfo);
 }
 
@@ -2693,7 +2732,13 @@ DRESULT ci_FindObjectsInSphere(DVector *pCenter, float radius, HLOCALOBJ *inObje
 	DPlane *pPlane;
 	float negRadius, radiusSqr, dot;
 	DList *pList;
+#ifdef BLOOD2	// an unsigned index (Client 0x408b50)
+	DDWORD i;
+#else
+#line 2678
 	int i;
+#endif
+#line 2679
 
 	negRadius = -radius;
 	radiusSqr = radius * radius;
@@ -4219,11 +4264,25 @@ inline D_WORD* cis_Lock(CisSurface *pSurface, DDWORD *pPitch)
 
 	if (pSurface == &g_ScreenSurface)
 	{
+#ifdef BLOOD2	// one test with two results (Client 0x40b2b6)
+		if (CIS_LOCKSCREEN(&pData, &pitch))
+		{
+			*pPitch = (DDWORD)pitch >> 1;
+			return (D_WORD*)pData;
+		}
+		else
+		{
+			return DNULL;
+		}
+#else
+#line 4175
 		if (!CIS_LOCKSCREEN(&pData, &pitch))
 			return DNULL;
 
 		*pPitch = (DDWORD)pitch >> 1;
 		return (D_WORD*)pData;
+#endif
+#line 4180
 	}
 	else
 	{

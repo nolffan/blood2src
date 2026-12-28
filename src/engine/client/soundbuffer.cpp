@@ -17,6 +17,14 @@
 #include "bdefs.h"
 #include "soundmgr.h"
 
+// The end of the duration in milliseconds: rounded to the nearest one.
+#ifdef BLOOD2	// Blood II subtracts a negative constant (Client 0x45e2a3).
+#define HALF_UP	- -0.5f
+#else
+#define HALF_UP	+ 0.5f
+#endif
+#line 19
+
 
 // The memory of all the sound buffers (g_SoundBufferMemory, Client
 // 0x48bddc): memorywatch.cpp defines it.
@@ -242,7 +250,7 @@ DRESULT CSoundBuffer::Init(ClientFileIdent *pFileIdent, DDWORD dwFlags)
 	m_SoundInfo.data_ptr = m_pSoundData;
 	m_SoundInfo.initial_ptr = m_pSoundData;
 
-	m_dwDuration = (DDWORD)((float)m_dwDataSize * 1000.0f / (float)m_WaveFormat.nAvgBytesPerSec + 0.5f);
+	m_dwDuration = (DDWORD)((float)m_dwDataSize * 1000.0f / (float)m_WaveFormat.nAvgBytesPerSec HALF_UP);
 
 	if (g_DebugLevel >= 2)
 		dsi_ConsolePrint("Loaded sound file %s", m_pFileIdent->m_Filename);
@@ -386,7 +394,7 @@ DRESULT CSoundBuffer::Reload()
 	m_SoundInfo.data_ptr = m_pSoundData;
 	m_SoundInfo.initial_ptr = m_pSoundData;
 
-	m_dwDuration = (DDWORD)((float)m_dwDataSize * 1000.0f / (float)m_WaveFormat.nAvgBytesPerSec + 0.5f);
+	m_dwDuration = (DDWORD)((float)m_dwDataSize * 1000.0f / (float)m_WaveFormat.nAvgBytesPerSec HALF_UP);
 
 	if (g_DebugLevel >= 2)
 		dsi_ConsolePrint("Loaded sound file %s", m_pFileIdent->m_Filename);
@@ -475,7 +483,7 @@ DRESULT CStreamingSoundBuffer::Init(ClientFileIdent *pFileIdent, DDWORD dwFlags)
 			return 1;
 	}
 
-	m_dwDuration = (DDWORD)((float)m_dwDataSize * 1000.0f / (float)m_WaveFormat.nAvgBytesPerSec + 0.5f);
+	m_dwDuration = (DDWORD)((float)m_dwDataSize * 1000.0f / (float)m_WaveFormat.nAvgBytesPerSec HALF_UP);
 
 	m_dwBufferSize = GetStreamBufferSize(this);
 	if (!m_dwBufferSize)
@@ -584,7 +592,7 @@ DRESULT CStreamingSoundBuffer::Reload()
 			return 1;
 	}
 
-	m_dwDuration = (DDWORD)((float)m_dwDataSize * 1000.0f / (float)m_WaveFormat.nAvgBytesPerSec + 0.5f);
+	m_dwDuration = (DDWORD)((float)m_dwDataSize * 1000.0f / (float)m_WaveFormat.nAvgBytesPerSec HALF_UP);
 
 	m_dwBufferSize = GetStreamBufferSize(this);
 	if (!m_dwBufferSize)

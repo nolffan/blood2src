@@ -28,12 +28,23 @@
 static DWORD WINAPI SoundStreamThread(LPVOID pParam)
 {
 	GetSoundMgr()->Lock();
+#ifdef BLOOD2	// the stop flag is in a local variable (Client 0x461290)
+	BOOL bStop = GetSoundMgr()->m_bStopThread;
+	while (bStop != TRUE)
+#else
+#line 31
 	while (GetSoundMgr()->m_bStopThread != TRUE)
+#endif
+#line 32
 	{
 		GetSoundMgr()->UpdateStreams();
 		GetSoundMgr()->Unlock();
 		Sleep(GetSoundMgr()->m_dwThreadSleep);
 		GetSoundMgr()->Lock();
+#ifdef BLOOD2
+		bStop = GetSoundMgr()->m_bStopThread;
+#endif
+#line 37
 	}
 	GetSoundMgr()->Unlock();
 
@@ -152,7 +163,14 @@ DRESULT CSoundMgr::InitSound(InitSoundInfo *pSoundInfo)
 	{
 		bRemoveSounds = TRUE;
 	}
+#ifdef BLOOD2	// two tests (Client 0x460b30)
+
+	if (!bRemoveSounds)
+#else
+#line 155
 	else if (!bRemoveSounds)
+#endif
+#line 156
 	{
 		// Unload the data of the sounds. The sounds that cannot unload stop.
 		if (m_bValid && m_hThread)
@@ -202,7 +220,13 @@ DRESULT CSoundMgr::InitSound(InitSoundInfo *pSoundInfo)
 	waveFormat.nSamplesPerSec = pSoundInfo->m_nSampleRate;
 	waveFormat.wBitsPerSample = pSoundInfo->m_nBitsPerSample;
 	waveFormat.nBlockAlign = (waveFormat.nChannels * waveFormat.wBitsPerSample) >> 3;
+#ifdef BLOOD2	// the order of the stores (Client 0x460cc0)
+	waveFormat.nAvgBytesPerSec = pSoundInfo->m_nSampleRate * waveFormat.nBlockAlign;
+#else
+#line 205
 	waveFormat.nAvgBytesPerSec = waveFormat.nSamplesPerSec * waveFormat.nBlockAlign;
+#endif
+#line 206
 
 	m_bConvert16to8 = pSoundInfo->m_dwFlags & INITSOUNDINFOFLAG_CONVERT16TO8;
 
@@ -1017,8 +1041,19 @@ CSoundInstance* CSoundMgr::FindSoundInstance(HSOUNDDE hSound, BOOL bClientSound)
 		for (i = 0; i < m_dwNumSoundInstances; i++)
 		{
 			pInstance = m_SoundInstanceList[i];
+#ifdef BLOOD2	// the flags are in a local variable (Client 0x462140)
+			if (pInstance && pInstance->m_hSound == (DDWORD)hSound)
+			{
+				DDWORD dwFlags = pInstance->m_dwPlaySoundFlags;
+				if (!(dwFlags & PLAYSOUND_CLIENT))
+					return pInstance;
+			}
+#else
+#line 1020
 			if (pInstance && pInstance->m_hSound == (DDWORD)hSound && !(pInstance->m_dwPlaySoundFlags & PLAYSOUND_CLIENT))
 				return pInstance;
+#endif
+#line 1022
 		}
 	}
 
@@ -1474,7 +1509,14 @@ DBYTE CSoundMgr::GetVolume()
 	dwVolume = AIL_digital_master_volume(m_hDigDriver);
 	AIL_unlock();
 
+#ifdef BLOOD2	// the result is in a local variable (Client 0x462b60)
+	dwVolume = (DBYTE)((float)dwVolume * 0.787401556968689f);
+	return (DBYTE)dwVolume;
+#else
+#line 1477
 	return (DBYTE)((float)dwVolume * 0.787401556968689f);
+#endif
+#line 1478
 }
 
 

@@ -535,11 +535,19 @@ static void fts_MaybeSendDataBlock(FTServ *pServ)
 
 	sendSize = FTS_BLOCKSIZE;
 
+#ifdef BLOOD2	// no early return (server 0x1000b44e)
+	// Else, wait for the acknowledgement.
+	if (pServ->m_nUnverifiedBlocks != NUM_UNVERIFIED_BLOCKS)
+	{
+#else
+#line 515
 	if (pServ->m_nUnverifiedBlocks == NUM_UNVERIFIED_BLOCKS)
 	{
 		// Wait for the acknowledgement.
 		return;
 	}
+#endif
+#line 520
 
 	cPacket = packet_Get();
 
@@ -583,4 +591,8 @@ static void fts_MaybeSendDataBlock(FTServ *pServ)
 		++pServ->m_nUnverifiedBlocks;
 		pServ->m_TimeDelta = 0.0f;
 	}
+#ifdef BLOOD2
+	}
+#endif
+#line 563
 }

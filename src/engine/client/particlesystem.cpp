@@ -196,6 +196,19 @@ void ps_AddParticles(LTParticleSystem *pSystem, DDWORD nParticles,
 
 
 // Client 0x440b40.
+#if defined(BLOOD2) && defined(LT_CLIENT_BUILD)	// RETAIL: unused declarations, the tie of ps_UpdateParticles (Client 0x443590; blood2src)
+extern int blood2src_mid20;
+extern int blood2src_mid21;
+extern int blood2src_mid22;
+extern int blood2src_mid23;
+extern int blood2src_mid24;
+extern int blood2src_mid25;
+extern int blood2src_mid26;
+extern int blood2src_mid27;
+extern int blood2src_mid28;
+extern int blood2src_mid29;
+#endif
+#line 199
 void ps_UpdateParticles(LTParticleSystem *pSystem, float t)
 {
 	ClientIntersectQuery iQuery;

@@ -112,6 +112,16 @@ void ftc_ProcessPacket(FTClient *pClient, CPacket *pPacket)
 	DDWORD i, fileID, fileSize;
 	char *pFilename;
 
+#ifdef BLOOD2	// one test around the function (Client 0x423360)
+	CPacketRef cResponse;
+
+	if (pClient)
+	{
+	if ((pPacket->m_Data[0] & 0x3F) == STC_FILEDESC)
+	{
+	cResponse = packet_Get();
+#else
+#line 115
 	if (!pClient)
 		return;
 
@@ -119,6 +129,8 @@ void ftc_ProcessPacket(FTClient *pClient, CPacket *pPacket)
 		return;
 
 	CPacketRef cResponse = (CPacket*)packet_Get();
+#endif
+#line 122
 
 	for (i=0; i < 5000; i++)
 	{
@@ -148,6 +160,11 @@ void ftc_ProcessPacket(FTClient *pClient, CPacket *pPacket)
 		cResponse->m_Data[0] = CTS_FILESTATUS;
 		pClient->m_Init.m_pNetMgr->SendPacket(cResponse, pClient->m_Init.m_ConnID, 0x80);
 	}
+#ifdef BLOOD2
+	}
+	}
+#endif
+#line 151
 }
 
 

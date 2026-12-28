@@ -648,6 +648,20 @@ client, of an odd length, makes the server hang. We saw this with
 Fixed in the modern build: src/engine/inc/packet.h and the files of
 MODERN.md M-B35 to M-B40 (`LITHTECH_MODERN`, from shogosrc).
 
+### A sound message stays in memory when a client is not in the world
+
+Both games: SERVER.DLL 0x1001e291 and the server code in CLIENT.EXE
+(`sm_AllocateMessage`, src/engine/shared/s_net.cpp). The server gives a
+sound message to each client that is in the world. But it sets the
+reference count of the message to the number of all the clients. Each
+client that gets the message releases it one time. When a client is not
+in the world (for example, it loads the level), the count does not become
+0. The message and its nodes then stay in memory until the server stops.
+
+Fixed in the modern build: the same file (`LITHTECH_MODERN`), MODERN.md
+B-B21. The count is the number of clients that got the message, and a message
+that no client got is released immediately.
+
 ### Many arguments, or a long argument, overflow the stack of CLIENT.EXE
 
 Both games: CLIENT.EXE 0x403bf0 (`BuildCommandLine`,

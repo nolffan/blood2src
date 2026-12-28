@@ -192,6 +192,12 @@ BOOL CCompressTable::Compress(DBYTE *pIn, DDWORD inLen, DBYTE *pOut, DDWORD *pOu
 
 
 // Client 0x426500. Server.dll does not have it.
+#if defined(BLOOD2) && defined(LT_CLIENT_BUILD)	// RETAIL: unused declarations, the tie of Uncompress (Client 0x427920; blood2src)
+extern int blood2src_mid20;
+extern int blood2src_mid21;
+extern int blood2src_mid22;
+#endif
+#line 195
 BOOL CCompressTable::Uncompress(DBYTE *pIn, DDWORD inLen, DBYTE *pOut, DDWORD *pOutLen)
 {
 	DDWORD curBit, nBits, bit;
@@ -383,6 +389,15 @@ BOOL CHuffCounter::SaveTree(DStream *pStream)
 
 // Removes the node with the smallest count from the list and returns it.
 // Client 0x4267e0, server 0x1000e741.
+#if defined(BLOOD2) && defined(LT_CLIENT_BUILD)	// RETAIL: unused declarations, the tie of huf_RemoveSmallest (Client 0x427bf0; blood2src)
+extern int blood2src_mid23;
+extern int blood2src_mid24;
+extern int blood2src_mid25;
+extern int blood2src_mid26;
+extern int blood2src_mid27;
+extern int blood2src_mid28;
+#endif
+#line 386
 static CHuffBuildNode* huf_RemoveSmallest(CMoArray<CHuffBuildNode*> &nodes)
 {
 	DDWORD i, iSmallest;

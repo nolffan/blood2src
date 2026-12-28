@@ -292,7 +292,13 @@ DRESULT dsi_SetupMessage(char *pMsg, int maxMsgLen, DRESULT dResult, va_list mar
 {
 	int i;
 	unsigned long resultCode, stringID;
+#ifdef BLOOD2	// a BOOL (server 0x1000a8a7)
+	BOOL bFound;
+#else
+#line 295
 	DBOOL bFound;
+#endif
+#line 296
 	unsigned long args[4], nBytes;
 	char tempBuffer[500];
 

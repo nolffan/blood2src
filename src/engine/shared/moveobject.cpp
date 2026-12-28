@@ -1150,7 +1150,13 @@ static BOOL CheckIntersectOnMovement(MoveState *pState, LTObject *pTestObj)
 // stopped.
 inline BOOL MaybeCollide(MoveState *pState, LTObject *pTestObj)
 {
+#ifdef BLOOD2	// the result of the test is in a local variable (server 0x10016984)
+	BOOL bStopped, bWorldModel, bCollision, bSolid;
+#else
+#line 1153
 	BOOL bStopped, bWorldModel, bCollision;
+#endif
+#line 1154
 
 	// Do not move objects that move now.
 	if (pTestObj->m_InternalFlags & IFLAG_MOVING)
@@ -1171,7 +1177,14 @@ inline BOOL MaybeCollide(MoveState *pState, LTObject *pTestObj)
 		return FALSE;
 	}
 
+#ifdef BLOOD2
+	bSolid = (pTestObj->m_Flags & FLAG_SOLID) && (pState->m_pObj->m_Flags & FLAG_SOLID);
+	if (bSolid)
+#else
+#line 1174
 	if ((pTestObj->m_Flags & FLAG_SOLID) && (pState->m_pObj->m_Flags & FLAG_SOLID))
+#endif
+#line 1175
 	{
 		if (bWorldModel)
 		{

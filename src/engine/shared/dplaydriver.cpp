@@ -747,6 +747,10 @@ DRESULT CDPlayDriver2::HostSession(NetHost *pHostInfo)
 	DPNAME name;
 	DWORD size;
 	void *pData;
+#ifdef BLOOD2	// the result is in a local variable
+	HRESULT hResult;
+#endif
+#line 750
 
 	if(!pHostInfo)
 		RETURN_ERROR(1, DPlayDriver2::HostSession, DE_INVALIDPARAMS);
@@ -769,7 +773,14 @@ DRESULT CDPlayDriver2::HostSession(NetHost *pHostInfo)
 	// A lobby launch has the session already.
 	if(!m_pLobbyConnection)
 	{
+#ifdef BLOOD2	// the result is in a local variable
+		hResult = m_pDP->Open(&desc, DPOPEN_CREATE);
+		if(hResult != DP_OK)
+#else
+#line 772
 		if(m_pDP->Open(&desc, DPOPEN_CREATE) != DP_OK)
+#endif
+#line 773
 			RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR, "IDirectPlay::Open() failed");
 	}
 
@@ -783,7 +794,14 @@ DRESULT CDPlayDriver2::HostSession(NetHost *pHostInfo)
 	if(!pData)
 		RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR, "Out of memory");
 
+#ifdef BLOOD2	// the result is in a local variable
+	hResult = m_pDP->GetSessionDesc(pData, &size);
+	if(hResult != DP_OK)
+#else
+#line 786
 	if(m_pDP->GetSessionDesc(pData, &size) != DP_OK)
+#endif
+#line 787
 	{
 		delete [] (char*)pData;
 		RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR, "IDirectPlay::GetSessionDesc() (second call) failed");
@@ -799,7 +817,14 @@ DRESULT CDPlayDriver2::HostSession(NetHost *pHostInfo)
 	memset(&name, 0, sizeof(name));
 	name.dwSize = sizeof(name);
 	name.lpszShortNameA = m_pNetMgr->m_Name;
+#ifdef BLOOD2	// the result is in a local variable
+	hResult = m_pDP->CreatePlayer(&m_ServerID, &name, DNULL, DNULL, 0, DPPLAYER_SERVERPLAYER);
+	if(hResult != DP_OK)
+#else
+#line 802
 	if(m_pDP->CreatePlayer(&m_ServerID, &name, DNULL, DNULL, 0, DPPLAYER_SERVERPLAYER) != DP_OK)
+#endif
+#line 803
 		RETURN_ERROR_PARAM(1, DPlayDriver2::HostSession, LT_ERROR, "IDirectPlay::CreatePlayer() failed");
 
 	m_bHost = TRUE;
@@ -815,6 +840,10 @@ DRESULT CDPlayDriver2::JoinSession(NetSession *pNetSession)
 {
 	CDPlaySession *pSession;
 	DPNAME name;
+#ifdef BLOOD2	// the result is in a local variable
+	HRESULT hr;
+#endif
+#line 818
 
 	pSession = (CDPlaySession*)pNetSession;
 	if(!pSession)
@@ -829,7 +858,13 @@ DRESULT CDPlayDriver2::JoinSession(NetSession *pNetSession)
 	{
 		return LT_ERROR;
 	}
+#ifdef BLOOD2	// the result is in a local variable
+	else if((hr = m_pDP->Open(&pSession->m_Desc, DPOPEN_JOIN)) != DP_OK)
+#else
+#line 832
 	else if(m_pDP->Open(&pSession->m_Desc, DPOPEN_JOIN) != DP_OK)
+#endif
+#line 833
 	{
 		return LT_ERROR;
 	}
@@ -848,7 +883,14 @@ DRESULT CDPlayDriver2::JoinSession(NetSession *pNetSession)
 			memset(&name, 0, sizeof(name));
 			name.dwSize = sizeof(name);
 			name.lpszShortNameA = m_pNetMgr->m_Name;
+#ifdef BLOOD2	// the result is in a local variable
+			HRESULT hResult = m_pDP->CreatePlayer(&m_PlayerID, &name, DNULL, DNULL, 0, 0);
+			return hResult != DP_OK;
+#else
+#line 851
 			return m_pDP->CreatePlayer(&m_PlayerID, &name, DNULL, DNULL, 0, 0) != DP_OK;
+#endif
+#line 852
 		}
 	}
 }
@@ -870,7 +912,16 @@ DRESULT CDPlayDriver2::UpdateSessionName(char *pName)
 	else if(!m_Session.SetName(pName))
 		return LT_ERROR;
 	else
+#ifdef BLOOD2	// the result is in a local variable
+	{
+		HRESULT hResult = m_pDP->SetSessionDesc(&m_Session.m_Desc, 0);
+		return hResult != DP_OK;
+	}
+#else
+#line 873
 		return m_pDP->SetSessionDesc(&m_Session.m_Desc, 0) != DP_OK;
+#endif
+#line 874
 }
 
 
@@ -906,7 +957,14 @@ BOOL CDPlayDriver2::SendPacket(void *pData, DDWORD dataLen, DDWORD extraSpace, C
 	if(!pConn)
 		return FALSE;
 
+#ifdef BLOOD2	// the result is in a local variable
+	HRESULT hResult = m_pDP->Send(m_PlayerID, ((CDPlayConn*)pConn)->m_PlayerID, 0, pData, dataLen);
+	return hResult == DP_OK;
+#else
+#line 909
 	return m_pDP->Send(m_PlayerID, ((CDPlayConn*)pConn)->m_PlayerID, 0, pData, dataLen) == DP_OK;
+#endif
+#line 910
 }
 
 
@@ -1291,6 +1349,10 @@ BOOL CDPlayDriver2::GetLobbyLaunchInfo(void **ppLobbyLaunchData)
 DRESULT CDPlayDriver2::HostLobbyLaunchSession(void *pInfo)
 {
 	void *pData;
+#ifdef BLOOD2	// the result is in a local variable
+	HRESULT hResult;
+#endif
+#line 1294
 
 	if(!m_pLobby)
 	{
@@ -1303,7 +1365,14 @@ DRESULT CDPlayDriver2::HostLobbyLaunchSession(void *pInfo)
 		RETURN_ERROR(1, DPlayDriver2::HostLobbyLaunchSession, DE_INVALIDPARAMS);
 
 	m_pLobbyDP = DNULL;
+#ifdef BLOOD2	// the result is in a local variable
+	hResult = m_pLobby->Connect(0, &m_pLobbyDP, DNULL);
+	if(hResult != DP_OK)
+#else
+#line 1306
 	if(m_pLobby->Connect(0, &m_pLobbyDP, DNULL) != DP_OK)
+#endif
+#line 1307
 		RETURN_ERROR(1, DPlayDriver2::HostLobbyLaunchSession, DE_CANTINITDIRECTPLAY);
 
 	if(!m_pLobbyDP)
@@ -1316,7 +1385,14 @@ DRESULT CDPlayDriver2::HostLobbyLaunchSession(void *pInfo)
 	if(m_pLobbyDP->QueryInterface(IID_IDirectPlay3A, (void**)&m_pDP) != DP_OK || !m_pDP)
 		RETURN_ERROR(1, DPlayDriver2::HostLobbyLaunchSession, DE_CANTINITDIRECTPLAY);
 #else
+#ifdef BLOOD2	// the result is in a local variable
+	hResult = m_pLobbyDP->QueryInterface(IID_IDirectPlay3A, (void**)&m_pDP);
+	if(hResult != DP_OK)
+#else
+#line 1319
 	if(m_pLobbyDP->QueryInterface(IID_IDirectPlay3A, (void**)&m_pDP) != DP_OK)
+#endif
+#line 1320
 		return LT_OK;
 
 	if(!m_pDP)
@@ -1333,14 +1409,33 @@ BOOL CDPlayDriver2::_v4c()
 {
 	DPNAME name;
 
+#ifdef BLOOD2	// the result is in a local variable
+	HRESULT hResult;
+
+#endif
+#line 1336
 	if(m_pNetMgr && m_pLobby && m_pLobbyConnection &&
 		(m_pLobbyConnection->dwFlags & DPLCONNECTION_JOINSESSION))
 	{
 		m_pLobbyDP = DNULL;
+#ifdef BLOOD2	// the result is in a local variable
+		hResult = m_pLobby->Connect(0, &m_pLobbyDP, DNULL);
+		if(hResult == DP_OK && m_pLobbyDP)
+#else
+#line 1340
 		if(m_pLobby->Connect(0, &m_pLobbyDP, DNULL) == DP_OK && m_pLobbyDP)
+#endif
+#line 1341
 		{
 			m_pDP = DNULL;
+#ifdef BLOOD2	// the result is in a local variable
+			hResult = m_pLobbyDP->QueryInterface(IID_IDirectPlay3A, (void**)&m_pDP);
+			if(hResult == DP_OK && m_pDP)
+#else
+#line 1343
 			if(m_pLobbyDP->QueryInterface(IID_IDirectPlay3A, (void**)&m_pDP) == DP_OK && m_pDP)
+#endif
+#line 1344
 			{
 				DeleteAndClearArray(m_Sessions);
 				m_bSessionSet = m_Session.SetDesc(m_pLobbyConnection->lpSessionDesc);
@@ -1351,7 +1446,14 @@ BOOL CDPlayDriver2::_v4c()
 					memset(&name, 0, sizeof(name));
 					name.dwSize = sizeof(name);
 					name.lpszShortNameA = m_pNetMgr->m_Name;
+#ifdef BLOOD2	// the result is in a local variable
+					hResult = m_pDP->CreatePlayer(&m_PlayerID, &name, DNULL, DNULL, 0, 0);
+					return hResult == DP_OK;
+#else
+#line 1354
 					return m_pDP->CreatePlayer(&m_PlayerID, &name, DNULL, DNULL, 0, 0) == DP_OK;
+#endif
+#line 1355
 				}
 			}
 		}
@@ -1372,11 +1474,25 @@ DRESULT CDPlayDriver2::ConnectTCP(char *pAddress)
 	if(!pAddress)
 		return DE_INVALIDPARAMS;
 
+#ifdef BLOOD2	// the result is in a local variable
+	hResult = EnumServices();
+	if(hResult <= 0)
+#else
+#line 1375
 	if(EnumServices() <= 0)
+#endif
+#line 1376
 		RETURN_ERROR(1, ConnectTCP, DE_NOTFOUND);
 
 	pLobby = DNULL;
+#ifdef BLOOD2	// the result is in a local variable
+	hResult = DirectPlayLobbyCreate(DNULL, &pLobby, DNULL, DNULL, 0);
+	if(hResult == DP_OK && pLobby)
+#else
+#line 1379
 	if(DirectPlayLobbyCreate(DNULL, &pLobby, DNULL, DNULL, 0) == DP_OK && pLobby)
+#endif
+#line 1380
 	{
 		size = sizeof(address);
 		hResult = pLobby->CreateAddress(m_ServiceGuid, DPAID_INet, pAddress, strlen(pAddress), address, &size);

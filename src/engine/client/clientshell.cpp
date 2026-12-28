@@ -839,7 +839,14 @@ static void cs_SetBspTexturePointers(CClientMgr *pClientMgr, WorldBsp *pBsp)
 		if (pSurface->m_Flags & SURF_SPRITEANIMATE)
 		{
 			// The texture is a sprite.
+#ifdef BLOOD2	// the result is in a local variable (Client 0x411290)
+			DRESULT dResult = spr_Load(pClientMgr, &ref, &pSprite);
+			if (dResult == DE_OK)
+#else
+#line 842
 			if (spr_Load(pClientMgr, &ref, &pSprite) == DE_OK)
+#endif
+#line 843
 			{
 				pSurfaceSprite = (SurfaceSprite*)dalloc_z(sizeof(SurfaceSprite));
 				pSurfaceSprite->m_pNext = CLIENT_SURFACESPRITES(pClientMgr);

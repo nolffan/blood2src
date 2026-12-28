@@ -153,6 +153,10 @@ BOOL CSoundTrack::Init(PlaySoundInfo *pPlaySoundInfo, float fStartTime, UsedFile
 void CSoundTrack::Update(float fDeltaTime)
 {
 	LTObject *pObj;
+#ifdef BLOOD2	// the change flags are in a local variable (Client 0x4638b0)
+	D_WORD changeFlags;
+#endif
+#line 156
 
 	// Update the timer...
 	if (m_fTimeLeft > fDeltaTime)
@@ -187,12 +191,26 @@ void CSoundTrack::Update(float fDeltaTime)
 			return;
 		}
 
+#ifdef BLOOD2
+		changeFlags = 0;
+#endif
+#line 190
 		if (pObj->m_Pos.x != m_vPosition.x ||
 			pObj->m_Pos.y != m_vPosition.y ||
 			pObj->m_Pos.z != m_vPosition.z)
 		{
 			VEC_COPY(m_vPosition, pObj->m_Pos);
+#ifdef BLOOD2
+			changeFlags = CF_POSITION;
+		}
+
+		if (changeFlags)
+			SetSoundTrackChangeFlags(g_pServerMgr, this, changeFlags);
+#else
+#line 195
 			SetSoundTrackChangeFlags(g_pServerMgr, this, CF_POSITION);
 		}
+#endif
+#line 197
 	}
 }

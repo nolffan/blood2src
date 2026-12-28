@@ -351,12 +351,22 @@ static DRESULT OnYourIDPacket(CClientShell *pShell, CPacket *pPacket)
 static DRESULT OnLoadWorldPacket(CClientShell *pShell, CPacket *pPacket)
 {
 	DRESULT dResult;
+#ifdef BLOOD2	// the packet reference is at the top (Client 0x459300)
+	CPacketRef pOut;
+#endif
+#line 354
 
 	pShell->m_Unknown_0x8c = 0xFFFF;
 	dResult = pShell->DoLoadWorld(pPacket, FALSE);
 	if (dResult == DE_OK)
 	{
+#ifdef BLOOD2
+		pOut = packet_Get();
+#else
+#line 359
 		CPacketRef pOut = (CPacket*)packet_Get();
+#endif
+#line 360
 
 		pOut->m_Data[0] = CMSG_CONNECTSTAGE;
 		pOut->WriteType((DBYTE)0);
@@ -377,6 +387,17 @@ static DRESULT OnUnloadWorldPacket(CClientShell *pShell, CPacket *pPacket)
 
 
 // Client 0x455f90.
+#if defined(BLOOD2) && defined(LT_CLIENT_BUILD)	// RETAIL: unused declarations, the tie of OnMessageGroupPacket (Client 0x459440; blood2src)
+extern int blood2src_mid20;
+extern int blood2src_mid21;
+extern int blood2src_mid22;
+extern int blood2src_mid23;
+extern int blood2src_mid24;
+extern int blood2src_mid25;
+extern int blood2src_mid26;
+extern int blood2src_mid27;
+#endif
+#line 380
 static DRESULT OnMessageGroupPacket(CClientShell *pShell, CPacket *pPacket)
 {
 	D_WORD subLen;

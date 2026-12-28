@@ -208,6 +208,7 @@ does:
 | B-B18 | The warp gate sprite writes console lines on each frame of its fades | `src/Blood2/ClientShellDLL/WarpGateFX.cpp` |
 | B-B19 | The software renderer does not test for a surface that it cannot allocate | `src/engine/soft/tagnodes.cpp` |
 | B-B20 | CLIENT.EXE -launch ignores the options that LAUNCH.DLL gives | `src/engine/client/client.cpp` |
+| B-B21 | A sound message stays in memory when a client is not in the world | `src/engine/shared/s_net.cpp`, `servermgr.cpp` |
 
 B-B14 to B-B16, B-B19 and B-B20 are in files of the shared engine, thus
 they test `LITHTECH_MODERN`. B-B14 to B-B16 are in Blood II's form of the

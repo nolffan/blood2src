@@ -1377,8 +1377,15 @@ DDWORD w_CountObjectTreeNodes(Node *pNode)
 		pNode = pNode->m_Sides[1];
 	}
 
+#ifdef BLOOD2	// Client 0x41bc50, server 0x100079fe
+	count = 1;
+	count += w_CountObjectTreeNodes(pNode->m_Sides[0]);
+#else
+#line 1380
 	count = w_CountObjectTreeNodes(pNode->m_Sides[0]);
 	count++;
+#endif
+#line 1382
 	count += w_CountObjectTreeNodes(pNode->m_Sides[1]);
 	return count;
 }

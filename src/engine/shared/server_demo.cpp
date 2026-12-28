@@ -192,7 +192,15 @@ DRESULT sm_DemoRecordPacket(CServerMgr *pServerMgr, Client *pClient, CPacket *pP
 {
 	DemoRecord rec;
 
+#ifdef BLOOD2	// an early return (server 0x1001fabc)
+	if (!DEMO_FP(pServerMgr))
+		return DE_OK;
+
+#else
+#line 195
 	if (DEMO_FP(pServerMgr))
+#endif
+#line 196
 	{
 		rec.m_cPacket = packet_Get();
 		rec.m_ID = pClient->m_ClientID;

@@ -145,6 +145,12 @@ float			g_BoxRadius;	// server 0x1004d8dc
 int				g_nPushPlanes;	// server 0x1004d8f8
 
 PhysicsSphere	g_StartSphere, g_EndSphere, g_WholeSphere;	// server 0x1004d8e8, 0x1004d940, 0x1004d900
+#ifdef BLOOD2
+// RETAIL: SetupBox loads g_Offset before g_P0 and g_P1 (Client 0x41288b).
+// The compiler takes the order from the first declarations.
+extern DVector	g_P0, g_P1;
+#endif
+#line 148
 DVector			g_Offset, g_P0, g_P1;						// server 0x1004d910, 0x1004d920, 0x1004d92c
 DVector			g_MovePts[2][NUM_BOX_POINTS];				// server 0x1004d950
 PushPlane		g_PushPlanes[MAX_PUSH_PLANES];				// server 0x1004da10
@@ -416,7 +422,14 @@ static int SetupBox()
 	DVector v;
 	DVector boxMin, boxMax;
 	DVector *pBoxPts, *p;
+#ifdef BLOOD2	// the index is unsigned (Client 0x4127e0)
+	int bRet;
+	DDWORD i;
+#else
+#line 419
 	int i, bRet;
+#endif
+#line 420
 
 	bRet = FALSE;
 	CountAdder cntAdd(&g_SetupBoxTicks);
