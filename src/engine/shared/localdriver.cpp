@@ -37,11 +37,14 @@
 // The retail code of this file is not optimized. Client.exe has the
 // code of /Od. server.dll keeps the size forms of /O1 (`and [x],0`,
 // `or [x],-1`, `leave`): there only g, t and y go off.
+#ifndef BLOOD2	// Blood II: /Od (with /Ob1) in the projects.
 #ifdef LT_CLIENT_BUILD
 	#pragma optimize("", off)
 #else
 	#pragma optimize("gty", off)
 #endif
+#endif
+#line 45
 
 
 
@@ -413,6 +416,8 @@ void CLocalDriver::RecvPacket(void *pData, int dataLen)
 // Blood II (blood2src, docs/ENGINE.md): the optimizer is on again after
 // the code of this file. The template functions that the compiler makes
 // at the end of the translation unit are optimized, and GetPacket calls
-// CMoArray<DBYTE>::GetArray (Client 0x435dd0, server 0x1001375f).
-#pragma optimize("", on)
+// CMoArray<DBYTE>::GetArray (Client 0x435dd0, server 0x1001375f). The
+// projects have /Od /Ob1 for this file, thus the constructor and the
+// destructor of CBaseDriver are expanded; "gty" sets the optimizer on.
+#pragma optimize("gty", on)
 #endif

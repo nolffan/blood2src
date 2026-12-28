@@ -138,6 +138,7 @@ SOURCE=..\..\..\engine\shared\ftserv.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\fullintersectline.cpp
+# ADD CPP /Od /Os /Ob1 /Gf
 # End Source File
 # Begin Source File
 
@@ -176,6 +177,7 @@ SOURCE=..\..\..\engine\shared\lmessage.cpp
 # Begin Source File
 
 SOURCE=..\..\..\engine\shared\localdriver.cpp
+# ADD CPP /Od /Os /Ob1 /Gf
 # End Source File
 # Begin Source File
 

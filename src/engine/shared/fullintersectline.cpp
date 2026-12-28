@@ -17,11 +17,11 @@
 //
 //------------------------------------------------------------------
 
-// The retail code of this file is not optimized. The pragma comes
-// before the includes: the out-of-line copies of the inline functions
-// of the headers (MatVMul_H, ...) are not optimized either.
+// The retail code of this file is not optimized. Blood II: /Od /Os /Ob1 in
+// the projects. Shogo: before the includes (MatVMul_H, ... are not optimized).
+#ifndef BLOOD2
 #pragma optimize("gty", off)
-
+#endif
 // Includes....
 #include "bdefs.h"
 #include "de_objects.h"
@@ -198,24 +198,24 @@ static void i_FreeWorldModelList(DLink *pList);
 
 // bServer selects the objects (server or client) and the world model
 // object that a world hit gives. Client 0x422dbc, server 0x1000b711.
-// NEAR: the same instructions; only the frame slots of the locals are
-// different. VC's unoptimized code puts the locals in the frame in the
-// order of a hash of their names; the retail names are not known.
-// The frame has 12 bytes more (0x30) than the known locals: dirVec is
-// a guess (the 3.x comments name a dirVec).
+// VC's unoptimized code puts the locals in the frame in the order of a
+// hash of their names. The names here and in i_TestWorldModels give the
+// retail order; they are not known to be the retail names. The frame has
+// 12 bytes more (0x30) than the known locals: vDir is a guess (the 3.x
+// comments name a dirVec).
 BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, WorldBsp *pWorldBsp, BOOL bServer)
 {
 	Counter cCounter;
-	WorldBsp *pBsp;
-	DVector dirVec;
-	float InvVV, VP, testMag, lineLen;
+	WorldBsp *pWorld;
+	DVector vDir;
+	float invVV, dot, testMag;
 	HPOLY hPoly;
 
 	++g_nIntersectCalls;
 	cnt_StartCounter(cCounter);
 
 	g_ObjectNodeFn = bServer ? i_ServerNodeFn : i_ClientNodeFn;
-	pBsp = pWorldBsp;
+	pWorld = pWorldBsp;
 
 	// Init..
 	g_pWorldModelList = 0;
@@ -229,7 +229,7 @@ BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, WorldBsp *
 	g_V.x = pQuery->m_To.x - pQuery->m_From.x;
 	g_V.y = pQuery->m_To.y - pQuery->m_From.y;
 	g_V.z = pQuery->m_To.z - pQuery->m_From.z;
-	g_LineLen = lineLen = (float)sqrt(g_V.x*g_V.x + g_V.y*g_V.y + g_V.z*g_V.z);
+	g_LineLen = VEC_MAG(g_V);
 	g_V.x /= g_LineLen;
 	g_V.y /= g_LineLen;
 	g_V.z /= g_LineLen;
@@ -239,12 +239,12 @@ BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, WorldBsp *
 	if (testMag < 0.5f || testMag > 2.0f)
 		return FALSE;
 
-	VP = g_V.x*pQuery->m_From.x + g_V.y*pQuery->m_From.y + g_V.z*pQuery->m_From.z;
-	InvVV = 1.0f / (g_V.x*g_V.x + g_V.y*g_V.y + g_V.z*g_V.z);
-	g_VTimesInvVV.x = g_V.x * InvVV;
-	g_VTimesInvVV.y = g_V.y * InvVV;
-	g_VTimesInvVV.z = g_V.z * InvVV;
-	g_VPTimesInvVV = VP * InvVV;
+	dot = g_V.x*pQuery->m_From.x + g_V.y*pQuery->m_From.y + g_V.z*pQuery->m_From.z;
+	invVV = 1.0f / (g_V.x*g_V.x + g_V.y*g_V.y + g_V.z*g_V.z);
+	g_VTimesInvVV.x = g_V.x * invVV;
+	g_VTimesInvVV.y = g_V.y * invVV;
+	g_VTimesInvVV.z = g_V.z * invVV;
+	g_VPTimesInvVV = dot * invVV;
 
 	if (pQuery->m_Flags & INTERSECT_HPOLY)
 		g_FindIntersectionsFn = i_FindIntersectionsHPoly;
@@ -252,7 +252,7 @@ BOOL i_IntersectSegment(IntersectQuery *pQuery, IntersectInfo *pInfo, WorldBsp *
 		g_FindIntersectionsFn = i_FindIntersections;
 
 	// Test the world (and the objects on the way), then the world models.
-	g_FindIntersectionsFn(pBsp, &g_pWorldIntersection, &g_WorldIntersectionPos,
+	g_FindIntersectionsFn(pWorld, &g_pWorldIntersection, &g_WorldIntersectionPos,
 		&g_WorldIntersectionDistSqr, &hPoly, &pQuery->m_From, &pQuery->m_To, FALSE);
 
 	i_TestWorldModels();
@@ -532,7 +532,7 @@ static void i_FindIntersections(WorldBsp *pWorldBsp, Node **pNodeIntersectionPtr
 static void i_TestWorldModels()
 {
 	Node *pNodeIntersection;
-	DLink *pCur;
+	DLink *pObjLink;
 	LTObject *pObj;
 	DVector planePt;
 	float distToIntersectionSqr;
@@ -542,10 +542,10 @@ static void i_TestWorldModels()
 	WorldModelInstance *pWorldModel;
 	DVector intersectionPt;
 
-	pCur = g_pWorldModelList;
-	while (pCur)
+	pObjLink = g_pWorldModelList;
+	while (pObjLink)
 	{
-		pObj = (LTObject*)pCur->m_pData;
+		pObj = (LTObject*)pObjLink->m_pData;
 		pWorldModel = (WorldModelInstance*)pObj;
 
 		// Pre-rotate the endpoints for the worldmodel.
@@ -582,7 +582,7 @@ static void i_TestWorldModels()
 			}
 		}
 
-		pCur = pCur->m_pNext;
+		pObjLink = pObjLink->m_pNext;
 	}
 }
 
