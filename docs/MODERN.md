@@ -118,6 +118,7 @@ has test `BLOOD2SRC_MODERN` and have ids of their own (B-1 and the next).
 | B-12 | The first start uses the high detail level, not medium: one time (`DetailLayout`), the game sets `GlobalDetail 2` (below). shogosrc's M-24 for Blood II | `src/modern/cshell/b12_detail.h`; `BloodClientShell.cpp`; `src/Blood2/Launcher/launcher.cpp` | Blood II |
 | B-13 | Space (or A on a pad) skips a cutscene and each intro movie. The scene is not cut: the local server runs it fast behind a black screen until its last camera goes off, thus all its events occur. Single player only (below). shogosrc's M-23 for Blood II | `BloodClientShell.cpp`, `.h`, `CommLink.cpp`, `.h`; `src/modern/cshell/b5_pad.h`; `src/modern/object/b13_skip.h`; `src/Blood2/ObjectDLL/` (`BloodServerShell.cpp`, `CinematicTrigger.cpp`, `.h`, `ObjectUtilities.cpp`, `Anim_Sound.cpp`, `SoundFX.cpp`); `src/Blood2/Shared/SharedDefs.h`; `build/playtest-cutscene.txt` | Blood II |
 | B-14 | 32-bit colour in the launcher's display dialog: the default mode of each card is the 32-bit mode of the retail size (640x480 on a hardware card), or the 16-bit mode if the card has no 32-bit mode of that size. If `autoexec.cfg` has a 16-bit mode that the renderer does not list, the dialog selects the 32-bit mode of the same size. shogosrc's M-4 for Blood II | `src/Blood2/Launcher/dlgdisplay.cpp` | Blood II |
+| B-15 | The blood particles spread: each spurt has 4 emitters with different velocities, not 1, and the drops start farther from the path and drift to the sides. In retail each spurt is one thin trail. The number of drops does not increase with the frame rate. The number of impact sounds and splats is the retail one | `src/modern/cshell/b15_blood.h`; `WeaponFX.cpp`, `gibfx.cpp`, `SFXMgr.cpp`, `ParticleExplosionFX.cpp` | Blood II |
 
 M-3 covers every user of `CRegMgr` in the modern build: `LAUNCH.DLL`, the
 launchers (B-1) and `AUTORUN.EXE`, which link `src/lithshared/RegMgr`.
@@ -867,10 +868,13 @@ more.
 remove characters, and end the level. Thus the skip runs the scene fast:
 
 * In each frame of the skip, the client shell sets the engine variable
-  `FastForward` to 10 (M-23). The local server then runs 10 more ticks of
-  0.03 seconds of game time.
-* The screen is black, there is no HUD, and the sound volume is 0. The
-  music plays on.
+  `FastForward` (M-23). The local server then runs that number of ticks
+  more, each of 0.03 seconds of game time. The number (10 to 30) comes
+  from the frame time: the scene runs about 40 times as fast at 60 frames
+  a second. The longest scene (`Caleb1_CC_C`) then takes 3.8 seconds.
+  With 10 ticks in each frame it took 7 seconds.
+* The screen is black with the text "Skipping...", there is no HUD, and
+  the sound volume is 0. The music plays on.
 * The client sends `CMSG_SKIPCINEMATIC` when the skip starts and stops.
   Between the two, the sounds that the server starts have no volume, but
   the server still times them (`b13_skip.h`): a `CinematicTrigger` waits
@@ -882,7 +886,7 @@ remove characters, and end the level. Thus the skip runs the scene fast:
   come on a little later than the last goes off, thus the skip goes on
   for 3 more frames of 2 ticks.
 * The skip also stops when the menu or a message box opens, when the
-  level ends, and after 30 seconds of real time.
+  level ends, and after 12 seconds of real time.
 
 A camera counts as a cutscene when it does not let the player move
 (`AllowPlayerMovement`). In the retail levels, all of the cameras but two
@@ -904,8 +908,18 @@ operate in a multiplayer game or in the credits.
   then shows (a key that is still down also stops the title picture).
 * The sound comes back after the skip.
 
-Not checked: all the other scenes, a scene that ends the level, and a
-real pad.
+**Tested** (2026-12-28, the same conditions): the skip of about 30
+scenes in 17 levels of the two games, most of them started by a test
+trigger. The scenes that end a level go to the next level. The skip also operates at
+1920x1080 with 8x antialiasing and at 3840x2160.
+
+**One scene has no end.** In `02_CityHubC`, the ride down on the steam
+elevator (`endcam`) stops on the floor of the shaft: that level has no
+exit there. This is in the retail level, also without a skip
+(`RETAIL_BUGS.md`). After 12 seconds the picture comes back.
+
+Not checked: a real pad, the scene of `23_Rooftop`, the prophet's scene in
+`05_CDMB` and the second camera of `01_SubwayA`.
 
 ### B-10: Internet play through a master server
 

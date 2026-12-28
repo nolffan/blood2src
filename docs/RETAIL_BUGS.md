@@ -594,6 +594,20 @@ M-17) is such a joystick.
 Fixed in the modern build: MenuJoystickAxis.cpp, MODERN.md B-B12. The
 loop goes to the next object.
 
+### The steam elevator in the last City Hub has no exit
+
+Blood II's `Worlds\02_CityHubC.dat` (BLOOD2.REZ), the City Hub after the
+airship. The trigger `endcamtrigger` starts the camera `endcam` and the
+elevator `steamelevator`, as in `02_CityHubB`. There, the exit `04_exit`
+in the shaft loads the next level, and no event switches the camera off.
+`02_CityHubC` has the trigger, the camera and the elevator, but not the
+exit. A player on the elevator goes to the floor of the shaft and stays
+there: the camera does not let the player move. We put the player at the
+elevator for this test; we do not know if a player can get to it in the
+usual game.
+
+Not fixed: it is in the level, not in the code.
+
 ### The Seeing Eye and the orb views are narrower than the normal view
 
 Both game DLL sets: CShell.dll 0x1006a74f and NMCShell.dll 0x1006dd4a

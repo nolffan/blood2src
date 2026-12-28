@@ -571,6 +571,7 @@ class CBloodClientShell : public CClientShellDE
 		void	B13_UpdateSkip();
 	public:
 		DBOOL	B13_IsSkipping()	{ return m_bB13Skip; }
+		void	B13_DrawText();
 	private:
 
 #endif
