@@ -330,6 +330,9 @@ ENV_DSndMgr := CL=/DBLOOD2 $(ENV_GAME)
 # rezmgr.cpp has the TRACE of CRezDir::Load, not the TRACE of
 # CRezMgr::OpenAdditional: the place of dprintf.obj in the link.
 ENV_EngineRezMgr := CL=/DBLOOD2 $(ENV_GAME)
+# StdLith.lib: CMoArray::_DeleteAndDestroyArray has no test of m_pArray in
+# Blood II (Client 0x40b000).
+ENV_EngineStdLith := CL=/DBLOOD2 $(ENV_GAME)
 # Miles' import libraries for CLIENT.EXE, as shogosrc links Client.exe (the
 # imports of the two are the same): the launcher's mss32dec.lib (the
 # decorated names) and mss32.lib (the import descriptor), and

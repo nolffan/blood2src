@@ -585,12 +585,12 @@
 	DYNA_TEMPLATE
 	DYNA_HELPER void CMoArray<T, C>::_DeleteAndDestroyArray()
 	{
-#ifdef DYNARRAY_RENDERER_FORM
+#if defined(DYNARRAY_RENDERER_FORM) || defined(BLOOD2)
 		delete [] m_pArray;
 		m_pArray = NULL;
 #else
-		// Client.exe 0x43edf0 (CMoArray<BYTE>, CMoArray<DWORD>) tests
-		// m_pArray before the delete.
+		// Shogo's Client.exe 0x43edf0 (CMoArray<BYTE>, CMoArray<DWORD>)
+		// tests m_pArray before the delete. Blood II's does not.
 		if( m_pArray )
 		{
 			delete [] m_pArray;
