@@ -417,6 +417,13 @@ engine, 2026-12):
     can show that a variable is `static`.
   - The alignment of a class member changes the stack frame.
     `CBaseCounter` is two `DWORD`s, not a `LARGE_INTEGER`.
+  - Retail compares the end of a loop with `jl` or `jg` where the source has
+    a counter and an index (`pColors[i]`). A pointer that moves gives `jb`
+    or `ja`. The index loops and an array of structures (not `[256][3]`)
+    made `soft_MakePaletteLookup` (0x10025900) identical.
+  - An index in a two-dimensional array of a structure
+    (`pLookup->m_Colors[shade]`) gives `shl 6; lea [base+x*8]`. The same
+    index on a `WORD` pointer (`p[shade * 256]`) gives `shl 9`.
   - The output is not always the same. In 28 compiles of the same
     `common_draw.cpp`, one stopped with an internal error, and 4 gave a
     different `0x10002340`. In 48 later compiles, the output was always the
